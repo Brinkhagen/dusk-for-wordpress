@@ -1,0 +1,12 @@
+DUSK AI Bridge — BRINKHAGEN
+GPL-2.0-or-later. See LICENSE.
+
+Forked from WPVibe (Vibe AI – MCP Server for WordPress), by SeedProd.
+Upstream: https://github.com/awesomemotive/wpvibe-ai-mcp
+Source archive commit: 226760fe5c6154ca1fe3727302d7112c95a0c068.
+Inherited builder, audit, revision and SVG code retains upstream attribution.
+
+The bundled enshrined/svg-sanitize code keeps its license in third-party/svg-sanitize/LICENSE.
+DUSK logo and product name identify BRINKHAGEN's distribution. The logo is from
+https://github.com/Brinkhagen/dusk-cms/blob/main/assets/branding/logo.svg
+and is included unchanged under the branding owner's instructions.

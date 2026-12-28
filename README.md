@@ -32,9 +32,9 @@ Optional third-party services may require their own accounts or incur separate c
 | Product | Designed for | Availability |
 | --- | --- | --- |
 | [DUSK Backup](docs/products/dusk-backup.md) | Backup, migration, restore and recovery | In development |
-| [DUSK AI Bridge](docs/products/dusk-ai-bridge.md) | Authorized WordPress AI workflows | In development / review |
+| [DUSK AI Bridge](docs/products/dusk-ai-bridge.md) | Authorized WordPress AI workflows | Review approved; first publication pending |
 
-**Early project:** This repository is the public community and documentation home. Installable plugins and source snapshots will be published after review. No release is currently provided here. Do not install this entire repository in WordPress.
+**Early project:** This repository is the public community and documentation home. Reviewed source snapshots are published individually. The first DUSK AI Bridge release is pending WordPress.org publication. Do not install this entire repository in WordPress.
 
 ## Join the community
 
