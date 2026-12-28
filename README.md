@@ -1,51 +1,65 @@
 <p align="center">
-  <img src="branding/logo.svg" alt="DUSK" width="104" height="104">
+  <img src="branding/hero.jpg" alt="DUSK for WordPress — Premium software. Open to everyone. By BRINKHAGEN." width="100%">
 </p>
 
-<h1 align="center">DUSK for WordPress</h1>
-<p align="center"><strong>Premium software. Open to everyone.</strong></p>
-<p align="center">Independent WordPress products by BRINKHAGEN.</p>
-
 <p align="center">
-  <a href="#products">Products</a> ·
+  <strong><a href="#products">Products</a></strong> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="https://github.com/Brinkhagen/dusk-for-wordpress/discussions">Community</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://github.com/Brinkhagen/dusk-cms">DUSK CMS</a>
 </p>
 
----
-
-## Built for WordPress. Built for everyone.
-
-DUSK for WordPress brings professional software design, dependable engineering and open-source collaboration to everyday WordPress workflows.
-
-- **No paid feature gates.** All project-owned features are intended to be freely available.
-- **No mandatory DUSK accounts or telemetry.** Your site and data remain yours.
-- **Independent products.** Install individual plugins, without a required DUSK platform.
-- **Quality over quantity.** Tested releases, thoughtful interfaces, transparent development and documented limitations.
-
-Optional third-party services may require their own accounts or incur separate costs.
+DUSK for WordPress is an independent family of thoughtfully designed, open-source WordPress plugins. Professional quality, transparent development and no artificial commercial limits.
 
 ## Products
 
-| Product | Designed for | Availability |
-| --- | --- | --- |
-| [DUSK Backup](docs/products/dusk-backup.md) | Backup, migration, restore and recovery | In development |
-| [DUSK AI Bridge](docs/products/dusk-ai-bridge.md) | Authorized WordPress AI workflows | Review approved; first publication pending |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/products/dusk-backup.md"><img src="branding/product-backup.jpg" alt="DUSK Backup" width="100%"></a>
+      <p><strong><a href="docs/products/dusk-backup.md">DUSK Backup</a></strong></p>
+      <p>Backup, migrate and restore WordPress with a modern, self-hosted workflow.</p>
+      <p><strong>Status:</strong> In development</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/products/dusk-ai-bridge.md"><img src="branding/product-ai-bridge.jpg" alt="DUSK AI Bridge" width="100%"></a>
+      <p><strong><a href="docs/products/dusk-ai-bridge.md">DUSK AI Bridge</a></strong></p>
+      <p>Connect AI-assisted workflows to WordPress with explicit authorization and control.</p>
+      <p><strong>Status:</strong> WordPress.org review approved · v0.9.5</p>
+      <p><a href="plugins/dusk-ai-bridge/">Reviewed source</a> · First WordPress.org publication pending</p>
+    </td>
+  </tr>
+</table>
 
-**Early project:** This repository is the public community and documentation home. Reviewed source snapshots are published individually. The first DUSK AI Bridge release is pending WordPress.org publication. Do not install this entire repository in WordPress.
+> **Release status:** DUSK AI Bridge has reviewed v0.9.5 source available; its first WordPress.org publication is pending. DUSK Backup is still in development. Do not install the entire monorepo in WordPress.
 
-## Join the community
+## Our principles
 
-Help shape the products through [Discussions](https://github.com/Brinkhagen/dusk-for-wordpress/discussions), [feature requests and bug reports](https://github.com/Brinkhagen/dusk-for-wordpress/issues), documentation, translations, testing and code contributions. Read the [roadmap](ROADMAP.md) and [contribution guide](CONTRIBUTING.md).
+| **Premium by design** | **Free by conviction** |
+| --- | --- |
+| Thoughtful interfaces, accessibility and robust engineering. | No paid feature gates, artificial limits or mandatory subscriptions. |
+| Independent plugins with documented releases and tests. | No mandatory DUSK accounts or hidden product telemetry. |
 
-## One brand. Independent projects.
+Optional third-party services may require separate accounts or incur costs.
 
-**DUSK for WordPress** is part of the DUSK ecosystem by BRINKHAGEN. [DUSK CMS](https://github.com/Brinkhagen/dusk-cms) is a separate, independent CMS initiative. WordPress plugins do not depend on it.
+## Build with us
 
-## Open source and security
+- **[Discussions](https://github.com/Brinkhagen/dusk-for-wordpress/discussions)** — ideas, questions and feedback.
+- **[Issues](https://github.com/Brinkhagen/dusk-for-wordpress/issues)** — actionable feedback and feature requests.
+- **[Roadmap](ROADMAP.md)** — see what we're working toward.
+- **[Contributing](CONTRIBUTING.md)** — collaborate on documentation, translations, testing and code.
+- **[Security](SECURITY.md)** — privately report security concerns.
 
-Project-owned software is planned under GPL-2.0-or-later; individual releases retain their applicable licenses and notices. Brand assets have separate identity and trademark considerations. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+## The DUSK ecosystem
 
+DUSK for WordPress and [DUSK CMS](https://github.com/Brinkhagen/dusk-cms) share a brand and open-source vision, not a required software dependency. Every WordPress plugin is designed to work independently.
+
+Project-owned code is planned under [GPL-2.0-or-later](LICENSE), with required third-party notices preserved and separate considerations for brand assets.
+
+---
+
+<p align="center">
+  <img src="branding/logo.svg" alt="DUSK brand mark" width="48">
+</p>
 <p align="center"><strong>DUSK</strong> · Open source by BRINKHAGEN</p>
