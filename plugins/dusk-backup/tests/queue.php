@@ -3,8 +3,9 @@ use Dusk\Backup\Vault;
 require dirname(__DIR__).'/offline-files.php';
 require dirname(__DIR__).'/src/class-vault.php';
 
-if (isset($argv[1])) {
-    $vault = new Vault($argv[1].'/root',$argv[1].'/vault',null,getenv('DUSK_TEST_PASSWORD'));
+if (getenv('DUSK_WORKER_DIR')) {
+    $location=getenv('DUSK_WORKER_DIR');
+    $vault = new Vault($location.'/root',$location.'/vault',null,getenv('DUSK_TEST_PASSWORD'));
     $result = $vault->worker('step');
     Vault::check($result['count'] === 256,'batch');
     exit(17);
@@ -24,8 +25,10 @@ unlink($root.'/1');
 file_put_contents($root.'/2','changed');
 file_put_contents($root.'/extra','new');
 $vault->worker('queue',['mode'=>'files','parent'=>$original['id']]);
-$proc = proc_open([PHP_BINARY,__FILE__,$dir], [], $pipes);
-Vault::check(proc_close($proc) === 17,'first worker');
+putenv('DUSK_WORKER_DIR='.$dir);
+$proc = proc_open([PHP_BINARY,__FILE__],[0=>STDIN,1=>STDOUT,2=>STDERR],$pipes);
+$status=proc_close($proc);
+Vault::check($status === 17,'first worker exit '.$status);
 Vault::check($vault->status()['pending'] && count($vault->status()['items'])===1,'unpublished');
 $result = $vault->worker('step');
 Vault::check($result['count'] === 320 && $result['reused'] === 318 && !$vault->status()['pending'],'reuse');
