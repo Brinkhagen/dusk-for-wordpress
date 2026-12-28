@@ -134,6 +134,23 @@ final class Plugin {
 					$args[ $field ] = array_values( array_filter( array_map( 'trim', explode( "\n", (string) $request[ $field ] ) ), 'strlen' ) );
 				}
 				Vault::check( in_array( $args['mode'], array( 'files', 'database', 'full' ), true ), 'mode' );
+				if ( 'download' === $action ) {
+					$id = $args['id'];
+					Vault::check( in_array( $id, array_column( $vault->status()['items'], 'id' ), true ), 'invalid' );
+					$token = bin2hex( random_bytes( 20 ) );
+					$key   = 'dusk_backup_link_' . get_current_user_id() . '_' . $token;
+					Vault::check( set_transient( $key, $id, 120 ), 'write' );
+					return array(
+						'url' => add_query_arg(
+							array(
+								'action'   => 'dusk_backup_download',
+								'ticket'   => $token,
+								'_wpnonce' => wp_create_nonce( 'dusk_backup_download' ),
+							),
+							admin_url( 'admin-post.php' )
+						),
+					);
+				}
 				if ( 'plan' === $action ) {
 					self::schedule( $args );
 				} elseif ( in_array( $action, array( 'queue', 'step', 'cancel' ), true ) ) {
@@ -169,6 +186,35 @@ final class Plugin {
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {
 			$wpdb->suppress_errors( $previous );
+		}
+	}
+
+	/**
+	 * Consume a user-bound ticket and stream a verified archive.
+	 *
+	 * @return void
+	 */
+	public static function download(): void {
+		check_admin_referer( 'dusk_backup_download' );
+		$token = isset( $_GET['ticket'] ) ? sanitize_key( wp_unslash( $_GET['ticket'] ) ) : '';
+		$key   = 'dusk_backup_link_' . get_current_user_id() . '_' . $token;
+		$id    = get_transient( $key );
+		if ( ! self::allowed() || ! is_string( $id ) || ! preg_match( '/^[0-9]{14}-[a-f0-9]{12}$/D', $id ) || ! delete_transient( $key ) ) {
+			wp_die( esc_html__( 'Download expired or unavailable.', 'dusk-backup' ), '', array( 'response' => 403 ) );
+		}
+		try {
+			$item   = self::vault()->run( 'verify', array( 'id' => $id ) );
+			$stream = new \SplFileObject( DUSK_BACKUP_DIR . DIRECTORY_SEPARATOR . $id . '.zip', 'rb' );
+			nocache_headers();
+			header( 'Content-Type: application/zip' );
+			header( 'Content-Disposition: attachment; filename="dusk-' . $id . '.zip"' );
+			header( 'Content-Length: ' . $item['size'] );
+			header( 'X-Content-Type-Options: nosniff' );
+			header( 'Referrer-Policy: no-referrer' );
+			$stream->fpassthru();
+			exit;
+		} catch ( \Throwable $failure ) {
+			wp_die( esc_html__( 'Archive verification failed.', 'dusk-backup' ), '', array( 'response' => 409 ) );
 		}
 	}
 
@@ -227,6 +273,7 @@ final class Plugin {
 		$file   = new \SplFileObject( $source, 'rb' );
 		$size   = $file->getSize();
 		$offset = 0;
+		$part   = array();
 		while ( $offset < $size ) {
 			$part   = $vault->receive( 1, $offset, $size, $file->fread( 1048576 ) );
 			$offset = $part['offset'];
@@ -245,12 +292,13 @@ final class Plugin {
 	 */
 	public static function boot( string $file ): void {
 		self::protect_stage();
+		add_action( 'admin_post_dusk_backup_download', array( self::class, 'download' ) );
 		$basename = plugin_basename( $file );
 		add_filter(
 			( is_multisite() ? 'network_admin_plugin_action_links_' : 'plugin_action_links_' ) . $basename,
 			static function ( array $links ): array {
 				if ( self::allowed() ) {
-					array_unshift( $links, '<a href="' . esc_url( is_multisite() ? network_admin_url( 'admin.php?page=dusk-backup' ) : admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . esc_html__( 'Settings', 'dusk-backup' ) . '</a>' );
+					array_unshift( $links, '<a href="' . esc_url( is_multisite() ? network_admin_url( 'admin.php?page=dusk-backup' ) : admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . ( str_starts_with( determine_locale(), 'de' ) ? esc_html__( 'Einstellungen', 'dusk-backup' ) : esc_html__( 'Settings', 'dusk-backup' ) ) . '</a>' );
 				}
 				return $links;
 			}

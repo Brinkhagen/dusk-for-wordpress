@@ -8,18 +8,29 @@ Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
-Local file and database backups with integrity checks and same-site recovery.
+Create verified local backups, restore files and database rows, and move a WordPress site to a compatible installation.
 
 == Description ==
 
-Development build for isolated testing. Single site only. ZIP and Sodium extensions required. No external service or account required.
+Development build for isolated testing. ZIP and Sodium extensions required. No external service or account required.
+
+Choose a full, file-only or database snapshot. Reuse unchanged entries in a background backup, schedule automatic snapshots or recover from a local archive. Whole-network backup and recovery require a single network and a super administrator. Portable migration is for single sites with compatible database schemas.
+
+Only import trusted archives after checking the source digest through an independent channel. The target host must authorize the digest using DUSK_BACKUP_IMPORT_SHA256. Restore replaces files, accounts and data. Keep an independent backup and stop concurrent writes.
+
+== Screenshots ==
+
+1. Backup history, storage and recovery points.
+2. Select scope, exclusions and background collection.
+3. Dark mode with live site data.
+4. Mobile administration.
 
 == Installation ==
 
 1. Prepare an empty private directory outside all public roots with access restricted to the PHP account.
 2. Define DUSK_BACKUP_DIR and DUSK_BACKUP_PUBLIC_ROOT as absolute paths in wp-config.php.
 3. Set DUSK_BACKUP_PASSWORD in the server environment for AES encryption. Store the password and vault key separately.
-4. Activate and open DUSK Backup. Use a disposable site.
+4. When upgrading from 0.1.0, deactivate that build before replacing it. Activate and open DUSK Backup. Use a disposable site.
 
 == Frequently Asked Questions ==
 

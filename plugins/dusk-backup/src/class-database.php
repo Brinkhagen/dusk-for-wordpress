@@ -154,7 +154,7 @@ final class Database {
 					$row = json_decode( $line, true, 512, JSON_THROW_ON_ERROR );
 					Vault::check( array_keys( $row ) === array_keys( $schemas[ $name ] ), 'schema' );
 					$values = array_map( static fn( $v ) => null === $v ? null : sodium_base642bin( $v, SODIUM_BASE64_VARIANT_ORIGINAL ), $row );
-					Vault::check( ! in_array( false, $values, true ), 'database' );
+					// Sodium rejects malformed Base64 by throwing before any row is inserted.
 					if ( $migration ) {
 						$values = $migration->row( $values, $schemas[ $name ] );
 					}

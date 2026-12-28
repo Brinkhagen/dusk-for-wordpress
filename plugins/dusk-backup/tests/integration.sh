@@ -65,6 +65,12 @@ wp eval-file "$here/tests/transfer.php" source
   wp eval 'if ("0" !== get_option("blog_public") || !is_wp_error(wp_remote_get("https://target.invalid/")) || !is_array(get_option("dusk_transfer")) || false !== apply_filters("pre_wp_mail",null,[])) { exit(1); }'
   echo "Staging clone, mail and HTTP isolation, and noindex option passed"
 )
+if [ "$2" = latest ]; then
+  wp plugin install plugin-check --version=2.2.0 --activate
+  wp plugin check dusk-backup --format=json
+  php wp-content/plugins/plugin-check/vendor/bin/phpcs --standard=WordPress wp-content/plugins/dusk-backup --extensions=php
+  wp plugin deactivate plugin-check
+fi
 wp plugin deactivate dusk-backup
 wp plugin activate dusk-backup
 wp plugin deactivate dusk-backup

@@ -6,6 +6,7 @@ let de = (localStorage.duskLang || config.lang) === 'de';
 let theme = localStorage.duskTheme || 'system';
 const system = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
+    app.lang=de?'de':'en';
     app.classList.toggle('dark',theme==='dark'||(theme==='system'&&system.matches));
 }
 system.addEventListener('change',applyTheme);
@@ -17,7 +18,7 @@ const labels = () => ({
     migration:'Migration', imported:t('Imported','Importiert'), system:'System', dark:t('Dark','Dunkel'), light:t('Light','Hell'), log:t('Activity','Aktivität'), home:t('Overview','Übersicht'), list:'Backups', plan:t('Schedule','Zeitplan'),
     tools:t('Storage & system','Speicher & System'), create:t('Create backup','Backup erstellen'),
     full:t('Entire site','Gesamte Website'), files:t('Files','Dateien'), database:t('Database','Datenbank'),
-    verify:t('Verify','Prüfen'), restore:t('Restore','Wiederherstellen'), delete:t('Delete','Löschen'),
+    download:t('Download','Herunterladen'), verify:t('Verify','Prüfen'), restore:t('Restore','Wiederherstellen'), delete:t('Delete','Löschen'),
     scheduled:t('Scheduled','Geplant'), safety:t('Safety copy','Sicherheitskopie'),
     all:t('All types','Alle Typen'), off:t('Off','Aus'), hourly:t('Hourly','Stündlich'),
     daily:t('Daily','Täglich'), weekly:t('Weekly','Wöchentlich'), monthly:t('Monthly','Monatlich'),
@@ -32,7 +33,7 @@ const paths = {
     plan:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',
     tools:'M3 14l3-10h12l3 10v6H3z M3 14h18 M6 17h1 M10 17h1',
     create:'M12 5v14 M5 12h14', verify:'M3 12l6 6L21 5',
-    restore:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',
+    download:'M12 3v12 M6 9l6 6 6-6 M4 15v5h16v-5', restore:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',
     delete:'M4 6h16 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',
     migration:'M3 7h17l-4-4 M21 17H4l4 4', theme:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
     close:'M6 6l12 12 M18 6L6 18', clock:'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
@@ -80,8 +81,8 @@ function chart(rows) {
     return `<section class="plot"><header><h2>${t('Backup history','Backup-Verlauf')}</h2>${button('days',days+' '+t('days','Tage')+' ↔')}</header>
     <div class="bars">${points.map(p=>{
         const info=p.day+' · '+p.count+' Backups · '+bytes(p.total);
-        return `<button data-action="point" aria-label="${info}" title="${info}"><i style="height:${p.total?Math.max(5,100*p.total/peak):2}%"></i></button>`;
-    }).join('')}</div><footer><span>${points[0].day}</span><b id="detail">${bytes(points.reduce((a,b)=>a+b.total,0))}</b><span>${points.at(-1).day}</span></footer></section>`;
+        return `<button data-action="point" aria-label="${info}" title="${info}"><i style="height:${100*p.total/peak}%"></i></button>`;
+    }).join('')}</div><footer><span>${points[0].day}</span><b id="detail" aria-live="polite">${bytes(points.reduce((a,b)=>a+b.total,0))}</b><span>${points.at(-1).day}</span></footer></section>`;
 }
 function history(rows) {
     const l=labels();
@@ -91,7 +92,7 @@ function history(rows) {
     ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t('Manual','Manuell'):l[r.kind]}</small></div>
     <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t('entries','Einträge')}${r.parent?' · '+r.reused+' '+t('reused','wiederverwendet'):''}</small></div>
     <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
-    <div class="actions">${['verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t('No matching backups. Create a backup or change the filter.','Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
+    <div class="actions">${['download','verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t('No matching backups. Create a backup or change the filter.','Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
 }
 function form(planning) {
     const l=labels(), p=data.plan || {};
@@ -132,7 +133,7 @@ async function upload(file) {
     try {
         let offset=0;
         while(offset<file.size) {
-            status.innerHTML='<section>'+escape(file.name)+' · '+Math.floor(100*offset/file.size)+'%<progress max="'+file.size+'" value="'+offset+'"></progress></section>';
+            status.innerHTML='<section>'+escape(file.name)+' · '+Math.floor(100*offset/file.size)+'%<progress aria-label="'+t('Upload','Übertragung')+'" max="'+file.size+'" value="'+offset+'"></progress></section>';
             const chunk=file.slice(offset,offset+1048576);
             const response=await fetch(config.transfer,{method:'POST',headers:{'X-WP-Nonce':config.nonce,'Content-Type':'application/octet-stream','X-Dusk-Offset':String(offset),'X-Dusk-Size':String(file.size)},body:chunk});
             const result=await response.json();
@@ -189,7 +190,7 @@ function progress() {
         return;
     }
     const running=job && !['done','error','cancelled'].includes(job.state);
-    app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t('Processing…','In Bearbeitung…')}<progress></progress></section>`:
+    app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t('Processing…','In Bearbeitung…')}<progress aria-label="${t('Processing','In Bearbeitung')}"></progress></section>`:
         notice? `<section>${notice}</section>`:job?`<p>${l[job.action]||''} · ${l[job.state]} · ${date(job.time)}</p>`:'';
 }
 async function request(payload) {
@@ -226,6 +227,15 @@ app.addEventListener('click',e=>{
     if(a==='reload') return load();
     if(a==='step')return load({action:a});
     if(a==='cancel'){if(confirm(t('Discard this unfinished backup?','Unfertige Sicherung verwerfen?')))return load({action:a});return;}
+    if(a==='download'){
+        active=true;
+        request({action:a,id}).then(result=>{
+            const url=new URL(result.url);
+            if(url.origin!==location.origin)throw new Error('invalid');
+            location.assign(url.href);
+        }).catch(e=>{fault=e.message;render();}).finally(()=>{active=false;});
+        return;
+    }
     if(a==='verify') return load({action:a,id});
     if(['create','restore','delete'].includes(a)) {
         const modal=app.querySelector('dialog'), row=data.items.find(r=>r.id===id);
