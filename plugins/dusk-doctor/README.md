@@ -1,6 +1,6 @@
 # DUSK Doctor
 
-**1.0.0 · Pre-release validation · GPL-2.0-or-later · BRINKHAGEN**
+**1.0.0 · Release review · GPL-2.0-or-later · BRINKHAGEN**
 
 [Project](https://duskcms.org/) · [Development](https://github.com/Brinkhagen/dusk-for-wordpress/issues/11) · [Support](https://github.com/Brinkhagen/dusk-for-wordpress/issues)
 
@@ -29,7 +29,7 @@ For a broken ordinary plugin on a non-production single site, the included rescu
 
 Hold changes the active list globally on the test site, bypassing normal activation hooks. It stores one checkpoint before the change. After repairing and verifying the package, use resume with the same identifier and confirmation to restore the previous list. Use accept to keep the current list and discard the checkpoint. A changed list blocks automatic restoration. Status works without confirmation. This tool cannot run when core, MU plugins or database access fail. It does not repair files.
 
-Inspect the last package changed, confirm the affected component on a clone and use your verified host backup for restoration. MU plugins still load in many WP-CLI commands. Doctor has no public recovery script and cannot restore files or a database. Failures before its handler loads and database outages may leave no incident.
+Inspect the last package changed, confirm the affected component on a clone and use your verified host backup for restoration. MU plugins still load in many WP-CLI commands. For database and WordPress core recovery use the separate offline host tool in [RECOVERY.md](RECOVERY.md). Doctor has no public recovery script. Failures before its handler loads and database outages may leave no incident.
 
 ## Controlled package rollback on a staging host
 
@@ -55,7 +55,7 @@ Hourly WP-Cron checks health and trims the journal to 5,000 rows and 1–90 days
 
 ## Optional companions
 
-When DUSK Backup grants access to its local vault, Updates and Recovery show the checkpoint count. On a single site an authorized operator can explicitly queue a full backup. Check progress and verify or restore only in Backup. Creation, verification and restore events use the local activity timeline. No keys, paths or vault records are copied into Doctor.
+When DUSK Backup grants access to its local vault, Updates and Recovery show the checkpoint count. On a single site an authorized operator can explicitly queue a full backup. Doctor checks the pending flag and blocks a second queue request. Check progress and verify or restore in Backup. Creation, verification and restore events use the local activity timeline. No keys, paths or vault records are copied into Doctor.
 
 With DUSK AI Bridge, Diagnostics and Error Monitor show local connection status and generate a limited prompt from the chosen event category and count. Review it before sharing manually. There is no remote inference API in Bridge 0.9.5. Doctor does not transmit the prompt. Any external provider costs depend on the chosen assistant.
 
@@ -67,4 +67,4 @@ Use Python 3.10+ and polib 1.2.0. Run the following in a clean checkout.
     python plugins/dusk-doctor/tools/build.py
     python plugins/dusk-doctor/tools/build.py
 
-Compare the printed digests. Pass --directory to omit standalone German runtime catalogs for WordPress.org packaging. See NOTICE for the modified GPL components. The ZIP uses sorted entries, LF text, fixed permissions and timestamps, uncompressed files and an explicit file set. Tests, private data, artwork and source catalogs stay out of the installation. The logo is the unchanged repository branding/logo.svg. The license text is the repository GPL v2 text. No external runtime library is bundled.
+Compare the printed digests. Pass --directory to omit standalone German runtime catalogs for WordPress.org packaging. See NOTICE for the modified GPL components. The ZIP uses sorted entries, LF text, fixed permissions and timestamps, uncompressed files and an explicit file set. Tests, private data, artwork and source catalogs stay out of the installation. The offline host utility is distributed separately. The logo is the unchanged repository branding/logo.svg. The license text is the repository GPL v2 text. No external runtime library is bundled.

@@ -33,7 +33,7 @@ function dusk_doctor_filter_probe( $plugins ) {
 	}
 	$key   = 'dusk_doctor_' . hash( 'sha256', $ticket );
 	$grant = get_transient( $key );
-	if ( ! is_array( $grant ) || empty( $grant['proof'] ) || time() > $grant['until'] || ! hash_equals( $grant['proof'], hash( 'sha256', $cookie . '|' . $nonce ) ) || ! delete_transient( $key ) ) {
+	if ( ! is_array( $grant ) || ( $grant['active'] ?? null ) !== $plugins || empty( $grant['proof'] ) || time() > $grant['until'] || ! hash_equals( $grant['proof'], hash( 'sha256', $cookie . '|' . $nonce ) ) || ! delete_transient( $key ) ) {
 		return $plugins;
 	}
 	remove_filter( 'option_active_plugins', 'dusk_doctor_filter_probe', PHP_INT_MAX );
@@ -44,5 +44,6 @@ function dusk_doctor_filter_probe( $plugins ) {
 	$loaded = array_values( array_diff( $plugins, $grant['skip'] ) );
 	define( 'DUSK_DOCTOR_PROBE', $loaded );
 	define( 'DUSK_DOCTOR_TEST_THEME', $grant['theme'] );
+	define( 'DUSK_DOCTOR_TEST_PARENT', $grant['parent'] );
 	return $loaded;
 }

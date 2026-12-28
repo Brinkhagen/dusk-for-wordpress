@@ -33,11 +33,13 @@ generated = {
     'languages/dusk-doctor-de_DE.mo': po.to_binary(),
     'languages/dusk-doctor-de_DE-dusk-doctor.json': json.dumps(jed, sort_keys=True).encode(),
 }
-paths = ['NOTICE', 'LICENSE', 'readme.txt', 'README.md', 'dusk-doctor.php', 'uninstall.php', 'rescue.php', 'package.php', 'tools/dusk-doctor-probe.php']
+paths = ['NOTICE', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md', 'readme.txt', 'README.md', 'dusk-doctor.php', 'uninstall.php', 'rescue.php', 'package.php', 'tools/dusk-doctor-probe.php']
 paths.extend(['lib/class-ecosystem.php', 'lib/class-query-profile.php', 'lib/class-runtime.php',
               'lib/checks.php', 'lib/console.php', 'lib/journal.php', 'lib/view.php',
               'ui/doctor.css', 'ui/doctor.js', 'ui/logo.svg', 'ui/pulse.svg', 'ui/monitor.js'])
 files = {name: (root / name).read_bytes().replace(b'\r\n', b'\n') for name in paths}
+files['README.md'] = files['README.md'].replace(b'[RECOVERY.md](RECOVERY.md)', b'the offline recovery section below')
+files['README.md'] += b'\n' + (root / 'RECOVERY.md').read_bytes().replace(b'\r\n', b'\n')
 if args.directory:
     generated.clear()
     files['dusk-doctor.php'] = files['dusk-doctor.php'].replace(b' * Domain Path: /languages\n', b'')

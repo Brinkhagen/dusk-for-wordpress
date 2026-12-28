@@ -252,6 +252,8 @@ function screen() {
 	<?php endif; ?>
 	</section>
 	<section data-panel="recovery" class="dd-card">
+	<h2><?php esc_html_e( 'Offline recovery', 'dusk-doctor' ); ?></h2>
+	<p><?php esc_html_e( 'Before updates, save a verified core and database snapshot with the separate host tool. Restore into a new directory and database. See README.md for prerequisites and verification.', 'dusk-doctor' ); ?></p>
 	<p><?php esc_html_e( 'If the dashboard fails, use the WordPress recovery email or run this read-only command from a trusted host shell. Replace the table prefix if needed.', 'dusk-doctor' ); ?></p>
 	<code dir="ltr">wp --skip-plugins --skip-themes eval-file wp-content/plugins/dusk-doctor/rescue.php status</code>
 	<p><?php esc_html_e( 'If WordPress cannot start, query the database directly.', 'dusk-doctor' ); ?></p>
@@ -266,6 +268,7 @@ function screen() {
 	<?php endforeach; ?></select></label>
 	<label><?php esc_html_e( 'Minimum interval in hours', 'dusk-doctor' ); ?><input type="number" name="hours" required min="1" max="168" value="<?php echo esc_attr( $config['hours'] ); ?>"></label>
 	<button name="task" value="settings"><?php esc_html_e( 'Save settings', 'dusk-doctor' ); ?></button>
+	<input type="hidden" name="confirm_clear" value="">
 	<button class="dd-delete" name="task" value="clear"><?php esc_html_e( 'Erase event log', 'dusk-doctor' ); ?></button>
 	</section>
 	</form>

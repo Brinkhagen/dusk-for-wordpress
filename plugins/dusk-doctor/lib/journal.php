@@ -33,9 +33,11 @@ function record( $kind, $origin = 'WordPress', $metric = 0 ) {
 	global $wpdb;
 	static $busy  = false;
 	static $count = 0;
-	if ( $busy || ( is_multisite() && ms_is_switched() ) || ! isset( $wpdb ) || ! $wpdb->ready || ( ++$count > 40 && 'fatal' !== $kind ) ) {
+	static $fatal = false;
+	if ( $busy || ( is_multisite() && ms_is_switched() ) || ! isset( $wpdb ) || ! $wpdb->ready || ( ++$count > 40 && ( 'fatal' !== $kind || $fatal ) ) ) {
 		return;
 	}
+	$fatal    = $fatal || 'fatal' === $kind;
 	$busy     = true;
 	$previous = $wpdb->suppress_errors();
 	try {

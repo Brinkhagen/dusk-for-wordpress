@@ -14,9 +14,11 @@ const browser=await chromium.launch({executablePath:process.env.DOCTOR_CHROME,he
 try {
 const p=await browser.newPage({viewport:{width:1440,height:1000}});
 p.setDefaultTimeout(7500);
-p.on('pageerror',e=>console.log(e.message));
+const errors=[];
+p.on('pageerror',e=>errors.push(e.message));
 const logo=fs.readFileSync('branding/logo.svg','utf8');
-const banner=fs.readFileSync('plugins/dusk-doctor/tools/banner.svg','utf8').replace('logo.svg','data:image/svg+xml;base64,'+Buffer.from(logo).toString('base64'));
+const pulse=fs.readFileSync('plugins/dusk-doctor/ui/pulse.svg','base64');
+const banner=fs.readFileSync('plugins/dusk-doctor/tools/banner.svg','utf8').replace('pulse.svg','data:image/svg+xml;base64,'+pulse).replace('logo.svg','data:image/svg+xml;base64,'+Buffer.from(logo).toString('base64'));
 for(const [kind,w,h] of [['icon',128,128],['icon',256,256],['banner',772,250],['banner',1544,500]]) {
   await p.setViewportSize({width:w,height:h});
   await p.setContent('<style>body{margin:0}svg{width:100%;height:100%;display:block}</style>'+(kind==='icon'?logo:banner));
@@ -49,7 +51,17 @@ assert.equal(await day.getAttribute('aria-pressed'),'true');
 await day.click();
 assert.match(await p.locator('#dd-state').innerText(),/Letzte Einträge/);
 assert.equal((await p.request.post(base+'/wp-admin/admin-post.php',{form:{action:'dusk_doctor',task:'clear'}})).status(),403);
+const clearForm={action:'dusk_doctor',task:'clear',_wpnonce:await p.locator('#dd [name=_wpnonce]').inputValue()};
+assert.equal((await p.request.post(base+'/wp-admin/admin-post.php',{form:clearForm})).status(),403);
 await p.click('#dd a[href="#conflicts"]');
+const submitProbe=async fields=>p.request.post(base+'/wp-admin/admin-ajax.php',{form:{action:'dusk_doctor_probe',_ajax_nonce:await p.evaluate(()=>duskDoctor.ajax),...fields}});
+assert.equal((await submitProbe({'skip[]':'dusk-doctor/dusk-doctor.php'})).status(),400);
+assert.equal((await submitProbe({theme:'missing-test-theme'})).status(),403);
+const grant=await (await submitProbe({})).json();
+assert.ok(grant.success);
+const control=await (await submitProbe({ticket:grant.data})).json();
+assert.ok(control.success && control.data.active.includes('plugin-check/plugin.php'));
+assert.equal(control.data.theme,wp('option','get','stylesheet'));
 await p.check('#dd input[value^="plugin-check/"]');
 const visitor=await browser.newPage();
 const marker=base+'/?doctor_fixture=1';
@@ -88,6 +100,13 @@ wp('user','meta','update','1','locale','en_US');
 await p.goto(page);await p.click('#dd-mode [data-icon=dark]');await p.waitForSelector('#dd-stream .dd-event');
 assert.equal(await p.locator('#dd h1').innerText(),'Overview');
 await p.screenshot({path:'plugins/dusk-doctor/screenshots/doc-en.png'});
+for(const panel of ['health','recovery']){
+ await p.click('#dd nav a[href="#'+panel+'"]');
+ await p.waitForSelector('#dd section[data-panel~="'+panel+'"]');
+ await p.mouse.move(0,0);
+ await p.screenshot({path:'plugins/dusk-doctor/screenshots/'+panel+'-en.png'});
+}
+await p.click('#dd nav a[href="#overview"]');
 await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
 const issues=[];
 async function audit(mode){
@@ -99,6 +118,13 @@ for(const mode of ['light','auto','dark']){
  await audit(mode);
 }
 await p.setViewportSize({width:768,height:1024});
+await p.focus('#dd-menu');
+await p.keyboard.press('Enter');
+assert.ok(await p.isVisible('#dd nav'));
+await p.focus('#dd nav a');
+await p.keyboard.press('Escape');
+assert.ok(await p.locator('#dd-menu').evaluate(n=>n===document.activeElement));
+assert.ok(!await p.isVisible('#dd nav'));
 if(!await p.isVisible('#dd nav'))await p.click('#dd-menu');
 await p.click('#dd nav a[href="#health"]');
 assert.equal(await p.locator('.dd-check').count(),13);
@@ -114,6 +140,10 @@ if(dir==='ltr')await audit(href);
 assert.equal(await p.locator('.dd-hero b').evaluate(n=>getComputedStyle(n).direction),'ltr');
 assert.ok(await p.locator('#dd').evaluate(n=>n.scrollWidth<=n.clientWidth+1),dir+href);
 }}
+await p.evaluate(()=>{for(const n of document.querySelectorAll('#dd nav a,#dd h1,#dd h2'))n.append(' Überwachungsbenachrichtigungseinstellungen '.repeat(2));});
+await p.click('#dd-menu');
+assert.ok(await p.locator('#dd').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+assert.deepEqual(errors,[]);
 console.log(JSON.stringify(issues));assert.deepEqual(issues,[]);console.log('PASS');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());

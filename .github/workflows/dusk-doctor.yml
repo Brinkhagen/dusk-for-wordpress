@@ -78,6 +78,19 @@ jobs:
           test "$(cat "$sample/nested/data.txt")" = after
           wp --skip-plugins --skip-themes eval-file "$package" rollback plugin doctor-sample "$digest" CONFIRM
           test "$(cat "$sample/nested/data.txt")" = before
+          theme=wp-content/themes/doctor-theme
+          mkdir -p "$theme"
+          echo '/* Theme Name: Doctor Theme */' > "$theme/style.css"
+          echo '<?php // Theme fixture' > "$theme/index.php"
+          theme_sha=$(wp --skip-plugins --skip-themes eval-file "$package" checkpoint theme doctor-theme)
+          echo changed > "$theme/index.php"
+          wp eval 'require_once ABSPATH . "wp-admin/includes/class-wp-upgrader.php"; if (!WP_Upgrader::create_lock("dusk_doctor_recovery",3600)) exit(1);'
+          if wp --skip-plugins --skip-themes eval-file "$package" rollback theme doctor-theme "$theme_sha" CONFIRM; then exit 1; fi
+          test "$(cat "$theme/index.php")" = changed
+          wp eval 'require_once ABSPATH . "wp-admin/includes/class-wp-upgrader.php"; WP_Upgrader::release_lock("dusk_doctor_recovery");'
+          wp --skip-plugins --skip-themes eval-file "$package" rollback theme doctor-theme "$theme_sha" CONFIRM
+          grep -q 'Theme fixture' "$theme/index.php"
+          echo 'PASS Concurrent rollback blocked and theme restored'
           rescue=wp-content/plugins/dusk-doctor/rescue.php
           fixture=zz-doctor-fixture.php
           cat > "wp-content/plugins/$fixture" <<'PHP'

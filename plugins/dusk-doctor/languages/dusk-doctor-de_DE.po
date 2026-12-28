@@ -109,30 +109,35 @@ msgstr "Deaktiviere die öffentliche Debug-Ausgabe."
 msgid "Check registration of the REST content types route."
 msgstr "Prüfe, ob die REST-Route für Inhaltstypen registriert ist."
 
-#: lib/class-ecosystem.php:97
+#: lib/class-ecosystem.php:103
 msgid "Available checkpoints"
 msgstr "Verfügbare Wiederherstellungspunkte"
 
-#: lib/class-ecosystem.php:99
+#: lib/class-ecosystem.php:105
+msgid "A backup job is pending. Check its progress in DUSK Backup."
+msgstr ""
+"Ein Sicherungsauftrag steht aus. Prüfe den Fortschritt in DUSK Backup."
+
+#: lib/class-ecosystem.php:107
 msgid "Queue full backup"
 msgstr "Vollsicherung einplanen"
 
-#: lib/class-ecosystem.php:100
+#: lib/class-ecosystem.php:108
 msgid ""
 "Wait for completion and verify the backup in DUSK Backup before updating."
 msgstr ""
 "Warte auf den Abschluss und prüfe die Sicherung in DUSK Backup, bevor du das"
 " Update startest."
 
-#: lib/class-ecosystem.php:109
+#: lib/class-ecosystem.php:117
 msgid "Remote access enabled in Bridge"
 msgstr "Fernzugriff in Bridge aktiviert"
 
-#: lib/class-ecosystem.php:109
+#: lib/class-ecosystem.php:117
 msgid "Remote access disabled in Bridge"
 msgstr "Fernzugriff in Bridge deaktiviert"
 
-#: lib/class-ecosystem.php:110
+#: lib/class-ecosystem.php:118
 msgid ""
 "Select a category and review the local summary. Doctor sends nothing. "
 "Sharing with an external assistant may incur provider charges."
@@ -141,7 +146,7 @@ msgstr ""
 "keine Daten. Beim Teilen mit einem externen Assistenten können Kosten beim "
 "Anbieter entstehen."
 
-#: lib/class-ecosystem.php:111
+#: lib/class-ecosystem.php:119
 msgid "Incident category"
 msgstr "Vorfallskategorie"
 
@@ -153,7 +158,7 @@ msgstr "Einstellungen"
 msgid "Support"
 msgstr "Support"
 
-#: lib/console.php:97
+#: lib/console.php:97 lib/console.php:131
 msgid "Access denied."
 msgstr "Zugriff verweigert."
 
@@ -165,14 +170,18 @@ msgstr ""
 " DUSK Backup."
 
 #: lib/console.php:135
+msgid "Could not erase the journal."
+msgstr "Das Protokoll konnte nicht gelöscht werden."
+
+#: lib/console.php:140
 msgid "Unknown operation."
 msgstr "Unbekannte Aktion."
 
-#: lib/journal.php:214
+#: lib/journal.php:216
 msgid "Review these incidents in your WordPress dashboard."
 msgstr "Prüfe diese Vorfälle in deinem WordPress-Dashboard."
 
-#: lib/journal.php:218
+#: lib/journal.php:220
 msgid "DUSK Doctor incident summary"
 msgstr "DUSK Doctor – Vorfallsübersicht"
 
@@ -601,6 +610,21 @@ msgid "After"
 msgstr "Nachher"
 
 #: lib/view.php:255
+msgid "Offline recovery"
+msgstr "Offline-Wiederherstellung"
+
+#: lib/view.php:256
+msgid ""
+"Before updates, save a verified core and database snapshot with the separate"
+" host tool. Restore into a new directory and database. See README.md for "
+"prerequisites and verification."
+msgstr ""
+"Erstelle vor Updates mit dem separaten Werkzeug auf dem Server eine geprüfte"
+" Sicherung von WordPress-Core und Datenbank. Stelle sie in einem neuen "
+"Verzeichnis und einer neuen Datenbank wieder her. Voraussetzungen und "
+"Prüfschritte findest du in README.md."
+
+#: lib/view.php:257
 msgid ""
 "If the dashboard fails, use the WordPress recovery email or run this read-"
 "only command from a trusted host shell. Replace the table prefix if needed."
@@ -609,71 +633,71 @@ msgstr ""
 "oder führe diesen Lesebefehl in einer vertrauenswürdigen Server-Shell aus. "
 "Passe bei Bedarf das Tabellenpräfix an."
 
-#: lib/view.php:257
+#: lib/view.php:259
 msgid "If WordPress cannot start, query the database directly."
 msgstr "Falls WordPress nicht startet, frage die Datenbank direkt ab."
 
-#: lib/view.php:261
+#: lib/view.php:263
 msgid "Retention in days"
 msgstr "Aufbewahrung in Tagen"
 
-#: lib/view.php:262
+#: lib/view.php:264
 msgid "Email the site administrator"
 msgstr "E-Mail an die Website-Administration"
 
-#: lib/view.php:264
+#: lib/view.php:266
 msgid "Off"
 msgstr "Aus"
 
-#: lib/view.php:264
+#: lib/view.php:266
 msgid "Critical errors and failures"
 msgstr "Kritische Fehler und Fehlschläge"
 
-#: lib/view.php:264
+#: lib/view.php:266
 msgid "Include warnings, database and browser errors"
 msgstr "Warnungen, Datenbank- und Browserfehler einschließen"
 
-#: lib/view.php:267
+#: lib/view.php:269
 msgid "Minimum interval in hours"
 msgstr "Mindestabstand in Stunden"
 
-#: lib/view.php:268
+#: lib/view.php:270
 msgid "Save settings"
 msgstr "Einstellungen speichern"
 
-#: lib/view.php:269
+#: lib/view.php:272
 msgid "Erase event log"
 msgstr "Ereignisprotokoll löschen"
 
-#: lib/view.php:273
+#: lib/view.php:276
 msgid "Recent events"
 msgstr "Letzte Ereignisse"
 
-#: lib/view.php:275
+#: lib/view.php:278
 msgid "Filters"
 msgstr "Filter"
 
-#: lib/view.php:276
+#: lib/view.php:279
 msgid "Search events"
 msgstr "Ereignisse suchen"
 
-#: lib/view.php:277
+#: lib/view.php:280
 msgid "Event type"
 msgstr "Ereignistyp"
 
-#: lib/view.php:278
+#: lib/view.php:281
 msgid "Order"
 msgstr "Sortierung"
 
-#: lib/view.php:278
+#: lib/view.php:281
 msgid "Newest first"
 msgstr "Neueste zuerst"
 
-#: lib/view.php:278
+#: lib/view.php:281
 msgid "Oldest first"
 msgstr "Älteste zuerst"
 
-#: lib/view.php:280
+#: lib/view.php:283
 msgid "View activity log"
 msgstr "Aktivitätsprotokoll öffnen"
 
@@ -685,7 +709,11 @@ msgstr ""
 "Paketvorgang gestoppt. Prüfe Umgebung, privaten Speicher, Paketkennung und "
 "Prüfsumme. Bewahre beide Verzeichnisse zur Prüfung auf."
 
-#: package.php:151
+#: package.php:20 rescue.php:17
+msgid "A recovery operation is already in progress."
+msgstr "Eine Wiederherstellung läuft bereits."
+
+#: package.php:156
 msgid ""
 "Checkpoint restored. Verify the site and review the displaced package in "
 "private storage."
@@ -699,33 +727,33 @@ msgstr ""
 "Verwende beide Optionen zum Überspringen auf einer Einzelwebsite mit "
 "installiertem Doctor."
 
-#: rescue.php:35
+#: rescue.php:40
 msgid "Check the action, plugin identifier, environment and confirmation."
 msgstr "Prüfe Aktion, Plugin-Kennung, Umgebung und Bestätigung."
 
-#: rescue.php:39
+#: rescue.php:44
 msgid "Resolve the current hold first or select an active plugin."
 msgstr "Beende zuerst die laufende Pause oder wähle ein aktives Plugin aus."
 
-#: rescue.php:47
+#: rescue.php:52
 msgid "Could not save the recovery checkpoint."
 msgstr "Der Wiederherstellungspunkt konnte nicht gespeichert werden."
 
-#: rescue.php:51
+#: rescue.php:56
 msgid "Plugin state changed. Review the active list manually."
 msgstr "Der Plugin-Status hat sich geändert. Prüfe die aktive Liste manuell."
 
-#: rescue.php:56
+#: rescue.php:61
 msgid "Restore the missing plugin package first."
 msgstr "Stelle zuerst das fehlende Plugin-Paket wieder her."
 
-#: rescue.php:65
+#: rescue.php:70
 msgid "Could not verify the active list. Check the recovery checkpoint."
 msgstr ""
 "Die aktive Liste konnte nicht verifiziert werden. Prüfe den "
 "Wiederherstellungspunkt."
 
-#: rescue.php:79
+#: rescue.php:84
 msgid "Active list verified. Test the site before continuing."
 msgstr "Aktive Liste geprüft. Teste die Website, bevor du fortfährst."
 
@@ -771,6 +799,6 @@ msgstr "Kontrolllauf"
 msgid "Test failed. Check the helper and server logs."
 msgstr "Test fehlgeschlagen. Prüfe das Hilfsmodul und die Serverprotokolle."
 
-#: ui/doctor.js:243
+#: ui/doctor.js:245
 msgid "Permanently erase all recorded events?"
 msgstr "Alle aufgezeichneten Ereignisse unwiderruflich löschen?"

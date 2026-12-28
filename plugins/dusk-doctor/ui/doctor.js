@@ -240,8 +240,12 @@
 			button.disabled = false;
 		}
 	} );
-	$( '.dd-delete' ).onclick = () => window.confirm( __( 'Permanently erase all recorded events?', 'dusk-doctor' ) );
-	$( 'form' ).onsubmit = event => { $( 'progress' ).hidden = event.submitter?.value === 'export'; };
+	$( 'form' ).onsubmit = event => {
+		const action = event.submitter?.value;
+		if ( !action || ( action === 'clear' && !window.confirm( __( 'Permanently erase all recorded events?', 'dusk-doctor' ) ) ) ) return false;
+		$( '[name=confirm_clear]' ).value = action === 'clear' ? 'yes' : '';
+		$( 'progress' ).hidden = action === 'export';
+	};
 	$( '#dd-search' ).oninput = filter.onchange = order.onchange = render;
 	$( '#dd-refresh' ).onclick = () => location.reload();
 	window.addEventListener( 'hashchange', () => { route(); $( 'h1' ).focus(); } );
@@ -260,6 +264,6 @@
 	route();
 	reload();
 	setInterval( () => {
-		if ( !document.hidden && [ 'errors', 'activity', 'overview' ].includes( section ) ) reload();
+		if ( !document.hidden && !$( '#dd-stream' ).contains( document.activeElement ) && [ 'errors', 'activity', 'overview' ].includes( section ) ) reload();
 	}, 15000 );
 } )();

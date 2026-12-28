@@ -15,6 +15,11 @@ defined( 'ABSPATH' ) || exit;
 	if ( true !== WP_CLI::get_config( 'skip-plugins' ) || true !== WP_CLI::get_config( 'skip-themes' ) || is_multisite() || ! get_option( 'dusk_doctor_version' ) || 'production' === wp_get_environment_type() ) {
 		$fail();
 	}
+	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+	if ( ! WP_Upgrader::create_lock( 'dusk_doctor_recovery', HOUR_IN_SECONDS ) ) {
+		WP_CLI::error( __( 'A recovery operation is already in progress.', 'dusk-doctor' ) );
+	}
+	register_shutdown_function( static fn() => WP_Upgrader::release_lock( 'dusk_doctor_recovery' ) );
 	list( $action, $kind, $slug, $digest, $confirm ) = array_pad( $arguments, 5, '' );
 	if ( ! in_array( $kind, array( 'plugin', 'theme' ), true ) || ! preg_match( '/^[a-z0-9][a-z0-9_-]{0,62}$/D', $slug ) || 'dusk-doctor' === $slug || ! in_array( $action, array( 'checkpoint', 'rollback' ), true ) ) {
 		$fail();

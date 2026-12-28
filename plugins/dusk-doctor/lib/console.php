@@ -127,9 +127,14 @@ function handle() {
 			compare();
 			break;
 		case 'clear':
-			delete_option( 'dusk_doctor_profile' );
+			if ( 'yes' !== sanitize_text_field( wp_unslash( $_POST['confirm_clear'] ?? '' ) ) ) {
+				wp_die( esc_html__( 'Access denied.', 'dusk-doctor' ), '', 403 );
+			}
 			global $wpdb;
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $wpdb->prefix . 'dusk_doctor' ) );
+			if ( false === $wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $wpdb->prefix . 'dusk_doctor' ) ) ) {
+				wp_die( esc_html__( 'Could not erase the journal.', 'dusk-doctor' ), '', 500 );
+			}
+			delete_option( 'dusk_doctor_profile' );
 			break;
 		default:
 			wp_die( esc_html__( 'Unknown operation.', 'dusk-doctor' ), '', 400 );
@@ -150,19 +155,28 @@ function handle() {
  */
 function probe() {
 	check_ajax_referer( 'dusk_doctor_probe' );
+	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+		wp_send_json_error( null, 405 );
+	}
 	$cookie = filter_input( INPUT_COOKIE, LOGGED_IN_COOKIE );
 	$nonce  = filter_input( INPUT_POST, '_ajax_nonce' );
 	if ( ! allowed() || ! current_user_can( 'activate_plugins' ) || is_multisite() || ! $cookie || ! $nonce || ! wp_verify_nonce( $nonce, 'dusk_doctor_probe' ) || 'production' === wp_get_environment_type() ) {
 		wp_send_json_error( null, 403 );
 	}
 	if ( isset( $_POST['ticket'] ) ) {
-		if ( ! defined( 'DUSK_DOCTOR_PROBE' ) || ! defined( 'DUSK_DOCTOR_TEST_THEME' ) || ( DUSK_DOCTOR_TEST_THEME && DUSK_DOCTOR_TEST_THEME !== get_stylesheet() ) ) {
+		if ( ! defined( 'DUSK_DOCTOR_PROBE' ) || ! defined( 'DUSK_DOCTOR_TEST_THEME' ) || ( DUSK_DOCTOR_TEST_THEME && ( ! current_user_can( 'switch_themes' ) || DUSK_DOCTOR_TEST_THEME !== get_stylesheet() || ! defined( 'DUSK_DOCTOR_TEST_PARENT' ) || DUSK_DOCTOR_TEST_PARENT !== get_template() ) ) ) {
 			wp_send_json_error( null, 409 );
 		}
 		$loaded = array_map( 'wp_normalize_path', get_included_files() );
 		foreach ( array_diff( get_option( 'active_plugins' ), DUSK_DOCTOR_PROBE ) as $excluded ) {
 			$real = realpath( WP_PLUGIN_DIR . '/' . $excluded );
 			if ( $real && in_array( wp_normalize_path( $real ), $loaded, true ) ) {
+				wp_send_json_error( null, 409 );
+			}
+		}
+		foreach ( DUSK_DOCTOR_PROBE as $expected ) {
+			$file = realpath( WP_PLUGIN_DIR . '/' . $expected );
+			if ( ! $file || ! in_array( wp_normalize_path( $file ), $loaded, true ) ) {
 				wp_send_json_error( null, 409 );
 			}
 		}
@@ -176,9 +190,13 @@ function probe() {
 		);
 	}
 	$selected = filter_input( INPUT_POST, 'skip', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
-	$skip     = array_intersect( get_option( 'active_plugins' ), array_filter( (array) $selected, 'is_string' ) );
-	$theme    = filter_input( INPUT_POST, 'theme' );
-	$parent   = '';
+	$active   = get_option( 'active_plugins' );
+	$skip     = array_intersect( $active, array_filter( (array) $selected, 'is_string' ) );
+	if ( null !== $selected && ( ! is_array( $selected ) || count( $skip ) !== count( $selected ) || in_array( plugin_basename( ENTRY ), $skip, true ) ) ) {
+		wp_send_json_error( null, 400 );
+	}
+	$theme  = filter_input( INPUT_POST, 'theme' );
+	$parent = '';
 	if ( $theme ) {
 		$themes = wp_get_themes( array( 'errors' => false ) );
 		if ( ! current_user_can( 'switch_themes' ) || ! isset( $themes[ $theme ] ) ) {
@@ -194,7 +212,8 @@ function probe() {
 			'until'  => time() + 30,
 			'theme'  => $theme,
 			'parent' => $parent,
-			'skip'   => array_diff( $skip, array( plugin_basename( ENTRY ) ) ),
+			'skip'   => $skip,
+			'active' => $active,
 		),
 		30
 	);

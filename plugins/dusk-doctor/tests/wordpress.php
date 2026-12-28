@@ -103,4 +103,9 @@ for ( $i = 0; $i < 10000; ++$i ) {
 	Dusk\Doctor\record( 'notice', 'load-fixture' );
 }
 dusk_doctor_expect( count( Dusk\Doctor\events() ) <= count( $events ) + 40, 'Request budget' );
+$before_fatal = count( Dusk\Doctor\events() );
+for ( $i = 0; $i < 100; ++$i ) {
+	Dusk\Doctor\record( 'fatal', 'budget-test' );
+}
+dusk_doctor_expect( count( Dusk\Doctor\events() ) === $before_fatal + 1, 'Bounded fatal reserve' );
 WP_CLI::log( '10000 record attempts in ms: ' . round( 1000 * ( microtime( true ) - $start ) ) );

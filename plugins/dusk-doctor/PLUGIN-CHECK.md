@@ -26,3 +26,18 @@ Baseline commit 2e69828, Plugin Check 2.2.0. Each row accounts for every finding
 |uninstall.php 13|3|Drop only the prefixed Doctor table using a prepared identifier when WordPress invokes uninstall. Schema removal is intentional.|
 
 Reproduce on a clean synthetic site with wp plugin check dusk-doctor --format=json. Verify both the standalone and directory archives. Re-evaluate the exceptions when changing the storage layer, capability model, CLI or bootstrap sequence.
+
+## Final 1.0.0 review
+
+Plugin Check 2.2.0 returned identical findings for both installed packages. No rule was disabled. The original issue counts and decisions above remain traceable to their baseline lines. Current locations follow.
+
+|File|Lines|Count|Disposition|
+|---|---|---:|---|
+|lib/journal.php|44, 67, 105, 107, 191, 192, 194, 204|14|Fresh reads and bounded writes on a private custom table. Keep the error handler and mask read. Test the ordinary event budget and a single fatal reserve after saturation.|
+|lib/checks.php|23, 195, 207|4|Keep the live connection check, core-defined query collection switch and argument-free trace. Verify redaction and request-only sampling.|
+|lib/console.php|134|2|Authenticated prepared deletion now requires separate confirmation. Stop on failure before clearing the profile. Test denial without nonce and without confirmation.|
+|package.php|96|1|Retain the fixed audit insert. Require the site recovery lock and verified package before completion.|
+|rescue.php|31, 75|3|Host-side fresh journal read and audit insert. The staging rescue tool shares the recovery lock.|
+|uninstall.php|18|3|Keep the prepared site-specific drop only during WordPress uninstall. Test cleanup on multisite.|
+
+The 22 database findings consist of 12 direct operations, nine cache advisories and one schema change. Four instrumentation findings and one reserved core constant account for the remainder. These are engineering decisions for reviewer assessment, not WordPress.org exceptions.

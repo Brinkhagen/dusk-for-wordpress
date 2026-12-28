@@ -16,6 +16,7 @@ function dusk_doctor_erase_site() {
 	wp_clear_scheduled_hook( 'dusk_doctor_tick' );
 	wp_clear_scheduled_hook( 'dusk_doctor_compare' );
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'dusk_doctor' ) );
+	delete_option( 'dusk_doctor_recovery.lock' );
 	foreach ( array( 'version', 'settings', 'before', 'after', 'pending', 'profile', 'health', 'mail', 'rescue' ) as $suffix ) {
 		delete_option( 'dusk_doctor_' . $suffix );
 	}

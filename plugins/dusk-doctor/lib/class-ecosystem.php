@@ -45,7 +45,8 @@ final class Ecosystem {
 			$response = rest_do_request( new \WP_REST_Request( 'GET', self::VAULT ) );
 			$data     = $response->get_data();
 			if ( 200 === $response->get_status() && isset( $data['items'] ) && is_array( $data['items'] ) ) {
-				$info['points'] = count( $data['items'] );
+				$info['points']  = count( $data['items'] );
+				$info['pending'] = ! empty( $data['pending'] );
 			}
 		}
 		if ( isset( $routes[ self::BRIDGE ] ) ) {
@@ -64,7 +65,11 @@ final class Ecosystem {
 	 * @return bool
 	 */
 	public static function queue(): bool {
-		if ( is_multisite() || ! allowed() || ! current_user_can( 'install_plugins' ) || ! isset( self::status()['points'] ) ) {
+		if ( is_multisite() || ! allowed() || ! current_user_can( 'install_plugins' ) ) {
+			return false;
+		}
+		$status = self::status();
+		if ( ! isset( $status['points'] ) || $status['pending'] ) {
 			return false;
 		}
 		$request = new \WP_REST_Request( 'POST', self::VAULT );
@@ -75,7 +80,8 @@ final class Ecosystem {
 			)
 		);
 		$response = rest_do_request( $request );
-		if ( 200 !== $response->get_status() ) {
+		$data     = $response->get_data();
+		if ( 200 !== $response->get_status() || ! is_array( $data ) || empty( $data['pending'] ) ) {
 			return false;
 		}
 		record( 'backup_requested', 'dusk-backup' );
@@ -95,7 +101,9 @@ final class Ecosystem {
 			<section data-panel="updates recovery" class="dd-card">
 				<h2><a href="<?php echo esc_url( $url ); ?>">DUSK Backup</a></h2>
 				<p><?php esc_html_e( 'Available checkpoints', 'dusk-doctor' ); ?> · <?php echo esc_html( number_format_i18n( $info['points'] ) ); ?></p>
-				<?php if ( ! is_multisite() && current_user_can( 'install_plugins' ) ) : ?>
+				<?php if ( $info['pending'] ) : ?>
+				<p role="status"><?php esc_html_e( 'A backup job is pending. Check its progress in DUSK Backup.', 'dusk-doctor' ); ?></p>
+				<?php elseif ( ! is_multisite() && current_user_can( 'install_plugins' ) ) : ?>
 				<button name="task" value="backup"><?php esc_html_e( 'Queue full backup', 'dusk-doctor' ); ?></button>
 				<p><?php esc_html_e( 'Wait for completion and verify the backup in DUSK Backup before updating.', 'dusk-doctor' ); ?></p>
 				<?php endif; ?>
