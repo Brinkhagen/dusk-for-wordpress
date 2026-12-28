@@ -40,6 +40,7 @@ printf '%s\n' "$archive" | php "$work/kit/dusk-recovery/recovery.php" "$site" "$
 mv wp-load.testing wp-load.php
 test "$(wp option get dusk_offline)" = before
 echo "Standalone database recovery passed"
+wp eval-file "$here/tests/database.php"
 wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
 mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"

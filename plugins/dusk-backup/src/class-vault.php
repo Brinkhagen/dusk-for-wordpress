@@ -526,6 +526,7 @@ final class Vault {
 		$count = 0;
 		$bytes = 0;
 		$add   = function ( $path, $name ) use ( $zip, &$count, &$bytes ) {
+			self::check( is_readable( $path ), 'path' );
 			$bytes += filesize( $path );
 			self::check( disk_free_space( $this->dir ) > $bytes + 1048576, 'space' );
 			$hash = hash_file( 'sha256', $path );
