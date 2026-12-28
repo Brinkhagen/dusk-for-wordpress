@@ -1,0 +1,38 @@
+<?php
+/** Delete local data on uninstall.
+ *
+ * @package DuskDoctor
+ */
+
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+
+function dusk_doctor_erase_site() {
+	global $wpdb;
+	wp_clear_scheduled_hook( 'dusk_doctor_tick' );
+	wp_clear_scheduled_hook( 'dusk_doctor_compare' );
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'dusk_doctor' ) );
+	foreach ( array( 'version', 'settings', 'before', 'after', 'pending', 'health', 'mail' ) as $suffix ) {
+		delete_option( 'dusk_doctor_' . $suffix );
+	}
+}
+
+if ( is_multisite() ) {
+	$dusk_doctor_offset = 0;
+	do {
+		$dusk_doctor_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 50,
+				'offset' => $dusk_doctor_offset,
+			)
+		);
+		foreach ( $dusk_doctor_ids as $dusk_doctor_id ) {
+			switch_to_blog( $dusk_doctor_id );
+			dusk_doctor_erase_site();
+			restore_current_blog();
+		}
+		$dusk_doctor_offset += 50;
+	} while ( count( $dusk_doctor_ids ) === 50 );
+} else {
+	dusk_doctor_erase_site();
+}

@@ -1,0 +1,182 @@
+<?php
+/** Console markup.
+ *
+ * @package DuskDoctor
+ */
+
+namespace Dusk\Doctor;
+
+defined( 'ABSPATH' ) || exit;
+
+function labels() {
+	return array(
+		'overview'           => __( 'Overview', 'dusk-doctor' ),
+		'health'             => __( 'Site Health', 'dusk-doctor' ),
+		'diagnostics'        => __( 'Diagnostics', 'dusk-doctor' ),
+		'errors'             => __( 'Error Monitor', 'dusk-doctor' ),
+		'database'           => __( 'Database Monitor', 'dusk-doctor' ),
+		'performance'        => __( 'Performance', 'dusk-doctor' ),
+		'conflicts'          => __( 'Plugin Conflicts', 'dusk-doctor' ),
+		'updates'            => __( 'Safe Updates', 'dusk-doctor' ),
+		'activity'           => __( 'Activity Log', 'dusk-doctor' ),
+		'recovery'           => __( 'Recovery', 'dusk-doctor' ),
+		'notifications'      => __( 'Notifications', 'dusk-doctor' ),
+		'settings'           => __( 'Settings', 'dusk-doctor' ),
+		'wordpress'          => __( 'WordPress', 'dusk-doctor' ),
+		'php'                => __( 'PHP', 'dusk-doctor' ),
+		'server'             => __( 'Server', 'dusk-doctor' ),
+		'memory'             => __( 'Peak memory', 'dusk-doctor' ),
+		'uploads'            => __( 'Uploads', 'dusk-doctor' ),
+		'cron'               => __( 'Cron', 'dusk-doctor' ),
+		'https'              => __( 'HTTPS', 'dusk-doctor' ),
+		'debug'              => __( 'Debug output', 'dusk-doctor' ),
+		'rest'               => __( 'REST API', 'dusk-doctor' ),
+		'fatal'              => __( 'Critical PHP error', 'dusk-doctor' ),
+		'warning'            => __( 'Warning', 'dusk-doctor' ),
+		'notice'             => __( 'Notice', 'dusk-doctor' ),
+		'javascript'         => __( 'JavaScript error', 'dusk-doctor' ),
+		'activated_plugin'   => __( 'Plugin activated', 'dusk-doctor' ),
+		'deactivated_plugin' => __( 'Plugin deactivated', 'dusk-doctor' ),
+		'switch_theme'       => __( 'Theme changed', 'dusk-doctor' ),
+		'wp_login'           => __( 'Sign-in', 'dusk-doctor' ),
+		'wp_logout'          => __( 'Sign-out', 'dusk-doctor' ),
+		'user_register'      => __( 'Registration', 'dusk-doctor' ),
+		'profile_update'     => __( 'Profile edited', 'dusk-doctor' ),
+		'deleted_user'       => __( 'Account removed', 'dusk-doctor' ),
+		'configuration'      => __( 'Configuration changed', 'dusk-doctor' ),
+		'finished'           => __( 'Upgrade process finished', 'dusk-doctor' ),
+		'failed'             => __( 'Check or update failed', 'dusk-doctor' ),
+		'installed'          => __( 'Package installed', 'dusk-doctor' ),
+		'sent'               => __( 'Email accepted', 'dusk-doctor' ),
+		'unsent'             => __( 'Email failed', 'dusk-doctor' ),
+		'baseline'           => __( 'Baseline', 'dusk-doctor' ),
+		'passed'             => __( 'Checks passed', 'dusk-doctor' ),
+		'duplicate'          => __( 'Duplicate query', 'dusk-doctor' ),
+		'pattern'            => __( 'Possible N+1', 'dusk-doctor' ),
+		'slow'               => __( 'Slow query (ms)', 'dusk-doctor' ),
+		'queries'            => __( 'Queries', 'dusk-doctor' ),
+		'duration'           => __( 'Database time (ms)', 'dusk-doctor' ),
+		'elapsed'            => __( 'Sample time (ms)', 'dusk-doctor' ),
+		'peak'               => __( 'Peak memory (bytes)', 'dusk-doctor' ),
+		'probe'              => __( 'Active plugins in test', 'dusk-doctor' ),
+		'home'               => __( 'Homepage', 'dusk-doctor' ),
+		'plugins'            => __( 'Active plugins', 'dusk-doctor' ),
+		'theme'              => __( 'Theme version', 'dusk-doctor' ),
+		'time'               => __( 'Time', 'dusk-doctor' ),
+		'home_valid'         => __( 'HTML detected', 'dusk-doctor' ),
+		'rest_valid'         => __( 'Post schema detected', 'dusk-doctor' ),
+	);
+}
+
+function screen() {
+	if ( ! allowed() ) {
+		return;
+	}
+	$labels = labels();
+	$config = settings();
+	$checks = checks();
+	$passed = count( array_filter( array_column( $checks, 0 ) ) );
+	?>
+	<div id="dd" class="wrap">
+	<header>
+		<img width="42" height="42" alt="" src="<?php echo esc_url( plugins_url( 'ui/logo.svg', ENTRY ) ); ?>">
+		<strong>DUSK Doctor</strong>
+		<select id="dd-mode" aria-label="<?php esc_attr_e( 'Appearance', 'dusk-doctor' ); ?>">
+			<option value="auto"><?php esc_html_e( 'System', 'dusk-doctor' ); ?></option>
+			<option value="light"><?php esc_html_e( 'Light', 'dusk-doctor' ); ?></option>
+			<option value="dark"><?php esc_html_e( 'Dark', 'dusk-doctor' ); ?></option>
+		</select>
+	</header>
+	<div class="dd-layout">
+	<nav>
+	<?php foreach ( array_slice( $labels, 0, 12 ) as $id => $title ) : ?>
+		<a href="#<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $title ); ?></a>
+	<?php endforeach; ?>
+	</nav>
+	<main>
+	<div class="dd-row"><h1 tabindex="-1"></h1><button id="dd-refresh"><?php esc_html_e( 'Refresh', 'dusk-doctor' ); ?></button></div>
+	<progress hidden></progress><div role="status" id="dd-state"></div>
+	<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+	<input type="hidden" name="action" value="dusk_doctor">
+	<?php wp_nonce_field( 'dusk_doctor' ); ?>
+	<section data-panel="overview">
+		<div class="dd-hero">
+		<div><b><?php echo esc_html( number_format_i18n( $passed ) . ' / ' . number_format_i18n( count( $checks ) ) ); ?></b>
+		<p><?php esc_html_e( 'Health checks passed', 'dusk-doctor' ); ?></p>
+		<a href="#health"><?php esc_html_e( 'Review checks', 'dusk-doctor' ); ?> →</a></div>
+		<div id="dd-bars"></div>
+		</div>
+	</section>
+	<section data-panel="health diagnostics" class="dd-card">
+	<?php foreach ( $checks as $key => list( $ok, $value, $hint ) ) : ?>
+		<div class="dd-check"><div class="dd-row"><strong><?php echo esc_html( $labels[ $key ] ); ?></strong><span><?php echo esc_html( $value ); ?></span>
+		<b class="<?php echo $ok ? 'dd-good' : 'dd-review'; ?>"><?php echo $ok ? esc_html__( 'Passed', 'dusk-doctor' ) : esc_html__( 'Review', 'dusk-doctor' ); ?></b></div>
+		<?php
+		if ( ! $ok ) :
+			?>
+			<p><?php echo esc_html( $hint ); ?></p><?php endif; ?></div>
+	<?php endforeach; ?>
+	</section>
+	<section data-panel="database performance diagnostics" class="dd-card">
+	<p><?php esc_html_e( 'Profile a fresh posts query and health checks in one admin request. Only counts, sources and timings are stored.', 'dusk-doctor' ); ?></p>
+	<?php if ( defined( 'SAVEQUERIES' ) && ! SAVEQUERIES ) : ?>
+		<p><?php esc_html_e( 'Query recording is disabled by server configuration.', 'dusk-doctor' ); ?></p>
+	<?php else : ?>
+		<button name="task" value="sample"><?php esc_html_e( 'Run sample', 'dusk-doctor' ); ?></button>
+	<?php endif; ?>
+	</section>
+	<section data-panel="diagnostics recovery" class="dd-card">
+	<button name="task" value="export"><?php esc_html_e( 'Download diagnostic JSON', 'dusk-doctor' ); ?></button>
+	</section>
+	<section data-panel="conflicts" class="dd-card">
+	<?php if ( 'production' !== wp_get_environment_type() && ! is_multisite() && current_user_can( 'activate_plugins' ) && file_exists( WPMU_PLUGIN_DIR . '/dusk-doctor-probe.php' ) ) : ?>
+	<p><?php esc_html_e( 'Run a control with no exclusions. Then exclude one plugin at a time for a single admin request. Compare results on staging.', 'dusk-doctor' ); ?></p>
+		<?php foreach ( array_diff( get_option( 'active_plugins' ), array( plugin_basename( ENTRY ) ) ) as $plugin ) : ?>
+	<label><input type="checkbox" name="skip[]" value="<?php echo esc_attr( $plugin ); ?>"> <?php echo esc_html( $plugin ); ?></label>
+	<?php endforeach; ?>
+	<button type="button" id="dd-probe"><?php esc_html_e( 'Test request', 'dusk-doctor' ); ?></button>
+	<ol id="dd-results" aria-live="polite"></ol>
+	<?php else : ?>
+	<p><?php esc_html_e( 'Single-site staging only. An administrator with plugin permissions must install the optional probe in mu-plugins. See README.', 'dusk-doctor' ); ?></p>
+	<?php endif; ?>
+	</section>
+	<section data-panel="updates" class="dd-card">
+	<p><?php esc_html_e( 'Make a verified backup first. Compare homepage and REST responses before and after updating. Zero means no HTTP response. Doctor does not undo updates.', 'dusk-doctor' ); ?></p>
+	<button name="task" value="baseline"><?php esc_html_e( 'Capture baseline', 'dusk-doctor' ); ?></button>
+	<?php if ( get_option( 'dusk_doctor_before' ) ) : ?>
+	<button name="task" value="compare"><?php esc_html_e( 'Check again', 'dusk-doctor' ); ?></button>
+	<table><thead><tr><th></th><th><?php esc_html_e( 'Before', 'dusk-doctor' ); ?></th><th><?php esc_html_e( 'After', 'dusk-doctor' ); ?></th></tr></thead><tbody>
+		<?php foreach ( get_option( 'dusk_doctor_before' ) as $field => $value ) : ?>
+	<tr><th><?php echo esc_html( $labels[ $field ] ); ?></th>
+			<?php foreach ( array( $value, get_option( 'dusk_doctor_after' )[ $field ] ?? null ) as $item ) : ?>
+	<td><?php echo esc_html( null === $item ? '—' : ( 'time' === $field ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $item ) : ( is_bool( $item ) ? ( $item ? '✓' : '×' ) : $item ) ) ); ?></td>
+	<?php endforeach; ?></tr>
+	<?php endforeach; ?></tbody></table>
+	<?php endif; ?>
+	</section>
+	<section data-panel="recovery" class="dd-card">
+	<p><?php esc_html_e( 'If the dashboard fails, use the WordPress recovery email or run this read-only command from a trusted host shell. Replace the table prefix if needed.', 'dusk-doctor' ); ?></p>
+	<code dir="ltr">wp --skip-plugins --skip-themes db query "SELECT stamp,kind,origin,metric FROM wp_dusk_doctor ORDER BY id DESC LIMIT 20"</code>
+	</section>
+	<section data-panel="settings notifications" class="dd-card">
+	<label><?php esc_html_e( 'Retention in days', 'dusk-doctor' ); ?><input type="number" name="days" required min="1" max="90" value="<?php echo esc_attr( $config['days'] ); ?>"></label>
+	<label><?php esc_html_e( 'Email the site administrator', 'dusk-doctor' ); ?>
+	<select name="level">
+	<?php foreach ( array( __( 'Off', 'dusk-doctor' ), __( 'Critical errors and failures', 'dusk-doctor' ), __( 'Include warnings, database and browser errors', 'dusk-doctor' ) ) as $i => $option ) : ?>
+	<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $i, $config['level'] ); ?>><?php echo esc_html( $option ); ?></option>
+	<?php endforeach; ?></select></label>
+	<label><?php esc_html_e( 'Minimum interval in hours', 'dusk-doctor' ); ?><input type="number" name="hours" required min="1" max="168" value="<?php echo esc_attr( $config['hours'] ); ?>"></label>
+	<button name="task" value="settings"><?php esc_html_e( 'Save settings', 'dusk-doctor' ); ?></button>
+	<button class="dd-delete" name="task" value="clear"><?php esc_html_e( 'Erase event log', 'dusk-doctor' ); ?></button>
+	</section>
+	</form>
+	<section data-panel="overview activity errors database performance conflicts updates recovery notifications" class="dd-card">
+	<h2><?php esc_html_e( 'Recent events', 'dusk-doctor' ); ?></h2>
+	<div class="dd-row"><input type="search" id="dd-search" aria-label="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>" placeholder="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>">
+	<select id="dd-filter" aria-label="<?php esc_attr_e( 'Event type', 'dusk-doctor' ); ?>"></select>
+	<select id="dd-order" aria-label="<?php esc_attr_e( 'Order', 'dusk-doctor' ); ?>"><option><?php esc_html_e( 'Newest first', 'dusk-doctor' ); ?></option><option><?php esc_html_e( 'Oldest first', 'dusk-doctor' ); ?></option></select></div>
+	<div id="dd-stream"></div>
+	</section>
+	</main></div></div>
+	<?php
+}

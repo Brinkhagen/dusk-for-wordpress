@@ -1,0 +1,501 @@
+# Copyright (C) 2026 BRINKHAGEN
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-28T17:24:10+00:00\n"
+"Project-Id-Version: DUSK Doctor 1.0.0-alpha.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dusk-doctor\n"
+"X-Domain: dusk-doctor\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: dusk-doctor.php:3
+msgid "DUSK Doctor"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: dusk-doctor.php:4
+msgid "https://duskcms.org/"
+msgstr ""
+
+#. Description of the plugin
+#: dusk-doctor.php:5
+msgid "Check site health, investigate recurring failures and compare update outcomes locally."
+msgstr ""
+
+#. Author of the plugin
+#: dusk-doctor.php:9
+msgid "BRINKHAGEN"
+msgstr ""
+
+#. Author URI of the plugin
+#: dusk-doctor.php:10
+msgid "https://brinkhagen.de/"
+msgstr ""
+
+#: dusk-doctor.php:37
+msgid "Activate Doctor separately on each site."
+msgstr ""
+
+#: lib/checks.php:20
+msgid "Keep WordPress on a supported release."
+msgstr ""
+
+#: lib/checks.php:21
+msgid "Use PHP 8.2 or newer."
+msgstr ""
+
+#: lib/checks.php:22
+msgid "Enable the OpenSSL extension."
+msgstr ""
+
+#: lib/checks.php:23
+msgid "Check database connectivity and query permissions."
+msgstr ""
+
+#: lib/checks.php:24
+msgid "Review high memory use before raising limits."
+msgstr ""
+
+#: lib/checks.php:25
+msgid "Check upload directory ownership and write access."
+msgstr ""
+
+#: lib/checks.php:26
+msgid "Check overdue tasks and the server scheduler."
+msgstr ""
+
+#: lib/checks.php:27
+msgid "Configure a trusted certificate and HTTPS site address."
+msgstr ""
+
+#: lib/checks.php:28
+msgid "Disable public debug output."
+msgstr ""
+
+#: lib/checks.php:29
+msgid "Check registration of the REST content types route."
+msgstr ""
+
+#: lib/console.php:21
+#: lib/view.php:24
+msgid "Settings"
+msgstr ""
+
+#: lib/console.php:24
+msgid "Support"
+msgstr ""
+
+#: lib/console.php:70
+msgid "Access denied."
+msgstr ""
+
+#: lib/console.php:99
+msgid "Unknown operation."
+msgstr ""
+
+#: lib/journal.php:148
+msgid "Review these incidents in your WordPress dashboard."
+msgstr ""
+
+#: lib/journal.php:152
+msgid "DUSK Doctor incident summary"
+msgstr ""
+
+#: lib/view.php:13
+msgid "Overview"
+msgstr ""
+
+#: lib/view.php:14
+msgid "Site Health"
+msgstr ""
+
+#: lib/view.php:15
+msgid "Diagnostics"
+msgstr ""
+
+#: lib/view.php:16
+msgid "Error Monitor"
+msgstr ""
+
+#: lib/view.php:17
+msgid "Database Monitor"
+msgstr ""
+
+#: lib/view.php:18
+msgid "Performance"
+msgstr ""
+
+#: lib/view.php:19
+msgid "Plugin Conflicts"
+msgstr ""
+
+#: lib/view.php:20
+msgid "Safe Updates"
+msgstr ""
+
+#: lib/view.php:21
+msgid "Activity Log"
+msgstr ""
+
+#: lib/view.php:22
+msgid "Recovery"
+msgstr ""
+
+#: lib/view.php:23
+msgid "Notifications"
+msgstr ""
+
+#: lib/view.php:25
+msgid "WordPress"
+msgstr ""
+
+#: lib/view.php:26
+msgid "PHP"
+msgstr ""
+
+#: lib/view.php:27
+msgid "Server"
+msgstr ""
+
+#: lib/view.php:28
+msgid "Peak memory"
+msgstr ""
+
+#: lib/view.php:29
+msgid "Uploads"
+msgstr ""
+
+#: lib/view.php:30
+msgid "Cron"
+msgstr ""
+
+#: lib/view.php:31
+msgid "HTTPS"
+msgstr ""
+
+#: lib/view.php:32
+msgid "Debug output"
+msgstr ""
+
+#: lib/view.php:33
+msgid "REST API"
+msgstr ""
+
+#: lib/view.php:34
+msgid "Critical PHP error"
+msgstr ""
+
+#: lib/view.php:35
+msgid "Warning"
+msgstr ""
+
+#: lib/view.php:36
+msgid "Notice"
+msgstr ""
+
+#: lib/view.php:37
+msgid "JavaScript error"
+msgstr ""
+
+#: lib/view.php:38
+msgid "Plugin activated"
+msgstr ""
+
+#: lib/view.php:39
+msgid "Plugin deactivated"
+msgstr ""
+
+#: lib/view.php:40
+msgid "Theme changed"
+msgstr ""
+
+#: lib/view.php:41
+msgid "Sign-in"
+msgstr ""
+
+#: lib/view.php:42
+msgid "Sign-out"
+msgstr ""
+
+#: lib/view.php:43
+msgid "Registration"
+msgstr ""
+
+#: lib/view.php:44
+msgid "Profile edited"
+msgstr ""
+
+#: lib/view.php:45
+msgid "Account removed"
+msgstr ""
+
+#: lib/view.php:46
+msgid "Configuration changed"
+msgstr ""
+
+#: lib/view.php:47
+msgid "Upgrade process finished"
+msgstr ""
+
+#: lib/view.php:48
+msgid "Check or update failed"
+msgstr ""
+
+#: lib/view.php:49
+msgid "Package installed"
+msgstr ""
+
+#: lib/view.php:50
+msgid "Email accepted"
+msgstr ""
+
+#: lib/view.php:51
+msgid "Email failed"
+msgstr ""
+
+#: lib/view.php:52
+msgid "Baseline"
+msgstr ""
+
+#: lib/view.php:53
+msgid "Checks passed"
+msgstr ""
+
+#: lib/view.php:54
+msgid "Duplicate query"
+msgstr ""
+
+#: lib/view.php:55
+msgid "Possible N+1"
+msgstr ""
+
+#: lib/view.php:56
+msgid "Slow query (ms)"
+msgstr ""
+
+#: lib/view.php:57
+msgid "Queries"
+msgstr ""
+
+#: lib/view.php:58
+msgid "Database time (ms)"
+msgstr ""
+
+#: lib/view.php:59
+msgid "Sample time (ms)"
+msgstr ""
+
+#: lib/view.php:60
+msgid "Peak memory (bytes)"
+msgstr ""
+
+#: lib/view.php:61
+msgid "Active plugins in test"
+msgstr ""
+
+#: lib/view.php:62
+msgid "Homepage"
+msgstr ""
+
+#: lib/view.php:63
+msgid "Active plugins"
+msgstr ""
+
+#: lib/view.php:64
+msgid "Theme version"
+msgstr ""
+
+#: lib/view.php:65
+msgid "Time"
+msgstr ""
+
+#: lib/view.php:66
+msgid "HTML detected"
+msgstr ""
+
+#: lib/view.php:67
+msgid "Post schema detected"
+msgstr ""
+
+#: lib/view.php:84
+msgid "Appearance"
+msgstr ""
+
+#: lib/view.php:85
+msgid "System"
+msgstr ""
+
+#: lib/view.php:86
+msgid "Light"
+msgstr ""
+
+#: lib/view.php:87
+msgid "Dark"
+msgstr ""
+
+#: lib/view.php:97
+msgid "Refresh"
+msgstr ""
+
+#: lib/view.php:105
+msgid "Health checks passed"
+msgstr ""
+
+#: lib/view.php:106
+msgid "Review checks"
+msgstr ""
+
+#: lib/view.php:113
+msgid "Passed"
+msgstr ""
+
+#: lib/view.php:113
+msgid "Review"
+msgstr ""
+
+#: lib/view.php:121
+msgid "Profile a fresh posts query and health checks in one admin request. Only counts, sources and timings are stored."
+msgstr ""
+
+#: lib/view.php:123
+msgid "Query recording is disabled by server configuration."
+msgstr ""
+
+#: lib/view.php:125
+msgid "Run sample"
+msgstr ""
+
+#: lib/view.php:129
+msgid "Download diagnostic JSON"
+msgstr ""
+
+#: lib/view.php:133
+msgid "Run a control with no exclusions. Then exclude one plugin at a time for a single admin request. Compare results on staging."
+msgstr ""
+
+#: lib/view.php:137
+msgid "Test request"
+msgstr ""
+
+#: lib/view.php:140
+msgid "Single-site staging only. An administrator with plugin permissions must install the optional probe in mu-plugins. See README."
+msgstr ""
+
+#: lib/view.php:144
+msgid "Make a verified backup first. Compare homepage and REST responses before and after updating. Zero means no HTTP response. Doctor does not undo updates."
+msgstr ""
+
+#: lib/view.php:145
+msgid "Capture baseline"
+msgstr ""
+
+#: lib/view.php:147
+msgid "Check again"
+msgstr ""
+
+#: lib/view.php:148
+msgid "Before"
+msgstr ""
+
+#: lib/view.php:148
+msgid "After"
+msgstr ""
+
+#: lib/view.php:158
+msgid "If the dashboard fails, use the WordPress recovery email or run this read-only command from a trusted host shell. Replace the table prefix if needed."
+msgstr ""
+
+#: lib/view.php:162
+msgid "Retention in days"
+msgstr ""
+
+#: lib/view.php:163
+msgid "Email the site administrator"
+msgstr ""
+
+#: lib/view.php:165
+msgid "Off"
+msgstr ""
+
+#: lib/view.php:165
+msgid "Critical errors and failures"
+msgstr ""
+
+#: lib/view.php:165
+msgid "Include warnings, database and browser errors"
+msgstr ""
+
+#: lib/view.php:168
+msgid "Minimum interval in hours"
+msgstr ""
+
+#: lib/view.php:169
+msgid "Save settings"
+msgstr ""
+
+#: lib/view.php:170
+msgid "Erase event log"
+msgstr ""
+
+#: lib/view.php:174
+msgid "Recent events"
+msgstr ""
+
+#: lib/view.php:175
+msgid "Search events"
+msgstr ""
+
+#: lib/view.php:176
+msgid "Event type"
+msgstr ""
+
+#: lib/view.php:177
+msgid "Order"
+msgstr ""
+
+#: lib/view.php:177
+msgid "Newest first"
+msgstr ""
+
+#: lib/view.php:177
+msgid "Oldest first"
+msgstr ""
+
+#: ui/doctor.js:31
+msgid "Events by day"
+msgstr ""
+
+#: ui/doctor.js:65
+msgid "All events"
+msgstr ""
+
+#: ui/doctor.js:84
+msgid "No matching events."
+msgstr ""
+
+#: ui/doctor.js:108
+msgid "Latest events"
+msgstr ""
+
+#: ui/doctor.js:112
+msgid "Could not load events. Check your session and REST access."
+msgstr ""
+
+#: ui/doctor.js:131
+msgid "Control"
+msgstr ""
+
+#: ui/doctor.js:139
+msgid "Test failed. Check the helper and server logs."
+msgstr ""
+
+#: ui/doctor.js:144
+msgid "Permanently erase all recorded events?"
+msgstr ""

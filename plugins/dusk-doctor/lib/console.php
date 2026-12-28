@@ -1,0 +1,141 @@
+<?php
+/** Administrative endpoints.
+ *
+ * @package DuskDoctor
+ */
+
+namespace Dusk\Doctor;
+
+defined( 'ABSPATH' ) || exit;
+
+function menu() {
+	if ( allowed() ) {
+		add_menu_page( 'DUSK Doctor', 'DUSK Doctor', 'manage_options', 'dusk-doctor', __NAMESPACE__ . '\\screen', 'dashicons-heart', 81 );
+	}
+}
+
+function links( $links ) {
+	$base = 'https://github.com/Brinkhagen/dusk-for-wordpress';
+	return array_merge(
+		array(
+			'<a href="' . esc_url( admin_url( 'admin.php?page=dusk-doctor#settings' ) ) . '">' . esc_html__( 'Settings', 'dusk-doctor' ) . '</a>',
+			'<a href="https://duskcms.org/">DUSK</a>',
+			'<a href="' . esc_url( $base ) . '">GitHub</a>',
+			'<a href="' . esc_url( $base . '/issues' ) . '">' . esc_html__( 'Support', 'dusk-doctor' ) . '</a>',
+		),
+		$links
+	);
+}
+
+function assets( $page ) {
+	if ( ! allowed() ) {
+		return;
+	}
+	wp_enqueue_script( 'dusk-doctor-monitor', plugins_url( 'ui/monitor.js', ENTRY ), array(), VERSION, true );
+	wp_localize_script( 'dusk-doctor-monitor', 'duskDoctorNonce', array( 'token' => wp_create_nonce( 'dusk_doctor_fault' ) ) );
+	if ( 'toplevel_page_dusk-doctor' === $page ) {
+		wp_enqueue_style( 'dusk-doctor', plugins_url( 'ui/doctor.css', ENTRY ), array(), VERSION );
+		wp_enqueue_script( 'dusk-doctor', plugins_url( 'ui/doctor.js', ENTRY ), array( 'wp-i18n' ), VERSION, true );
+		wp_set_script_translations( 'dusk-doctor', 'dusk-doctor', dirname( ENTRY ) . '/languages' );
+		wp_localize_script(
+			'dusk-doctor',
+			'duskDoctor',
+			array(
+				'api'    => rest_url( 'dusk-doctor/v1/report' ),
+				'nonce'  => wp_create_nonce( 'wp_rest' ),
+				'ajax'   => wp_create_nonce( 'dusk_doctor_probe' ),
+				'labels' => labels(),
+				'locale' => str_replace( '_', '-', determine_locale() ),
+				'offset' => wp_timezone_string(),
+			)
+		);
+	}
+}
+
+function client_fault() {
+	check_ajax_referer( 'dusk_doctor_fault' );
+	if ( ! allowed() ) {
+		wp_send_json_error( null, 403 );
+	}
+	$key = 'dusk_doctor_js_' . get_current_user_id();
+	if ( ! get_transient( $key ) ) {
+		set_transient( $key, 1, MINUTE_IN_SECONDS );
+		record( 'javascript', 'admin' );
+	}
+	wp_send_json_success();
+}
+
+function handle() {
+	if ( ! allowed() || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		wp_die( esc_html__( 'Access denied.', 'dusk-doctor' ), '', 403 );
+	}
+	check_admin_referer( 'dusk_doctor' );
+	$task = sanitize_key( wp_unslash( $_POST['task'] ?? '' ) );
+	switch ( $task ) {
+		case 'settings':
+			$days  = min( 90, max( 1, absint( $_POST['days'] ?? 14 ) ) );
+			$hours = min( 168, max( 1, absint( $_POST['hours'] ?? 6 ) ) );
+			$level = min( 2, absint( $_POST['level'] ?? 0 ) );
+			update_option( 'dusk_doctor_settings', compact( 'days', 'hours', 'level' ), false );
+			break;
+		case 'sample':
+			sample();
+			break;
+		case 'baseline':
+			baseline();
+			break;
+		case 'compare':
+			compare();
+			break;
+		case 'export':
+			nocache_headers();
+			header( 'Content-Disposition: attachment; filename="dusk-doctor.json"' );
+			return wp_send_json( report() );
+		case 'clear':
+			global $wpdb;
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $wpdb->prefix . 'dusk_doctor' ) );
+			break;
+		default:
+			wp_die( esc_html__( 'Unknown operation.', 'dusk-doctor' ), '', 400 );
+	}
+	$target = match ( $task ) {
+		'baseline', 'compare' => 'updates',
+		'sample' => 'database',
+		default => 'settings',
+	};
+	wp_safe_redirect( admin_url( 'admin.php?page=dusk-doctor&saved=1#' . $target ) );
+	exit;
+}
+
+function probe() {
+	check_ajax_referer( 'dusk_doctor_probe' );
+	if ( ! allowed() || ! current_user_can( 'activate_plugins' ) || is_multisite() || empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) || ! is_string( $_COOKIE[ LOGGED_IN_COOKIE ] ) || 'production' === wp_get_environment_type() ) {
+		wp_send_json_error( null, 403 );
+	}
+	if ( isset( $_POST['ticket'] ) ) {
+		if ( ! defined( 'DUSK_DOCTOR_PROBE' ) ) {
+			wp_send_json_error( null, 409 );
+		}
+		record( 'probe', 'admin', count( DUSK_DOCTOR_PROBE ) );
+		wp_send_json_success(
+			array(
+				'active' => DUSK_DOCTOR_PROBE,
+				'peak'   => memory_get_peak_usage( true ),
+			)
+		);
+	}
+	$skip   = array_intersect( get_option( 'active_plugins' ), array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['skip'] ?? array() ) ) );
+	$ticket = bin2hex( random_bytes( 32 ) );
+	set_transient(
+		'dusk_doctor_' . hash( 'sha256', $ticket ),
+		array(
+			'session' => hash( 'sha256', wp_unslash( $_COOKIE[ LOGGED_IN_COOKIE ] ) ),
+			'skip'    => array_diff( $skip, array( plugin_basename( ENTRY ) ) ),
+		),
+		30
+	);
+	wp_send_json_success( $ticket );
+}
+add_action( 'wp_ajax_dusk_doctor_probe', __NAMESPACE__ . '\\probe' );
+
+require_once __DIR__ . '/view.php';

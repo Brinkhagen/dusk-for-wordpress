@@ -1,0 +1,50 @@
+#dd{--bg:#f8fafc;--paper:#fff;--ink:#171b29;--muted:#526079;--edge:#dce1ec;--accent:#6235ca;--tint:#eee9ff;--green:#06664a;--amber:#9a420a;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;max-width:1460px;margin:20px 20px 24px 0;border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+#dd[data-mode=dark]{--bg:#0b0d14;--paper:#171b29;--ink:#f8fafc;--muted:#bac3d8;--edge:#30374c;--accent:#c2abff;--tint:#322659;--green:#77e4c3;--amber:#ffc489;color-scheme:dark}
+@media(prefers-color-scheme:dark){#dd[data-mode=auto]{--bg:#0b0d14;--paper:#171b29;--ink:#f8fafc;--muted:#bac3d8;--edge:#30374c;--accent:#c2abff;--tint:#322659;--green:#77e4c3;--amber:#ffc489;color-scheme:dark}}
+#dd *{box-sizing:border-box;overflow-wrap:anywhere}
+#dd [hidden]{display:none}
+#dd header,#dd .dd-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#dd header{padding:18px 26px;background:var(--paper);border-bottom:1px solid var(--edge);font-size:21px;letter-spacing:-.7px}
+#dd header select,#dd .dd-row>:last-child{margin-inline-start:auto}
+#dd .dd-layout{display:grid;grid-template-columns:235px minmax(0,1fr)}
+#dd nav{background:var(--paper);padding:24px 14px;border-inline-end:1px solid var(--edge)}
+#dd nav a{display:flex;align-items:center;gap:11px;text-decoration:none;padding:11px 14px;color:var(--muted);font-size:14px;font-weight:600;border-radius:10px;margin-bottom:3px}
+#dd nav a:before{content:"";width:6px;height:6px;flex:none;border:1px solid currentColor;border-radius:50%}
+#dd nav a[aria-current=page],#dd nav a:hover{background:var(--tint);color:var(--accent)}
+#dd nav a[aria-current=page]:before{background:currentColor}
+#dd main{padding:clamp(16px,3vw,44px);min-height:680px}
+#dd h1,#dd h2{color:inherit;font-weight:700;letter-spacing:-.5px}
+#dd h1{font-size:29px;line-height:1.3;padding:0}
+#dd h2{font-size:18px;margin:0 0 18px}
+#dd p,#dd-state{color:var(--muted);font-size:14px}
+#dd-state{margin:8px 0 18px}
+#dd button,#dd input:not([type=checkbox]),#dd select{background:var(--paper);color:var(--ink);font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--edge);border-radius:9px;min-height:40px;max-width:100%}
+#dd select{appearance:auto}
+#dd button{cursor:pointer;font-weight:600}
+#dd button[name]{background:#6735cf;color:white;margin-block:6px}
+#dd button.dd-delete{background:var(--paper);color:var(--amber)}
+#dd button:hover{border-color:#8b5cf6}
+#dd :focus-visible{outline:3px solid #8b5cf6;outline-offset:2px}
+#dd .dd-card,#dd .dd-hero{padding:clamp(14px,2vw,28px);background:var(--paper);border:1px solid var(--edge);border-radius:16px;margin-block:18px}
+#dd .dd-hero{display:grid;grid-template-columns:2fr 3fr;gap:24px;background:radial-gradient(ellipse at 30% 140%,#543096,transparent 65%),#171b29;color:#f8fafc;padding:32px}
+#dd .dd-hero b{font-size:42px;letter-spacing:-2px}
+#dd .dd-hero p{color:#e1dbfa;margin:0 0 20px}
+#dd .dd-hero a{color:white;font-weight:600}
+#dd-bars>div{display:flex;align-items:end;gap:4px;margin-top:12px}
+#dd-bars button{display:grid;gap:5px;flex:1;background:transparent;color:#fff;padding:3px 0;border-color:transparent;font-size:12px}
+#dd-bars i{display:block;width:60%;margin:auto;border-radius:5px;background:#a78bfa}
+#dd-bars button:hover,#dd-bars [aria-pressed=true]{background:#49327b}
+#dd .dd-event,#dd .dd-check{padding-block:15px;border-bottom:1px solid var(--edge)}
+#dd .dd-event{display:grid;grid-template-columns:1.3fr 1fr .45fr 1.25fr;align-items:center;gap:10px;font-size:14px}
+#dd time,#dd .dd-event span{color:var(--muted)}
+#dd time{text-align:end}
+#dd .dd-good{color:var(--green)}
+#dd .dd-review{color:var(--amber)}
+#dd label{display:block;margin:12px 0}
+#dd label select,#dd label input:not([type=checkbox]){display:block;margin-top:6px}
+#dd table{width:100%;margin-top:18px;text-align:start}
+#dd th,#dd td{text-align:start;padding:6px;border-bottom:1px solid var(--edge)}
+#dd progress{width:100%;accent-color:#8b5cf6}
+#dd code{white-space:normal}
+@media(max-width:1100px){#dd .dd-layout{display:block}#dd nav{display:flex;overflow:auto;padding:8px}#dd nav a{white-space:nowrap}#dd main{min-height:0}}
+@media(max-width:780px){#dd{margin:10px 8px 10px 0}#dd header{padding:14px;gap:7px;font-size:17px}#dd .dd-hero{grid-template-columns:1fr;padding:18px}#dd .dd-event{grid-template-columns:1fr 1fr}#dd .dd-row>:last-child{margin:0}#dd .dd-row>*{min-width:0}#dd .dd-card .dd-row>*{flex:auto}#dd h1{font-size:23px}#dd table{font-size:12px;table-layout:fixed}}

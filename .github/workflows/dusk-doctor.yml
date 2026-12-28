@@ -1,0 +1,71 @@
+name: DUSK Doctor staging tests
+on:
+  pull_request:
+    paths:
+      - 'plugins/dusk-doctor/**'
+      - '.github/workflows/dusk-doctor.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.2', db: 'mysql:8.4', wp: '6.6' }
+          - { php: '8.3', db: 'mariadb:11.4', wp: 'latest' }
+          - { php: '8.4', db: 'mysql:8.4', wp: 'latest' }
+          - { php: '8.5', db: 'mariadb:11.4', wp: 'latest' }
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ROOT_PASSWORD: ephemeral
+          MYSQL_DATABASE: doctor
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306/tcp
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: wp-cli, phpunit:11
+          extensions: mysqli
+          coverage: none
+      - name: Build twice and run disposable WordPress
+        env:
+          DB_PORT: ${{ job.services.db.ports[3306] }}
+          WP_VERSION: ${{ matrix.wp }}
+          DOCTOR_DISPOSABLE: 'yes'
+        run: |
+          set -euo pipefail
+          plugin="$PWD/plugins/dusk-doctor"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          pip install polib==1.2.0
+          python "$plugin/tools/build.py"
+          cp *.zip.sha256 expected
+          python "$plugin/tools/build.py"
+          sha256sum -c expected
+          phpunit --do-not-cache-result "$plugin/tests/ComponentTest.php"
+          archive="$PWD/dusk-doctor-1.0.0-alpha.1.zip"
+          mkdir "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          wp core download --version="$WP_VERSION"
+          wp config create --dbname=doctor --dbuser=root --dbpass=ephemeral --dbhost="127.0.0.1:$DB_PORT" --skip-salts
+          wp config set WP_ENVIRONMENT_TYPE local
+          wp core install --url=http://localhost --title=Lab --admin_user=local --admin_password="$(openssl rand -hex 24)" --admin_email=local@example.org --skip-email
+          wp plugin install "$archive" --activate
+          wp eval-file "$plugin/tests/wordpress.php"
+          wp plugin deactivate dusk-doctor
+          wp plugin activate dusk-doctor
+          wp core multisite-convert --title=Lab
+          wp eval-file "$plugin/tests/wordpress.php"
+          wp plugin deactivate dusk-doctor
+          wp plugin uninstall dusk-doctor
+          wp eval 'if (get_option("dusk_doctor_version") || wp_next_scheduled("dusk_doctor_tick")) exit(1);'
