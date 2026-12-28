@@ -62,7 +62,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: ${{ matrix.php }}
-          extensions: zip, sodium, mysqli
+          extensions: zip, sodium, mysqli, pdo_mysql
           tools: wp-cli
           coverage: none
       - name: Verify the packaged plugin in disposable WordPress

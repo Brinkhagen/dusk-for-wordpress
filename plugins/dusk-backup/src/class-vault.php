@@ -60,12 +60,12 @@ final class Vault {
 	/**
 	 * Initialize the storage context.
 	 *
-	 * @param string        $root Site root.
-	 * @param string        $dir Directory path.
-	 * @param Database|null $db Database adapter.
-	 * @param string        $password Archive password.
+	 * @param string                         $root Site root.
+	 * @param string                         $dir Directory path.
+	 * @param Database|Offline_Database|null $db Database adapter.
+	 * @param string                         $password Archive password.
 	 */
-	public function __construct( string $root, string $dir, private ?Database $db = null, private string $password = '' ) {
+	public function __construct( string $root, string $dir, private Database|Offline_Database|null $db = null, private string $password = '' ) {
 		self::check( class_exists( ZipArchive::class ), 'zip' );
 		if ( defined( 'ABSPATH' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
@@ -583,7 +583,7 @@ final class Vault {
 					$add( $this->target( $relative ), 'site/' . $relative );
 				}
 			}
-			if ( $this->db ) {
+			if ( $this->db instanceof Database ) {
 				$metadata = array(
 					'format'    => 1,
 					'mode'      => $mode,
@@ -682,6 +682,7 @@ final class Vault {
 								'safety' => $safety['id'],
 							)
 						);
+						self::check( ! isset( $item['origin'] ) || $this->db instanceof Database, 'origin' );
 						$migration = isset( $item['origin'] ) ? new Migration( $item['origin'], $this->db->origin() ) : null;
 						$this->apply( $zip, $scope, $migration );
 					}

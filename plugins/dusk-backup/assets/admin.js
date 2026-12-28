@@ -238,7 +238,7 @@ app.addEventListener('click',e=>{
         return;
     }
     if(a==='migration')filter='all';
-    if(a==='lang'){de=!de;localStorage.duskLang=de?'de':'en';}
+    if(a==='lang'){notice='';de=!de;localStorage.duskLang=de?'de':'en';}
     if(a==='days')days=days===14?30:14;
     if(['home','list','migration','plan','log','tools'].includes(a)){tab=a;notice='';}
     render();

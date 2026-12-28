@@ -30,6 +30,16 @@ wp core version
 wp plugin install "$here"/dist/*.zip --activate
 export DUSK_TEST_SITE=disposable
 wp eval-file "$here/tests/wordpress.php"
+wp option update dusk_offline before
+archive=$(wp dusk-backup create --mode=database | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')
+wp option update dusk_offline after
+unzip -q "$here"/dist/recovery/*.zip -d "$work/kit"
+mv wp-load.php wp-load.testing
+export DUSK_DB_PORT="$port" DUSK_DB_NAME=dusk DUSK_DB_USER=root DUSK_DB_PREFIX=qa7_ DUSK_DB_PASSWORD="$password"
+printf '%s\n' "$archive" | php "$work/kit/dusk-recovery/recovery.php" "$site" "$work/private" "$archive" database
+mv wp-load.testing wp-load.php
+test "$(wp option get dusk_offline)" = before
+echo "Standalone database recovery passed"
 wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
 mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"

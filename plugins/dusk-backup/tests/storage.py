@@ -1,0 +1,62 @@
+"""Isolated protocol tests against temporary loopback endpoints."""
+from pathlib import Path
+import json
+import os
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+from storage import Remote
+
+with tempfile.TemporaryDirectory() as test:
+    base = Path(test)
+    os.environ['RCLONE_CONFIG'] = str(base / 'empty.conf')
+    (base / 'empty.conf').touch()
+    (base / 'site').mkdir()
+    (base / 'vault').mkdir(mode=0o700)
+    (base / 'site' / 'upload').write_bytes(secrets.token_bytes(1048576))
+    result = subprocess.check_output(['php','-r',"""
+require 'offline-files.php';
+require 'src/class-vault.php';
+$v=new Dusk\\Backup\\Vault($argv[1],$argv[2],null,bin2hex(random_bytes(24)));
+echo json_encode($v->run('create',['mode'=>'files']));
+""", str(base/'site'), str(base/'vault')],cwd=root)
+    archive = json.loads(result)['id']
+    for protocol in ['webdav','s3']:
+        folder = base / protocol
+        folder.mkdir()
+        (folder / 'backups').mkdir()
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0))
+            address='127.0.0.1:'+str(sock.getsockname()[1])
+        secret = secrets.token_hex(24)
+        options = ['--auth-key','tester,'+secret] if protocol=='s3' else ['--user','tester','--pass',secret]
+        server=subprocess.Popen(['rclone','serve',protocol,str(folder),'--addr',address]+options,
+                                creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        try:
+            time.sleep(1)
+            os.environ['RCLONE_CONFIG_TEST_TYPE']=protocol
+            if protocol=='s3':
+                os.environ.update(RCLONE_CONFIG_TEST_PROVIDER='Other',RCLONE_CONFIG_TEST_ENDPOINT='http://'+address,
+                                  RCLONE_CONFIG_TEST_ACCESS_KEY_ID='tester',RCLONE_CONFIG_TEST_SECRET_ACCESS_KEY=secret)
+            else:
+                password=subprocess.check_output(['rclone','obscure',secret],text=True).strip()
+                os.environ.update(RCLONE_CONFIG_TEST_URL='http://'+address,RCLONE_CONFIG_TEST_USER='tester',
+                                  RCLONE_CONFIG_TEST_PASS=password,RCLONE_CONFIG_TEST_VENDOR='other')
+            remote=Remote(base/'vault','test:backups',archive)
+            remote.push()
+            remote.package.unlink()
+            remote.catalog.unlink()
+            remote.fetch()
+            remote.delete()
+            assert remote.package.exists() and remote.catalog.exists()
+            assert not (folder/'backups'/(archive+'.zip')).exists()
+            print(protocol,'upload, authenticated readback, fetch and removal passed')
+        finally:
+            server.terminate()
+            server.wait()

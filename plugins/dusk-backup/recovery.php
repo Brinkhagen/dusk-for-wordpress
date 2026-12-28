@@ -7,29 +7,36 @@ if ( PHP_SAPI !== 'cli' || realpath( $_SERVER['SCRIPT_FILENAME'] ?? '' ) !== __F
 }
 require_once __DIR__ . '/offline-files.php';
 require_once __DIR__ . '/src/class-vault.php';
-if ( $argc < 3 || $argc > 4 ) {
-	fwrite( STDERR, "Usage: php recovery.php SITE_ROOT PRIVATE_DIRECTORY [ARCHIVE_ID]\n" );
+if ( $argc < 3 || $argc > 5 ) {
+	fwrite( STDERR, "Usage: php recovery.php SITE_ROOT PRIVATE_DIRECTORY [ARCHIVE_ID [files|database|full]]\n" );
 	exit( 2 );
 }
 try {
-	$vault = new Vault( $argv[1], $argv[2], null, getenv( 'DUSK_BACKUP_PASSWORD' ) ?: '' );
+	$scope = $argv[4] ?? 'files';
+	Vault::check( in_array( $scope, array( 'files', 'database', 'full' ), true ), 'mode' );
+	$db = null;
+	if ( 'files' !== $scope ) {
+		require_once __DIR__ . '/offline-database.php';
+		$db = new Offline_Database();
+	}
+	$vault = new Vault( $argv[1], $argv[2], $db, getenv( 'DUSK_BACKUP_PASSWORD' ) ?: '' );
 	if ( $argc === 3 ) {
 		foreach ( $vault->status()['items'] as $item ) {
-			if ( $item['mode'] !== 'database' ) {
-				echo $item['id'] . ' ' . $item['sha256'] . PHP_EOL;
+			if ( ! isset( $item['origin'] ) ) {
+				echo $item['id'] . ' ' . $item['mode'] . ' ' . $item['sha256'] . PHP_EOL;
 			}
 		}
 		exit;
 	}
 	$selection = array(
 		'id'   => $argv[3],
-		'mode' => 'files',
+		'mode' => $scope,
 	);
 	$vault->run( 'verify', $selection );
-	echo 'Overwrite files in ' . realpath( $argv[1] ) . '? Type the full archive ID: ';
+	echo 'Restore ' . $scope . ' in ' . realpath( $argv[1] ) . '? Type the full archive ID: ';
 	Vault::check( trim( (string) fgets( STDIN ) ) === $argv[3], 'cancelled' );
 	$vault->run( 'restore', $selection );
-	echo "Files restored. Additional files and database rows were left in place.\n";
+	echo "Recovery completed. Check the site and clear any persistent object cache.\n";
 } catch ( \Throwable $error ) {
 	fwrite( STDERR, "Recovery stopped. Check the directory, permissions, archive ID and key.\n" );
 	exit( 1 );
