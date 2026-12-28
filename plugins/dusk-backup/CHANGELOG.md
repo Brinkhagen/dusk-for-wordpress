@@ -2,6 +2,10 @@
 
 ## 1.0.0-dev — Unreleased
 
+- Store schema-bearing headers, rebuild supported absent InnoDB tables and guard SQL writes against session loss. Keep the matching recovery kit with new archives.
+- Convert directory and subdomain routing between compatible networks. Install guarded staging clones with --stage.
+- Add a private desktop connection editor, responsive sidebar, keyboard chart details and storage composition chart. Include directory screenshots and an offline review bundle.
+
 - Adapt GPL comparison and scheduling logic with [attribution](docs/provenance.md). Compare file and table hashes through the dashboard, REST and WP-CLI.
 - Add named calendar schedules, local-time controls and per-profile rotation.
 - Add signed host-worker transfers, Google Drive, Dropbox and OneDrive OAuth clients and nine S3-compatible configurations. Live acceptance is deferred.

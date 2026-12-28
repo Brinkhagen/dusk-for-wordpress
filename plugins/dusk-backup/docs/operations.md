@@ -19,7 +19,7 @@ A restore records its archive ID, site root fingerprint, selected scope and orig
 
 ## Fresh single-site deployment
 
-Use the verified, extracted recovery kit on a POSIX host with Python 3.11+, WP-CLI, PHP with PDO MySQL, ZIP and Sodium, a dedicated empty local database, an independently verified digest and a full 1.0.0-dev source archive. Prepare the two parent folders with restrictive permissions. The site and vault paths must not yet exist. Use an isolated account and a trusted WP-CLI installation without inherited project hooks. The installer downloads the matching WordPress release. It supports the standard twelve core tables and a single HTTPS origin. It cannot infer custom tables or server configuration.
+Use the verified, extracted recovery kit on a POSIX host with Python 3.11+, WP-CLI, PHP with PDO MySQL, ZIP and Sodium, a dedicated empty local database, an independently verified digest and a full 1.0.0-dev source archive. Prepare the two parent folders with restrictive permissions. The site and vault paths must not yet exist. Use an isolated account and a trusted WP-CLI installation without inherited project hooks. The installer downloads the matching WordPress release. It requires the twelve core tables and a single HTTPS origin. New archives can carry custom InnoDB table definitions. See the reconstruction limits below.
 
 Set DUSK_DB_NAME, DUSK_DB_USER and optionally DUSK_DB_PORT. Supply the password at the prompt or through a protected DUSK_DB_PASSWORD environment variable. Supply DUSK_BACKUP_PASSWORD for encrypted archives. Do not place secrets in the command line.
 
@@ -29,15 +29,25 @@ python3 install.py /private/source.zip "$TRUSTED_SHA256" /srv/isolated/site /srv
 
 A failed run can leave a partial site and database. Preserve them for diagnosis. Start again with fresh locations after resolving the error. Keep source credentials available. The destination uses its own wp-config.php. Review plugins, administrator accounts, ownership, permissions, cache, outbound mail, server rules, TLS and private key storage. WP-Cron is deliberately disabled in the new config. Configure a server cron before enabling schedules. Restore using the original password on all target workers.
 
-## Matching subdirectory networks
+## Reconstruct missing tables
 
-Use two isolated networks with the same core version, site IDs, paths, primary site and network ID 1, same set of compatible tables and no mapped domains. Each must use one root domain and no archived or deleted sites. Activate for the network, disable cron and block external access first. Use a complete network snapshot, set DUSK_BACKUP_IMPORT_SHA256 on the destination from an independent source and provide the archive password. Run the following as a target super administrator.
+New MySQL and MariaDB snapshots carry a server definition beside the column map in each row stream. Keep this recovery kit with those snapshots. Earlier readers expect a plain column map. The new reader also accepts those older backups when the tables already exist. Only matching site prefixes are eligible. SQLite still requires existing tables.
+
+On missing tables the compiler validates table names, ordinary columns, literal defaults, supported primary, unique and secondary indexes, optional prefix lengths, auto-increment and collation. The destination prefix replaces the original. Existing table definitions are never dropped or rewritten. Verify them independently, including indexes, before migrating. Unsupported syntax such as foreign keys, generated columns and partition clauses prevents creation. Triggers, routines, events and views require independent export. DDL commits separately. A failure can leave empty tables behind. Preserve the intent and inspect the isolated target before retrying.
+
+## Automatic staging installation
+
+Append `--stage` to the fresh installation command with a separate empty database, private vault, unused document root and different HTTPS hostname. The kit configures staging mode and disabled cron, imports the verified archive and records the promotion baseline. Use a protected host with external authentication, blocked egress and separate caches before starting. The installer cannot configure DNS, TLS or host authentication. Verify those protections independently for both public files and PHP. Remove a stage through the host after verifying exact paths, database ownership and independent backups.
+
+## Matching networks
+
+Use two isolated networks with the same core version, site IDs, child slugs, primary site and network ID 1, same set of compatible tables and no mapped domains. Each must use one root domain and no archived or deleted sites. Activate for the network, disable cron and block external access first. Use a complete network snapshot, set DUSK_BACKUP_IMPORT_SHA256 on the destination from an independent source and provide the archive password. Run the following as a target super administrator.
 
 ```sh
 wp --user=operator dusk-backup network-migrate --archive=/private/network.zip
 ```
 
-Check each child URL, roles, uploads, network administration and external integrations. Remove the import authorization. Subdomain networks, extracting one site and combining unrelated networks are out of scope.
+Check each child URL, roles, uploads, network administration and external integrations. Remove the import authorization. For directory to subdomain conversion create the matching child in advance, for example /child/ on the source and child.example.org on the destination. Use a new snapshot for reverse conversion. Verify routes and certificates independently. Mapped domains, extracting one site and merging unrelated networks remain out of scope.
 
 ## Selective asset deployment
 

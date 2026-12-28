@@ -31,6 +31,7 @@ POST /dusk-backup/v1/transfer takes application/octet-stream with X-Dusk-Offset 
 - dusk_backup_worker_error receives the current attempt number.
 - On supported WordPress versions, dusk-backup/status is a read-only ability returning count and pending. It uses the same permission callback as the dashboard.
 - The plugin entry file autoloads an explicit class allowlist. Composer provides the development class map. Plugin handles WordPress integration. Vault serializes writers and owns the private catalog, progress checkpoints, inventory, archive checks and rollback. Database streams rows in pages. Migration rewrites supported serialized strings by byte count without object instantiation.
+- For new SQL dumps the first line is an object containing columns and definition. Older plain type maps remain readable. The definition is used only for absent tables after grammar validation. Keep the matching recovery kit.
 - Format 1 uses site/ and rows/ entries, SHA-256 entry comments, a ZIP metadata comment for portable snapshots, and a separate HMAC-SHA-256 authenticated local catalog. ZIP and metadata filenames use a UTC timestamp plus a random suffix. The incremental worker checkpoints its cursor inside its private working ZIP. The authenticated task manifest and the working ZIP are both needed to resume.
 - The recovery kit uses separate shell-only filesystem and PDO adapters. Keep it outside the web root. The optional Python transport is a separate operator tool. No service access credentials are included.
 
@@ -38,4 +39,4 @@ Use `wp dusk-backup compare --parent=OLD --id=NEW --offset=0` for the first page
 
 ## Reproduction
 
-Run php tests/files.php, php tests/migration.php, php tests/queue.php, php -d memory_limit=48M tests/limits.php, phpunit tests/VaultTest.php, node --check assets/admin.js and python build.py. Run python tests/cloud.py for OAuth and worker integration. For local protocol tests use python tests/buckets.py and python tests/storage.py with rclone, PHP, OpenSSL and ssh-keygen on PATH. Only run tests/integration.sh on an ephemeral CI runner. The integration scripts mutate entire disposable sites. Never target a real deployment.
+Run php tests/files.php, php tests/migration.php, php tests/queue.php, php -d memory_limit=48M tests/limits.php, phpunit tests/VaultTest.php, node --check assets/admin.js and python build.py. Run python tests/editor.py on a desktop with Tk. Run python tests/cloud.py for OAuth and worker integration. For local protocol tests use python tests/buckets.py and python tests/storage.py with rclone, PHP, OpenSSL and ssh-keygen on PATH. Only run tests/integration.sh on an ephemeral CI runner. The integration scripts mutate entire disposable sites. Never target a real deployment.

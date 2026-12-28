@@ -35,7 +35,7 @@ On supported POSIX single sites, upload the plugin ZIP, activate it and open Set
 
 3. For AES-256 ZIP encryption, set the same DUSK_BACKUP_PASSWORD in web, cron and CLI environments. Use a random secret of at least 16 characters, kept outside site files. Without the variable ZIPs are unencrypted. Store the password and a protected copy of auth.key independently. Do not lose either.
 4. Run `python build.py` from this folder or use a reviewed build. Compare the ZIP digest with the independently trusted value in QA.md. Deactivate 0.1.0 before replacement to prevent its old autoloader from running during activation. Do not uninstall if retaining schedule settings. Upload only `dist/dusk-backup-1.0.0-dev.zip` in Plugins → Add Plugin → Upload Plugin. Activate and follow Settings.
-5. For a single Multisite network, activate for the network. The main site super administrator operates the entire network through Network Admin. Keep a vault exclusively for this network. Matching subdirectory networks can migrate through WP-CLI. Individual subsite extraction is unavailable.
+5. For a single Multisite network, activate for the network. The main site super administrator operates the entire network through Network Admin. Keep a vault exclusively for this network. With matching IDs and slugs, WP-CLI supports directory and subdomain routes. See [network conversion](docs/operations.md#matching-networks). Individual subsite extraction is unavailable.
 
 ## Backup and recovery
 
@@ -45,6 +45,10 @@ On supported POSIX single sites, upload the plugin ZIP, activate it and open Set
 - Choose an existing local file or full snapshot for incremental processing. Matching entry hashes reuse compressed data. Each completed ZIP is a new self-contained archive. Changed files and new files are included, removed paths are omitted. Rows are freshly collected. Identical table exports reuse the corresponding compressed entries. Budget space for several archive copies plus the database export.
 - Select a recovery point, verify it, then download or restore. Download tickets are tied to the current user, expire after 120 seconds and are consumed once. Full snapshots allow a file-only or database-only restore. Restore overwrites matching files and replaces rows in included tables. Extra files remain. Concurrent writes must be paused. A safety copy is created before mutation. Recoverable errors attempt to reverse file writes and roll back uncommitted SQL. Hard crashes require manual recovery.
 - Activity stores the last 100 results. Storage totals count ZIP bytes. Timestamps follow the browser. Deactivation clears scheduled events. Uninstall removes local schedule settings without touching private archives, history or keys.
+
+## Distribution review
+
+Run `python review.py /absolute/path/to/wp-cli.phar` with PHP and WP-CLI i18n available. The outer review ZIP contains the independently built plugin and recovery ZIPs, directory assets, translation drafts, operator notes and a SHA-256 manifest. Install only the inner plugin ZIP. Keep recovery tools outside the site. No release action runs.
 
 ## Compare recovery points
 

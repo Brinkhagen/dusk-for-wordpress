@@ -2,6 +2,14 @@
 
 Provider acceptance is deferred. Never publish application secrets, grants, backup keys, configuration files or customer data. No external storage is mandatory. The WordPress ZIP does not launch a shell or store OAuth credentials. The separate recovery kit contains the Python 3.11+ tools. Extract it outside all public paths. Restrict its owner and permissions. Review [security boundaries](../SECURITY.md).
 
+## Connection editor
+
+From Storage & system choose a provider. Run the displayed command from the recovery kit on a trusted workstation with Python 3.11+ and Tk, using a dedicated private directory outside the site and vault. For example, `python3 configure.py /private/profiles --provider drive --lang en`. Use de for German. Use a new lower-case alias starting with a letter, a single folder name and the provider settings below. OAuth launches the browser. S3-compatible profiles require rclone. The editor tests listing before saving the profile. A failed connection may leave a grant. Revoke unused grants with the provider.
+
+Profile JSON and grant files contain plaintext secrets. Use an encrypted disk, directory mode 0700 or restrictive Windows ACLs and a secure channel to provision the worker. Never send these files to WordPress. Run `python3 configure.py /private/profiles --worker example --vault /private/vault` on the host for each scheduled invocation. Replace example with your alias. Stop the worker before changing settings. Use a fresh alias for an account change. Check the first upload, verify it and rehearse recovery before trusting a destination.
+
+A self-hosted S3-compatible service or WebDAV server provides an independent destination without a DUSK account. File server remotes use the existing rclone workflow.
+
 ## Host worker and dashboard
 
 Use a dedicated encrypted vault and separate remote namespace for each site. Enable encryption before sending the first archive. Set up one operator-owned command per destination using the examples below. Run the exact dispatch command once to register the destination, then regularly with the host scheduler, e.g. every minute. Run only one process at a time for the same vault. Use the same OS identity and local filesystem as the backup process. Keep a private local copy of auth.key and the encryption password outside the destination.

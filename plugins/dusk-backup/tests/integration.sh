@@ -37,12 +37,16 @@ wp config set DUSK_BACKUP_PUBLIC_ROOT "$site"
 wp eval-file "$here/tests/wordpress.php"
 wp eval-file "$here/tests/schedules.php"
 wp option update dusk_offline before
+mysql -h127.0.0.1 -P"$port" -uroot dusk -e "CREATE TABLE qa7_rescue(id INT PRIMARY KEY, label VARCHAR(100) NOT NULL, UNIQUE KEY label_key (label)) ENGINE=InnoDB; INSERT INTO qa7_rescue VALUES(1,'offline');"
 archive=$(wp dusk-backup create --mode=database | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')
 wp option update dusk_offline after
+mysql -h127.0.0.1 -P"$port" -uroot dusk -e 'DROP TABLE qa7_rescue'
 unzip -q "$here"/dist/recovery/*.zip -d "$work/kit"
 mv wp-load.php wp-load.testing
 export DUSK_DB_PORT="$port" DUSK_DB_NAME=dusk DUSK_DB_USER=root DUSK_DB_PREFIX=qa7_ DUSK_DB_PASSWORD="$password"
 printf '%s\n' "$archive" | php "$work/kit/dusk-recovery/recovery.php" "$site" "$work/private" "$archive" database
+test "$(mysql -h127.0.0.1 -P"$port" -uroot -N dusk -e 'SELECT label FROM qa7_rescue WHERE id=1')" = offline
+echo "Standalone custom table reconstruction passed"
 mv wp-load.testing wp-load.php
 test "$(wp option get dusk_offline)" = before
 echo "Standalone database recovery passed"
@@ -67,6 +71,7 @@ wp dusk-backup restore --id="$archive" --mode=database --resume --yes
 test ! -e "$work/private/restore.intent"
 test "$(wp option get dusk_offline)" = before
 echo "Post-commit interruption and idempotent replay passed"
+mysql -h127.0.0.1 -P"$port" -uroot dusk -e 'DROP TABLE qa7_rescue'
 wp eval-file "$here/tests/database.php"
 DUSK_BACKUP_PASSWORD="$password" wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
