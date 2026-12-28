@@ -2,6 +2,7 @@
 import argparse
 import fcntl
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -63,6 +64,28 @@ def core(source, target):
     require((target / "wp-includes/version.php").is_file(), "VERSION")
 
 
+def equivalent(source, other):
+    """Allow MySQL 8 SHOW CREATE to restate a column charset implicit in COLLATE."""
+    with source.open("rb") as original:
+        other.seek(0)
+        ddl = False
+        for a, b in itertools.zip_longest(original, other):
+            if a is None or b is None:
+                return False
+            if a.startswith(b"CREATE TABLE "):
+                ddl = True
+            if a.startswith(b") ENGINE="):
+                ddl = False
+            if a == b:
+                continue
+            if not ddl or not re.match(rb"^  .[a-zA-Z0-9_]+. (?:var)?(?:char|(?:tiny|long|medium)?text)", a):
+                return False
+            match = re.match(rb"^(  [^ ]+ [a-z]+(?:\([0-9]+\))?) COLLATE (utf8mb4|utf8mb3)_", a)
+            if not match or b != match[1] + b" CHARACTER SET " + match[2] + a[len(match[1]):]:
+                return False
+        return True
+
+
 def run():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("operation", choices=["capture", "verify", "restore"])
@@ -104,6 +127,11 @@ def run():
         subprocess.run(cmd + [db], stdout=stream, stderr=subprocess.DEVNULL, check=True, timeout=1800)
         require(stream.tell() > 0, "EXPORT")
 
+    def schema():
+        return sql("SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,CHARACTER_SET_NAME,COLLATION_NAME "
+                   "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() "
+                   "ORDER BY BINARY TABLE_NAME,ORDINAL_POSITION").decode("utf-8")
+
     if args.operation == "capture":
         require(args.core and not vault.is_relative_to(args.core.resolve())
                 and not args.core.resolve().is_relative_to(vault), "SOURCE")
@@ -121,7 +149,7 @@ def run():
             with (staging / "site.sql").open("xb") as file:
                 dump(file)
             (staging / "manifest.json").write_text(json.dumps(
-                {"source": db, "files": inventory(staging)}, sort_keys=True), encoding="utf-8")
+                {"source": db, "columns": schema(), "files": inventory(staging)}, sort_keys=True), encoding="utf-8")
             staging.rename(snap)
         print(digest(snap / "manifest.json"))
         return
@@ -146,7 +174,7 @@ def run():
         with tempfile.NamedTemporaryFile(dir=target) as check:
             dump(check)
             check.flush()
-            require(digest(Path(check.name)) == actual["site.sql"], "ROUNDTRIP")
+            require(schema() == expected["columns"] and equivalent(snap / "site.sql", check), "ROUNDTRIP")
         (target / "VERIFIED").write_text(args.sha256 + "\n", encoding="ascii")
     print("DUSK_DOCTOR_OK")
 

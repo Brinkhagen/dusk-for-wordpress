@@ -32,20 +32,7 @@ mv wp-settings.php "$vault/broken/"
 reject wp option get doctor_marker
 mysql --defaults-file="$vault/client.cnf" -e 'CREATE DATABASE occupied'
 reject "${tool[@]}" restore --sha256 "$sha" --database occupied --confirm occupied
-if ! "${tool[@]}" restore --sha256 "$sha" --database restored --confirm restored; then
-  # Only synthetic CI data. Report operation and offset without exposing values.
-  python - "$vault" "$1/tools" <<'PY'
-import sys,pathlib,subprocess,re,itertools
-v=pathlib.Path(sys.argv[1])
-a=(v/'snapshot/site.sql').read_bytes().splitlines()
-b=subprocess.check_output(['mysqldump','--defaults-file='+str(v/'client.cnf'),'--single-transaction','--skip-lock-tables','--skip-add-locks','--skip-comments','--skip-dump-date','--hex-blob','--no-tablespaces','--order-by-primary','--skip-add-drop-table','--skip-triggers','--default-character-set=utf8mb4','--set-gtid-purged=OFF','--column-statistics=0','restored']).splitlines()
-for n,(x,y) in enumerate(itertools.zip_longest(a,b,fillvalue=b'')):
- if x!=y:
-  print('difference',n,len(x),len(y),next((i for i,(l,r) in enumerate(zip(x,y)) if l!=r),-1))
-  if x.startswith(b') ENGINE=') and y.startswith(b') ENGINE='): print(x,y)
-PY
-  exit 1
-fi
+"${tool[@]}" restore --sha256 "$sha" --database restored --confirm restored
 test "$(cat "$vault/recovered-restored/VERIFIED")" = "$sha"
 site="$vault/recovered-restored/site"
 test ! -e "$site/wp-config.php" && test ! -e "$site/wp-content"
