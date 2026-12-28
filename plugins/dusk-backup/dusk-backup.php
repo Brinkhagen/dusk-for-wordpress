@@ -7,7 +7,7 @@
  * Plugin Name: DUSK Backup
  * Plugin URI: https://github.com/Brinkhagen/dusk-for-wordpress/tree/plugin/dusk-backup/local-recovery/plugins/dusk-backup
  * Description: Local backup and recovery for WordPress.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires PHP: 8.2
  * Requires at least: 6.5
  * Author: BRINKHAGEN

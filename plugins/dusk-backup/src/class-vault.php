@@ -131,6 +131,7 @@ final class Vault {
 		$path = $this->dir . 'job';
 		return array(
 			'items'     => $this->catalog(),
+			'recovery'  => $this->intent(),
 			'pending'   => is_file( $this->dir . 'queue' ),
 			'events'    => $this->events(),
 			'job'       => is_file( $path ) ? json_decode( $this->files->get_contents( $path ), true ) : null,
@@ -165,6 +166,7 @@ final class Vault {
 		self::check( $user > 0 && '' !== $digest && $offset >= 0 && $length > 0 && $length <= 2097152 && $total >= $offset + $length, 'origin' );
 		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
+		self::check( ! $this->intent(), 'interrupted' );
 		$path = $this->dir . 'transfer-' . $user . '.part';
 		self::check( ! is_link( $path ) && disk_free_space( $this->dir ) > $total - $offset + 1048576, 'space' );
 		clearstatcache( true, $path );
@@ -371,6 +373,7 @@ final class Vault {
 	public function worker( string $operation, array $options = array() ): array {
 		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
+		self::check( ! $this->intent(), 'interrupted' );
 		$job  = $this->dir . 'queue';
 		$work = $this->dir . 'working.zip';
 		if ( 'cancel' === $operation ) {
@@ -635,6 +638,26 @@ final class Vault {
 	}
 
 	/**
+	 * Authenticate the immutable replay instructions before allowing new writes.
+	 *
+	 * @return array|null
+	 */
+	private function intent(): ?array {
+		$path = $this->dir . 'restore.intent';
+		clearstatcache( true, $path );
+		self::check( ! is_link( $path ), 'interrupted' );
+		if ( ! file_exists( $path ) ) {
+			return null;
+		}
+		$data = json_decode( $this->files->get_contents( $path ), true );
+		self::check( is_string( $data['mac'] ?? null ), 'interrupted' );
+		$mac = $data['mac'];
+		unset( $data['mac'] );
+		self::check( hash_equals( hash_hmac( 'sha256', 'restore:' . $this->encode( $data ), $this->key ), $mac ) && hash( 'sha256', $this->root ) === $data['root'], 'interrupted' );
+		return $data;
+	}
+
+	/**
 	 * Execute a single operation under an exclusive lock.
 	 *
 	 * @param string $action Operation name.
@@ -646,6 +669,12 @@ final class Vault {
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
 		try {
 			self::check( ! is_file( $this->dir . 'queue' ) || 'verify' === $action, 'busy' );
+			$intent = $this->intent();
+			if ( $intent && 'verify' !== $action ) {
+				self::check( 'restore' === $action && ( $args['id'] ?? '' ) === $intent['id'] && ( $args['mode'] ?? '' ) === $intent['mode'] && ! empty( $args['resume'] ), 'interrupted' );
+			} else {
+				self::check( empty( $args['resume'] ), 'interrupted' );
+			}
 			self::check( in_array( $action, array( 'create', 'scheduled', 'delete', 'restore', 'verify' ), true ), 'mode' );
 			$this->save(
 				'job',
@@ -674,18 +703,34 @@ final class Vault {
 						self::check( ! defined( 'ABSPATH' ) || is_multisite() === ( $item['network'] ?? false ), 'network' );
 						$scope = $args['mode'] ?? $item['mode'];
 						self::check( $scope === $item['mode'] || ( 'full' === $item['mode'] && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
-						$safety = $this->build( $scope, array(), array(), 'safety' );
+						self::check( ! isset( $item['origin'] ) || $this->db instanceof Database, 'origin' );
+						$migration = isset( $item['origin'] ) ? new Migration( $item['origin'], $this->db->origin() ) : null;
+						if ( ! $intent ) {
+							$safety        = $this->build( $scope, array(), array(), 'safety' );
+							$intent        = array(
+								'id'     => $item['id'],
+								'mode'   => $scope,
+								'safety' => $safety['id'],
+								'root'   => hash( 'sha256', $this->root ),
+							);
+							$intent['mac'] = hash_hmac( 'sha256', 'restore:' . $this->encode( $intent ), $this->key );
+							$this->save( 'restore.intent', $intent );
+							self::check( $this->intent() === array_diff_key( $intent, array( 'mac' => true ) ), 'interrupted' );
+						} else {
+							$copy = array_column( $this->catalog(), null, 'id' )[ $intent['safety'] ] ?? null;
+							self::check( 'safety' === ( $copy['kind'] ?? '' ), 'interrupted' );
+							$this->open( $copy )->close();
+						}
 						$this->save(
 							'job',
 							array(
 								'state'  => 'restoring',
 								'time'   => time(),
-								'safety' => $safety['id'],
+								'safety' => $intent['safety'],
 							)
 						);
-						self::check( ! isset( $item['origin'] ) || $this->db instanceof Database, 'origin' );
-						$migration = isset( $item['origin'] ) ? new Migration( $item['origin'], $this->db->origin() ) : null;
 						$this->apply( $zip, $scope, $migration );
+						self::check( $this->files->delete( $this->dir . 'restore.intent' ), 'write' );
 					}
 					$zip->close();
 				}
@@ -747,9 +792,10 @@ final class Vault {
 	 * @throws \Throwable When validation or execution fails.
 	 */
 	private function apply( ZipArchive $zip, string $scope, ?Migration $migration = null ): void {
-		$undo = array();
+		$undo   = array();
+		$prefix = 'restore-' . $this->intent()['safety'] . '-';
 		try {
-			$this->install( $zip, $scope, $migration, $undo );
+			$this->install( $zip, $scope, $migration, $undo, $prefix );
 		} catch ( \Throwable $failure ) {
 			$complete = true;
 			foreach ( array_reverse( $undo, true ) as $path => $original ) {
@@ -764,8 +810,10 @@ final class Vault {
 			self::check( $complete, 'rollback' );
 			throw $failure;
 		}
-		foreach ( array_filter( $undo ) as $previous ) {
-			$this->files->delete( $previous );
+		foreach ( new \DirectoryIterator( $this->dir ) as $entry ) {
+			if ( str_starts_with( $entry->getFilename(), $prefix ) && preg_match( '/^[a-f0-9]{32}\.tmp(?:\.previous)?$/D', substr( $entry->getFilename(), strlen( $prefix ) ) ) ) {
+				self::check( $this->files->delete( $entry->getPathname() ), 'write' );
+			}
 		}
 	}
 
@@ -776,9 +824,10 @@ final class Vault {
 	 * @param string         $scope Restore scope.
 	 * @param Migration|null $migration Optional target mapping.
 	 * @param array          $undo Rollback file list.
+	 * @param string         $prefix Private replay file prefix.
 	 * @return void
 	 */
-	private function install( ZipArchive $zip, string $scope, ?Migration $migration, array &$undo ): void {
+	private function install( ZipArchive $zip, string $scope, ?Migration $migration, array &$undo, string $prefix ): void {
 		$streams = array();
 		$entries = $zip->count();
 		for ( $i = 0; $i < $entries; ++$i ) {
@@ -798,7 +847,7 @@ final class Vault {
 			$this->ensure_directory( $dir );
 			$device = stat( $this->dir )['dev'];
 			self::check( stat( $dir )['dev'] === $device, 'write' );
-			$tmp = $this->dir . 'restore-' . bin2hex( random_bytes( 16 ) ) . '.tmp';
+			$tmp = $this->dir . $prefix . bin2hex( random_bytes( 16 ) ) . '.tmp';
 			try {
 				$out  = new \SplFileObject( $tmp, 'xb' );
 				$in   = $zip->getStream( $name );

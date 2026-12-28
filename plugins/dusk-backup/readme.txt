@@ -4,7 +4,7 @@ Tags: backup, recovery, archive
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Only import trusted archives after checking the source digest through an indepen
 Archives and the vault key remain. The saved schedule is removed on uninstall.
 
 == Changelog ==
+
+= 0.3.0 =
+* Restart interrupted restores with the original authenticated safety snapshot.
 
 = 0.2.0 =
 * Add host-authorized chunked import, domain migration, file rollback and system theme.

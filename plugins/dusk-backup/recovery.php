@@ -21,6 +21,9 @@ try {
 	}
 	$vault = new Vault( $argv[1], $argv[2], $db, getenv( 'DUSK_BACKUP_PASSWORD' ) ?: '' );
 	if ( $argc === 3 ) {
+		if ( $vault->status()['recovery'] ) {
+			echo 'Pending restore: ' . json_encode( $vault->status()['recovery'] ) . PHP_EOL;
+		}
 		foreach ( $vault->status()['items'] as $item ) {
 			if ( ! isset( $item['origin'] ) ) {
 				echo $item['id'] . ' ' . $item['mode'] . ' ' . $item['sha256'] . PHP_EOL;
@@ -32,6 +35,12 @@ try {
 		'id'   => $argv[3],
 		'mode' => $scope,
 	);
+	$pending = $vault->status()['recovery'];
+	if ( $pending ) {
+		Vault::check( $pending['id'] === $argv[3] && $pending['mode'] === $scope, 'interrupted' );
+		echo 'Replay interrupted restore. Original safety copy: ' . $pending['safety'] . PHP_EOL;
+		$selection['resume'] = true;
+	}
 	$vault->run( 'verify', $selection );
 	echo 'Restore ' . $scope . ' in ' . realpath( $argv[1] ) . '? Type the full archive ID: ';
 	Vault::check( trim( (string) fgets( STDIN ) ) === $argv[3], 'cancelled' );

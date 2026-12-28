@@ -126,6 +126,7 @@ final class Plugin {
 					'mode'     => $request['mode'] ?? 'full',
 					'id'       => (string) $request['id'],
 					'parent'   => (string) $request['parent'],
+					'resume'   => true === $request['resume'],
 					'keep'     => absint( $request['keep'] ),
 					'hours'    => max( 1, absint( $request['hours'] ) ),
 					'mail'     => (bool) $request['mail'],
@@ -182,7 +183,7 @@ final class Plugin {
 				'wp'       => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
-			$code = in_array( $e->getMessage(), array( 'network', 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
+			$code = in_array( $e->getMessage(), array( 'interrupted', 'network', 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
 				? $e->getMessage() : 'error';
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {
@@ -433,8 +434,8 @@ final class Plugin {
 					'load-' . $page,
 					static function () use ( $file ) {
 						$url = plugin_dir_url( $file ) . 'assets/';
-						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.2.0' );
-						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array( 'wp-i18n' ), '0.2.0', true );
+						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.3.0' );
+						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array( 'wp-i18n' ), '0.3.0', true );
 						wp_set_script_translations( 'dusk-backup', 'dusk-backup' );
 						wp_localize_script(
 							'dusk-backup',

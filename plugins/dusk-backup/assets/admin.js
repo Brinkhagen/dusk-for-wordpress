@@ -60,6 +60,7 @@ function message(code) {
         zip:t(__('Enable the PHP ZIP extension.','dusk-backup'),'PHP-ZIP-Erweiterung aktivieren.'),
         space:t(__('Free more disk space.','dusk-backup'),'Mehr Speicherplatz freigeben.'),
         key:t(__('Check the archive password and vault key.','dusk-backup'),'Archivpasswort und Tresorschlüssel prüfen.'),
+        interrupted:t(__('A restore was interrupted. Check the original site, vault and safety copy before replay.','dusk-backup'),'Wiederherstellung unterbrochen. Prüfe Website, Speicher und Sicherheitskopie vor dem Neustart.'),
         busy:t(__('Another job holds the lock.','dusk-backup'),'Ein anderer Auftrag läuft.'),
         invalid:t(__('Archive or checksum invalid. Verify your recovery point.','dusk-backup'),'Archiv oder Prüfsumme ungültig. Wiederherstellungspunkt prüfen.'),
         schema:t(__('Table selection or schema incompatible.','dusk-backup'),'Tabellenauswahl oder Schema inkompatibel.'),
@@ -175,12 +176,12 @@ function render() {
         if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2><p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
-    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data?button('create',l.create,'primary'):''}</div></header>
+    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
     <nav>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
     <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t(__('Reload','dusk-backup'),'Neu laden'))}</section>`:''}
     ${data?.stage?`<section class="stage">${t(__('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','dusk-backup'),'Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
     ${data?.network?`<section>${t(__('Network administration · Backups and restores affect all sites in this network.','dusk-backup'),'Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
-    ${body}<dialog aria-labelledby="modal-heading"></dialog>`;
+    ${data?.recovery?`<section role="alert"><h2>${l.restore} · ${l[data.recovery.mode]}</h2><p>${message('interrupted')}</p><p><code>${escape(data.recovery.id)}</code> · ${l.safety} <code>${escape(data.recovery.safety)}</code></p>${button('replay',t(__('Restart verified restore','dusk-backup'),'Geprüfte Wiederherstellung neu starten'),'primary')}</section>`:body}<dialog aria-labelledby="modal-heading"></dialog>`;
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
     progress();
 }
@@ -227,6 +228,11 @@ app.addEventListener('click',e=>{
     if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
     if(a==='close'){app.querySelector('dialog').close();return;}
     if(a==='reload') return load();
+    if(a==='replay' && data.recovery){
+        const {id,mode}=data.recovery;
+        if(confirm(t(__('Overwrite this site again using the original restore point?','dusk-backup'),'Diese Website erneut mit dem ursprünglichen Wiederherstellungspunkt überschreiben?')))return load({action:'restore',id,mode,confirm:id,resume:true});
+        return;
+    }
     if(a==='step')return load({action:a});
     if(a==='cancel'){if(confirm(t(__('Discard this unfinished backup?','dusk-backup'),'Unfertige Sicherung verwerfen?')))return load({action:a});return;}
     if(a==='download'){
@@ -271,7 +277,7 @@ setInterval(async()=>{
         const latest=await request();
         if(before!==data) return;
         if(active || !app.querySelector('dialog').open){
-            const changed=latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
+            const changed=!!latest.recovery!==!!data.recovery || latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
             data=latest;
             if(changed){notice='';if(!active && ['home','list','log'].includes(tab))render();else progress();}
         }
