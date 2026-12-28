@@ -1,12 +1,34 @@
 # Public roadmap
 
-Plans are not release promises. We prioritize a small set of dependable products before expanding.
+Plans are not release promises. We prioritize dependable releases, security and community feedback before expanding. All plugins are independently installable, free of commercial feature gates, and use the DUSK identity.
 
-| Stage | Focus | Exit criteria |
+## Current development
+
+| Product | Status | Tracking |
 | --- | --- | --- |
-| Foundation | Public community, governance and DUSK branding | Clear contribution, security and product information |
-| Flagships | DUSK Backup and DUSK AI Bridge | Tested functions, reviewed source and individual release packages |
-| Community | Documentation, translations, support and feedback | Active public triage and predictable release notes |
-| Ecosystem | Additional WordPress products and independent DUSK CMS | Demonstrated demand, maintainable scope and explicit product independence |
+| [DUSK AI Bridge](docs/products/dusk-ai-bridge.md) | Reviewed v0.9.5 source; localization follow-up planned | [Localization #18](https://github.com/Brinkhagen/dusk-for-wordpress/issues/18) |
+| [DUSK Backup](docs/products/dusk-backup.md) | Development; backup, restore and migration release gates | [Development #5](https://github.com/Brinkhagen/dusk-for-wordpress/issues/5) |
 
-Follow [Discussions](https://github.com/Brinkhagen/dusk-for-wordpress/discussions) and [Issues](https://github.com/Brinkhagen/dusk-for-wordpress/issues) for proposals and updates. No WordPress.org listing or release date is promised until confirmed.
+## Planned plugin family
+
+The following seven projects are public development backlog items, not released or installable products. We intend to work on them sequentially, subject to feedback and maintainer capacity.
+
+| Priority | Product | Focus | Development brief |
+| --- | --- | --- | --- |
+| 1 | **DUSK Doctor** | Diagnose WordPress issues and prevent update regressions without requiring technical expertise. | [#11](https://github.com/Brinkhagen/dusk-for-wordpress/issues/11) |
+| 2 | **DUSK Media** | Manage and optimize media safely, with fewer accidental deletions. | [#12](https://github.com/Brinkhagen/dusk-for-wordpress/issues/12) |
+| 3 | **DUSK Search** | Provide fast, customizable local search for WordPress sites. | [#13](https://github.com/Brinkhagen/dusk-for-wordpress/issues/13) |
+| 4 | **DUSK Forms** | Build accessible forms with advanced functionality and no commercial gates. | [#14](https://github.com/Brinkhagen/dusk-for-wordpress/issues/14) |
+| 5 | **DUSK Consent** | Give site owners transparent, configurable consent and script management. | [#15](https://github.com/Brinkhagen/dusk-for-wordpress/issues/15) |
+| 6 | **DUSK Fields** | Define structured content and custom fields with a native WordPress workflow. | [#16](https://github.com/Brinkhagen/dusk-for-wordpress/issues/16) |
+| 7 | **DUSK Mail** | Make WordPress email delivery observable and configurable. | [#17](https://github.com/Brinkhagen/dusk-for-wordpress/issues/17) |
+
+## Mandatory multilingual development
+
+All plugins, including existing AI Bridge and Backup, must be internationalized from their first feature or audited for compliance. Target every available WordPress locale, including right-to-left languages, with English source and a reviewed German baseline. Use native WordPress translation APIs and official language-pack workflows, publish actual locale coverage, and test locale-sensitive behavior, RTL and long translations. Never describe unreviewed translations as complete.
+
+See [AGENTS.md](AGENTS.md) for all engineering and release standards and [localization tracking #9](https://github.com/Brinkhagen/dusk-for-wordpress/issues/9) for the shared requirement.
+
+## Community and releases
+
+Follow [Discussions](https://github.com/Brinkhagen/dusk-for-wordpress/discussions) and [Issues](https://github.com/Brinkhagen/dusk-for-wordpress/issues) for proposals, translation contributions and updates. No WordPress.org listing or release date is promised until confirmed. [DUSK CMS](https://github.com/Brinkhagen/dusk-cms) remains independent.
