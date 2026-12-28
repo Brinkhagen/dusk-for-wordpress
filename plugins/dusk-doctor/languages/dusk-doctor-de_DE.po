@@ -49,7 +49,7 @@ msgstr "https://brinkhagen.de/"
 msgid "Activate Doctor separately on each site."
 msgstr "Aktiviere Doctor für jede Website einzeln."
 
-#: dusk-doctor.php:136 lib/console.php:120 lib/view.php:164
+#: dusk-doctor.php:136 lib/console.php:120 lib/view.php:208
 msgid "Query recording is disabled by server configuration."
 msgstr "Die Serverkonfiguration deaktiviert die Aufzeichnung von Abfragen."
 
@@ -184,7 +184,7 @@ msgstr "Übersicht"
 msgid "Site Health"
 msgstr "Website-Zustand"
 
-#: lib/view.php:20
+#: lib/view.php:20 lib/view.php:149
 msgid "Diagnostics"
 msgstr "Diagnose"
 
@@ -468,47 +468,71 @@ msgstr "Sicherung wiederhergestellt"
 msgid "Backup requested"
 msgstr "Sicherung angefordert"
 
-#: lib/view.php:113
+#: lib/view.php:111
+msgid "Navigation"
+msgstr "Navigation"
+
+#: lib/view.php:116
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: lib/view.php:114
+#: lib/view.php:119 lib/view.php:173
 msgid "System"
 msgstr "System"
 
-#: lib/view.php:115
+#: lib/view.php:120
 msgid "Light"
 msgstr "Hell"
 
-#: lib/view.php:116
+#: lib/view.php:121
 msgid "Dark"
 msgstr "Dunkel"
 
-#: lib/view.php:126
+#: lib/view.php:132
+msgid "Workspace"
+msgstr "Arbeitsbereich"
+
+#: lib/view.php:133
+msgid "Monitoring"
+msgstr "Überwachung"
+
+#: lib/view.php:134
+msgid "Tools"
+msgstr "Werkzeuge"
+
+#: lib/view.php:135
+msgid "Preferences"
+msgstr "Verwaltung"
+
+#: lib/view.php:148
 msgid "Refresh"
 msgstr "Aktualisieren"
 
-#: lib/view.php:127
+#: lib/view.php:151
 msgid "Loading"
 msgstr "Wird geladen"
 
-#: lib/view.php:134
+#: lib/view.php:166
 msgid "Health checks passed"
 msgstr "Bestandene Zustandsprüfungen"
 
-#: lib/view.php:135
+#: lib/view.php:167
 msgid "Review checks"
 msgstr "Prüfungen ansehen"
 
-#: lib/view.php:142
+#: lib/view.php:176
+msgid "Database"
+msgstr "Datenbank"
+
+#: lib/view.php:186
 msgid "Passed"
 msgstr "Bestanden"
 
-#: lib/view.php:142
+#: lib/view.php:186
 msgid "Review"
 msgstr "Prüfen"
 
-#: lib/view.php:162
+#: lib/view.php:206
 msgid ""
 "Profile a fresh posts query and health checks in one admin request. Only "
 "counts, sources and timings are stored."
@@ -516,15 +540,15 @@ msgstr ""
 "Miss eine neue Beitragsabfrage und die Zustandsprüfungen in einer Admin-"
 "Anfrage. Gespeichert werden nur Anzahlen, Quellen und Zeiten."
 
-#: lib/view.php:166
+#: lib/view.php:210
 msgid "Run sample"
 msgstr "Messung starten"
 
-#: lib/view.php:170
+#: lib/view.php:214
 msgid "Download diagnostic JSON"
 msgstr "Diagnose als JSON herunterladen"
 
-#: lib/view.php:174
+#: lib/view.php:218
 msgid ""
 "Run a control with no exclusions. Then exclude one plugin at a time for a "
 "single admin request. Compare results on staging."
@@ -533,15 +557,15 @@ msgstr ""
 " für eine einzelne Admin-Anfrage aus. Vergleiche die Ergebnisse in einer "
 "Testumgebung."
 
-#: lib/view.php:179
+#: lib/view.php:223
 msgid "Theme for this request"
 msgstr "Theme für diese Anfrage"
 
-#: lib/view.php:189
+#: lib/view.php:233
 msgid "Test request"
 msgstr "Anfrage testen"
 
-#: lib/view.php:192
+#: lib/view.php:236
 msgid ""
 "Single-site staging only. An administrator with plugin permissions must "
 "install the optional probe in mu-plugins. See README."
@@ -549,7 +573,7 @@ msgstr ""
 "Nur für einzelne Testwebsites. Ein Administrator mit Plugin-Rechten muss das"
 " optionale Prüfmodul in mu-plugins installieren. Siehe README."
 
-#: lib/view.php:197
+#: lib/view.php:241
 msgid ""
 "Make a verified backup first. Compare homepage and REST responses before and"
 " after updating. Zero means no HTTP response. Use the host CLI for a "
@@ -560,23 +584,23 @@ msgstr ""
 "keine HTTP-Antwort vorliegt. Eine bestätigte Paketwiederherstellung ist in "
 "der Testumgebung über die Server-Shell möglich. Siehe README."
 
-#: lib/view.php:198
+#: lib/view.php:242
 msgid "Capture baseline"
 msgstr "Ausgangszustand erfassen"
 
-#: lib/view.php:200
+#: lib/view.php:244
 msgid "Check again"
 msgstr "Erneut prüfen"
 
-#: lib/view.php:201
+#: lib/view.php:245
 msgid "Before"
 msgstr "Vorher"
 
-#: lib/view.php:201
+#: lib/view.php:245
 msgid "After"
 msgstr "Nachher"
 
-#: lib/view.php:211
+#: lib/view.php:255
 msgid ""
 "If the dashboard fails, use the WordPress recovery email or run this read-"
 "only command from a trusted host shell. Replace the table prefix if needed."
@@ -585,65 +609,73 @@ msgstr ""
 "oder führe diesen Lesebefehl in einer vertrauenswürdigen Server-Shell aus. "
 "Passe bei Bedarf das Tabellenpräfix an."
 
-#: lib/view.php:213
+#: lib/view.php:257
 msgid "If WordPress cannot start, query the database directly."
 msgstr "Falls WordPress nicht startet, frage die Datenbank direkt ab."
 
-#: lib/view.php:217
+#: lib/view.php:261
 msgid "Retention in days"
 msgstr "Aufbewahrung in Tagen"
 
-#: lib/view.php:218
+#: lib/view.php:262
 msgid "Email the site administrator"
 msgstr "E-Mail an die Website-Administration"
 
-#: lib/view.php:220
+#: lib/view.php:264
 msgid "Off"
 msgstr "Aus"
 
-#: lib/view.php:220
+#: lib/view.php:264
 msgid "Critical errors and failures"
 msgstr "Kritische Fehler und Fehlschläge"
 
-#: lib/view.php:220
+#: lib/view.php:264
 msgid "Include warnings, database and browser errors"
 msgstr "Warnungen, Datenbank- und Browserfehler einschließen"
 
-#: lib/view.php:223
+#: lib/view.php:267
 msgid "Minimum interval in hours"
 msgstr "Mindestabstand in Stunden"
 
-#: lib/view.php:224
+#: lib/view.php:268
 msgid "Save settings"
 msgstr "Einstellungen speichern"
 
-#: lib/view.php:225
+#: lib/view.php:269
 msgid "Erase event log"
 msgstr "Ereignisprotokoll löschen"
 
-#: lib/view.php:229
+#: lib/view.php:273
 msgid "Recent events"
 msgstr "Letzte Ereignisse"
 
-#: lib/view.php:230
+#: lib/view.php:275
+msgid "Filters"
+msgstr "Filter"
+
+#: lib/view.php:276
 msgid "Search events"
 msgstr "Ereignisse suchen"
 
-#: lib/view.php:231
+#: lib/view.php:277
 msgid "Event type"
 msgstr "Ereignistyp"
 
-#: lib/view.php:232
+#: lib/view.php:278
 msgid "Order"
 msgstr "Sortierung"
 
-#: lib/view.php:232
+#: lib/view.php:278
 msgid "Newest first"
 msgstr "Neueste zuerst"
 
-#: lib/view.php:232
+#: lib/view.php:278
 msgid "Oldest first"
 msgstr "Älteste zuerst"
+
+#: lib/view.php:280
+msgid "View activity log"
+msgstr "Aktivitätsprotokoll öffnen"
 
 #: package.php:13
 msgid ""
@@ -705,36 +737,40 @@ msgstr ""
 "Erkläre mögliche Ursachen und sichere nächste Schritte für diese jüngsten "
 "WordPress-Vorfälle."
 
-#: ui/doctor.js:40
+#: ui/doctor.js:82
 msgid "Events by day"
 msgstr "Ereignisse pro Tag"
 
-#: ui/doctor.js:73
+#: ui/doctor.js:82
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+#: ui/doctor.js:136
 msgid "All events"
 msgstr "Alle Ereignisse"
 
-#: ui/doctor.js:92
+#: ui/doctor.js:162
 msgid "No matching events."
 msgstr "Keine passenden Ereignisse."
 
-#: ui/doctor.js:117
+#: ui/doctor.js:206
 msgid "Latest events"
 msgstr "Letzte Einträge"
 
-#: ui/doctor.js:121
+#: ui/doctor.js:210
 msgid "Could not load events. Check your session and REST access."
 msgstr ""
 "Ereignisse konnten nicht geladen werden. Prüfe deine Sitzung und den REST-"
 "Zugriff."
 
-#: ui/doctor.js:141
+#: ui/doctor.js:230
 msgid "Control"
 msgstr "Kontrolllauf"
 
-#: ui/doctor.js:149
+#: ui/doctor.js:238
 msgid "Test failed. Check the helper and server logs."
 msgstr "Test fehlgeschlagen. Prüfe das Hilfsmodul und die Serverprotokolle."
 
-#: ui/doctor.js:154
+#: ui/doctor.js:243
 msgid "Permanently erase all recorded events?"
 msgstr "Alle aufgezeichneten Ereignisse unwiderruflich löschen?"

@@ -36,7 +36,7 @@ generated = {
 paths = ['NOTICE', 'LICENSE', 'readme.txt', 'README.md', 'dusk-doctor.php', 'uninstall.php', 'rescue.php', 'package.php', 'tools/dusk-doctor-probe.php']
 paths.extend(['lib/class-ecosystem.php', 'lib/class-query-profile.php', 'lib/class-runtime.php',
               'lib/checks.php', 'lib/console.php', 'lib/journal.php', 'lib/view.php',
-              'ui/doctor.css', 'ui/doctor.js', 'ui/logo.svg', 'ui/monitor.js'])
+              'ui/doctor.css', 'ui/doctor.js', 'ui/logo.svg', 'ui/pulse.svg', 'ui/monitor.js'])
 files = {name: (root / name).read_bytes().replace(b'\r\n', b'\n') for name in paths}
 if args.directory:
     generated.clear()

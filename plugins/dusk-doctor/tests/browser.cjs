@@ -27,10 +27,26 @@ const page=base+'/wp-admin/admin.php?page=dusk-doctor';
 assert.equal((await p.request.get(base+'/?rest_route=/dusk-doctor/v1/report')).status(),401);
 await p.goto(base+'/wp-login.php');
 await p.fill('#user_login','local');await p.fill('#user_pass',pass);await p.click('#wp-submit');
+wp('eval-file','plugins/dusk-doctor/tests/history.php');
 await p.goto(page);
 await p.waitForTimeout(600);
 
 await p.screenshot({path:'plugins/dusk-doctor/screenshots/doc-de.png'});
+await p.click('#dd-mode [data-icon=dark]');
+await p.mouse.move(0,0);
+await p.screenshot({path:'plugins/dusk-doctor/screenshots/dark-de.png'});
+await p.setViewportSize({width:390,height:900});
+await p.screenshot({path:'plugins/dusk-doctor/screenshots/mobile-de.png'});
+await p.setViewportSize({width:1440,height:1000});
+await p.click('#dd-mode [data-icon=light]');
+await p.click('#dd-tools');
+assert.ok(await p.isVisible('#dd-search-tools'));
+await p.click('#dd-tools');
+assert.ok(!await p.isVisible('#dd-search-tools'));
+const day=p.locator('#dd-bars button').nth(2);
+await day.click();
+assert.equal(await day.getAttribute('aria-pressed'),'true');
+await day.click();
 assert.match(await p.locator('#dd-state').innerText(),/Letzte Einträge/);
 assert.equal((await p.request.post(base+'/wp-admin/admin-post.php',{form:{action:'dusk_doctor',task:'clear'}})).status(),403);
 await p.click('#dd a[href="#conflicts"]');
@@ -69,7 +85,7 @@ await p.click('#dd a[href="#settings"]');await p.fill('#dd input[name=days]','7'
 await p.click('#dd button[value=settings]');await p.waitForSelector('#dd button[value=settings]');
 assert.equal(wp('option','get','dusk_doctor_settings','--format=json').includes('"days":7'),true);
 wp('user','meta','update','1','locale','en_US');
-await p.goto(page);await p.selectOption('#dd-mode','dark');await p.waitForSelector('#dd-stream .dd-event');
+await p.goto(page);await p.click('#dd-mode [data-icon=dark]');await p.waitForSelector('#dd-stream .dd-event');
 assert.equal(await p.locator('#dd h1').innerText(),'Overview');
 await p.screenshot({path:'plugins/dusk-doctor/screenshots/doc-en.png'});
 await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
@@ -79,17 +95,20 @@ async function audit(mode){
  if(violations.length)issues.push([mode,violations]);
 }
 for(const mode of ['light','auto','dark']){
- await p.selectOption('#dd-mode',mode);
+ await p.click('#dd-mode [data-icon='+mode+']');
  await audit(mode);
 }
 await p.setViewportSize({width:768,height:1024});
+if(!await p.isVisible('#dd nav'))await p.click('#dd-menu');
 await p.click('#dd nav a[href="#health"]');
 assert.equal(await p.locator('.dd-check').count(),13);
+if(!await p.isVisible('#dd nav'))await p.click('#dd-menu');
 await p.click('#dd nav a[href="#overview"]');
 await p.setViewportSize({width:390,height:844});await p.screenshot({path:'plugins/dusk-doctor/screenshots/doc-mobile.png'});
 for(const dir of ['ltr','rtl']){
 await p.locator('html').evaluate((n,d)=>n.dir=d,dir);
 for(const href of await p.locator('#dd nav a').evaluateAll(a=>a.map(e=>e.hash))){
+if(!await p.isVisible('#dd nav'))await p.click('#dd-menu');
 await p.click('#dd nav a[href="'+href+'"]');
 if(dir==='ltr')await audit(href);
 assert.equal(await p.locator('.dd-hero b').evaluate(n=>getComputedStyle(n).direction),'ltr');

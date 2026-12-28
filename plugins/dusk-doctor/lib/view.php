@@ -108,37 +108,81 @@ function screen() {
 	?>
 	<div id="dd" class="wrap">
 	<header>
-		<img width="42" height="42" alt="" src="<?php echo esc_url( plugins_url( 'ui/logo.svg', ENTRY ) ); ?>">
-		<strong>DUSK Doctor</strong>
-		<select id="dd-mode" aria-label="<?php esc_attr_e( 'Appearance', 'dusk-doctor' ); ?>">
-			<option value="auto"><?php esc_html_e( 'System', 'dusk-doctor' ); ?></option>
-			<option value="light"><?php esc_html_e( 'Light', 'dusk-doctor' ); ?></option>
-			<option value="dark"><?php esc_html_e( 'Dark', 'dusk-doctor' ); ?></option>
-		</select>
+		<button id="dd-menu" aria-controls="dd-nav" aria-expanded="false" aria-label="<?php esc_attr_e( 'Navigation', 'dusk-doctor' ); ?>" data-icon="menu"></button>
+		<img width="40" height="40" alt="" src="<?php echo esc_url( plugins_url( 'ui/logo.svg', ENTRY ) ); ?>">
+		<strong>DUSK <span>Doctor</span></strong>
+		<small dir="ltr">v<?php echo esc_html( VERSION ); ?></small>
+		<div class="dd-host" data-icon="globe"><?php echo esc_html( wp_parse_url( home_url(), PHP_URL_HOST ) ); ?></div>
+		<div id="dd-mode" role="group" aria-label="<?php esc_attr_e( 'Appearance', 'dusk-doctor' ); ?>">
+		<?php
+		foreach ( array(
+			'auto'  => __( 'System', 'dusk-doctor' ),
+			'light' => __( 'Light', 'dusk-doctor' ),
+			'dark'  => __( 'Dark', 'dusk-doctor' ),
+		) as $key => $title ) :
+			?>
+			<button data-icon="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( $title ); ?>" title="<?php echo esc_attr( $title ); ?>"></button>
+		<?php endforeach; ?>
+		</div>
 	</header>
 	<div class="dd-layout">
-	<nav>
-	<?php foreach ( array_slice( $labels, 0, 12 ) as $id => $title ) : ?>
-		<a href="#<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $title ); ?></a>
+	<nav id="dd-nav" aria-label="DUSK Doctor">
+	<?php
+	$groups = array(
+		'overview'      => __( 'Workspace', 'dusk-doctor' ),
+		'errors'        => __( 'Monitoring', 'dusk-doctor' ),
+		'conflicts'     => __( 'Tools', 'dusk-doctor' ),
+		'notifications' => __( 'Preferences', 'dusk-doctor' ),
+	);
+	foreach ( array_slice( $labels, 0, 12 ) as $id => $title ) :
+		if ( isset( $groups[ $id ] ) ) :
+			?>
+			<small><?php echo esc_html( $groups[ $id ] ); ?></small>
+		<?php endif; ?>
+		<a data-icon="<?php echo esc_attr( $id ); ?>" href="#<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $title ); ?></a>
 	<?php endforeach; ?>
 	</nav>
 	<main>
-	<div class="dd-row"><h1 tabindex="-1"></h1><button id="dd-refresh"><?php esc_html_e( 'Refresh', 'dusk-doctor' ); ?></button></div>
-	<progress aria-label="<?php esc_attr_e( 'Loading', 'dusk-doctor' ); ?>" hidden></progress><div role="status" id="dd-state"></div>
+	<div class="dd-row dd-title">
+		<h1 tabindex="-1"></h1>
+		<button id="dd-refresh" data-icon="refresh"><?php esc_html_e( 'Refresh', 'dusk-doctor' ); ?></button>
+		<a class="dd-primary" data-icon="diagnostics" href="#diagnostics" data-panel="overview"><?php esc_html_e( 'Diagnostics', 'dusk-doctor' ); ?></a>
+	</div>
+	<progress aria-label="<?php esc_attr_e( 'Loading', 'dusk-doctor' ); ?>" hidden></progress>
 	<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 	<input type="hidden" name="action" value="dusk_doctor">
 	<?php wp_nonce_field( 'dusk_doctor' ); ?>
 	<section data-panel="overview">
 		<div class="dd-hero">
-		<div><b dir="ltr"><?php echo esc_html( number_format_i18n( $passed ) . ' / ' . number_format_i18n( count( $checks ) ) ); ?></b>
-		<p><?php esc_html_e( 'Health checks passed', 'dusk-doctor' ); ?></p>
-		<a href="#health"><?php esc_html_e( 'Review checks', 'dusk-doctor' ); ?> <span aria-hidden="true"><?php echo is_rtl() ? '←' : '→'; ?></span></a></div>
-		<div id="dd-bars"></div>
+			<div class="dd-gauge">
+				<svg viewBox="0 0 120 120" aria-hidden="true">
+					<circle cx="60" cy="60" r="52" stroke="#ffffff26"/>
+					<circle cx="60" cy="60" r="52" pathLength="100" stroke="#74f6d2" stroke-linecap="round" stroke-dasharray="<?php echo esc_attr( round( 100 * $passed / count( $checks ), 2 ) ); ?> 100"/>
+				</svg>
+				<b dir="ltr"><?php echo esc_html( number_format_i18n( $passed ) ); ?><span> / <?php echo esc_html( number_format_i18n( count( $checks ) ) ); ?></span></b>
+			</div>
+			<div class="dd-score">
+				<h2><?php echo esc_html( $labels['health'] ); ?></h2>
+				<p><?php esc_html_e( 'Health checks passed', 'dusk-doctor' ); ?></p>
+				<a href="#health"><?php esc_html_e( 'Review checks', 'dusk-doctor' ); ?> <span aria-hidden="true"><?php echo is_rtl() ? '←' : '→'; ?></span></a>
+			</div>
+		</div>
+		<div class="dd-split">
+			<div id="dd-bars" class="dd-card"></div>
+			<div class="dd-card dd-system">
+				<div class="dd-row"><h2><?php esc_html_e( 'System', 'dusk-doctor' ); ?></h2><a href="#health" data-icon="arrow" aria-label="<?php echo esc_attr( $labels['health'] ); ?>"></a></div>
+				<?php foreach ( array( 'wordpress', 'php', 'database', 'memory' ) as $key ) : ?>
+				<div class="dd-fact" data-icon="<?php echo esc_attr( $key ); ?>">
+					<span><?php echo 'database' === $key ? esc_html__( 'Database', 'dusk-doctor' ) : esc_html( $labels[ $key ] ); ?></span>
+					<b dir="ltr"><?php echo esc_html( $checks[ $key ][1] ); ?></b>
+				</div>
+				<?php endforeach; ?>
+			</div>
 		</div>
 	</section>
 	<section data-panel="health diagnostics" class="dd-card">
 	<?php foreach ( $checks as $key => list( $ok, $value, $hint ) ) : ?>
-		<div class="dd-check"><div class="dd-row"><strong><?php echo esc_html( $labels[ $key ] ); ?></strong><span><?php echo esc_html( $value ); ?></span>
+		<div class="dd-check" data-result="<?php echo $ok ? 'ok' : 'review'; ?>"><div class="dd-row"><strong data-icon="<?php echo $ok ? 'check' : 'warning'; ?>"><?php echo esc_html( $labels[ $key ] ); ?></strong><span><?php echo esc_html( $value ); ?></span>
 		<b class="<?php echo $ok ? 'dd-good' : 'dd-review'; ?>"><?php echo $ok ? esc_html__( 'Passed', 'dusk-doctor' ) : esc_html__( 'Review', 'dusk-doctor' ); ?></b></div>
 		<?php
 		if ( ! $ok ) :
@@ -226,11 +270,14 @@ function screen() {
 	</section>
 	</form>
 	<section data-panel="overview activity errors database performance conflicts updates recovery notifications" class="dd-card">
-	<h2><?php esc_html_e( 'Recent events', 'dusk-doctor' ); ?></h2>
-	<div class="dd-row"><input type="search" id="dd-search" aria-label="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>" placeholder="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>">
+	<div class="dd-row dd-recent"><h2><?php esc_html_e( 'Recent events', 'dusk-doctor' ); ?></h2>
+	<div role="status" id="dd-state"></div>
+	<button id="dd-tools" data-icon="filter" aria-expanded="false" aria-controls="dd-search-tools"><?php esc_html_e( 'Filters', 'dusk-doctor' ); ?></button></div>
+	<div class="dd-row" id="dd-search-tools"><input type="search" id="dd-search" aria-label="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>" placeholder="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>">
 	<select id="dd-filter" aria-label="<?php esc_attr_e( 'Event type', 'dusk-doctor' ); ?>"></select>
 	<select id="dd-order" aria-label="<?php esc_attr_e( 'Order', 'dusk-doctor' ); ?>"><option><?php esc_html_e( 'Newest first', 'dusk-doctor' ); ?></option><option><?php esc_html_e( 'Oldest first', 'dusk-doctor' ); ?></option></select></div>
 	<div id="dd-stream"></div>
+	<a class="dd-all" data-panel="overview" href="#activity"><?php esc_html_e( 'View activity log', 'dusk-doctor' ); ?> <span aria-hidden="true"><?php echo is_rtl() ? '←' : '→'; ?></span></a>
 	</section>
 	</main></div></div>
 	<?php
