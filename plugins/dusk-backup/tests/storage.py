@@ -11,7 +11,7 @@ import time
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from storage import Remote
+from storage import Remote, replicate
 
 with tempfile.TemporaryDirectory() as test:
     base = Path(test)
@@ -70,6 +70,29 @@ echo json_encode($v->run('create',['mode'=>'files']));
             remote.package.unlink()
             remote.catalog.unlink()
             remote.fetch()
+            if protocol=='s3':
+                def schedule():
+                    raw=subprocess.check_output(['php','-r',r'''
+require 'offline-files.php';
+require 'src/class-vault.php';
+$v=new Dusk\Backup\Vault($argv[1],$argv[2],null,bin2hex(random_bytes(24)));
+echo json_encode($v->run('scheduled',['mode'=>'files']));
+''',str(base/'site'),str(base/'vault')],cwd=root)
+                    return json.loads(raw)['id']
+                first=schedule()
+                replicate(base/'vault','test:backups')
+                time.sleep(1.05)
+                second=schedule()
+                try:
+                    replicate(base/'vault','test:backups',1,'other:backups')
+                    raise AssertionError('unconfirmed rotation')
+                except ValueError:
+                    pass
+                replicate(base/'vault','test:backups',1,'test:backups')
+                assert not (folder/'backups'/(first+'.zip')).exists()
+                Remote(base/'vault','test:backups',second).verify()
+                remote.verify()
+                print('S3 scheduled replication, rotation confirmation and manual preservation passed')
             remote.delete()
             assert remote.package.exists() and remote.catalog.exists()
             assert not (folder/'backups'/(archive+'.zip')).exists()

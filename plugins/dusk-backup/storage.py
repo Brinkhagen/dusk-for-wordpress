@@ -62,10 +62,14 @@ class Remote:
         self.copy(self.catalog, self.prefix + '.json', True)
         self.verify()
 
+    def read_catalog(self, meta_path):
+        subprocess.run(['rclone', 'copyto', '--max-transfer', '65537', self.prefix + '.json',
+                        str(meta_path)], check=True)
+        return self.metadata(meta_path)
+
     def download(self, folder):
         meta_path, package = folder / 'metadata', folder / 'payload'
-        self.copy(self.prefix + '.json', meta_path)
-        meta = self.metadata(meta_path)
+        meta = self.read_catalog(meta_path)
         require(meta['size'] < shutil.disk_usage(folder).free, 'insufficient space')
         subprocess.run(['rclone', 'copyto', '--max-transfer', str(meta['size'] + 1),
                         self.prefix + '.zip', str(package)], check=True)
@@ -93,14 +97,58 @@ class Remote:
             subprocess.run(['rclone', 'deletefile', self.prefix + suffix], check=True)
 
 
+def replicate(vault, remote, keep=0, confirm=None):
+    # Only signed, encrypted scheduled points from this vault participate in rotation.
+    require(keep >= 0 and (keep == 0 or confirm == remote), 'confirm remote before rotation')
+    candidates = []
+    for path in vault.glob('*.json'):
+        item = Remote(vault, remote, path.stem)
+        meta = item.metadata(path)
+        if meta['kind'] == 'scheduled':
+            candidates.append((meta['time'], path.stem))
+    require(candidates, 'no encrypted scheduled points')
+    latest = Remote(vault, remote, max(candidates)[1])
+    latest.push()
+    if not keep:
+        return
+    listing = subprocess.check_output(['rclone', 'lsf', '--files-only', '--max-depth', '1',
+                                       remote], text=True).splitlines()
+    points = []
+    for name in listing:
+        if not re.fullmatch(r'[0-9]{14}-[a-f0-9]{12}\.json',name):
+            continue
+        item = Remote(vault,remote,name[:-5])
+        with tempfile.TemporaryDirectory(dir=vault) as temp:
+            meta = item.read_catalog(Path(temp)/'metadata')
+        if meta['kind']=='scheduled':
+            points.append((meta['time'],item.archive))
+    require(len(set(points))==len(points) and points and max(points)[1]==latest.archive,
+            'remote listing inconsistent or ahead of local snapshot')
+    # Revalidate every retained pair before removing even one older pair.
+    ordered = sorted(points,reverse=True)
+    for _,ident in ordered[:keep]:
+        Remote(vault,remote,ident).verify()
+    for _,ident in ordered[keep:]:
+        Remote(vault,remote,ident).delete()
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['push', 'fetch', 'verify', 'delete'])
+    parser.add_argument('action', choices=['push', 'fetch', 'verify', 'delete', 'replicate'])
     parser.add_argument('vault', type=Path)
     parser.add_argument('remote', help='configured-name:bucket/path')
-    parser.add_argument('archive')
+    parser.add_argument('archive', nargs='?')
+    parser.add_argument('--keep',type=int,default=0)
     parser.add_argument('--confirm')
     args = parser.parse_args()
+    if args.action == 'replicate':
+        if args.archive:
+            parser.error('replicate selects the latest scheduled archive automatically')
+        replicate(args.vault,args.remote,args.keep,args.confirm)
+        print('Scheduled archive verified on remote.')
+        raise SystemExit(0)
+    if not args.archive or args.keep:
+        parser.error('Supply the archive ID. Only replicate accepts --keep.')
     if args.action == 'delete' and args.confirm != args.archive:
         parser.error('Repeat the archive ID with --confirm to remove the remote copy')
     remote = Remote(args.vault, args.remote, args.archive)
