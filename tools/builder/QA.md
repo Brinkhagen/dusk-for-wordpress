@@ -1,6 +1,26 @@
 # Verification report
 
-## 1.0.0-alpha.2 editor update
+## 1.0.0-alpha.3
+
+Tested code 0b89dff163e1ee5a9f7e42293447211cfba2a41b on disposable loopback sites. Package digest in [RELEASE](RELEASE.md). A fresh git archive, npm ci, TypeScript build, catalog generation and packaging reproduced the same SHA-256. No independent reviewer or production approval.
+
+| Check | Evidence | Limits |
+|---|---|---|
+| Engine and renderer | TypeScript, seven Node tests, six PHPUnit tests with 43 assertions, PHPStan level 4 with local WordPress and WooCommerce definitions, WordPress PHPCS, Plugin Check and npm audit passed | PHP 8.3.38, WordPress 7.2. No exhaustive version sweep |
+| Chrome 159.0.8154.113 | Studio, outline folding, panel undock/collapse, context duplicate, keyboard duplicate, spacing handle geometry and arrow change, inline editing, focus, selection store/insert/remove, drag, JSON, nonce and stale-tab rejection, preview, publication and restoration passed | No full touch or low-end device matrix |
+| Public route tests | Assigned and removed single post, search, 404 and home/archive shells. Checked public output and theme fallback for each. Footer assignment also exercised | No product route screenshot, priority conflicts or broad theme coverage |
+| Controls | Browser checked required select, modal click, Escape, automatic opening and tab suppression after reload, phone padding, accordion click, table cell and form sample height | Scroll trigger, full keyboard focus audit, submission delivery and advanced rules pending |
+| Firefox 162.0.1 and WebKit 27.2 | Shared browser workflow passed on final ZIP. Axe returned no violations on the sampled editor root in all three engines | Chrome-only branches in browser.mjs cover additional editor and route checks. No accessibility certification |
+| Database | integration.php and workspace-test.php passed on SQLite and on network-active MariaDB 11.4.14 and MySQL 8.4.13. Single-site MariaDB and MySQL also passed before the final field manifest and menu checks were added | Simultaneous writers and external caches pending |
+| Permissions and fields | Tested stale policy, restricted publishing, disabled role, isolated personal copies, private source exclusion, responsive markup, shared design values and motion class. Field manifest fixture covered incompatible, allowed, protected or malformed keys, different object, revoked, exception and absent cases | No released companion tested |
+| WooCommerce 11.4.1 | MySQL simple product price, SKU, add URL, cart URL and exclusion of draft product passed. Initial WP-CLI activation logged a missing attribute taxonomy table in WooCommerce CLI initialization. The next attribute lookup succeeded with zero terms on the empty site and subsequent checks passed | Investigate activation message before approval. No order, payment or variation workflow |
+| Languages | 233 catalog strings, German runtime. English and Arabic fallback captured with zero page overflow at 390 px before final sample CSS and fields changes | Linguistic approval and additional locales open |
+
+[Editor](screenshots/editor.png) · [Layers](screenshots/layers.png) · [Form](screenshots/form.png) · [Standalone route](screenshots/route.png) · [Preview](screenshots/preview.png) · [Dark](screenshots/dark-en.png) · [Mobile](screenshots/mobile-en.png) · [RTL](screenshots/mobile.png)
+
+The initial runs exposed a covered handle, a panel label mismatch, a library loading race, overlapping form samples and a login timeout. Corrected the UI and increased the browser timeout. The repeated workflow passed. For performance methodology see [measurements](performance.md).
+
+## Historical 1.0.0-alpha.2 editor update
 
 Installed the new ZIP over the previous development build on the isolated WordPress 7.2 SQLite site. Chrome 159 passed the studio workflow, new palette drag, direct heading edits, undo, focus mode and Escape, existing drag and keyboard moves, JSON exchange, stale tab, preview, publication and restoration. An early assertion read the block before paint. The test now compares textContent and the selected element stays visible. Axe returned no findings on the sampled editor root. English and Arabic fallback layouts showed no document overflow at 390 px. TypeScript, 5 engine tests, PHPStan level 4, PHPCS, PHPUnit (4 tests, 28 assertions) and Plugin Check passed. Catalog check matched 142 strings. Browser screenshots in this folder now reflect alpha.2, except the public theme example retained from alpha.1. Firefox, WebKit, MySQL, MariaDB and detailed performance results below apply to alpha.1 only.
 
@@ -27,11 +47,11 @@ The full database and browser matrix ran before a final menu SVG background corr
 
 ## Reproduce
 
-From tools/builder follow README.md. Use a disposable loopback WordPress site and administrator login studio. Run wp plugin install with the generated ZIP and --activate. Run wp eval-file integration.php from this directory with --path pointing at the installation. The script creates a temporary page and a test subscriber. Rebuild the test site between runs. Repeat after wp core multisite-convert and wp plugin activate dusk-builder --network. Install and activate Plugin Check and run wp plugin check dusk-builder --format=json. Run phpunit DocumentTest.php and phpcs --standard=WordPress --extensions=php ../../plugins/dusk-builder DocumentTest.php integration.php benchmark.php. PHPStan requires WordPress definitions available to static analysis.
+From tools/builder follow README.md. Use a disposable loopback WordPress site and administrator login studio. Run wp plugin install with the generated ZIP and --activate. Run wp eval-file integration.php and wp eval-file workspace-test.php from this directory with --path pointing at the installation. The script creates a temporary page and a test subscriber. Rebuild the test site between runs. Repeat after wp core multisite-convert and wp plugin activate dusk-builder --network. Install and activate Plugin Check and run wp plugin check dusk-builder --format=json. Run phpunit DocumentTest.php and phpcs --standard=WordPress --extensions=php ../../plugins/dusk-builder DocumentTest.php integration.php workspace-test.php benchmark.php. PHPStan requires WordPress definitions available to static analysis.
 
-For node browser.mjs install Playwright browsers and set BASE to http://127.0.0.1:8916, LOGIN, PASS, PAGE to a fresh published page ID with body Original studio, OUT to a writable evidence folder and ENGINE to chromium, firefox or webkit. CHROME may point at a local Chrome binary. Use de_DE for the main run. CAPTURE=1 reopens an existing fixture for dark and mobile views. BENCH=1 overwrites the draft with synthetic documents on a separate fixture. Run only on a throwaway site with no previous site sections. Tests change the footer assignment.
+For node browser.mjs install Playwright browsers and set BASE to http://127.0.0.1:8916, LOGIN, PASS, PAGE to a fresh published page ID with body Original studio, OUT to a writable evidence folder and ENGINE to chromium, firefox or webkit. CHROME may point at a local Chrome binary. Use de_DE for the main run. CAPTURE=1 reopens an existing fixture for dark and mobile views. BENCH=1 overwrites the draft with synthetic documents on a separate fixture. Run only on a throwaway site with no previous site sections. Tests replace and clear footer, single post, search, archive and missing page assignments. Use plain permalinks, a published post at ID 1, the posts homepage and an unused ID 999991. The workspace fixture writes site settings and changes role restrictions. Discard the test site afterwards.
 
-## Negative and incomplete results
+## Historical alpha.1 negative and incomplete results
 
 Early runs found coding-standard issues, an uninitialized-operation warning, a missing static declaration for a WordPress constant, nested or duplicate landmarks and a WebKit login timeout. Corrected and reran. WebKit now signs in through the Playwright context request before using the editor. Initial Plugin Check invocation lacked the activated command provider. Activated it and repeated. No Elementor reference was executed. Recovery under disk pressure, persistent caches, multi-host concurrency, real WooCommerce, provider consent, deep localization review, managed hosting and independent security review remain open.
 
