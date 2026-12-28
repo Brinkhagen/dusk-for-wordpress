@@ -17,6 +17,10 @@ for try in {1..60}; do
   sleep 2
 done
 mysql -h127.0.0.1 -P"$port" -uroot -e 'SELECT VERSION()'
+wp i18n make-pot . languages/dusk-backup.pot --exclude=dist,tests,docs
+python3 tests/catalog.py
+wp i18n make-mo languages "$work/language-check"
+git diff --exit-code -- languages
 python3 build.py dist
 here=$PWD
 cd "$site"
