@@ -360,6 +360,7 @@ final class Plugin {
 				}
 				$messages = array(
 					'Local backup and recovery for WordPress.' => 'Lokale Sicherung und Wiederherstellung für WordPress.',
+					'Confirm this operation on the local site' => 'Diesen Vorgang auf der lokalen Website bestätigen',
 					'Settings'                         => 'Einstellungen',
 					'Verified ZIP'                     => 'Geprüfte ZIP-Datei',
 					'Backup failed. Check DUSK Backup in WordPress.' => 'Sicherung fehlgeschlagen. Prüfe DUSK Backup in WordPress.',
@@ -526,7 +527,7 @@ final class Plugin {
 				static function ( $args, $options ) {
 					$action = $args[0] ?? 'status';
 					if ( in_array( $action, array( 'restore', 'delete', 'stage', 'network-migrate' ), true ) ) {
-						\WP_CLI::confirm( 'Apply ' . $action . ' to the local site?', $options );
+						\WP_CLI::confirm( __( 'Confirm this operation on the local site', 'dusk-backup' ) . ' (' . $action . ')?', $options );
 					}
 					try {
 						$vault  = self::vault();

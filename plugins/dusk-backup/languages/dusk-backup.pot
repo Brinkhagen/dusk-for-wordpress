@@ -57,23 +57,27 @@ msgstr ""
 msgid "Sign in through the staging server over HTTPS."
 msgstr ""
 
-#: src/class-plugin.php:385
+#: src/class-plugin.php:390
 msgid "DUSK Backup status"
 msgstr ""
 
-#: src/class-plugin.php:386
+#: src/class-plugin.php:391
 msgid "Read the recovery point count and pending job flag."
 msgstr ""
 
-#: src/class-plugin.php:397
+#: src/class-plugin.php:402
 msgid "Recovery storage unavailable."
 msgstr ""
 
-#: src/class-plugin.php:424
+#: src/class-plugin.php:429
 msgid "Settings"
 msgstr ""
 
-#: src/class-plugin.php:537
+#: src/class-plugin.php:530
+msgid "Confirm this operation on the local site"
+msgstr ""
+
+#: src/class-plugin.php:542
 msgid "DUSK Backup failed"
 msgstr ""
 

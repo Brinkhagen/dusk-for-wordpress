@@ -198,7 +198,7 @@ function progress() {
         app.querySelector('#job').innerHTML=`<section><header><b>${data.attempts>=3?t(__('Paused after three attempts','dusk-backup'),'Nach drei Versuchen pausiert'):l.queue} · ${part}%</b><div class="actions">${button('step',l.step)}${button('cancel',l.cancel)}</div></header><progress aria-label="${l.queue}" value="${part}" max="100"></progress><small>${job?.count||0} / ${job?.total||'—'} · ${job?.reused||0} ${t(__('reused','dusk-backup'),'wiederverwendet')}</small></section>`;
         return;
     }
-    const running=job && !['done','error','cancelled'].includes(job.state);
+    const running=!data?.recovery && job && !['done','error','cancelled'].includes(job.state);
     app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t(__('Processing…','dusk-backup'),'In Bearbeitung…')}<progress aria-label="${t(__('Processing','dusk-backup'),'In Bearbeitung')}"></progress></section>`:
         notice? `<section>${notice}</section>`:job?`<p>${l[job.action]||''} · ${l[job.state]} · ${date(job.time)}</p>`:'';
 }

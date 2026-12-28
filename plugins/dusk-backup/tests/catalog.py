@@ -16,7 +16,7 @@ pairs = re.findall(r"t\(__\('([^']+)','dusk-backup'\),'([^']+)'\)", js)
 pairs += re.findall(r"'([^'\n]+)'\s*=> '([^'\n]+)'", php.split('$messages = array(')[1].split(');')[0])
 translations = dict(pairs)
 assert all(translations[key] == value for key, value in pairs)
-assert len(pairs) == js.count('t(__(') + 11
+assert len(pairs) == js.count('t(__(') + 12
 sources = re.findall('^msgid "(.+)"$', template, re.M)
 po = template.replace('Language-Team: LANGUAGE <LL@li.org>', 'Language: de_DE').replace(
     '"MIME-Version:', '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n"MIME-Version:')

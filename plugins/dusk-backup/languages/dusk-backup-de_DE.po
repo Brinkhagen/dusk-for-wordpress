@@ -58,23 +58,27 @@ msgstr "Archivprüfung fehlgeschlagen."
 msgid "Sign in through the staging server over HTTPS."
 msgstr "Melde dich über HTTPS am Staging-Server an."
 
-#: src/class-plugin.php:385
+#: src/class-plugin.php:390
 msgid "DUSK Backup status"
 msgstr "Status von DUSK Backup"
 
-#: src/class-plugin.php:386
+#: src/class-plugin.php:391
 msgid "Read the recovery point count and pending job flag."
 msgstr "Anzahl der Wiederherstellungspunkte und Status ausstehender Aufträge lesen."
 
-#: src/class-plugin.php:397
+#: src/class-plugin.php:402
 msgid "Recovery storage unavailable."
 msgstr "Sicherungsspeicher nicht verfügbar."
 
-#: src/class-plugin.php:424
+#: src/class-plugin.php:429
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/class-plugin.php:537
+#: src/class-plugin.php:530
+msgid "Confirm this operation on the local site"
+msgstr "Diesen Vorgang auf der lokalen Website bestätigen"
+
+#: src/class-plugin.php:542
 msgid "DUSK Backup failed"
 msgstr "DUSK Backup fehlgeschlagen"
 
