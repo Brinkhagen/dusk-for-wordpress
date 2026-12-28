@@ -1,0 +1,126 @@
+name: WordPress.org plugin release
+on:
+  pull_request:
+    paths:
+      - 'plugins/**'
+      - '.github/workflows/wordpress-release.yml'
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin to release (approved allowlist)
+        required: true
+        type: choice
+        options:
+          - dusk-ai-bridge
+      confirmation:
+        description: 'Leave blank for dry run; type PUBLISH 0.9.5 for first release'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-release-${{ inputs.plugin || 'validation' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLUGIN: ${{ inputs.plugin || 'dusk-ai-bridge' }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Verify the approved package
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Each additional independently approved plugin/version gets an explicit entry here.
+          case "$PLUGIN" in
+            dusk-ai-bridge)
+              version=0.9.5
+              expected_tree=f6b20e122cc51939ed5b309966e83c27fa250cda
+              expected_files=47
+              ;;
+            *) echo "Plugin is not approved for deployment"; exit 1 ;;
+          esac
+          test "$(git rev-parse "HEAD:plugins/$PLUGIN")" = "$expected_tree"
+          package="$RUNNER_TEMP/approved-plugin"
+          mkdir "$package"
+          git archive --format=tar "HEAD:plugins/$PLUGIN" | tar -xf - -C "$package"
+          test "$(find "$package" -type f | wc -l)" -eq "$expected_files"
+          test -z "$(find "$package" -type l -print -quit)"
+          grep -Fx "Stable tag: $version" "$package/readme.txt"
+          grep -Fx " * Version: $version" "$package/$PLUGIN.php"
+          test -f "$package/LICENSE"
+          test -f "$package/NOTICE"
+          if [ -n "$CONFIRMATION" ]; then
+            test "$CONFIRMATION" = "PUBLISH $version"
+          fi
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "SVN_URL=https://plugins.svn.wordpress.org/$PLUGIN" >> "$GITHUB_ENV"
+
+      - name: PHP and JavaScript syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          find "$RUNNER_TEMP/approved-plugin" -name '*.php' -print0 | xargs -0 -r -n1 php -l
+          find "$RUNNER_TEMP/approved-plugin" -name '*.js' -print0 | xargs -0 -r -n1 node --check
+
+      - name: Install SVN client
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends subversion
+
+      - name: Stage and compare first release
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          wc="$RUNNER_TEMP/wordpress-svn"
+          package="$RUNNER_TEMP/approved-plugin"
+          svn checkout --non-interactive --no-auth-cache "$SVN_URL" "$wc"
+          cd "$wc"
+          test -d trunk
+          test -d tags
+          test -z "$(find trunk -mindepth 1 -print -quit)"
+          test ! -e "tags/$RELEASE_VERSION"
+          test -z "$(svn status)"
+          mkdir "tags/$RELEASE_VERSION"
+          cp -a "$package/." trunk/
+          cp -a "$package/." "tags/$RELEASE_VERSION/"
+          diff -qr "$package" trunk
+          diff -qr "$package" "tags/$RELEASE_VERSION"
+          svn add --force --no-ignore trunk "tags/$RELEASE_VERSION"
+          svn status
+          test -z "$(svn status | grep -v '^A ' || true)"
+
+      - name: Publish only with explicit confirmation
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation != ''
+        env:
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CONFIRMATION" = "PUBLISH $RELEASE_VERSION"
+          test -n "$SVN_PASSWORD"
+          cd "$RUNNER_TEMP/wordpress-svn"
+          printf '%s\n' "$SVN_PASSWORD" | svn commit --non-interactive --no-auth-cache \
+            --username brinkhagen --password-from-stdin \
+            -m "Release $PLUGIN $RELEASE_VERSION" trunk "tags/$RELEASE_VERSION"
+
+      - name: Verify published SVN tag
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          svn export --non-interactive --no-auth-cache "$SVN_URL/tags/$RELEASE_VERSION" "$RUNNER_TEMP/published-plugin"
+          diff -qr "$RUNNER_TEMP/approved-plugin" "$RUNNER_TEMP/published-plugin"
+          svn info --non-interactive --no-auth-cache "$SVN_URL/tags/$RELEASE_VERSION"
