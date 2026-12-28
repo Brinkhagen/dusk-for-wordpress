@@ -4,6 +4,32 @@ namespace Dusk\Backup;
 final class Database {
 	public function __construct( private object $db ) {}
 
+	public function origin(): array {
+		return array(
+			'home'   => home_url(),
+			'site'   => site_url(),
+			'root'   => untrailingslashit( ABSPATH ),
+			'prefix' => $this->db->prefix,
+		);
+	}
+
+	public function snapshot( callable $work ): void {
+		$db = $this->db;
+		if ( defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
+			$work();
+			return;
+		}
+		Vault::check( false !== $db->query( 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ' ), 'database' );
+		Vault::check( false !== $db->query( 'START TRANSACTION WITH CONSISTENT SNAPSHOT' ), 'database' );
+		try {
+			$work();
+			Vault::check( false !== $db->query( 'COMMIT' ), 'database' );
+		} catch ( \Throwable $error ) {
+			$db->query( 'ROLLBACK' );
+			throw $error;
+		}
+	}
+
 	public function tables(): array {
 		$names = $this->db->get_col( 'SHOW TABLES' );
 		Vault::check( $names && ! $this->db->last_error, 'database' );
@@ -46,7 +72,7 @@ final class Database {
 		}
 	}
 
-	public function restore( array $streams ): void {
+	public function restore( array $streams, ?Migration $migration = null ): void {
 		$db      = $this->db;
 		$allowed = $this->tables();
 		$schemas = array();
@@ -72,7 +98,11 @@ final class Database {
 					$row = json_decode( $line, true, 512, JSON_THROW_ON_ERROR );
 					Vault::check( array_keys( $row ) === array_keys( $schemas[ $name ] ), 'schema' );
 					$values = array_map( static fn( $v ) => $v === null ? null : base64_decode( $v, true ), $row );
-					Vault::check( ! in_array( false, $values, true ) && false !== $db->insert( $name, $values ), 'database' );
+					Vault::check( ! in_array( false, $values, true ), 'database' );
+					if ( $migration ) {
+						$values = $migration->row( $values, $schemas[ $name ] );
+					}
+					Vault::check( false !== $db->insert( $name, $values ), 'database' );
 				}
 				Vault::check( feof( $handle ), 'database' );
 				unset( $streams[ $name ] );

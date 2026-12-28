@@ -86,7 +86,7 @@ final class Plugin {
 				'wp'   => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
-			$code = in_array( $e->getMessage(), array( 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'path', 'schedule', 'database', 'mode' ), true )
+			$code = in_array( $e->getMessage(), array( 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'path', 'schedule', 'database', 'mode' ), true )
 				? $e->getMessage() : 'error';
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {
@@ -120,6 +120,22 @@ final class Plugin {
 		add_action(
 			'rest_api_init',
 			static function () {
+				register_rest_route(
+					'dusk-backup/v1',
+					'/transfer',
+					array(
+						'methods'             => 'POST',
+						'permission_callback' => array( self::class, 'allowed' ),
+						'callback'            => static function ( $request ) {
+							try {
+								return self::vault()->receive( get_current_user_id(), (int) $request->get_header( 'X-Dusk-Offset' ), (int) $request->get_header( 'X-Dusk-Size' ), $request->get_body() );
+							} catch ( \Throwable $error ) {
+								$code = in_array( $error->getMessage(), array( 'invalid', 'key', 'write', 'origin', 'space', 'busy' ), true ) ? $error->getMessage() : 'invalid';
+								return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
+							}
+						},
+					)
+				);
 				register_rest_route(
 					'dusk-backup/v1',
 					'/vault',

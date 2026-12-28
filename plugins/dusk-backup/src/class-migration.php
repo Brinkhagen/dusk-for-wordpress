@@ -1,0 +1,126 @@
+<?php
+/**
+ * Data-only migration of WordPress row values.
+ *
+ * @package Dusk_Backup
+ */
+
+namespace Dusk\Backup;
+
+/** Rewrites string lengths without instantiating archived objects. */
+final class Migration {
+	/** @var array Plain and JSON-escaped replacements. */
+	private array $map = array();
+
+	/**
+	 * Construct an origin-to-target mapping.
+	 *
+	 * @param array $source Source metadata.
+	 * @param array $target Target metadata.
+	 */
+	public function __construct( private array $source, private array $target ) {
+		foreach ( array( 'home', 'site', 'root' ) as $key ) {
+			$from = $source[ $key ] ?? '';
+			$to   = $target[ $key ] ?? '';
+			Vault::check( is_string( $from ) && strlen( $from ) > 1 && is_string( $to ) && strlen( $to ) > 1, 'origin' );
+			if ( $from !== $to ) {
+				$this->map[ $from ] = $to;
+				$this->map[ str_replace( '/', '\/', $from ) ] = str_replace( '/', '\/', $to );
+				$this->map[ str_replace( '\\', '/', $from ) ] = str_replace( '\\', '/', $to );
+			}
+		}
+		foreach ( array( $source, $target ) as $origin ) {
+			Vault::check( ! empty( $origin['prefix'] ) && preg_match( '/^[a-zA-Z0-9_]+$/D', $origin['prefix'] ), 'origin' );
+		}
+	}
+
+	/**
+	 * Translate only table names from the declared installation.
+	 *
+	 * @param string $name Original name.
+	 * @return string
+	 */
+	public function table( string $name ): string {
+		Vault::check( str_starts_with( $name, $this->source['prefix'] ), 'schema' );
+		return $this->target['prefix'] . substr( $name, strlen( $this->source['prefix'] ) );
+	}
+
+	/**
+	 * Translate textual cells and prefix-bound role settings.
+	 *
+	 * @param array $row Data cells.
+	 * @param array $schema MySQL column types.
+	 * @return array
+	 */
+	public function row( array $row, array $schema ): array {
+		foreach ( $row as $key => $value ) {
+			if ( ! is_string( $value ) || preg_match( '/blob|binary|geometry/i', $schema[ $key ] ) ) {
+				continue;
+			}
+			if ( in_array( $key, array( 'option_name', 'meta_key' ), true ) && str_starts_with( $value, $this->source['prefix'] ) ) {
+				$row[ $key ] = $this->table( $value );
+			} elseif ( 'guid' !== $key ) {
+				$row[ $key ] = $this->rewrite( $value );
+			}
+		}
+		return $row;
+	}
+
+	/**
+	 * Handle nested serialized values, including double serialization.
+	 *
+	 * @param string $value Cell or serialized string payload.
+	 * @param int    $depth Recursion depth.
+	 * @return string
+	 */
+	public function rewrite( string $value, int $depth = 0 ): string {
+		if ( strtr( $value, $this->map ) === $value ) {
+			return $value;
+		}
+		if ( ! preg_match( '/^(?:a|O|s|C):[0-9]+:/D', $value ) ) {
+			return strtr( $value, $this->map );
+		}
+		$offset = 0;
+		$result = $this->token( $value, $offset, $depth );
+		Vault::check( strlen( $value ) === $offset, 'serialized' );
+		return $result;
+	}
+
+	/**
+	 * Read one supported serialized token. Reject unsupported custom encodings.
+	 *
+	 * @param string $data Serialized byte sequence.
+	 * @param int    $pos Byte cursor.
+	 * @param int    $depth Recursion depth.
+	 * @return string
+	 */
+	private function token( string $data, int &$pos, int $depth ): string {
+		Vault::check( $depth < 128, 'serialized' );
+		if ( preg_match( '/\G(?:N;|[bidrR]:[^;]*;)/', $data, $match, 0, $pos ) ) {
+			$pos += strlen( $match[0] );
+			return $match[0];
+		}
+		if ( preg_match( '/\Gs:(\d+):"/', $data, $match, 0, $pos ) ) {
+			$pos   += strlen( $match[0] );
+			$length = (int) $match[1];
+			$text   = substr( $data, $pos, $length );
+			$pos   += strlen( $text );
+			Vault::check( strlen( $text ) === $length && '";' === substr( $data, $pos, 2 ), 'serialized' );
+			$pos += 2;
+			$text = $this->rewrite( $text, $depth + 1 );
+			return 's:' . strlen( $text ) . ':"' . $text . '";';
+		}
+		Vault::check( (bool) preg_match( '/\G(?:a:|O:\d+:"[^"]+":)(\d+):\{/', $data, $match, 0, $pos ), 'serialized' );
+		$output = $match[0];
+		$pos   += strlen( $output );
+		$count  = (int) $match[1];
+		Vault::check( $count <= strlen( $data ), 'serialized' );
+		for ( $i = 0; $i < $count; ++$i ) {
+			$output .= $this->token( $data, $pos, $depth + 1 );
+			$output .= $this->token( $data, $pos, $depth + 1 );
+		}
+		Vault::check( '}' === ( $data[ $pos ] ?? '' ), 'serialized' );
+		++$pos;
+		return $output . '}';
+	}
+}

@@ -31,6 +31,23 @@ wp plugin install "$here"/dist/*.zip --activate
 export DUSK_TEST_SITE=disposable
 wp eval-file "$here/tests/wordpress.php"
 wp eval-file "$here/tests/site.php"
+export DUSK_TEST_TRANSFER="$work/transfer"
+mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"
+wp eval-file "$here/tests/transfer.php" source
+(
+  cd "$work/destination"
+  wp core download --version="$2"
+  wp config create --dbname=dusk --dbuser=root --dbpass="$password" --dbhost="127.0.0.1:$port" --dbprefix=target_ --skip-salts
+  wp config set DUSK_BACKUP_DIR "$work/target-vault"
+  wp config set DUSK_BACKUP_PUBLIC_ROOT "$work/destination"
+  wp config set DISABLE_WP_CRON true --raw
+  wp core install --url=https://target.example --title=Destination --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
+  wp plugin install "$here"/dist/*.zip --activate
+  export DUSK_BACKUP_IMPORT_SHA256=$(cat "$DUSK_TEST_TRANSFER/digest")
+  wp eval-file "$here/tests/transfer.php" destination
+  test "$(wp option get siteurl)" = https://target.example
+  wp user get 1 --field=roles | grep administrator
+)
 wp plugin deactivate dusk-backup
 wp plugin activate dusk-backup
 wp plugin deactivate dusk-backup

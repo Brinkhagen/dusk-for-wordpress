@@ -31,6 +31,7 @@ jobs:
         working-directory: plugins/dusk-backup
         run: |
           php tests/files.php
+          php tests/migration.php
           phpunit --do-not-cache-result tests/VaultTest.php
           node --check assets/admin.js
           cmp assets/logo.svg ../../branding/logo.svg

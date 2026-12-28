@@ -12,7 +12,7 @@ version = re.search(r'Version: ([0-9.]+)', (root/'dusk-backup.php').read_text())
 assert f'Stable tag: {version}' in (root/'readme.txt').read_text()
 archive = out / f'dusk-backup-{version}.zip'
 files = ['LICENSE','recovery.php','readme.txt','dusk-backup.php','uninstall.php','assets/logo.svg',
-         'assets/admin.js','assets/admin.css','src/Plugin.php','src/Vault.php','src/Database.php']
+         'assets/admin.js','assets/admin.css','src/Plugin.php','src/Vault.php','src/Database.php','src/class-migration.php']
 with ZipFile(archive, 'w') as package:
     for name in sorted(files):
         path = root / name

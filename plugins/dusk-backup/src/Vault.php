@@ -55,7 +55,69 @@ final class Vault {
 			'job'       => is_file( $path ) ? json_decode( file_get_contents( $path ), true ) : null,
 			'free'      => disk_free_space( $this->dir ),
 			'encrypted' => $this->password !== '',
+			'import'    => self::digest(),
 		);
+	}
+
+	private static function digest(): string {
+		$digest = defined( 'DUSK_BACKUP_IMPORT_SHA256' ) ? DUSK_BACKUP_IMPORT_SHA256 : getenv( 'DUSK_BACKUP_IMPORT_SHA256' );
+		return is_string( $digest ) && preg_match( '/^[a-f0-9]{64}$/D', $digest ) ? $digest : '';
+	}
+
+	public function receive( int $user, int $offset, int $total, string $chunk ): array {
+		$digest = self::digest();
+		$length = strlen( $chunk );
+		self::check( $user > 0 && '' !== $digest && $offset >= 0 && $length > 0 && $length <= 2097152 && $total >= $offset + $length, 'origin' );
+		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
+		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
+		$path = $this->dir . 'transfer-' . $user . '.part';
+		self::check( ! is_link( $path ) && disk_free_space( $this->dir ) > $total - $offset + 1048576, 'space' );
+		clearstatcache( true, $path );
+		$file = new \SplFileObject( $path, 0 === $offset ? 'wb' : 'ab' );
+		clearstatcache( true, $path );
+		self::check( $file->getSize() === $offset && $file->fwrite( $chunk ) === $length, 'write' );
+		unset( $file );
+		$next = $offset + $length;
+		if ( $next < $total ) {
+			return array( 'offset' => $next );
+		}
+		try {
+			self::check( hash_equals( $digest, hash_file( 'sha256', $path ) ), 'invalid' );
+			$zip = new ZipArchive();
+			self::check( true === $zip->open( $path, ZipArchive::RDONLY ), 'invalid' );
+			$meta = json_decode( (string) $zip->getArchiveComment(), true );
+			self::check( 1 === ( $meta['format'] ?? 0 ) && in_array( $meta['mode'], array( 'full', 'files', 'database' ), true ), 'origin' );
+			new Migration( $meta['origin'], $this->db->origin() );
+			$free = disk_free_space( $this->dir );
+			$count = $zip->numFiles;
+			self::check( $count > 0, 'invalid' );
+			for ( $i = 0; $i < $count; ++$i ) {
+				$entry = $zip->statIndex( $i );
+				$free -= $entry['size'];
+				self::check( $free > 1048576 && $zip->locateName( $entry['name'] ) === $i, 'space' );
+			}
+			$zip->close();
+			$id = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
+			$base = $this->dir . $id;
+			$item = array(
+				'id' => $id, 'time' => time(), 'format' => 1, 'mode' => $meta['mode'],
+				'origin' => $meta['origin'], 'sha256' => $digest, 'kind' => 'imported',
+				'size' => $total, 'count' => $count, 'encrypted' => (bool) $meta['encrypted'],
+			);
+			self::check( rename( $path, $base . '.zip' ), 'write' );
+			$this->open( $item )->close();
+			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', json_encode( $item ), $this->key ) ) );
+			$this->record( array( 'state' => 'done', 'action' => 'imported', 'time' => time(), 'id' => $id ) );
+			return array( 'offset' => $next, 'id' => $id );
+		} finally {
+			unset( $zip );
+			if ( is_file( $path ) ) {
+				unlink( $path );
+			}
+			if ( isset( $base ) && ! is_file( $base . '.json' ) && is_file( $base . '.zip' ) ) {
+				unlink( $base . '.zip' );
+			}
+		}
 	}
 
 	private function events(): array {
@@ -167,11 +229,16 @@ final class Vault {
 				self::check( $this->db !== null, 'database' );
 				$allowed = $this->db->tables();
 				self::check( $allowed && ! array_diff( $tables, $allowed ), 'schema' );
-				foreach ( array_unique( $tables ?: $allowed ) as $name ) {
-					$temp[] = $path = $base . '.' . $name . '.rows';
-					$this->db->dump( $name, $path );
-					$add( $path, 'rows/' . $name );
-				}
+				$this->db->snapshot(
+					function () use ( $tables, $allowed, &$temp, $base, $add ) {
+						foreach ( array_unique( $tables ? $tables : $allowed ) as $name ) {
+							$path   = $base . '.' . $name . '.rows';
+							$temp[] = $path;
+							$this->db->dump( $name, $path );
+							$add( $path, 'rows/' . $name );
+						}
+					}
+				);
 			}
 			if ( $mode !== 'database' ) {
 				$tree   = new \RecursiveDirectoryIterator( $this->root, \FilesystemIterator::SKIP_DOTS );
@@ -189,6 +256,10 @@ final class Vault {
 				foreach ( new \RecursiveIteratorIterator( $filter ) as $file ) {
 					$add( $file->getPathname(), 'site/' . str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) ) );
 				}
+			}
+			if ( $this->db ) {
+				$metadata = array( 'format' => 1, 'mode' => $mode, 'origin' => $this->db->origin(), 'encrypted' => '' !== $this->password );
+				self::check( $zip->setArchiveComment( wp_json_encode( $metadata ) ), 'write' );
 			}
 			self::check( $count > 0 && $zip->close() && rename( $base . '.part', $base . '.zip' ), 'write' );
 			$this->save(
@@ -263,7 +334,8 @@ final class Vault {
 								'safety' => $safety['id'],
 							)
 						);
-						$this->apply( $zip, $scope );
+						$migration = isset( $item['origin'] ) ? new Migration( $item['origin'], $this->db->origin() ) : null;
+						$this->apply( $zip, $scope, $migration );
 					}
 					$zip->close();
 				}
@@ -296,17 +368,18 @@ final class Vault {
 		self::check( unlink( $this->dir . $id . '.zip' ) && unlink( $this->dir . $id . '.json' ), 'write' );
 	}
 
-	private function apply( ZipArchive $zip, string $scope ): void {
+	private function apply( ZipArchive $zip, string $scope, ?Migration $migration = null ): void {
 		$streams = array();
 		for ( $i = 0; $i < $zip->numFiles; ++$i ) {
 			$name = $zip->getNameIndex( $i );
 			if ( str_starts_with( $name, 'rows/' ) ) {
 				if ( $scope !== 'files' ) {
-					$streams[ substr( $name, 5 ) ] = $zip->getStream( $name );
+					$table = substr( $name, 5 );
+					$streams[ $migration ? $migration->table( $table ) : $table ] = $zip->getStream( $name );
 				}
 				continue;
 			}
-			if ( $scope === 'database' ) {
+			if ( 'database' === $scope || ( $migration && in_array( strtolower( basename( $name ) ), array( 'wp-config.php', '.htaccess', '.user.ini', 'web.config', 'php.ini' ), true ) ) ) {
 				continue;
 			}
 			$path = $this->target( substr( $name, 5 ) );
@@ -332,7 +405,7 @@ final class Vault {
 			}
 		}
 		if ( $streams ) {
-			$this->db->restore( $streams );
+			$this->db->restore( $streams, $migration );
 		}
 	}
 }
