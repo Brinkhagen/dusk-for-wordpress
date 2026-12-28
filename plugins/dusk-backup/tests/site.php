@@ -16,6 +16,22 @@ file_put_contents($file, 'after');
 update_option('dusk_full_test', 'after');
 $vault->run('restore', $item);
 Vault::check(get_option('dusk_full_test') === 'before' && file_get_contents($file) === $original, 'full restore');
+wp_set_current_user(1);
+$request = new WP_REST_Request('POST','/dusk-backup/v1/vault');
+$request->set_body_params(['action'=>'queue','mode'=>'full','parent'=>$item['id']]);
+Vault::check(200 === rest_do_request($request)->get_status(), 'queue request');
+$steps=0;
+while ($vault->status()['pending'] && ++$steps<100) {
+    Vault::check((bool)wp_next_scheduled('dusk_backup_step'), 'worker event');
+    wp_clear_scheduled_hook('dusk_backup_step');
+    do_action('dusk_backup_step');
+    Vault::check(!get_option('dusk_backup_attempts'), 'cron attempt');
+}
+$state=$vault->status();
+$latest=array_column($state['items'],null,'id')[$state['job']['id']];
+Vault::check(!$state['pending'] && $latest['reused']>100 && $latest['parent']===$item['id'], 'incremental');
+$vault->run('verify',$latest);
+echo "Cron steps $steps, reused {$latest['reused']} entries.\n";
 unlink($file);
 delete_option('dusk_full_test');
 echo "Full backup and restore passed with {$item['count']} entries.\n";

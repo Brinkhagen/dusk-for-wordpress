@@ -25,6 +25,10 @@ final class Offline_Files {
 		return ( $overwrite || ! file_exists( $to ) ) && rename( $from, $to );
 	}
 
+	public function copy( string $from, string $to, bool $overwrite, int $mode ): bool {
+		return ( $overwrite || ! file_exists( $to ) ) && copy( $from, $to ) && chmod( $to, $mode );
+	}
+
 	public function delete( string $path ): bool {
 		return unlink( $path );
 	}

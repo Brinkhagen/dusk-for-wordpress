@@ -79,6 +79,33 @@ final class Plugin {
 	}
 
 	/**
+	 * Advance one batch and leave a watchdog event for hard process exits.
+	 *
+	 * @return void
+	 */
+	public static function advance(): void {
+		$attempts = (int) get_option( 'dusk_backup_attempts', 0 );
+		if ( $attempts >= 3 ) {
+			return;
+		}
+		update_option( 'dusk_backup_attempts', $attempts + 1, false );
+		wp_schedule_single_event( time() + 300, 'dusk_backup_step' );
+		try {
+			$item = self::vault()->worker( 'step' );
+			delete_option( 'dusk_backup_attempts' );
+			wp_clear_scheduled_hook( 'dusk_backup_step' );
+			if ( isset( $item['state'] ) ) {
+				wp_schedule_single_event( time() + 5, 'dusk_backup_step' );
+			} elseif ( isset( $item['id'] ) ) {
+				do_action( 'dusk_backup_completed', 'create', $item );
+			}
+		} catch ( \Throwable $failure ) {
+			// A later event retries the last committed checkpoint up to three times.
+			do_action( 'dusk_backup_worker_error', $attempts + 1 );
+		}
+	}
+
+	/**
 	 * Handle authorized dashboard operations.
 	 *
 	 * @param \WP_REST_Request $request Current REST request.
@@ -94,6 +121,7 @@ final class Plugin {
 				$args   = array(
 					'mode'     => $request['mode'] ?? 'full',
 					'id'       => (string) $request['id'],
+					'parent'   => (string) $request['parent'],
 					'keep'     => absint( $request['keep'] ),
 					'hours'    => max( 1, absint( $request['hours'] ) ),
 					'mail'     => (bool) $request['mail'],
@@ -105,6 +133,15 @@ final class Plugin {
 				Vault::check( in_array( $args['mode'], array( 'files', 'database', 'full' ), true ), 'mode' );
 				if ( 'plan' === $action ) {
 					self::schedule( $args );
+				} elseif ( in_array( $action, array( 'queue', 'step', 'cancel' ), true ) ) {
+					$item = $vault->worker( $action, $args );
+					delete_option( 'dusk_backup_attempts' );
+					wp_clear_scheduled_hook( 'dusk_backup_step' );
+					if ( 'cancel' !== $action && isset( $item['state'] ) ) {
+						Vault::check( true === wp_schedule_single_event( time() + 2, 'dusk_backup_step' ), 'schedule' );
+					} elseif ( isset( $item['id'] ) ) {
+						do_action( 'dusk_backup_completed', 'create', $item );
+					}
 				} else {
 					Vault::check( in_array( $action, array( 'create', 'verify', 'delete', 'restore' ), true ), 'mode' );
 					if ( in_array( $action, array( 'restore', 'delete' ), true ) ) {
@@ -115,10 +152,11 @@ final class Plugin {
 				}
 			}
 			return $vault->status() + array(
-				'next' => wp_next_scheduled( 'dusk_backup_tick' ),
-				'plan' => get_option( 'dusk_backup_plan', array() ),
-				'php'  => PHP_VERSION,
-				'wp'   => get_bloginfo( 'version' ),
+				'attempts' => (int) get_option( 'dusk_backup_attempts', 0 ),
+				'next'     => wp_next_scheduled( 'dusk_backup_tick' ),
+				'plan'     => get_option( 'dusk_backup_plan', array() ),
+				'php'      => PHP_VERSION,
+				'wp'       => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
 			$code = in_array( $e->getMessage(), array( 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
@@ -226,7 +264,14 @@ final class Plugin {
 			}
 		);
 		add_action( 'dusk_backup_tick', array( self::class, 'tick' ) );
-		register_deactivation_hook( $file, static fn() => wp_clear_scheduled_hook( 'dusk_backup_tick' ) );
+		add_action( 'dusk_backup_step', array( self::class, 'advance' ) );
+		register_deactivation_hook(
+			$file,
+			static function () {
+				wp_clear_scheduled_hook( 'dusk_backup_tick' );
+				wp_clear_scheduled_hook( 'dusk_backup_step' );
+			}
+		);
 		register_activation_hook( $file, static fn() => self::schedule( get_option( 'dusk_backup_plan', array() ) ) );
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command(
@@ -238,7 +283,11 @@ final class Plugin {
 					}
 					try {
 						$vault  = self::vault();
-						$result = 'status' === $action ? $vault->status() : $vault->run( $action, $options );
+						$result = match ( $action ) {
+							'status' => $vault->status(),
+							'queue', 'step', 'cancel' => $vault->worker( $action, $options ),
+							default => $vault->run( $action, $options ),
+						};
 						\WP_CLI::line( wp_json_encode( $result ) );
 					} catch ( \Throwable $error ) {
 						\WP_CLI::error( 'DUSK Backup failed: ' . $error->getMessage() );

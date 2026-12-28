@@ -69,6 +69,9 @@
 @media(prefers-reduced-motion:reduce){
     #dusk-backup * {transition:none!important;transform:none!important}
 }
+#dusk-backup fieldset {border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;margin:0}
+#dusk-backup fieldset label+label {margin-top:12px}
+#dusk-backup fieldset small {margin-top:8px}
 #dusk-backup .migrate ol {list-style:none;padding:0;counter-reset:step;margin:20px 0 0}
 #dusk-backup .migrate li {position:relative;padding:0 0 26px 52px;counter-increment:step}
 #dusk-backup .migrate li::before {content:counter(step);position:absolute;left:0;top:0;background:var(--soft);color:var(--accent);border-radius:50%;width:36px;height:36px;text-align:center;line-height:36px;font-weight:700}

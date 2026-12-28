@@ -13,6 +13,7 @@ let tab = 'home', data, active = false, fault = '', notice = '', filter = 'all',
 const t = (en, german) => de ? german : en;
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const labels = () => ({
+    queued:t('Queued','In Warteschlange'), cancelled:t('Cancelled','Abgebrochen'), queue:t('Background backup','Hintergrundsicherung'), step:t('Continue','Fortsetzen'), cancel:t('Cancel','Abbrechen'),
     migration:'Migration', imported:t('Imported','Importiert'), system:'System', dark:t('Dark','Dunkel'), light:t('Light','Hell'), log:t('Activity','Aktivität'), home:t('Overview','Übersicht'), list:'Backups', plan:t('Schedule','Zeitplan'),
     tools:t('Storage & system','Speicher & System'), create:t('Create backup','Backup erstellen'),
     full:t('Entire site','Gesamte Website'), files:t('Files','Dateien'), database:t('Database','Datenbank'),
@@ -87,7 +88,7 @@ function history(rows) {
     return `<section><header><h2>${t('Recovery points','Wiederherstellungspunkte')}</h2>
     <select aria-label="${l.all}" id="filter">${options(['all',...modes],filter)}</select></header>
     ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t('Manual','Manuell'):l[r.kind]}</small></div>
-    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t('entries','Einträge')}</small></div>
+    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t('entries','Einträge')}${r.parent?' · '+r.reused+' '+t('reused','wiederverwendet'):''}</small></div>
     <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
     <div class="actions">${['verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t('No matching backups. Create a backup or change the filter.','Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
 }
@@ -96,6 +97,9 @@ function form(planning) {
     const field=(name,title)=>`<label>${title}<textarea name="${name}" rows="3">${escape((p[name]||[]).join('\n'))}</textarea></label>`;
     return `<form data-task="${planning?'plan':'create'}">
     <label>${t('Scope','Umfang')}<select name="mode">${options(modes,p.mode||'full')}</select></label>
+    ${!planning?`<fieldset id="worker"><label><input type="checkbox" name="worker" checked> ${t('Run in the background with WP-Cron','Im Hintergrund mit WP-Cron ausführen')}</label>
+    <label>${t('Incremental file backup','Inkrementelle Dateisicherung')}<select name="parent"><option value="">${t('Start from scratch','Ohne Ausgangssicherung')}</option>${data.items.filter(r=>!r.origin && r.mode!=='database' && r.encrypted===data.encrypted).map(r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${bytes(r.size)}</option>`).join('')}</select></label>
+    <small>${t('Reuses unchanged ZIP entries. Each result is independently restorable.','Unveränderte ZIP-Einträge werden wiederverwendet. Jedes Ergebnis ist unabhängig wiederherstellbar.')}</small></fieldset>`:''}
     ${planning?`<label>${t('Frequency','Häufigkeit')}<select name="interval">${options(['off','hourly','daily','weekly','monthly','custom'],p.interval||'off')}</select></label>
     <label>${t('Custom interval in hours','Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>
     <label>${t('Keep scheduled copies (0 = all)','Geplante Kopien behalten (0 = alle)')}<input type="number" min="0" name="keep" value="${Number(p.keep||0)}"></label>
@@ -176,7 +180,12 @@ function render() {
 }
 function progress() {
     const job=data?.job, l=labels();
-    const running=job && !['done','error'].includes(job.state);
+    if(data?.pending && !active) {
+        const part=job?.total ? Math.floor(100*job.count/job.total) : 0;
+        app.querySelector('#job').innerHTML=`<section><header><b>${data.attempts>=3?t('Paused after three attempts','Nach drei Versuchen pausiert'):l.queue} · ${part}%</b><div class="actions">${button('step',l.step)}${button('cancel',l.cancel)}</div></header><progress aria-label="${l.queue}" value="${part}" max="100"></progress><small>${job?.count||0} / ${job?.total||'—'} · ${job?.reused||0} ${t('reused','wiederverwendet')}</small></section>`;
+        return;
+    }
+    const running=job && !['done','error','cancelled'].includes(job.state);
     app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t('Processing…','In Bearbeitung…')}<progress></progress></section>`:
         notice? `<section>${notice}</section>`:job?`<p>${l[job.action]||''} · ${l[job.state]} · ${date(job.time)}</p>`:'';
 }
@@ -193,13 +202,16 @@ async function load(payload) {
     progress();
     try {
         data=await request(payload);
-        if(payload) notice=labels()[payload.action]+' · '+labels().done;
+        if(payload && !['queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
     } catch(e) {fault=e.message||'error';}
     finally {active=false;render();}
 }
 app.addEventListener('change',e=>{
     if(e.target.id==='theme'){theme=e.target.value;localStorage.duskTheme=theme;applyTheme();}
     if(e.target.id==='archive')upload(e.target.files[0]);
+    if(e.target.name==='mode' && app.querySelector('#worker'))app.querySelector('#worker').hidden=e.target.value==='database';
+    if(e.target.name==='parent' && e.target.value)app.querySelector('[name=worker]').checked=true;
+    if(e.target.name==='worker' && !e.target.checked)app.querySelector('[name=parent]').value='';
     if(e.target.id==='filter'){filter=e.target.value;render();app.querySelector('#filter').focus();}
 });
 app.addEventListener('click',e=>{
@@ -209,6 +221,8 @@ app.addEventListener('click',e=>{
     if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
     if(a==='close'){app.querySelector('dialog').close();return;}
     if(a==='reload') return load();
+    if(a==='step')return load({action:a});
+    if(a==='cancel'){if(confirm(t('Discard this unfinished backup?','Unfertige Sicherung verwerfen?')))return load({action:a});return;}
     if(a==='verify') return load({action:a,id});
     if(['create','restore','delete'].includes(a)) {
         const modal=app.querySelector('dialog'), row=data.items.find(r=>r.id===id);
@@ -217,6 +231,7 @@ app.addEventListener('click',e=>{
         ${a==='restore'?`<select aria-label="${l.restore}" name="mode">${options(row.mode==='full'?modes:[row.mode],row.mode)}</select><p>${t('Existing data will be overwritten after a safety backup. Additional files remain.','Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten.')}</p>`:`<p>${t('Permanently remove this archive?','Dieses Archiv endgültig löschen?')}</p>`}
         <label><input required type="checkbox" name="confirm" value="${escape(id)}"> ${t('I confirm this action','Ich bestätige diesen Vorgang')}</label>
         <button class="primary">${l[a]}</button></form>`);
+        if(a==='create')modal.querySelector('#worker').hidden=modal.querySelector('[name=mode]').value==='database';
         modal.showModal();
         return;
     }
@@ -230,7 +245,9 @@ app.addEventListener('submit',e=>{
     e.preventDefault();
     const f=e.target;
     app.querySelector('dialog').close();
-    load({action:f.dataset.task,id:f.dataset.id,...Object.fromEntries(new FormData(f))});
+    const values=Object.fromEntries(new FormData(f));
+    const action=f.dataset.task==='create' && values.worker && values.mode!=='database'?'queue':f.dataset.task;
+    load({action,id:f.dataset.id,...values});
 });
 setInterval(async()=>{
     if(!data || document.hidden || (active && tab==='migration')) return;
@@ -239,9 +256,9 @@ setInterval(async()=>{
         const latest=await request();
         if(before!==data) return;
         if(active || !app.querySelector('dialog').open){
-            const changed=JSON.stringify(latest.job)!==JSON.stringify(data.job);
+            const changed=latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
             data=latest;
-            if(changed){notice='';if(!active && tab==='home')render();else progress();}
+            if(changed){notice='';if(!active && ['home','list','log'].includes(tab))render();else progress();}
         }
     } catch { /* The next explicit request reports access failures. */ }
 },3000);

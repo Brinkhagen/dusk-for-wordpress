@@ -7,4 +7,6 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 wp_clear_scheduled_hook( 'dusk_backup_tick' );
+wp_clear_scheduled_hook( 'dusk_backup_step' );
+delete_option( 'dusk_backup_attempts' );
 delete_option( 'dusk_backup_plan' );

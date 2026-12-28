@@ -131,6 +131,7 @@ final class Vault {
 		$path = $this->dir . 'job';
 		return array(
 			'items'     => $this->catalog(),
+			'pending'   => is_file( $this->dir . 'queue' ),
 			'events'    => $this->events(),
 			'job'       => is_file( $path ) ? json_decode( $this->files->get_contents( $path ), true ) : null,
 			'free'      => disk_free_space( $this->dir ),
@@ -337,17 +338,182 @@ final class Vault {
 	}
 
 	/**
+	 * Enumerate regular files while pruning excluded subtrees.
+	 *
+	 * @param array $exclude Relative paths.
+	 * @return \Generator
+	 */
+	private function inventory( array $exclude ): \Generator {
+		$tree   = new \RecursiveDirectoryIterator( $this->root, \FilesystemIterator::SKIP_DOTS );
+		$filter = new \RecursiveCallbackFilterIterator(
+			$tree,
+			function ( $file ) use ( $exclude ) {
+				$name = str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) );
+				if ( $file->isLink() || in_array( $name, $exclude, true ) || 'wp-content/database' === $name ) {
+					return false;
+				}
+				$this->target( $name );
+				return $file->isDir() || $file->isFile();
+			}
+		);
+		foreach ( new \RecursiveIteratorIterator( $filter ) as $file ) {
+			yield str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) );
+		}
+	}
+
+	/**
+	 * Start or advance a checkpointed file snapshot under the vault lock.
+	 *
+	 * @param string $operation Queue, step or cancel.
+	 * @param array  $options Scope, filters and optional incremental base.
+	 * @return array
+	 */
+	public function worker( string $operation, array $options = array() ): array {
+		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
+		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
+		$job  = $this->dir . 'queue';
+		$work = $this->dir . 'working.zip';
+		if ( 'cancel' === $operation ) {
+			$this->clear_queue();
+			$this->record(
+				array(
+					'state'  => 'cancelled',
+					'action' => 'create',
+					'time'   => time(),
+				)
+			);
+			return array();
+		}
+		if ( 'queue' === $operation ) {
+			self::check( ! is_file( $job ), 'busy' );
+			$this->clear_queue();
+			$mode = $options['mode'] ?? 'full';
+			self::check( in_array( $mode, array( 'files', 'full' ), true ), 'mode' );
+			$paths = iterator_to_array( $this->inventory( $options['exclude'] ?? array() ), false );
+			self::check( count( $paths ) > 0, 'path' );
+			$parent = $options['parent'] ?? '';
+			if ( '' !== $parent ) {
+				$base = array_column( $this->catalog(), null, 'id' )[ $parent ] ?? null;
+				self::check( $base && 'database' !== $base['mode'] && ! isset( $base['origin'] ) && ( '' !== $this->password ) === $base['encrypted'], 'invalid' );
+				$this->open( $base )->close();
+				self::check( disk_free_space( $this->dir ) > 3 * $base['size'], 'space' );
+				self::check( $this->files->copy( $this->dir . $parent . '.zip', $work, false, 0600 ), 'write' );
+			}
+			$task = array(
+				'id'        => gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) ),
+				'mode'      => $mode,
+				'paths'     => $paths,
+				'parent'    => $parent,
+				'tables'    => $options['tables'] ?? array(),
+				'encrypted' => '' !== $this->password,
+			);
+			$this->save( 'queue', $task + array( 'mac' => hash_hmac( 'sha256', $this->encode( $task ), $this->key ) ) );
+			$progress = array(
+				'state'  => 'queued',
+				'count'  => 0,
+				'reused' => 0,
+				'total'  => count( $paths ),
+				'time'   => time(),
+			);
+			$this->save( 'job', $progress );
+			return $progress;
+		}
+		self::check( 'step' === $operation, 'mode' );
+		if ( ! is_file( $job ) ) {
+			return array();
+		}
+		$task = json_decode( $this->files->get_contents( $job ), true, 512, JSON_THROW_ON_ERROR );
+		self::check( isset( $task['mac'] ), 'invalid' );
+		$mac = $task['mac'];
+		unset( $task['mac'] );
+		self::check( hash_equals( $mac, hash_hmac( 'sha256', $this->encode( $task ), $this->key ) ), 'invalid' );
+		self::check( ( '' !== $this->password ) === $task['encrypted'], 'key' );
+		if ( is_file( $this->dir . $task['id'] . '.json' ) ) {
+			$this->clear_queue();
+			return array();
+		}
+		$zip = new ZipArchive();
+		self::check( true === $zip->open( $work, ZipArchive::CREATE ), 'write' );
+		$cursor   = json_decode( (string) $zip->getArchiveComment(), true );
+		$progress = array(
+			'state'  => 'queued',
+			'count'  => 0,
+			'reused' => 0,
+			'total'  => count( $task['paths'] ),
+			'time'   => time(),
+			'task'   => $task['id'],
+		);
+		if ( ( $cursor['task'] ?? '' ) === $task['id'] ) {
+			$progress = $cursor;
+		}
+		$limit = min( $progress['total'], $progress['count'] + 256 );
+		$bytes = 0;
+		while ( $progress['count'] < $limit && $bytes < 67108864 ) {
+			$relative = $task['paths'][ $progress['count'] ];
+			$path     = $this->target( $relative );
+			$name     = 'site/' . $relative;
+			self::check( is_file( $path ) && is_readable( $path ), 'path' );
+			$hash = hash_file( 'sha256', $path );
+			self::check( false !== $hash, 'write' );
+			if ( false !== $zip->locateName( $name ) && $hash === $zip->getCommentName( $name ) ) {
+				++$progress['reused'];
+			} else {
+				$bytes += filesize( $path );
+				self::check( disk_free_space( $this->dir ) > $bytes + 1048576, 'space' );
+				self::check( $zip->addFile( $path, $name ) && $zip->setCommentName( $name, $hash ), 'write' );
+				if ( $task['encrypted'] ) {
+					self::check( $zip->setEncryptionName( $name, ZipArchive::EM_AES_256, $this->password ), 'key' );
+				}
+			}
+			++$progress['count'];
+		}
+		$progress['time'] = time();
+		self::check( $zip->setArchiveComment( $this->encode( $progress ) ) && $zip->close(), 'write' );
+		$this->save( 'job', $progress );
+		if ( $progress['count'] < $progress['total'] ) {
+			return $progress;
+		}
+		$task['reused'] = $progress['reused'];
+		$result         = $this->build( $task['mode'], array(), $task['tables'], 'create', $task );
+		$this->record(
+			array(
+				'state'  => 'done',
+				'action' => 'create',
+				'time'   => time(),
+				'id'     => $result['id'],
+			)
+		);
+		$this->clear_queue();
+		return $result;
+	}
+
+	/**
+	 * Remove only the private working files belonging to this queue.
+	 *
+	 * @return void
+	 */
+	private function clear_queue(): void {
+		foreach ( array( 'queue', 'working.zip' ) as $name ) {
+			$path = $this->dir . $name;
+			if ( is_file( $path ) ) {
+				self::check( $this->files->delete( $path ), 'write' );
+			}
+		}
+	}
+
+	/**
 	 * Build and verify a local recovery point.
 	 *
 	 * @param string $mode Snapshot scope.
 	 * @param array  $exclude Excluded relative paths.
 	 * @param array  $tables Selected tables.
 	 * @param string $kind Creation reason.
+	 * @param array  $task Optional completed file checkpoint.
 	 * @return array
 	 */
-	private function build( string $mode, array $exclude, array $tables, string $kind ): array {
+	private function build( string $mode, array $exclude, array $tables, string $kind, array $task = array() ): array {
 		self::check( in_array( $mode, array( 'full', 'files', 'database' ), true ), 'mode' );
-		$id    = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
+		$id    = $task['id'] ?? ( gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) ) );
 		$base  = $this->dir . $id;
 		$zip   = new ZipArchive();
 		$temp  = array();
@@ -375,7 +541,22 @@ final class Vault {
 			}
 		};
 		try {
-			self::check( true === $zip->open( $base . '.part', ZipArchive::CREATE | ZipArchive::EXCL ), 'write' );
+			if ( $task ) {
+				$source = $this->dir . 'working.zip';
+				self::check( disk_free_space( $this->dir ) > 2 * filesize( $source ), 'space' );
+				self::check( $this->files->copy( $source, $base . '.part', true, 0600 ), 'write' );
+				self::check( true === $zip->open( $base . '.part' ), 'write' );
+				$keep  = array_fill_keys( $task['paths'], true );
+				$count = count( $keep );
+				for ( $i = $zip->count() - 1; $i >= 0; --$i ) {
+					$name = $zip->getNameIndex( $i );
+					if ( ! str_starts_with( $name, 'site/' ) || ! isset( $keep[ substr( $name, 5 ) ] ) ) {
+						self::check( $zip->deleteIndex( $i ), 'write' );
+					}
+				}
+			} else {
+				self::check( true === $zip->open( $base . '.part', ZipArchive::CREATE | ZipArchive::EXCL ), 'write' );
+			}
 			if ( 'files' !== $mode ) {
 				self::check( null !== $this->db, 'database' );
 				$allowed = $this->db->tables();
@@ -391,21 +572,9 @@ final class Vault {
 					}
 				);
 			}
-			if ( 'database' !== $mode ) {
-				$tree   = new \RecursiveDirectoryIterator( $this->root, \FilesystemIterator::SKIP_DOTS );
-				$filter = new \RecursiveCallbackFilterIterator(
-					$tree,
-					function ( $file ) use ( $exclude ) {
-						$name = str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) );
-						if ( $file->isLink() || in_array( $name, $exclude, true ) || 'wp-content/database' === $name ) {
-							return false;
-						}
-						$this->target( $name );
-						return $file->isDir() || $file->isFile();
-					}
-				);
-				foreach ( new \RecursiveIteratorIterator( $filter ) as $file ) {
-					$add( $file->getPathname(), 'site/' . str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) ) );
+			if ( 'database' !== $mode && ! $task ) {
+				foreach ( $this->inventory( $exclude ) as $relative ) {
+					$add( $this->target( $relative ), 'site/' . $relative );
 				}
 			}
 			if ( $this->db ) {
@@ -431,6 +600,8 @@ final class Vault {
 				'id'        => $id,
 				'mode'      => $mode,
 				'kind'      => $kind,
+				'parent'    => $task['parent'] ?? '',
+				'reused'    => $task['reused'] ?? 0,
 				'count'     => $count,
 				'format'    => 1,
 				'time'      => time(),
@@ -465,6 +636,7 @@ final class Vault {
 		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
 		try {
+			self::check( ! is_file( $this->dir . 'queue' ) || 'verify' === $action, 'busy' );
 			self::check( in_array( $action, array( 'create', 'scheduled', 'delete', 'restore', 'verify' ), true ), 'mode' );
 			$this->save(
 				'job',
