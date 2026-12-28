@@ -14,7 +14,7 @@ Create verified local backups, restore files and database rows, and move a WordP
 
 Development build for isolated testing. ZIP and Sodium extensions required. No external service or account required.
 
-Choose a full, file-only or database snapshot. Reuse unchanged entries in a background backup, schedule automatic snapshots or recover from a local archive. Whole-network backup and recovery require a single network and a super administrator. Portable migration is for single sites with compatible database schemas.
+Choose a full, file-only or database snapshot. Reuse unchanged entries in a background backup, schedule automatic snapshots or recover from a local archive. Whole-network backup and recovery require a single network and a super administrator. Dashboard migration supports single sites with compatible tables. The separate shell tools support fresh installations with standard core tables and WP-CLI supports matching subdirectory networks.
 
 Only import trusted archives after checking the source digest through an independent channel. The target host must authorize the digest using DUSK_BACKUP_IMPORT_SHA256. Restore replaces files, accounts and data. Keep an independent backup and stop concurrent writes.
 
@@ -27,10 +27,10 @@ Only import trusted archives after checking the source digest through an indepen
 
 == Installation ==
 
-1. Prepare an empty private directory outside all public roots with access restricted to the PHP account.
-2. Define DUSK_BACKUP_DIR and DUSK_BACKUP_PUBLIC_ROOT as absolute paths in wp-config.php.
-3. Set DUSK_BACKUP_PASSWORD in the server environment for AES encryption. Store the password and vault key separately.
-4. When upgrading from 0.1.0, deactivate that build before replacing it. Activate and open DUSK Backup. Use a disposable site.
+1. Use a disposable site. Deactivate 0.1.0 before replacement. Upload the plugin ZIP, activate and open Settings.
+2. On eligible POSIX single sites, confirm the proposed private location only after checking it is outside all public directories and aliases. Secure separate copies of archive.secret and auth.key.
+3. For manual setup prepare an empty private directory outside all public roots with access restricted to the PHP account. Define DUSK_BACKUP_DIR and DUSK_BACKUP_PUBLIC_ROOT as absolute paths in wp-config.php.
+4. Manual setup requires DUSK_BACKUP_PASSWORD in the server environment for AES encryption. Without it manual archives are unencrypted. Store the password and vault key separately.
 
 == Frequently Asked Questions ==
 
@@ -41,6 +41,7 @@ Archives and the vault key remain. The saved schedule is removed on uninstall.
 == Changelog ==
 
 = 0.3.0 =
+* Add guided encrypted setup, unchanged table reuse and matching subdirectory network migration.
 * Restart interrupted restores with the original authenticated safety snapshot.
 
 = 0.2.0 =
