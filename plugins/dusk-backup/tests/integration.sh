@@ -95,7 +95,20 @@ mysql -h127.0.0.1 -P"$port" -uroot -e 'CREATE DATABASE staged'
 DUSK_DB_NAME=staged python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/staged-site" "$work/staged-private" https://stage.example --confirm-host stage.example --stage
 test "$(wp --path="$work/staged-site" option get dusk_backup_stage_source)" = "$(cat "$work/transfer/digest")"
 test "$(wp --path="$work/staged-site" option get blog_public)" = 0
-echo "Automatic guarded stage deployment passed"
+stage_tool=(python3 "$work/kit/dusk-recovery/stage.py" "$work/staged-private")
+"${stage_tool[@]}" status
+if "${stage_tool[@]}" pause --confirm-origin https://different.example; then exit 1; fi
+"${stage_tool[@]}" pause --confirm-origin https://stage.example
+test ! -e "$work/staged-site"
+"${stage_tool[@]}" resume --confirm-origin https://stage.example
+test -e "$work/staged-site/wp-config.php"
+"${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$work/transfer/package.zip" --sha256 "$(cat "$work/transfer/digest")"
+if "${stage_tool[@]}" retire --confirm-origin https://stage.example; then exit 1; fi
+"${stage_tool[@]}" pause --confirm-origin https://stage.example
+"${stage_tool[@]}" retire --confirm-origin https://stage.example
+test ! -e "$work/staged-private/stage.paused"
+test -e "$work/staged-private/auth.key"
+echo "Automatic guarded stage deployment, pause, resume, refresh and retirement passed"
 echo "Fresh single-site deployment and nonempty database rejection passed"
 (
   cd "$work/destination"
