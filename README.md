@@ -34,6 +34,24 @@ DUSK for WordPress is an independent family of thoughtfully designed, open-sourc
 
 > **Release status:** DUSK AI Bridge has reviewed v0.9.5 source available; its first WordPress.org publication is pending. DUSK Backup is still in development. Do not install the entire monorepo in WordPress.
 
+## Development roadmap
+
+Seven additional DUSK plugins are planned for sequential development. These are **development backlog items**, not downloadable products.
+
+| Product | Focus | Status |
+| --- | --- | --- |
+| [DUSK Doctor](https://github.com/Brinkhagen/dusk-for-wordpress/issues/11) | Diagnose WordPress issues and prevent update regressions without requiring technical expertise. | Planned |
+| [DUSK Media](https://github.com/Brinkhagen/dusk-for-wordpress/issues/12) | Manage and optimize media safely, with fewer accidental deletions. | Planned |
+| [DUSK Search](https://github.com/Brinkhagen/dusk-for-wordpress/issues/13) | Provide fast, customizable local search for WordPress sites. | Planned |
+| [DUSK Forms](https://github.com/Brinkhagen/dusk-for-wordpress/issues/14) | Build accessible forms with advanced functionality and no commercial gates. | Planned |
+| [DUSK Consent](https://github.com/Brinkhagen/dusk-for-wordpress/issues/15) | Give site owners transparent, configurable consent and script management. | Planned |
+| [DUSK Fields](https://github.com/Brinkhagen/dusk-for-wordpress/issues/16) | Define structured content and custom fields with a native WordPress workflow. | Planned |
+| [DUSK Mail](https://github.com/Brinkhagen/dusk-for-wordpress/issues/17) | Make WordPress email delivery observable and configurable. | Planned |
+
+See the [public roadmap](ROADMAP.md) for priorities and product briefs.
+
+**Multilingual by design.** Every DUSK plugin, including AI Bridge and Backup, targets all WordPress locales using native translation APIs, locale-aware formatting and RTL support. Translation completeness is tracked per language; localization is part of development and release validation, not a paid feature. See the [development standards](AGENTS.md#mandatory-multilingual-development-all-plugins) and [localization tracking](https://github.com/Brinkhagen/dusk-for-wordpress/issues/9).
+
 ## Our principles
 
 | **Premium by design** | **Free by conviction** |
