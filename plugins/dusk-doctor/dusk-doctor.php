@@ -3,7 +3,7 @@
  * Plugin Name: DUSK Doctor
  * Plugin URI: https://duskcms.org/
  * Description: Check site health, investigate recurring failures and compare update outcomes locally.
- * Version: 1.0.0-alpha.1
+ * Version: 1.0.0
  * Requires PHP: 8.2
  * Requires at least: 6.6
  * Author: BRINKHAGEN
@@ -20,10 +20,13 @@ namespace Dusk\Doctor;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.0.0-alpha.1';
+const VERSION = '1.0.0';
 const ENTRY   = __FILE__;
 
+require_once __DIR__ . '/lib/class-query-profile.php';
+require_once __DIR__ . '/lib/class-runtime.php';
 require_once __DIR__ . '/lib/journal.php';
+require_once __DIR__ . '/lib/class-ecosystem.php';
 require_once __DIR__ . '/lib/checks.php';
 require_once __DIR__ . '/lib/console.php';
 
@@ -70,6 +73,7 @@ function allowed() {
 }
 
 function start() {
+	Ecosystem::register();
 	if ( VERSION !== get_option( 'dusk_doctor_version' ) ) {
 		install();
 	}
@@ -101,6 +105,16 @@ function start() {
 			'dusk-doctor report',
 			static function () {
 				\WP_CLI::line( wp_json_encode( report(), JSON_PRETTY_PRINT ) );
+			}
+		);
+		\WP_CLI::add_command(
+			'dusk-doctor sample',
+			static function () {
+				$summary = sample();
+				if ( false === $summary ) {
+					\WP_CLI::error( __( 'Query recording is disabled by server configuration.', 'dusk-doctor' ) );
+				}
+				\WP_CLI::line( wp_json_encode( $summary ) );
 			}
 		);
 		\WP_CLI::add_command( 'dusk-doctor maintain', __NAMESPACE__ . '\\maintain' );

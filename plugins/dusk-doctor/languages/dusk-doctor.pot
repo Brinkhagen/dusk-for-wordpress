@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "POT-Creation-Date: 2026-12-28T00:00:00+00:00\n"
-"Project-Id-Version: DUSK Doctor 1.0.0-alpha.1\n"
+"Project-Id-Version: DUSK Doctor 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dusk-doctor\n"
 "X-Domain: dusk-doctor\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,48 +39,94 @@ msgstr ""
 msgid "https://brinkhagen.de/"
 msgstr ""
 
-#: dusk-doctor.php:42
+#: dusk-doctor.php:45
 msgid "Activate Doctor separately on each site."
 msgstr ""
 
-#: lib/checks.php:20
-msgid "Keep WordPress on a supported release."
-msgstr ""
-
-#: lib/checks.php:21
-msgid "Use PHP 8.2 or newer."
-msgstr ""
-
-#: lib/checks.php:22
-msgid "Enable the OpenSSL extension."
-msgstr ""
-
-#: lib/checks.php:23
-msgid "Check database connectivity and query permissions."
-msgstr ""
-
-#: lib/checks.php:24
-msgid "Review high memory use before raising limits."
-msgstr ""
-
-#: lib/checks.php:25
-msgid "Check upload directory ownership and write access."
+#: dusk-doctor.php:115
+#: lib/console.php:88
+#: lib/view.php:154
+msgid "Query recording is disabled by server configuration."
 msgstr ""
 
 #: lib/checks.php:26
-msgid "Check overdue tasks and the server scheduler."
+msgid "Disable PHP error display on public sites."
 msgstr ""
 
 #: lib/checks.php:27
-msgid "Configure a trusted certificate and HTTPS site address."
+msgid "Configure private server error logging."
 msgstr ""
 
 #: lib/checks.php:28
-msgid "Disable public debug output."
+msgid "Verify configuration file access on the host. A dash means permissions could not be measured."
 msgstr ""
 
 #: lib/checks.php:29
+msgid "Keep WordPress on a supported release."
+msgstr ""
+
+#: lib/checks.php:30
+msgid "Use PHP 8.2 or newer."
+msgstr ""
+
+#: lib/checks.php:31
+msgid "Enable the OpenSSL extension."
+msgstr ""
+
+#: lib/checks.php:32
+msgid "Check database connectivity and query permissions."
+msgstr ""
+
+#: lib/checks.php:33
+msgid "Review high memory use before raising limits."
+msgstr ""
+
+#: lib/checks.php:34
+msgid "Check upload directory ownership and write access."
+msgstr ""
+
+#: lib/checks.php:35
+msgid "Check overdue tasks and the server scheduler."
+msgstr ""
+
+#: lib/checks.php:36
+msgid "Configure a trusted certificate and HTTPS site address."
+msgstr ""
+
+#: lib/checks.php:37
+msgid "Disable public debug output."
+msgstr ""
+
+#: lib/checks.php:38
 msgid "Check registration of the REST content types route."
+msgstr ""
+
+#: lib/class-ecosystem.php:76
+msgid "Available checkpoints"
+msgstr ""
+
+#: lib/class-ecosystem.php:78
+msgid "Queue full backup"
+msgstr ""
+
+#: lib/class-ecosystem.php:79
+msgid "Wait for completion and verify the backup in DUSK Backup before updating."
+msgstr ""
+
+#: lib/class-ecosystem.php:88
+msgid "Remote access enabled in Bridge"
+msgstr ""
+
+#: lib/class-ecosystem.php:88
+msgid "Remote access disabled in Bridge"
+msgstr ""
+
+#: lib/class-ecosystem.php:89
+msgid "Select a category and review the local summary. Doctor sends nothing. Sharing with an external assistant may incur provider charges."
+msgstr ""
+
+#: lib/class-ecosystem.php:90
+msgid "Incident category"
 msgstr ""
 
 #: lib/console.php:21
@@ -96,15 +142,19 @@ msgstr ""
 msgid "Access denied."
 msgstr ""
 
-#: lib/console.php:99
+#: lib/console.php:83
+msgid "Backup request failed. Review permissions and vault status in DUSK Backup."
+msgstr ""
+
+#: lib/console.php:107
 msgid "Unknown operation."
 msgstr ""
 
-#: lib/journal.php:155
+#: lib/journal.php:179
 msgid "Review these incidents in your WordPress dashboard."
 msgstr ""
 
-#: lib/journal.php:159
+#: lib/journal.php:183
 msgid "DUSK Doctor incident summary"
 msgstr ""
 
@@ -133,7 +183,7 @@ msgid "Performance"
 msgstr ""
 
 #: lib/view.php:19
-msgid "Plugin Conflicts"
+msgid "Plugin and Theme Conflicts"
 msgstr ""
 
 #: lib/view.php:20
@@ -344,151 +394,211 @@ msgstr ""
 msgid "Package restored"
 msgstr ""
 
-#: lib/view.php:89
+#: lib/view.php:73
+msgid "Configuration permissions"
+msgstr ""
+
+#: lib/view.php:74
+msgid "PHP error display"
+msgstr ""
+
+#: lib/view.php:75
+msgid "Server error logging"
+msgstr ""
+
+#: lib/view.php:76
+msgid "Under 10 ms"
+msgstr ""
+
+#: lib/view.php:77
+msgid "10 to under 50 ms"
+msgstr ""
+
+#: lib/view.php:78
+msgid "50 to under 100 ms"
+msgstr ""
+
+#: lib/view.php:79
+msgid "100 to under 500 ms"
+msgstr ""
+
+#: lib/view.php:80
+msgid "500 ms and above"
+msgstr ""
+
+#: lib/view.php:81
+msgid "Time in repeated queries (ms)"
+msgstr ""
+
+#: lib/view.php:82
+msgid "Total database time (ms)"
+msgstr ""
+
+#: lib/view.php:83
+msgid "Backup created"
+msgstr ""
+
+#: lib/view.php:84
+msgid "Backup verified"
+msgstr ""
+
+#: lib/view.php:85
+msgid "Backup restored"
+msgstr ""
+
+#: lib/view.php:86
+msgid "Backup requested"
+msgstr ""
+
+#: lib/view.php:103
 msgid "Appearance"
 msgstr ""
 
-#: lib/view.php:90
+#: lib/view.php:104
 msgid "System"
 msgstr ""
 
-#: lib/view.php:91
+#: lib/view.php:105
 msgid "Light"
 msgstr ""
 
-#: lib/view.php:92
+#: lib/view.php:106
 msgid "Dark"
 msgstr ""
 
-#: lib/view.php:102
+#: lib/view.php:116
 msgid "Refresh"
 msgstr ""
 
-#: lib/view.php:110
+#: lib/view.php:117
+msgid "Loading"
+msgstr ""
+
+#: lib/view.php:124
 msgid "Health checks passed"
 msgstr ""
 
-#: lib/view.php:111
+#: lib/view.php:125
 msgid "Review checks"
 msgstr ""
 
-#: lib/view.php:118
+#: lib/view.php:132
 msgid "Passed"
 msgstr ""
 
-#: lib/view.php:118
+#: lib/view.php:132
 msgid "Review"
 msgstr ""
 
-#: lib/view.php:126
+#: lib/view.php:152
 msgid "Profile a fresh posts query and health checks in one admin request. Only counts, sources and timings are stored."
 msgstr ""
 
-#: lib/view.php:128
-msgid "Query recording is disabled by server configuration."
-msgstr ""
-
-#: lib/view.php:130
+#: lib/view.php:156
 msgid "Run sample"
 msgstr ""
 
-#: lib/view.php:134
+#: lib/view.php:160
 msgid "Download diagnostic JSON"
 msgstr ""
 
-#: lib/view.php:138
+#: lib/view.php:164
 msgid "Run a control with no exclusions. Then exclude one plugin at a time for a single admin request. Compare results on staging."
 msgstr ""
 
-#: lib/view.php:142
+#: lib/view.php:169
+msgid "Theme for this request"
+msgstr ""
+
+#: lib/view.php:179
 msgid "Test request"
 msgstr ""
 
-#: lib/view.php:145
+#: lib/view.php:182
 msgid "Single-site staging only. An administrator with plugin permissions must install the optional probe in mu-plugins. See README."
 msgstr ""
 
-#: lib/view.php:149
+#: lib/view.php:187
 msgid "Make a verified backup first. Compare homepage and REST responses before and after updating. Zero means no HTTP response. Use the host CLI for a confirmed package rollback on staging. See README."
 msgstr ""
 
-#: lib/view.php:150
+#: lib/view.php:188
 msgid "Capture baseline"
 msgstr ""
 
-#: lib/view.php:152
+#: lib/view.php:190
 msgid "Check again"
 msgstr ""
 
-#: lib/view.php:153
+#: lib/view.php:191
 msgid "Before"
 msgstr ""
 
-#: lib/view.php:153
+#: lib/view.php:191
 msgid "After"
 msgstr ""
 
-#: lib/view.php:163
+#: lib/view.php:201
 msgid "If the dashboard fails, use the WordPress recovery email or run this read-only command from a trusted host shell. Replace the table prefix if needed."
 msgstr ""
 
-#: lib/view.php:165
+#: lib/view.php:203
 msgid "If WordPress cannot start, query the database directly."
 msgstr ""
 
-#: lib/view.php:169
+#: lib/view.php:207
 msgid "Retention in days"
 msgstr ""
 
-#: lib/view.php:170
+#: lib/view.php:208
 msgid "Email the site administrator"
 msgstr ""
 
-#: lib/view.php:172
+#: lib/view.php:210
 msgid "Off"
 msgstr ""
 
-#: lib/view.php:172
+#: lib/view.php:210
 msgid "Critical errors and failures"
 msgstr ""
 
-#: lib/view.php:172
+#: lib/view.php:210
 msgid "Include warnings, database and browser errors"
 msgstr ""
 
-#: lib/view.php:175
+#: lib/view.php:213
 msgid "Minimum interval in hours"
 msgstr ""
 
-#: lib/view.php:176
+#: lib/view.php:214
 msgid "Save settings"
 msgstr ""
 
-#: lib/view.php:177
+#: lib/view.php:215
 msgid "Erase event log"
 msgstr ""
 
-#: lib/view.php:181
+#: lib/view.php:219
 msgid "Recent events"
 msgstr ""
 
-#: lib/view.php:182
+#: lib/view.php:220
 msgid "Search events"
 msgstr ""
 
-#: lib/view.php:183
+#: lib/view.php:221
 msgid "Event type"
 msgstr ""
 
-#: lib/view.php:184
+#: lib/view.php:222
 msgid "Order"
 msgstr ""
 
-#: lib/view.php:184
+#: lib/view.php:222
 msgid "Newest first"
 msgstr ""
 
-#: lib/view.php:184
+#: lib/view.php:222
 msgid "Oldest first"
 msgstr ""
 
@@ -496,7 +606,7 @@ msgstr ""
 msgid "Package operation stopped. Check the environment, private storage, package identifier and checkpoint digest. Preserve both directories for inspection."
 msgstr ""
 
-#: package.php:148
+#: package.php:151
 msgid "Checkpoint restored. Verify the site and review the displaced package in private storage."
 msgstr ""
 
@@ -532,34 +642,38 @@ msgstr ""
 msgid "Active list verified. Test the site before continuing."
 msgstr ""
 
-#: ui/doctor.js:31
+#: ui/doctor.js:30
+msgid "Explain likely causes and safe next steps for these recent WordPress incidents."
+msgstr ""
+
+#: ui/doctor.js:40
 msgid "Events by day"
 msgstr ""
 
-#: ui/doctor.js:65
+#: ui/doctor.js:73
 msgid "All events"
 msgstr ""
 
-#: ui/doctor.js:84
+#: ui/doctor.js:92
 msgid "No matching events."
 msgstr ""
 
-#: ui/doctor.js:108
+#: ui/doctor.js:117
 msgid "Latest events"
 msgstr ""
 
-#: ui/doctor.js:112
+#: ui/doctor.js:121
 msgid "Could not load events. Check your session and REST access."
 msgstr ""
 
-#: ui/doctor.js:131
+#: ui/doctor.js:141
 msgid "Control"
 msgstr ""
 
-#: ui/doctor.js:139
+#: ui/doctor.js:149
 msgid "Test failed. Check the helper and server logs."
 msgstr ""
 
-#: ui/doctor.js:144
+#: ui/doctor.js:154
 msgid "Permanently erase all recorded events?"
 msgstr ""

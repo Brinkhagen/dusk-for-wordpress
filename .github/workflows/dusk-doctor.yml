@@ -53,7 +53,7 @@ jobs:
           python "$plugin/tools/build.py"
           sha256sum -c expected
           phpunit --do-not-cache-result "$plugin/tests/ComponentTest.php"
-          archive="$PWD/dusk-doctor-1.0.0-alpha.1.zip"
+          archive="$PWD/dusk-doctor-1.0.0.zip"
           mkdir "$RUNNER_TEMP/site"
           cd "$RUNNER_TEMP/site"
           wp core download --version="$WP_VERSION"
@@ -95,6 +95,12 @@ jobs:
           wp plugin is-active zz-doctor-fixture
           wp plugin deactivate zz-doctor-fixture
           wp core multisite-convert --title=Lab
+          wp site create --slug=doctor-child --porcelain
+          wp --url=http://localhost/doctor-child/ plugin activate dusk-doctor
+          wp --url=http://localhost/doctor-child/ eval 'Dusk\Doctor\record("notice","subsite-marker");'
+          wp --url=http://localhost/doctor-child/ eval 'if (!in_array("subsite-marker",array_column(Dusk\Doctor\events(),"origin"),true)) exit(1);'
+          wp eval 'if (in_array("subsite-marker",array_column(Dusk\Doctor\events(),"origin"),true)) exit(1);'
+          wp --url=http://localhost/doctor-child/ plugin deactivate dusk-doctor
           wp eval-file "$plugin/tests/wordpress.php"
           wp plugin deactivate dusk-doctor
           wp plugin uninstall dusk-doctor

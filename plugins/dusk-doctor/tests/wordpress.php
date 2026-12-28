@@ -16,10 +16,16 @@ function dusk_doctor_expect( $condition, $scenario ) {
 global $wpdb;
 $wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $wpdb->prefix . 'dusk_doctor' ) );
 dusk_doctor_expect( wp_next_scheduled( 'dusk_doctor_tick' ), 'Activation schedules maintenance' );
-dusk_doctor_expect( 10 === count( Dusk\Doctor\checks() ), 'Health report' );
+dusk_doctor_expect( 13 === count( Dusk\Doctor\checks() ), 'Health report' );
 wp_set_current_user( 0 );
 $request = new WP_REST_Request( 'GET', '/dusk-doctor/v1/report' );
 dusk_doctor_expect( 401 === rest_do_request( $request )->get_status(), 'Anonymous REST denied' );
+$member = username_exists( 'doctor-reader' );
+if ( ! $member ) {
+	$member = wp_create_user( 'doctor-reader', wp_generate_password( 32 ) );
+}
+wp_set_current_user( $member );
+dusk_doctor_expect( 403 === rest_do_request( $request )->get_status(), 'Subscriber denied' );
 wp_set_current_user( 1 );
 dusk_doctor_expect( 200 === rest_do_request( $request )->get_status(), 'Admin REST allowed' );
 $secret   = 'synthetic-private-value';
@@ -37,7 +43,8 @@ add_action(
 		$wpdb->get_var( 'SELECT * FROM dusk_doctor_missing_fixture' );
 	}
 );
-Dusk\Doctor\sample();
+$summary = Dusk\Doctor\sample();
+dusk_doctor_expect( $summary['patterns'] >= 1 && $summary['duplicates'] >= 1, 'Profile aggregation' );
 $events = Dusk\Doctor\events();
 foreach ( array( 'warning', 'notice', 'pattern', 'duplicate', 'database', 'queries', 'elapsed' ) as $expected ) {
 	dusk_doctor_expect( in_array( $expected, array_column( $events, 'kind' ), true ), $expected );
@@ -58,6 +65,17 @@ add_filter(
 Dusk\Doctor\baseline();
 Dusk\Doctor\compare();
 dusk_doctor_expect( 'passed' === Dusk\Doctor\events()[0]['kind'], 'Successful response pair' );
+require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+$core = new Core_Upgrader( new Automatic_Upgrader_Skin() );
+dusk_doctor_expect( false === apply_filters( 'upgrader_pre_download', false, 'local', $core, array() ), 'Core download hook' );
+dusk_doctor_expect( (bool) wp_next_scheduled( 'dusk_doctor_compare' ), 'Core comparison scheduled' );
+Dusk\Doctor\outstanding(
+	array(
+		'type'   => 'core',
+		'action' => 'update',
+	),
+	false
+);
 $code = 503;
 Dusk\Doctor\compare();
 dusk_doctor_expect( 'failed' === Dusk\Doctor\events()[0]['kind'], 'HTTP regression' );

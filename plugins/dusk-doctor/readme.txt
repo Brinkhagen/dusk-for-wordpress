@@ -4,7 +4,7 @@ Tags: diagnostics, site health, error monitor, performance
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0-alpha.1
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Check WordPress health, group incidents and compare HTTP responses around update
 
 == Description ==
 
-Development preview. Do not install on production. Local diagnostics, no telemetry or account required. The optional email digest uses your site's configured mail transport. Update checks request your own homepage and REST endpoint. The journal stores timestamps, event categories, source identifiers and numeric metrics. Review README.md before enabling the staging probe.
+Use a staging copy for troubleshooting and recovery drills. Local diagnostics, no telemetry or account required. The optional email digest uses your site's configured mail transport. Update checks request your own homepage and REST endpoint. The journal stores timestamps, event categories, source identifiers and numeric metrics. Review README.md before enabling the staging probe.
 
 == Installation ==
 
@@ -28,5 +28,5 @@ The staging CLI can restore a previously captured plugin or theme directory afte
 
 == Changelog ==
 
-= 1.0.0-alpha.1 =
-* Initial staging build for functional and security review.
+= 1.0.0 =
+* Adds request-specific theme tests, database time bands, optional local integrations and CLI recovery.

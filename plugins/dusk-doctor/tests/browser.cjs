@@ -42,14 +42,18 @@ const second=await browser.newPage();
 assert.equal((await second.request.post(base+'/wp-admin/admin-ajax.php',{form:{action:'dusk_doctor_probe',ticket:'invalid'}})).status(),400);
 const ajaxResponses=[];
 p.on('response',async r=>{
- if(r.url().endsWith('admin-ajax.php') && r.request().postData()?.includes('action=dusk_doctor_probe')) ajaxResponses.push(await r.json());
+ if(r.url().endsWith('admin-ajax.php') && r.request().postData()?.includes('action=dusk_doctor_probe')) {console.log('Probe HTTP',r.status());ajaxResponses.push(await r.json());}
 });
+const original=wp('option','get','stylesheet');
+await p.selectOption('#dd-theme','twentytwentyfour');
 await p.click('#dd-probe');
 await p.waitForFunction(()=>document.querySelector('#dd-results').textContent.includes('→'));
 console.log(await p.locator('#dd-results').innerText());
 assert.match(await p.locator('#dd-results').innerText(),/Test 1 /);
 assert.equal(await (await visitor.goto(marker)).text(),'present');
 assert.equal(ajaxResponses.length,2);
+assert.equal(ajaxResponses[1].data.theme,'twentytwentyfour');
+assert.equal(wp('option','get','stylesheet'),original);
 assert.deepEqual(ajaxResponses[1].data.active,['dusk-doctor/dusk-doctor.php']);
 const replay=await p.request.post(base+'/wp-admin/admin-ajax.php',{form:{action:'dusk_doctor_probe',ticket:ajaxResponses[0].data,_ajax_nonce:await p.evaluate(()=>duskDoctor.ajax)}});
 assert.equal(replay.status(),409);
@@ -68,13 +72,28 @@ wp('user','meta','update','1','locale','en_US');
 await p.goto(page);await p.selectOption('#dd-mode','dark');await p.waitForSelector('#dd-stream .dd-event');
 assert.equal(await p.locator('#dd h1').innerText(),'Overview');
 await p.screenshot({path:'plugins/dusk-doctor/screenshots/doc-en.png'});
+await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+const issues=[];
+async function audit(mode){
+ const violations=await p.evaluate(async()=> (await axe.run('#dd',{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']})).violations.map(v=>[v.id,v.nodes.slice(0,2).map(n=>n.target)]));
+ if(violations.length)issues.push([mode,violations]);
+}
+for(const mode of ['light','auto','dark']){
+ await p.selectOption('#dd-mode',mode);
+ await audit(mode);
+}
+await p.setViewportSize({width:768,height:1024});
+await p.click('#dd nav a[href="#health"]');
+assert.equal(await p.locator('.dd-check').count(),13);
+await p.click('#dd nav a[href="#overview"]');
 await p.setViewportSize({width:390,height:844});await p.screenshot({path:'plugins/dusk-doctor/screenshots/doc-mobile.png'});
 for(const dir of ['ltr','rtl']){
 await p.locator('html').evaluate((n,d)=>n.dir=d,dir);
 for(const href of await p.locator('#dd nav a').evaluateAll(a=>a.map(e=>e.hash))){
 await p.click('#dd nav a[href="'+href+'"]');
+if(dir==='ltr')await audit(href);
 assert.ok(await p.locator('#dd').evaluate(n=>n.scrollWidth<=n.clientWidth+1),dir+href);
 }}
-console.log('PASS');
+console.log(JSON.stringify(issues));assert.deepEqual(issues,[]);console.log('PASS');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());

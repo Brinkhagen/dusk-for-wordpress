@@ -48,3 +48,14 @@
 #dd code{white-space:normal}
 @media(max-width:1100px){#dd .dd-layout{display:block}#dd nav{display:flex;overflow:auto;padding:8px}#dd nav a{white-space:nowrap}#dd main{min-height:0}}
 @media(max-width:780px){#dd{margin:10px 8px 10px 0}#dd header{padding:14px;gap:7px;font-size:17px}#dd .dd-hero{grid-template-columns:1fr;padding:18px}#dd .dd-event{grid-template-columns:1fr 1fr}#dd .dd-row>:last-child{margin:0}#dd .dd-row>*{min-width:0}#dd .dd-card .dd-row>*{flex:auto}#dd h1{font-size:23px}#dd table{font-size:12px;table-layout:fixed}}
+
+#dd a{transition:none;color:var(--accent)}
+#dd nav a{color:var(--ink)}
+#dd meter{width:clamp(75px,24vw,280px);accent-color:#8b5cf6}
+#dd output{display:block;padding:14px;background:var(--tint);border-radius:8px}
+[dir=rtl] #dd{margin-inline:0 20px}
+#dd .dd-card .dd-row{margin-block:6px}
+#dd select{white-space:normal}
+#dd main,#dd .dd-card{min-width:0}
+#dd nav a:focus-visible{outline-offset:-3px}
+@media(max-width:780px){[dir=rtl] #dd{margin-inline:0 8px}#dd .dd-hero{min-width:0}#dd-bars{min-width:0}}

@@ -20,20 +20,25 @@ function record( $kind, $origin = 'WordPress', $metric = 0 ) {
 	global $wpdb;
 	static $busy  = false;
 	static $count = 0;
-	if ( $busy || ! isset( $wpdb ) || ! $wpdb->ready || ( ++$count > 40 && 'fatal' !== $kind ) ) {
+	if ( $busy || ( is_multisite() && ms_is_switched() ) || ! isset( $wpdb ) || ! $wpdb->ready || ( ++$count > 40 && 'fatal' !== $kind ) ) {
 		return;
 	}
-	$busy = true;
-	$wpdb->insert(
-		$wpdb->prefix . 'dusk_doctor',
-		array(
-			'stamp'  => time(),
-			'kind'   => sanitize_key( $kind ),
-			'origin' => substr( sanitize_key( $origin ), 0, 96 ),
-			'metric' => (int) $metric,
-		)
-	);
-	$busy = false;
+	$busy     = true;
+	$previous = $wpdb->suppress_errors();
+	try {
+		$wpdb->insert(
+			$wpdb->prefix . 'dusk_doctor',
+			array(
+				'stamp'  => time(),
+				'kind'   => sanitize_key( $kind ),
+				'origin' => substr( sanitize_key( $origin ), 0, 96 ),
+				'metric' => (int) $metric,
+			)
+		);
+	} finally {
+		$wpdb->suppress_errors( $previous );
+		$busy = false;
+	}
 }
 
 function events( $after = 0 ) {
@@ -111,12 +116,31 @@ function monitor() {
 			return $options;
 		}
 	);
+	add_filter(
+		'upgrader_pre_download',
+		static function ( $reply, $package, $engine ) {
+			if ( $engine instanceof \Core_Upgrader ) {
+				$meta = array(
+					'type'   => 'core',
+					'action' => 'update',
+				);
+				outstanding( $meta, true );
+				before( $reply, $meta );
+			}
+			return $reply;
+		},
+		10,
+		3
+	);
 	add_filter( 'upgrader_pre_install', __NAMESPACE__ . '\\before', 10, 2 );
 	add_filter( 'upgrader_install_package_result', __NAMESPACE__ . '\\after', 10, 2 );
 	add_action(
 		'upgrader_process_complete',
 		static function ( $upgrader, $meta ) {
-			record( is_wp_error( $upgrader->result ) ? 'failed' : 'finished', ( $meta['type'] ?? 'unknown' ) . '-' . ( $meta['action'] ?? 'unknown' ) );
+			if ( 'core' === ( $meta['type'] ?? '' ) ) {
+				outstanding( $meta, false );
+			}
+			record( is_wp_error( $upgrader->result ?? null ) ? 'failed' : 'finished', ( $meta['type'] ?? 'unknown' ) . '-' . ( $meta['action'] ?? 'unknown' ) );
 		},
 		10,
 		2

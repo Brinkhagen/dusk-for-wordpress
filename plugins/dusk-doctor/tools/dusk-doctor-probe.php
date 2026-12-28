@@ -1,5 +1,5 @@
 <?php
-/** Optional must-use helper for one authenticated AJAX request.
+/** Optional must-use helper. Never changes the stored active list or theme.
  *
  * @package DuskDoctor
  */
@@ -11,29 +11,32 @@ if ( wp_doing_ajax() && ! is_multisite() && 'production' !== wp_get_environment_
 }
 
 function dusk_doctor_filter_probe( $plugins ) {
-	if ( ! defined( 'WP_ADMIN' ) || ! WP_ADMIN || 'admin-ajax.php' !== basename( $_SERVER['SCRIPT_NAME'] ?? '' ) ) {
+	if ( ! defined( 'LOGGED_IN_COOKIE' ) || ! defined( 'WP_ADMIN' ) || ! WP_ADMIN || did_action( 'plugins_loaded' ) || ! in_array( 'dusk-doctor/dusk-doctor.php', $plugins, true ) ) {
 		return $plugins;
 	}
-	if ( ! defined( 'LOGGED_IN_COOKIE' ) || empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) || ! is_string( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
+	// Core authentication is not yet available. Accept only the exact grant redemption request.
+	$fields = (array) filter_input_array( INPUT_POST, FILTER_UNSAFE_RAW );
+	if ( 3 !== count( $fields ) || 'dusk_doctor_probe' !== ( $fields['action'] ?? '' ) || filter_input_array( INPUT_GET ) || 'admin-ajax.php' !== basename( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ?? '' ) ) ) ) {
 		return $plugins;
 	}
-	// The one-use ticket binds the raw session cookie before WP authentication loads.
-	if ( 'dusk_doctor_probe' !== ( $_POST['action'] ?? '' ) || ! empty( $_GET ) || ! isset( $_POST['ticket'] ) || ! is_string( $_POST['ticket'] ) || ! preg_match( '/^[a-f0-9]{64}$/D', $_POST['ticket'] ) ) {
+	$ticket = filter_input( INPUT_POST, 'ticket', FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^[a-f0-9]{64}$/D' ) ) );
+	$nonce  = filter_input( INPUT_POST, '_ajax_nonce', FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^[a-zA-Z0-9]{10}$/D' ) ) );
+	$cookie = filter_input( INPUT_COOKIE, LOGGED_IN_COOKIE );
+	if ( ! $ticket || ! $nonce || ! $cookie ) {
 		return $plugins;
 	}
-	if ( ! in_array( 'dusk-doctor/dusk-doctor.php', $plugins, true ) || did_action( 'plugins_loaded' ) ) {
-		return $plugins;
-	}
-	if ( array_diff( array_keys( $_POST ), array( 'action', 'ticket', '_ajax_nonce' ) ) ) {
-		return $plugins;
-	}
-	$key   = 'dusk_doctor_' . hash( 'sha256', $_POST['ticket'] );
+	$key   = 'dusk_doctor_' . hash( 'sha256', $ticket );
 	$grant = get_transient( $key );
-	if ( ! $grant || ! hash_equals( $grant['session'], hash( 'sha256', $_COOKIE[ LOGGED_IN_COOKIE ] ) ) || ! delete_transient( $key ) ) {
+	if ( ! is_array( $grant ) || empty( $grant['proof'] ) || time() > $grant['until'] || ! hash_equals( $grant['proof'], hash( 'sha256', $cookie . '|' . $nonce ) ) || ! delete_transient( $key ) ) {
 		return $plugins;
 	}
 	remove_filter( 'option_active_plugins', 'dusk_doctor_filter_probe', PHP_INT_MAX );
+	if ( $grant['theme'] ) {
+		add_filter( 'stylesheet', static fn() => $grant['theme'], PHP_INT_MAX );
+		add_filter( 'template', static fn() => $grant['parent'], PHP_INT_MAX );
+	}
 	$loaded = array_values( array_diff( $plugins, $grant['skip'] ) );
 	define( 'DUSK_DOCTOR_PROBE', $loaded );
+	define( 'DUSK_DOCTOR_TEST_THEME', $grant['theme'] );
 	return $loaded;
 }

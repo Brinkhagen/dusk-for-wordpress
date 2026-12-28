@@ -1,6 +1,6 @@
 # Doctor 1.0.0 design requirements · #11
 
-Static inventory from archive paths and public service signatures only. No reference execution, bundle extraction or imported implementation. This is a target specification, see QA.md for delivery status.
+The initial inventory used archive paths and public service signatures. The revised implementation adapts selected GPL PHP methods directly. See NOTICE for the exact origins and changes. The reference bootstrap was never executed. This document describes the target. QA.md records test coverage and remaining limits.
 
 |Observed responsibility|Independent design and acceptance test|
 |---|---|

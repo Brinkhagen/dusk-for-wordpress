@@ -5,11 +5,12 @@
 	const all = s => Array.from( document.querySelectorAll( '#dd ' + s ) );
 	const state = $( '#dd-state' ), filter = $( '#dd-filter' ), order = $( '#dd-order' ), mode = $( '#dd-mode' );
 	const errorKinds = [ 'fatal', 'warning', 'notice', 'javascript', 'database' ];
+	const backupKinds = [ 'backup_create', 'backup_verify', 'backup_restore', 'backup_requested' ];
 	const types = {
-		errors: errorKinds, recovery: [ 'fatal', 'failed', 'hold', 'resume', 'accept' ], notifications: [ 'sent', 'unsent' ],
+		errors: errorKinds, recovery: [ ...backupKinds, 'fatal', 'failed', 'hold', 'resume', 'accept' ], notifications: [ 'sent', 'unsent' ],
 		conflicts: [ 'probe' ], performance: [ 'elapsed', 'duration', 'peak', 'slow' ],
 		database: [ 'database', 'queries', 'duplicate', 'pattern', 'slow', 'duration' ],
-		updates: [ 'installed', 'failed', 'finished', 'baseline', 'passed', 'checkpoint', 'rollback' ]
+		updates: [ ...backupKinds, 'installed', 'failed', 'finished', 'baseline', 'passed', 'checkpoint', 'rollback' ]
 	};
 	let rows = [], section, busy = false, day;
 	let dates, numbers;
@@ -21,6 +22,14 @@
 		numbers = new Intl.NumberFormat();
 	}
 	const fmt = n => numbers.format( n );
+	const calendar = new Intl.DateTimeFormat( 'sv-SE', { timeZone: dates.resolvedOptions().timeZone } );
+	const incident = $( '#dd-incident' );
+	function summary() {
+		if ( !incident ) return;
+		const count = rows.filter( r => r.kind === incident.value ).length;
+		$( '#dd-summary' ).textContent = __( 'Explain likely causes and safe next steps for these recent WordPress incidents.', 'dusk-doctor' ) + ' ' + labels[ incident.value ] + ' × ' + fmt( count );
+	}
+	if ( incident ) incident.onchange = summary;
 	const el = ( tag, text ) => {
 		const node = document.createElement( tag );
 		node.textContent = text;
@@ -30,13 +39,12 @@
 		const root = $( '#dd-bars' );
 		root.replaceChildren( el( 'strong', __( 'Events by day', 'dusk-doctor' ) ) );
 		const chart = el( 'div', '' );
-		const dt = new Date();
-		dt.setHours( 0, 0, 0, 0 );
-		dt.setDate( dt.getDate() - 6 );
-		const bins = Array.from( { length: 7 }, () => {
-			const start = dt.getTime(), label = dt.toLocaleDateString( dates.resolvedOptions().locale, { weekday: 'short' } );
-			const end = dt.setDate( dt.getDate() + 1 );
-			return { start, end, label, count: rows.filter( r => r.stamp * 1000 >= start && r.stamp * 1000 < end ).length };
+		const today = Date.parse( calendar.format( new Date() ) + 'T12:00:00Z' );
+		const bins = Array.from( { length: 7 }, ( _, i ) => {
+			const instant = new Date( today - ( 6 - i ) * 86400000 );
+			const start = instant.toISOString().slice( 0, 10 );
+			const label = instant.toLocaleDateString( dates.resolvedOptions().locale, { weekday: 'short', timeZone: 'UTC' } );
+			return { start, label, count: rows.filter( r => r.day === start ).length };
 		} );
 		const max = Math.max( 1, ...bins.map( b => b.count ) );
 		for ( const bin of bins ) {
@@ -60,7 +68,7 @@
 		stream.replaceChildren();
 		const needle = $( '#dd-search' ).value.toLowerCase();
 		let shown = rows.filter( r => ( !types[ section ] || types[ section ].includes( r.kind ) ) &&
-			( !day || ( r.stamp * 1000 >= day.start && r.stamp * 1000 < day.end ) ) );
+			( !day || r.day === day.start ) );
 		const selected = filter.value;
 		filter.replaceChildren( new Option( __( 'All events', 'dusk-doctor' ), '' ) );
 		for ( const k of new Set( shown.map( r => r.kind ) ) ) filter.add( new Option( labels[ k ] || k, k, false, k === selected ) );
@@ -104,7 +112,8 @@
 			const res = await fetch( api, { headers: { 'X-WP-Nonce': nonce }, cache: 'no-store' } );
 			if ( !res.ok ) throw Error();
 			const report = await res.json();
-			rows = report.events;
+			rows = report.events.map( r => ( { ...r, day: calendar.format( r.stamp * 1000 ) } ) );
+			summary();
 			state.textContent = __( 'Latest events', 'dusk-doctor' ) + ' · ' + fmt( rows.length ) + ' / ' + fmt( 300 );
 			if ( !$( '#dd-bars' ).contains( document.activeElement ) ) bars();
 			render();
@@ -128,12 +137,13 @@
 		button.disabled = true;
 		const input = new URLSearchParams();
 		for ( const box of all( 'input:checked' ) ) input.append( 'skip[]', box.value );
+		if ( $( '#dd-theme' )?.value ) input.set( 'theme', $( '#dd-theme' ).value );
 		const item = el( 'li', input.getAll( 'skip[]' ).join( ', ' ) || __( 'Control', 'dusk-doctor' ) );
 		$( '#dd-results' ).append( item );
 		try {
 			const ticket = await probe( input );
 			const result = await probe( new URLSearchParams( { ticket } ) );
-			item.append( ' → ' + labels.probe + ' ' + fmt( result.active.length ) + ' · ' + labels.peak + ' ' + fmt( result.peak ) );
+			item.append( ' → ' + result.theme + ' · ' + labels.probe + ' ' + fmt( result.active.length ) + ' · ' + labels.peak + ' ' + fmt( result.peak ) );
 			reload();
 		} catch {
 			item.append( ' → ' + __( 'Test failed. Check the helper and server logs.', 'dusk-doctor' ) );
