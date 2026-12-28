@@ -27,7 +27,7 @@ $v=new Dusk\\Backup\\Vault($argv[1],$argv[2],null,bin2hex(random_bytes(24)));
 echo json_encode($v->run('create',['mode'=>'files']));
 """, str(base/'site'), str(base/'vault')],cwd=root)
     archive = json.loads(result)['id']
-    for protocol in ['webdav','s3']:
+    for protocol in ['sftp','ftp','webdav','s3']:
         folder = base / protocol
         folder.mkdir()
         (folder / 'backups').mkdir()
@@ -36,6 +36,13 @@ echo json_encode($v->run('create',['mode'=>'files']));
             address='127.0.0.1:'+str(sock.getsockname()[1])
         secret = secrets.token_hex(24)
         options = ['--auth-key','tester,'+secret] if protocol=='s3' else ['--user','tester','--pass',secret]
+        if protocol=='sftp':
+            hostkey=base/'test_host'
+            subprocess.run(['ssh-keygen','-q','-t','ed25519','-N','','-f',str(hostkey)],check=True)
+            options.extend(['--key',str(hostkey)])
+            known=base/'known_hosts'
+            known.write_text('[127.0.0.1]:'+address.split(':')[1]+' '+hostkey.with_suffix('.pub').read_text())
+            os.environ['RCLONE_CONFIG_TEST_KNOWN_HOSTS_FILE']=str(known)
         server=subprocess.Popen(['rclone','serve',protocol,str(folder),'--addr',address]+options,
                                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         try:
@@ -46,6 +53,7 @@ echo json_encode($v->run('create',['mode'=>'files']));
                                   RCLONE_CONFIG_TEST_ACCESS_KEY_ID='tester',RCLONE_CONFIG_TEST_SECRET_ACCESS_KEY=secret)
             else:
                 password=subprocess.check_output(['rclone','obscure',secret],text=True).strip()
+                os.environ.update(RCLONE_CONFIG_TEST_HOST='127.0.0.1',RCLONE_CONFIG_TEST_PORT=address.split(':')[1])
                 os.environ.update(RCLONE_CONFIG_TEST_URL='http://'+address,RCLONE_CONFIG_TEST_USER='tester',
                                   RCLONE_CONFIG_TEST_PASS=password,RCLONE_CONFIG_TEST_VENDOR='other')
             remote=Remote(base/'vault','test:backups',archive)

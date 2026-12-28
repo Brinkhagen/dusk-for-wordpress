@@ -11,7 +11,18 @@ $request = new WP_REST_Request('GET','/dusk-backup/v1/vault');
 Vault::check(rest_do_request($request)->get_status() === 401, 'guest');
 wp_set_current_user(1);
 Vault::check(rest_do_request($request)->get_status() === 200, 'admin');
+add_filter('dusk_backup_allow_operator','__return_false');
+Vault::check(rest_do_request($request)->get_status()===403,'operator denied');
+remove_filter('dusk_backup_allow_operator','__return_false');
 $vault = Plugin::vault();
+if (function_exists('wp_get_ability')) {
+    $ability = wp_get_ability('dusk-backup/status');
+    Vault::check($ability && $ability->execute()['count']===count($vault->status()['items']),'ability');
+    wp_set_current_user(0);
+    Vault::check(is_wp_error($ability->execute()),'anonymous ability');
+    wp_set_current_user(1);
+    echo "Read-only status ability and permission checks passed.\n";
+}
 $value = ['city'=>'Köln', 'nested'=>['<test>',42]];
 update_option('dusk_test', $value);
 $item = $vault->run('create', ['mode'=>'database','tables'=>[$wpdb->options]]);

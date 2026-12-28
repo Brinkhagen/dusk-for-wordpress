@@ -31,7 +31,8 @@ final class Plugin {
 			return false;
 		}
 		return current_user_can( 'manage_options' ) && current_user_can( 'install_plugins' )
-			&& current_user_can( 'edit_users' ) && wp_is_file_mod_allowed( 'dusk_backup' );
+			&& current_user_can( 'edit_users' ) && wp_is_file_mod_allowed( 'dusk_backup' )
+			&& apply_filters( 'dusk_backup_allow_operator', true, get_current_user_id() );
 	}
 
 	/**
@@ -292,6 +293,48 @@ final class Plugin {
 	 */
 	public static function boot( string $file ): void {
 		self::protect_stage();
+		add_action(
+			'wp_abilities_api_init',
+			static function () {
+				if ( ! function_exists( 'wp_register_ability' ) ) {
+					return;
+				}
+				wp_register_ability(
+					'dusk-backup/status',
+					array(
+						'label'               => __( 'DUSK Backup status', 'dusk-backup' ),
+						'description'         => __( 'Read the recovery point count and pending job flag.', 'dusk-backup' ),
+						'category'            => 'site',
+						'permission_callback' => array( self::class, 'allowed' ),
+						'execute_callback'    => static function () {
+							try {
+								$status = self::vault()->status();
+								return array(
+									'count'   => count( $status['items'] ),
+									'pending' => $status['pending'],
+								);
+							} catch ( \Throwable $failure ) {
+								return new \WP_Error( 'dusk_backup_unavailable', __( 'Recovery storage unavailable.', 'dusk-backup' ) );
+							}
+						},
+						'output_schema'       => array(
+							'type'       => 'object',
+							'properties' => array(
+								'count'   => array( 'type' => 'integer' ),
+								'pending' => array( 'type' => 'boolean' ),
+							),
+						),
+						'meta'                => array(
+							'annotations' => array(
+								'readonly'    => true,
+								'destructive' => false,
+								'idempotent'  => true,
+							),
+						),
+					)
+				);
+			}
+		);
 		add_action( 'admin_post_dusk_backup_download', array( self::class, 'download' ) );
 		$basename = plugin_basename( $file );
 		add_filter(
