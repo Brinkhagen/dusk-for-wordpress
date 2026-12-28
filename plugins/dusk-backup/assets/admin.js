@@ -15,6 +15,8 @@ const __ = (source, domain) => [source, localStorage.duskLang ? source : wp.i18n
 const t = ([source,value], german) => escape(de && source===value ? german : value);
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const labels = () => ({
+    ready:t(__('Connected','dusk-backup'),'Verbunden'),offline:t(__('Offline','dusk-backup'),'Offline'),running:t(__('Transferring','dusk-backup'),'Übertragung läuft'),
+    push:t(__('Send to storage','dusk-backup'),'An Speicher senden'),fetch:t(__('Fetch archive','dusk-backup'),'Archiv abrufen'),
     remove_plan:t(__('Delete schedule','dusk-backup'),'Zeitplan löschen'),
     compare:t(__('Compare snapshots','dusk-backup'),'Sicherungen vergleichen'),
     queued:t(__('Queued','dusk-backup'),'In Warteschlange'), cancelled:t(__('Cancelled','dusk-backup'),'Abgebrochen'), queue:t(__('Background backup','dusk-backup'),'Hintergrundsicherung'), step:t(__('Continue','dusk-backup'),'Fortsetzen'), cancel:t(__('Cancel','dusk-backup'),'Abbrechen'),
@@ -72,6 +74,7 @@ function message(code) {
         space:t(__('Free more disk space.','dusk-backup'),'Mehr Speicherplatz freigeben.'),
         key:t(__('Check the archive password and vault key.','dusk-backup'),'Archivpasswort und Tresorschlüssel prüfen.'),
         interrupted:t(__('A restore was interrupted. Check the original site, vault and safety copy before replay.','dusk-backup'),'Wiederherstellung unterbrochen. Prüfe Website, Speicher und Sicherheitskopie vor dem Neustart.'),
+        remote:t(__('Check the storage worker, its credentials and the remote archive.','dusk-backup'),'Prüfe den Speicherdienst, seine Zugangsdaten und das externe Archiv.'),
         schedule:t(__('Check the name, recurrence and WordPress cron settings.','dusk-backup'),'Prüfe Namen, Wiederholung und WordPress-Cron-Einstellungen.'),
         busy:t(__('Another job holds the lock.','dusk-backup'),'Ein anderer Auftrag läuft.'),
         invalid:t(__('Archive or checksum invalid. Verify your recovery point.','dusk-backup'),'Archiv oder Prüfsumme ungültig. Wiederherstellungspunkt prüfen.'),
@@ -245,6 +248,31 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
     zone.classList.toggle('over',type==='dragover');
     if(type==='drop')upload(e.dataTransfer.files[0]);
 });
+function destinations(){
+    const l=labels();
+    const encrypted=data.items.filter(r=>r.encrypted);
+    const option=id=>`<option value="${escape(id)}">${escape(id)}</option>`;
+    const list=data.remotes.map(remote=>{
+        const stale=Math.abs(Date.now()/1000-remote.time)>=3600;
+        const state=stale?l.offline:remote.queued?(remote.result==='running'?l.running:l.queued):l[remote.result];
+        return `<section class="destination" data-alias="${escape(remote.alias)}">
+        <header><h3>${escape(remote.alias)}</h3><b>${state}</b></header>
+        <p>${t(__('Last contact','dusk-backup'),'Letzter Kontakt')} · ${siteTime(remote.time)}</p>
+        ${remote.action?`<small>${l[remote.action]} · ${escape(remote.id)}</small>`:''}
+        ${remote.result==='error'||stale||remote.result==='offline'?`<p role="alert">${message('remote')}</p>`:''}
+        ${!stale && !remote.queued && remote.result!=='offline'?`
+        ${encrypted.length?`<label>${t(__('Local encrypted archive','dusk-backup'),'Lokales verschlüsseltes Archiv')}<select data-location="local">${encrypted.map(r=>option(r.id)).join('')}</select></label>${button('push',l.push,'primary')}`:`<p>${t(__('Only encrypted archives can be sent.','dusk-backup'),'Nur verschlüsselte Archive können übertragen werden.')}</p>`}
+        ${remote.items.length?`<label>${t(__('Remote recovery points','dusk-backup'),'Externe Wiederherstellungspunkte')} · ${remote.items.length.toLocaleString(app.lang)}<select data-location="remote">${remote.items.map(option).join('')}</select></label>
+        <div class="actions">${button('checkremote',l.verify)}${button('fetch',l.fetch,'tint')}</div>`:`<small>${t(__('No remote snapshots listed.','dusk-backup'),'Keine externen Sicherungen gefunden.')}</small>`}`:
+        remote.queued?`<progress aria-label="${l.queued}"></progress>`:''}</section>`;
+    }).join('');
+    return `<section><h2>${t(__('External storage','dusk-backup'),'Externer Speicher')}</h2><p>${list?t(__('Fetching an archive adds it to local storage without restoring the site.','dusk-backup'),'Der Abruf legt das Archiv lokal ab und verändert die Website nicht.'):t(__('No worker connected. Run the storage worker from the recovery kit on this host. Keep provider credentials outside WordPress.','dusk-backup'),'Kein Dienst verbunden. Starte den Speicherdienst aus dem Wiederherstellungspaket auf diesem Server. Bewahre die Zugangsdaten außerhalb von WordPress auf.')}</p></section><div class="remote-grid">${list}</div>`;
+}
+function adjustRemote(select){
+    const fetchButton=select.closest('.destination').querySelector('[data-action=fetch]');
+    fetchButton.disabled=data.items.some(r=>r.id===select.value);
+    fetchButton.title=fetchButton.disabled?t(__('Already stored locally','dusk-backup'),'Bereits lokal gespeichert'):labels().fetch;
+}
 function render() {
     const l=labels(), rows=data?.items||[], total=sum(rows);
     applyTheme();
@@ -268,7 +296,7 @@ function render() {
         if(tab==='migration') body=migration(rows);
         if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t(__('No recorded jobs.','dusk-backup'),'Noch keine Einträge.')+'</p>')+'</section>';
         if(tab==='plan') body=planner();
-        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
+        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${siteTime(data.next)}</p></section></div>${destinations()}`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
     <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.setup&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
@@ -278,6 +306,7 @@ function render() {
     ${data?.network?`<section>${t(__('Network administration · Backups and restores affect all sites in this network.','dusk-backup'),'Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
     ${data?.recovery?`<section role="alert"><h2>${l.restore} · ${l[data.recovery.mode]}</h2><p>${message('interrupted')}</p><p><code>${escape(data.recovery.id)}</code> · ${l.safety} <code>${escape(data.recovery.safety)}</code></p>${button('replay',t(__('Restart verified restore','dusk-backup'),'Geprüfte Wiederherstellung neu starten'),'primary')}</section>`:body}<dialog aria-labelledby="modal-heading"></dialog>`;
     adjustPlan();
+    app.querySelectorAll('[data-location=remote]').forEach(adjustRemote);
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
     progress();
 }
@@ -306,13 +335,15 @@ async function load(payload) {
     try {
         data=await request(payload);
         if(data.saved!=null)profile=data.saved;
-        if(payload && !['setup','queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
+        if(payload?.action==='dispatch')notice=labels().queued;
+        if(payload && !['dispatch','setup','queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
     } catch(e) {fault=e.message||'error';}
     finally {active=false;render();}
 }
 app.addEventListener('change',e=>{
     if(e.target.id==='theme'){theme=e.target.value;localStorage.duskTheme=theme;applyTheme();}
     if(e.target.id==='archive')upload(e.target.files[0]);
+    if(e.target.dataset.location==='remote')adjustRemote(e.target);
     if(e.target.name==='interval')adjustPlan();
     if(e.target.name==='mode' && app.querySelector('#worker'))app.querySelector('#worker').hidden=e.target.value==='database';
     if(e.target.name==='parent' && e.target.value)app.querySelector('[name=worker]').checked=true;
@@ -332,6 +363,13 @@ app.addEventListener('click',e=>{
     if(a==='remove_plan'){
         if(confirm(t(__('Delete this schedule and keep its existing backups?','dusk-backup'),'Zeitplan löschen und vorhandene Backups behalten?')))return load({action:a,profile:id,confirm:id});
         return;
+    }
+    if(['push','fetch','checkremote'].includes(a)){
+        const holder=b.closest('.destination');
+        const archive=holder.querySelector(a==='push'?'[data-location=local]':'[data-location=remote]').value;
+        const alias=holder.dataset.alias;
+        if(a==='push'&&!confirm(l.push+' · '+alias+' · '+archive+'?'))return;
+        return load({action:'dispatch',alias,id:archive,operation:a==='checkremote'?'verify':a});
     }
     if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
     if(a==='close'){app.querySelector('dialog').close();return;}
@@ -387,9 +425,9 @@ setInterval(async()=>{
         const latest=await request();
         if(before!==data) return;
         if(active || !app.querySelector('dialog').open){
-            const changed=!!latest.recovery!==!!data.recovery || latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
+            const changed=(tab==='tools' && JSON.stringify(latest.remotes)!==JSON.stringify(data.remotes)) || !!latest.recovery!==!!data.recovery || latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
             data=latest;
-            if(changed){notice='';if(!active && ['home','list','log'].includes(tab))render();else progress();}
+            if(changed){notice='';if(!active && ['home','list','log','tools'].includes(tab))render();else progress();}
         }
     } catch { /* The next explicit request reports access failures. */ }
 },3000);

@@ -14,6 +14,7 @@ from urllib.parse import urlsplit, parse_qs
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 import cloud
+import worker
 from storage import Remote
 
 cloud.CHUNK=1310720
@@ -191,5 +192,38 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
         assert item.package.read_bytes()==saved
         item.delete()
         assert not server.objects
+        alias='archive'
+        def dispatch(action,expected=True):
+            result=subprocess.run(['php','-r',r'''
+require 'offline-files.php';
+require 'src/class-vault.php';
+$v=new Dusk\Backup\Vault($argv[1],$argv[2]);
+$v->dispatch('archive',$argv[3],$argv[4]);
+''',str(site),str(vault),action,ident],cwd=root,capture_output=True)
+            assert (result.returncode==0)==expected, result.stdout+result.stderr
+        worker.run(vault,alias,target,backend)
+        dispatch('delete',False)
+        dispatch('push')
+        dispatch('push',False)
+        request=vault/'remote-archive.request'
+        raw=request.read_bytes()
+        request.write_bytes(raw.replace(b'push',b'pull'))
+        reject(lambda:worker.run(vault,alias,target,backend))
+        request.write_bytes(raw)
+        worker.run(vault,alias,target,backend)
+        request.write_bytes(raw)
+        reject(lambda:worker.run(vault,alias,target,backend))
+        request.unlink()
+        dispatch('verify')
+        worker.run(vault,alias,target,backend)
+        dispatch('fetch',False)
+        item.package.unlink()
+        item.catalog.unlink()
+        dispatch('fetch')
+        worker.run(vault,alias,target,backend)
+        assert item.package.read_bytes()==saved
+        item.delete()
+        (vault/'remote-archive.status').unlink()
+        print(provider,'PHP dispatch, tampered job, replay rejection and worker transfers passed')
         print(provider,'simulated OAuth rotation, paging, upload, readback, conflict, restore and delete passed')
     server.shutdown()

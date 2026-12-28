@@ -45,571 +45,631 @@ msgstr ""
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr ""
 
-#: src/class-plugin.php:251
+#: src/class-plugin.php:253
 msgid "Download expired or unavailable."
 msgstr ""
 
-#: src/class-plugin.php:265
+#: src/class-plugin.php:267
 msgid "Archive verification failed."
 msgstr ""
 
-#: src/class-plugin.php:288
+#: src/class-plugin.php:290
 msgid "Sign in through the staging server over HTTPS."
 msgstr ""
 
-#: src/class-plugin.php:382
+#: src/class-plugin.php:384
 msgid "DUSK Backup status"
 msgstr ""
 
-#: src/class-plugin.php:383
+#: src/class-plugin.php:385
 msgid "Read the recovery point count and pending job flag."
 msgstr ""
 
-#: src/class-plugin.php:394
+#: src/class-plugin.php:396
 msgid "Recovery storage unavailable."
 msgstr ""
 
-#: src/class-plugin.php:421
+#: src/class-plugin.php:423
 msgid "Settings"
 msgstr ""
 
-#: src/class-plugin.php:529
+#: src/class-plugin.php:531
 msgid "Confirm this operation on the local site"
 msgstr ""
 
-#: src/class-plugin.php:541
+#: src/class-plugin.php:543
 msgid "DUSK Backup failed"
 msgstr ""
 
 #: assets/admin.js:18
-msgid "Delete schedule"
+msgid "Connected"
+msgstr ""
+
+#: assets/admin.js:18
+msgid "Offline"
+msgstr ""
+
+#: assets/admin.js:18
+msgid "Transferring"
 msgstr ""
 
 #: assets/admin.js:19
+msgid "Send to storage"
+msgstr ""
+
+#: assets/admin.js:19
+msgid "Fetch archive"
+msgstr ""
+
+#: assets/admin.js:20
+msgid "Delete schedule"
+msgstr ""
+
+#: assets/admin.js:21
 msgid "Compare snapshots"
 msgstr ""
 
-#: assets/admin.js:20
+#: assets/admin.js:22
 msgid "Queued"
 msgstr ""
 
-#: assets/admin.js:20
+#: assets/admin.js:22
 msgid "Cancelled"
 msgstr ""
 
-#: assets/admin.js:20
+#: assets/admin.js:22
 msgid "Background backup"
 msgstr ""
 
-#: assets/admin.js:20
+#: assets/admin.js:22
 msgid "Continue"
 msgstr ""
 
-#: assets/admin.js:20
+#: assets/admin.js:22
 msgid "Cancel"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Migration"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Imported"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "System"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Dark"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Light"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Activity"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Overview"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Backups"
 msgstr ""
 
-#: assets/admin.js:21
+#: assets/admin.js:23
 msgid "Schedule"
 msgstr ""
 
-#: assets/admin.js:22
+#: assets/admin.js:24
 msgid "Storage & system"
 msgstr ""
 
-#: assets/admin.js:22
+#: assets/admin.js:24
 msgid "Create backup"
 msgstr ""
 
-#: assets/admin.js:23
+#: assets/admin.js:25
 msgid "Entire site"
 msgstr ""
 
-#: assets/admin.js:23
+#: assets/admin.js:25
 msgid "Files"
 msgstr ""
 
-#: assets/admin.js:23
+#: assets/admin.js:25
 msgid "Database"
 msgstr ""
 
-#: assets/admin.js:24
+#: assets/admin.js:26
 msgid "Download"
 msgstr ""
 
-#: assets/admin.js:24
+#: assets/admin.js:26
 msgid "Verify"
 msgstr ""
 
-#: assets/admin.js:24
+#: assets/admin.js:26
 msgid "Restore"
 msgstr ""
 
-#: assets/admin.js:24
+#: assets/admin.js:26
 msgid "Delete"
 msgstr ""
 
-#: assets/admin.js:25
+#: assets/admin.js:27
 msgid "Scheduled"
 msgstr ""
 
-#: assets/admin.js:25
+#: assets/admin.js:27
 msgid "Safety copy"
 msgstr ""
 
-#: assets/admin.js:26
+#: assets/admin.js:28
 msgid "All types"
 msgstr ""
 
-#: assets/admin.js:26
+#: assets/admin.js:28
 msgid "Off"
 msgstr ""
 
-#: assets/admin.js:26
+#: assets/admin.js:28
 msgid "Hourly"
 msgstr ""
 
-#: assets/admin.js:27
+#: assets/admin.js:29
 msgid "Daily"
 msgstr ""
 
-#: assets/admin.js:27
+#: assets/admin.js:29
 msgid "Weekly"
 msgstr ""
 
-#: assets/admin.js:27
+#: assets/admin.js:29
 msgid "Monthly"
 msgstr ""
 
-#: assets/admin.js:28
+#: assets/admin.js:30
 msgid "Custom"
 msgstr ""
 
-#: assets/admin.js:28
+#: assets/admin.js:30
 msgid "Collecting files"
 msgstr ""
 
-#: assets/admin.js:29
+#: assets/admin.js:31
 msgid "Verifying integrity"
 msgstr ""
 
-#: assets/admin.js:29
+#: assets/admin.js:31
 msgid "Starting"
 msgstr ""
 
-#: assets/admin.js:30
+#: assets/admin.js:32
 msgid "Restoring"
 msgstr ""
 
-#: assets/admin.js:30
+#: assets/admin.js:32
 msgid "Completed"
 msgstr ""
 
-#: assets/admin.js:31
+#: assets/admin.js:33
 msgid "Failed"
 msgstr ""
 
-#: assets/admin.js:65
+#: assets/admin.js:67
 msgid "Rollback was incomplete. Stop writes and inspect the safety copy."
 msgstr ""
 
-#: assets/admin.js:66
+#: assets/admin.js:68
 msgid "Unsupported serialized data. No database changes committed."
 msgstr ""
 
-#: assets/admin.js:67
+#: assets/admin.js:69
 msgid "Check the source archive, its version and the SHA-256 configured on this host."
 msgstr ""
 
-#: assets/admin.js:68
+#: assets/admin.js:70
 msgid "Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths."
 msgstr ""
 
-#: assets/admin.js:69
+#: assets/admin.js:71
 msgid "Use the main site of a single network and a recovery point with the same scope."
 msgstr ""
 
-#: assets/admin.js:70
+#: assets/admin.js:72
 msgid "Enable the PHP Sodium extension."
 msgstr ""
 
-#: assets/admin.js:71
+#: assets/admin.js:73
 msgid "Enable the PHP ZIP extension."
 msgstr ""
 
-#: assets/admin.js:72
+#: assets/admin.js:74
 msgid "Free more disk space."
 msgstr ""
 
-#: assets/admin.js:73
+#: assets/admin.js:75
 msgid "Check the archive password and vault key."
 msgstr ""
 
-#: assets/admin.js:74
+#: assets/admin.js:76
 msgid "A restore was interrupted. Check the original site, vault and safety copy before replay."
 msgstr ""
 
-#: assets/admin.js:75
-msgid "Check the name, recurrence and WordPress cron settings."
-msgstr ""
-
-#: assets/admin.js:76
-msgid "Another job holds the lock."
-msgstr ""
-
 #: assets/admin.js:77
-msgid "Archive or checksum invalid. Verify your recovery point."
+msgid "Check the storage worker, its credentials and the remote archive."
 msgstr ""
 
 #: assets/admin.js:78
-msgid "Table selection or schema incompatible."
+msgid "Check the name, recurrence and WordPress cron settings."
 msgstr ""
 
 #: assets/admin.js:79
-msgid "Check file permissions and disk capacity."
+msgid "Another job holds the lock."
 msgstr ""
 
 #: assets/admin.js:80
-msgid "Unsafe path or link detected."
+msgid "Archive or checksum invalid. Verify your recovery point."
 msgstr ""
 
 #: assets/admin.js:81
-msgid "Database operation failed. Check the database log."
+msgid "Table selection or schema incompatible."
 msgstr ""
 
 #: assets/admin.js:82
+msgid "Check file permissions and disk capacity."
+msgstr ""
+
+#: assets/admin.js:83
+msgid "Unsafe path or link detected."
+msgstr ""
+
+#: assets/admin.js:84
+msgid "Database operation failed. Check the database log."
+msgstr ""
+
+#: assets/admin.js:85
 msgid "Request failed. Check access and job status before retrying."
 msgstr ""
 
-#: assets/admin.js:95
+#: assets/admin.js:98
 msgid "Backup history"
 msgstr ""
 
-#: assets/admin.js:95
+#: assets/admin.js:98
 msgid "days"
 msgstr ""
 
-#: assets/admin.js:97
+#: assets/admin.js:100
 msgid "Backup"
 msgid_plural "Backups"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin.js:111
-#: assets/admin.js:359
+#: assets/admin.js:114
+#: assets/admin.js:397
 msgid "Close"
 msgstr ""
 
-#: assets/admin.js:112
+#: assets/admin.js:115
 msgid "Selected snapshot"
 msgstr ""
 
-#: assets/admin.js:113
+#: assets/admin.js:116
 msgid "Compare with"
 msgstr ""
 
-#: assets/admin.js:114
+#: assets/admin.js:117
 msgid "Only archived contents are compared. Different filters can explain missing entries."
 msgstr ""
 
-#: assets/admin.js:134
+#: assets/admin.js:137
 msgid "Added"
 msgstr ""
 
-#: assets/admin.js:135
+#: assets/admin.js:138
 msgid "Modified"
 msgstr ""
 
-#: assets/admin.js:136
+#: assets/admin.js:139
 msgid "Missing"
 msgstr ""
 
-#: assets/admin.js:141
+#: assets/admin.js:144
 msgid "Changed tables"
 msgstr ""
 
-#: assets/admin.js:142
+#: assets/admin.js:145
 msgid "Identical contents"
 msgstr ""
 
-#: assets/admin.js:143
+#: assets/admin.js:146
 msgid "Previous"
 msgstr ""
 
-#: assets/admin.js:143
+#: assets/admin.js:146
 msgid "Next"
 msgstr ""
 
-#: assets/admin.js:157
-#: assets/admin.js:263
+#: assets/admin.js:160
+#: assets/admin.js:291
 msgid "Recovery points"
 msgstr ""
 
-#: assets/admin.js:160
+#: assets/admin.js:163
 msgid "Manual"
 msgstr ""
 
-#: assets/admin.js:161
+#: assets/admin.js:164
 msgid "entries"
 msgstr ""
 
-#: assets/admin.js:161
-#: assets/admin.js:288
+#: assets/admin.js:164
+#: assets/admin.js:317
 msgid "reused"
 msgstr ""
 
-#: assets/admin.js:163
+#: assets/admin.js:166
 msgid "No matching backups. Create a backup or change the filter."
 msgstr ""
 
-#: assets/admin.js:168
+#: assets/admin.js:171
 msgid "Default schedule"
 msgstr ""
 
-#: assets/admin.js:169
+#: assets/admin.js:172
 msgid "New schedule"
 msgstr ""
 
-#: assets/admin.js:190
+#: assets/admin.js:193
 msgid "Schedule name"
 msgstr ""
 
-#: assets/admin.js:191
+#: assets/admin.js:194
 msgid "Scope"
 msgstr ""
 
-#: assets/admin.js:192
+#: assets/admin.js:195
 msgid "Run in the background with WP-Cron"
 msgstr ""
 
-#: assets/admin.js:193
+#: assets/admin.js:196
 msgid "Incremental backup"
 msgstr ""
 
-#: assets/admin.js:193
+#: assets/admin.js:196
 msgid "Start from scratch"
 msgstr ""
 
-#: assets/admin.js:194
+#: assets/admin.js:197
 msgid "Reuses unchanged ZIP entries. Each result is independently restorable."
 msgstr ""
 
-#: assets/admin.js:195
+#: assets/admin.js:198
 msgid "Frequency"
 msgstr ""
 
-#: assets/admin.js:196
+#: assets/admin.js:199
 msgid "Site time · monthly runs on day one"
 msgstr ""
 
-#: assets/admin.js:197
+#: assets/admin.js:200
 msgid "Weekday"
 msgstr ""
 
-#: assets/admin.js:198
+#: assets/admin.js:201
 msgid "Custom interval in hours"
 msgstr ""
 
-#: assets/admin.js:199
+#: assets/admin.js:202
 msgid "Keep scheduled copies (0 = all)"
 msgstr ""
 
-#: assets/admin.js:200
+#: assets/admin.js:203
 msgid "Email the administrator"
 msgstr ""
 
-#: assets/admin.js:201
+#: assets/admin.js:204
 msgid "File and table filters"
 msgstr ""
 
-#: assets/admin.js:202
+#: assets/admin.js:205
 msgid "Exclude exact relative paths, one per line"
 msgstr ""
 
-#: assets/admin.js:203
+#: assets/admin.js:206
 msgid "Include tables, one per line. Blank includes all site tables."
 msgstr ""
 
-#: assets/admin.js:204
+#: assets/admin.js:207
 msgid "Local ZIP without encryption"
 msgstr ""
 
-#: assets/admin.js:205
+#: assets/admin.js:208
 msgid "Save schedule"
 msgstr ""
 
-#: assets/admin.js:209
+#: assets/admin.js:212
 msgid "Move a site"
 msgstr ""
 
-#: assets/admin.js:210
+#: assets/admin.js:213
 msgid "Authorize the source"
 msgstr ""
 
-#: assets/admin.js:211
+#: assets/admin.js:214
 msgid "Set DUSK_BACKUP_IMPORT_SHA256 on this server to the digest from the trusted source dashboard. Never use a digest supplied by an unknown sender."
 msgstr ""
 
-#: assets/admin.js:213
+#: assets/admin.js:216
 msgid "Transfer and verify"
 msgstr ""
 
-#: assets/admin.js:214
+#: assets/admin.js:217
 msgid "Drop a DUSK ZIP here or select a file"
 msgstr ""
 
-#: assets/admin.js:214
+#: assets/admin.js:217
 msgid "Waiting for server authorization."
 msgstr ""
 
-#: assets/admin.js:214
+#: assets/admin.js:217
 msgid "Check again"
 msgstr ""
 
-#: assets/admin.js:215
+#: assets/admin.js:218
 msgid "Review and restore"
 msgstr ""
 
-#: assets/admin.js:216
+#: assets/admin.js:219
 msgid "Only restore trusted code. Use matching schemas. Keep the target configuration. Imported users will replace local users. Remove the authorization after transfer."
 msgstr ""
 
-#: assets/admin.js:228
+#: assets/admin.js:231
 msgid "Upload"
 msgstr ""
 
-#: assets/admin.js:237
+#: assets/admin.js:240
 msgid "Verified. Select Restore below to continue."
 msgstr ""
 
-#: assets/admin.js:252
-msgid "Local storage"
-msgstr ""
-
-#: assets/admin.js:253
-msgid "available"
-msgstr ""
-
-#: assets/admin.js:257
-msgid "Set up encrypted backups"
-msgstr ""
-
-#: assets/admin.js:258
-msgid "Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path."
-msgstr ""
-
 #: assets/admin.js:260
-msgid "Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery."
-msgstr ""
-
-#: assets/admin.js:261
-msgid "Confirm private location and set up"
+msgid "Last contact"
 msgstr ""
 
 #: assets/admin.js:264
-msgid "Last backup"
+msgid "Local encrypted archive"
+msgstr ""
+
+#: assets/admin.js:264
+msgid "Only encrypted archives can be sent."
 msgstr ""
 
 #: assets/admin.js:265
-msgid "Next backup"
+msgid "Remote recovery points"
+msgstr ""
+
+#: assets/admin.js:266
+msgid "No remote snapshots listed."
 msgstr ""
 
 #: assets/admin.js:269
-msgid "No recorded jobs."
+msgid "External storage"
 msgstr ""
 
-#: assets/admin.js:271
-msgid "Store archive.secret and auth.key separately from your backups."
+#: assets/admin.js:269
+msgid "Fetching an archive adds it to local storage without restoring the site."
 msgstr ""
 
-#: assets/admin.js:271
-msgid "Unencrypted"
+#: assets/admin.js:269
+msgid "No worker connected. Run the storage worker from the recovery kit on this host. Keep provider credentials outside WordPress."
 msgstr ""
 
 #: assets/admin.js:274
-msgid "Appearance"
+msgid "Already stored locally"
 msgstr ""
 
-#: assets/admin.js:276
-msgid "Reload"
+#: assets/admin.js:280
+msgid "Local storage"
 msgstr ""
 
-#: assets/admin.js:277
-msgid "Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled"
+#: assets/admin.js:281
+msgid "available"
 msgstr ""
 
-#: assets/admin.js:278
-msgid "Network administration · Backups and restores affect all sites in this network."
+#: assets/admin.js:285
+msgid "Set up encrypted backups"
 msgstr ""
 
-#: assets/admin.js:279
-msgid "Restart verified restore"
+#: assets/admin.js:286
+msgid "Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path."
 msgstr ""
 
 #: assets/admin.js:288
+msgid "Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery."
+msgstr ""
+
+#: assets/admin.js:289
+msgid "Confirm private location and set up"
+msgstr ""
+
+#: assets/admin.js:292
+msgid "Last backup"
+msgstr ""
+
+#: assets/admin.js:293
+msgid "Next backup"
+msgstr ""
+
+#: assets/admin.js:297
+msgid "No recorded jobs."
+msgstr ""
+
+#: assets/admin.js:299
+msgid "Store archive.secret and auth.key separately from your backups."
+msgstr ""
+
+#: assets/admin.js:299
+msgid "Unencrypted"
+msgstr ""
+
+#: assets/admin.js:302
+msgid "Appearance"
+msgstr ""
+
+#: assets/admin.js:304
+msgid "Reload"
+msgstr ""
+
+#: assets/admin.js:305
+msgid "Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled"
+msgstr ""
+
+#: assets/admin.js:306
+msgid "Network administration · Backups and restores affect all sites in this network."
+msgstr ""
+
+#: assets/admin.js:307
+msgid "Restart verified restore"
+msgstr ""
+
+#: assets/admin.js:317
 msgid "Paused after three attempts"
 msgstr ""
 
-#: assets/admin.js:292
+#: assets/admin.js:321
 msgid "Processing…"
 msgstr ""
 
-#: assets/admin.js:292
+#: assets/admin.js:321
 msgid "Processing"
 msgstr ""
 
-#: assets/admin.js:333
+#: assets/admin.js:364
 msgid "Delete this schedule and keep its existing backups?"
 msgstr ""
 
-#: assets/admin.js:342
+#: assets/admin.js:380
 msgid "Overwrite this site again using the original restore point?"
 msgstr ""
 
-#: assets/admin.js:346
+#: assets/admin.js:384
 msgid "Discard this unfinished backup?"
 msgstr ""
 
-#: assets/admin.js:361
+#: assets/admin.js:399
 msgid "Existing data will be overwritten after a safety backup. Additional files remain."
 msgstr ""
 
-#: assets/admin.js:361
+#: assets/admin.js:399
 msgid "Permanently remove this archive?"
 msgstr ""
 
-#: assets/admin.js:362
+#: assets/admin.js:400
 msgid "I confirm this action"
 msgstr ""

@@ -132,12 +132,82 @@ final class Vault {
 		return array(
 			'items'     => $this->catalog(),
 			'recovery'  => $this->intent(),
+			'remotes'   => $this->destinations(),
 			'pending'   => is_file( $this->dir . 'queue' ),
 			'events'    => $this->events(),
 			'job'       => is_file( $path ) ? json_decode( $this->files->get_contents( $path ), true ) : null,
 			'free'      => disk_free_space( $this->dir ),
 			'encrypted' => '' !== $this->password,
 			'import'    => self::digest(),
+		);
+	}
+
+	/**
+	 * Show authenticated worker records without exposing paths or credentials.
+	 *
+	 * @param bool $internal Include the internal request nonce.
+	 * @return array
+	 */
+	private function destinations( bool $internal = false ): array {
+		$result = array();
+		foreach ( glob( $this->dir . 'remote-*.status' ) as $path ) {
+			if ( is_link( $path ) || ! preg_match( '/^remote-([a-z][a-z0-9_-]{0,47})\.status$/D', basename( $path ), $matches ) ) {
+				continue;
+			}
+			$record = json_decode( $this->files->get_contents( $path ), true );
+			if ( ! is_string( $record['data'] ?? null ) || ! is_string( $record['mac'] ?? null ) || ! hash_equals( hash_hmac( 'sha256', 'destination:' . $record['data'], $this->key ), $record['mac'] ) ) {
+				continue;
+			}
+			$state = json_decode( $record['data'], true );
+			if ( $state['alias'] !== $matches[1] ) {
+				continue;
+			}
+			unset( $state['binding'] );
+			if ( ! $internal ) {
+				unset( $state['nonce'] );
+			}
+			$state['queued'] = is_file( $this->dir . 'remote-' . $matches[1] . '.request' );
+			$result[]        = $state;
+		}
+		return $result;
+	}
+
+	/**
+	 * Publish one signed job for a destination provisioned by the host.
+	 *
+	 * @param string $alias Host alias.
+	 * @param string $operation Permitted action.
+	 * @param string $id Recovery point.
+	 * @return void
+	 */
+	public function dispatch( string $alias, string $operation, string $id ): void {
+		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
+		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
+		self::check( ! $this->intent() && ! is_file( $this->dir . 'queue' ), 'busy' );
+		$state = array_column( $this->destinations( true ), null, 'alias' )[ $alias ] ?? null;
+		self::check( $state && ! $state['queued'] && abs( time() - $state['time'] ) < 3600, 'remote' );
+		self::check( preg_match( '/^[0-9]{14}-[a-f0-9]{12}$/D', $id ) && in_array( $operation, array( 'push', 'fetch', 'verify' ), true ), 'invalid' );
+		$local = array_column( $this->catalog(), null, 'id' )[ $id ] ?? null;
+		if ( 'push' === $operation ) {
+			self::check( ! empty( $local['encrypted'] ), 'key' );
+		} else {
+			self::check( in_array( $id, $state['items'], true ) && ( 'fetch' !== $operation || ! $local ), 'invalid' );
+		}
+		$data = $this->encode(
+			array(
+				'alias'  => $alias,
+				'action' => $operation,
+				'id'     => $id,
+				'time'   => time(),
+				'nonce'  => $state['nonce'],
+			)
+		);
+		$this->save(
+			'remote-' . $alias . '.request',
+			array(
+				'data' => $data,
+				'mac'  => hash_hmac( 'sha256', 'transfer:' . $data, $this->key ),
+			)
 		);
 	}
 

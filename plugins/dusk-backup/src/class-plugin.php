@@ -186,7 +186,9 @@ final class Plugin {
 						),
 					);
 				}
-				if ( in_array( $action, array( 'plan', 'remove_plan' ), true ) ) {
+				if ( 'dispatch' === $action ) {
+					$vault->dispatch( (string) $request['alias'], (string) $request['operation'], $args['id'] );
+				} elseif ( in_array( $action, array( 'plan', 'remove_plan' ), true ) ) {
 					$args['profile'] = (string) $request['profile'];
 					$args['name']    = sanitize_text_field( (string) $request['name'] );
 					$args['at']      = (string) $request['at'];
@@ -229,7 +231,7 @@ final class Plugin {
 				'wp'       => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
-			$code = in_array( $e->getMessage(), array( 'interrupted', 'network', 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
+			$code = in_array( $e->getMessage(), array( 'remote', 'interrupted', 'network', 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
 				? $e->getMessage() : 'error';
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {

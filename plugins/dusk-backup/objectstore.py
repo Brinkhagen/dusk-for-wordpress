@@ -62,12 +62,13 @@ class Bucket:
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('provider',choices=PROVIDERS)
-    parser.add_argument('action',choices=['list','push','verify','fetch','delete','replicate'])
+    parser.add_argument('action',choices=['list','push','verify','fetch','delete','replicate','dispatch'])
     parser.add_argument('bucket')
     parser.add_argument('prefix')
     parser.add_argument('--vault',type=Path)
     parser.add_argument('--archive')
     parser.add_argument('--confirm')
+    parser.add_argument('--worker',metavar='ALIAS')
     parser.add_argument('--profile',default='')
     parser.add_argument('--keep',type=int,default=0)
     args=parser.parse_args()
@@ -79,6 +80,11 @@ def main():
         return
     require(args.vault,'vault required')
     destination=args.provider+':'+args.bucket+'/'+args.prefix
+    if args.action=='dispatch':
+        require(args.worker,'worker alias required')
+        from worker import run
+        run(args.vault,args.worker,destination,client,os.environ['DUSK_S3_ENDPOINT'])
+        return
     if args.action=='replicate':
         require(not args.archive,'replication selects its own archive')
         replicate(args.vault,destination,args.keep,args.confirm,args.profile,client)

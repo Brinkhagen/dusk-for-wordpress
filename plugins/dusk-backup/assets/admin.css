@@ -115,3 +115,10 @@
 #dusk-backup .plans h3 {color:inherit;margin:0 0 12px;overflow-wrap:anywhere}
 #dusk-backup .plans [data-action=remove_plan] {margin-block-start:16px}
 @media(max-width:760px){#dusk-backup .plans-grid{grid-template-columns:minmax(0,1fr)}}
+
+#dusk-backup .remote-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}
+#dusk-backup .destination {min-width:0;overflow-wrap:anywhere}
+#dusk-backup .destination select {display:block;width:100%;margin-block:8px;direction:ltr}
+#dusk-backup .destination :is(label,small) {display:block;margin-block:16px}
+#dusk-backup .destination h3 {margin:0;color:inherit}
+#dusk-backup .destination button:disabled {opacity:.55;cursor:not-allowed}

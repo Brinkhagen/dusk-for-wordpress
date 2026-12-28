@@ -149,21 +149,27 @@ def replicate(vault, remote, keep=0, confirm=None, profile='', backend=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['push', 'fetch', 'verify', 'delete', 'replicate'])
+    parser.add_argument('action', choices=['push', 'fetch', 'verify', 'delete', 'replicate', 'dispatch'])
     parser.add_argument('vault', type=Path)
     parser.add_argument('remote', help='configured-name:bucket/path')
     parser.add_argument('archive', nargs='?')
+    parser.add_argument('--worker',metavar='ALIAS')
     parser.add_argument('--profile',default='')
     parser.add_argument('--keep',type=int,default=0)
     parser.add_argument('--confirm')
     args = parser.parse_args()
+    if args.worker:
+        require(args.action=='dispatch' and not args.archive,'use dispatch with --worker')
+        from worker import run
+        run(args.vault,args.worker,args.remote)
+        raise SystemExit(0)
     if args.action == 'replicate':
         if args.archive:
             parser.error('replicate selects the latest scheduled archive automatically')
         replicate(args.vault,args.remote,args.keep,args.confirm,args.profile)
         print('Scheduled archive verified on remote.')
         raise SystemExit(0)
-    if not args.archive or args.keep:
+    if args.action=='dispatch' or not args.archive or args.keep:
         parser.error('Supply the archive ID. Only replicate accepts --keep.')
     if args.action == 'delete' and args.confirm != args.archive:
         parser.error('Repeat the archive ID with --confirm to remove the remote copy')

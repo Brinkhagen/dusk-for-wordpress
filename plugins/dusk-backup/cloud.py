@@ -309,12 +309,13 @@ class Cloud:
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('provider',choices=AUTH)
-    parser.add_argument('action',choices=['connect','list','push','verify','fetch','delete','replicate','forget'])
+    parser.add_argument('action',choices=['connect','list','push','verify','fetch','delete','replicate','dispatch','forget'])
     parser.add_argument('grant',type=Path)
     parser.add_argument('--vault',type=Path)
     parser.add_argument('--namespace')
     parser.add_argument('--archive')
     parser.add_argument('--confirm')
+    parser.add_argument('--worker',metavar='ALIAS')
     parser.add_argument('--profile',default='')
     parser.add_argument('--keep',type=int,default=0)
     args=parser.parse_args()
@@ -336,6 +337,11 @@ def main():
         return
     require(args.vault and not args.grant.is_relative_to(args.vault.resolve()),'keep grants outside the vault')
     remote=args.provider+':'+args.namespace
+    if args.action=='dispatch':
+        require(args.worker,'worker alias required')
+        from worker import run
+        run(args.vault,args.worker,remote,backend,str(args.grant))
+        return
     if args.action=='replicate':
         require(not args.archive,'replication selects the newest scheduled archive')
         replicate(args.vault,remote,args.keep,args.confirm,args.profile,backend)
