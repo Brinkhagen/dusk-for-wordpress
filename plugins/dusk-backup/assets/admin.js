@@ -53,6 +53,7 @@ function message(code) {
         serialized:t('Unsupported serialized data. No database changes committed.','Nicht unterstützte Serialisierung. Datenbankänderungen wurden verworfen.'),
         origin:t('Check the source archive, its version and the SHA-256 configured on this host.','Quellarchiv, Formatversion und den auf dem Zielserver hinterlegten SHA-256-Wert prüfen.'),
         vault:t('Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths.','In wp-config.php beide Pfade setzen. DUSK_BACKUP_DIR muss ein beschreibbarer privater Ordner außerhalb von DUSK_BACKUP_PUBLIC_ROOT sein.'),
+        network:t('Use the main site of a single network and a recovery point with the same scope.','Hauptwebsite eines einzelnen Netzwerks und Sicherung mit passendem Geltungsbereich verwenden.'),
         sodium:t('Enable the PHP Sodium extension.','PHP-Sodium-Erweiterung aktivieren.'),
         zip:t('Enable the PHP ZIP extension.','PHP-ZIP-Erweiterung aktivieren.'),
         space:t('Free more disk space.','Mehr Speicherplatz freigeben.'),
@@ -172,8 +173,9 @@ function render() {
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
     <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t('Appearance','Darstellung')}">${options(['light','dark','system'],theme)}</select>${data?button('create',l.create,'primary'):''}</div></header>
-    <nav>${['home','list','migration','plan','log','tools'].map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
+    <nav>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
     <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t('Reload','Neu laden'))}</section>`:''}
+    ${data?.network?`<section>${t('Network administration · Backups and restores affect all sites in this network.','Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
     ${body}<dialog aria-labelledby="modal-heading"></dialog>`;
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
     progress();

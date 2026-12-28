@@ -54,3 +54,15 @@ wp plugin deactivate dusk-backup
 wp plugin uninstall dusk-backup
 wp eval 'if (get_option("dusk_backup_plan") || wp_next_scheduled("dusk_backup_tick")) { exit(1); }'
 test -s "$work/private/auth.key"
+mkdir -m 700 "$work/network" "$work/network-vault"
+cd "$work/network"
+wp core download --version="$2"
+wp config create --dbname=dusk --dbuser=root --dbpass="$password" --dbhost="127.0.0.1:$port" --dbprefix=netqa_ --skip-salts
+wp config set DUSK_BACKUP_DIR "$work/network-vault"
+wp config set DUSK_BACKUP_PUBLIC_ROOT "$work/network"
+wp config set DISABLE_WP_CRON true --raw
+wp core multisite-install --url=http://network.example --title=Network --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
+wp site create --slug=child --title=Child --email=qa@example.org
+wp plugin install "$here"/dist/*.zip
+wp plugin activate dusk-backup --network
+wp eval-file "$here/tests/network.php"

@@ -16,7 +16,7 @@ final class Plugin {
 	 */
 	public static function vault(): Vault {
 		global $wpdb;
-		Vault::check( ! is_multisite(), 'network' );
+		Vault::check( ! is_multisite() || ( is_main_site() && is_main_network() && 1 === (int) get_networks( array( 'count' => true ) ) ), 'network' );
 		Vault::check( defined( 'DUSK_BACKUP_DIR' ) && defined( 'DUSK_BACKUP_PUBLIC_ROOT' ), 'vault' );
 		return new Vault( ABSPATH, DUSK_BACKUP_DIR, new Database( $wpdb ), (string) getenv( 'DUSK_BACKUP_PASSWORD' ) );
 	}
@@ -27,7 +27,10 @@ final class Plugin {
 	 * @return bool
 	 */
 	public static function allowed(): bool {
-		return ! is_multisite() && current_user_can( 'manage_options' ) && current_user_can( 'install_plugins' )
+		if ( is_multisite() && ( ! is_main_site() || ! is_main_network() || ! is_super_admin() || ! current_user_can( 'manage_network_options' ) ) ) {
+			return false;
+		}
+		return current_user_can( 'manage_options' ) && current_user_can( 'install_plugins' )
 			&& current_user_can( 'edit_users' ) && wp_is_file_mod_allowed( 'dusk_backup' );
 	}
 
@@ -152,6 +155,7 @@ final class Plugin {
 				}
 			}
 			return $vault->status() + array(
+				'network'  => is_multisite(),
 				'attempts' => (int) get_option( 'dusk_backup_attempts', 0 ),
 				'next'     => wp_next_scheduled( 'dusk_backup_tick' ),
 				'plan'     => get_option( 'dusk_backup_plan', array() ),
@@ -159,7 +163,7 @@ final class Plugin {
 				'wp'       => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
-			$code = in_array( $e->getMessage(), array( 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
+			$code = in_array( $e->getMessage(), array( 'network', 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
 				? $e->getMessage() : 'error';
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {
@@ -176,10 +180,10 @@ final class Plugin {
 	public static function boot( string $file ): void {
 		$basename = plugin_basename( $file );
 		add_filter(
-			'plugin_action_links_' . $basename,
+			( is_multisite() ? 'network_admin_plugin_action_links_' : 'plugin_action_links_' ) . $basename,
 			static function ( array $links ): array {
 				if ( self::allowed() ) {
-					array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . esc_html__( 'Settings', 'dusk-backup' ) . '</a>' );
+					array_unshift( $links, '<a href="' . esc_url( is_multisite() ? network_admin_url( 'admin.php?page=dusk-backup' ) : admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . esc_html__( 'Settings', 'dusk-backup' ) . '</a>' );
 				}
 				return $links;
 			}
@@ -204,7 +208,7 @@ final class Plugin {
 					'/transfer',
 					array(
 						'methods'             => 'POST',
-						'permission_callback' => array( self::class, 'allowed' ),
+						'permission_callback' => static fn() => ! is_multisite() && self::allowed(),
 						'callback'            => static function ( $request ) {
 							try {
 								return self::vault()->receive( get_current_user_id(), (int) $request->get_header( 'X-Dusk-Offset' ), (int) $request->get_header( 'X-Dusk-Size' ), $request->get_body() );
@@ -227,7 +231,7 @@ final class Plugin {
 			}
 		);
 		add_action(
-			'admin_menu',
+			is_multisite() ? 'network_admin_menu' : 'admin_menu',
 			static function () use ( $file ) {
 				if ( ! self::allowed() ) {
 					return;

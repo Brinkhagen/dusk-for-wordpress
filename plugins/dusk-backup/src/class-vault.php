@@ -181,7 +181,7 @@ final class Vault {
 			$zip = new ZipArchive();
 			self::check( true === $zip->open( $path, ZipArchive::RDONLY ), 'invalid' );
 			$meta = json_decode( (string) $zip->getArchiveComment(), true );
-			self::check( 1 === ( $meta['format'] ?? 0 ) && in_array( $meta['mode'], array( 'full', 'files', 'database' ), true ), 'origin' );
+			self::check( empty( $meta['network'] ) && 1 === ( $meta['format'] ?? 0 ) && in_array( $meta['mode'], array( 'full', 'files', 'database' ), true ), 'origin' );
 			new Migration( $meta['origin'], $this->db->origin() );
 			$free  = disk_free_space( $this->dir );
 			$count = $zip->count();
@@ -434,6 +434,9 @@ final class Vault {
 		}
 		$zip = new ZipArchive();
 		self::check( true === $zip->open( $work, ZipArchive::CREATE ), 'write' );
+		if ( $task['encrypted'] ) {
+			self::check( $zip->setPassword( $this->password ), 'key' );
+		}
 		$cursor   = json_decode( (string) $zip->getArchiveComment(), true );
 		$progress = array(
 			'state'  => 'queued',
@@ -458,6 +461,9 @@ final class Vault {
 			if ( false !== $zip->locateName( $name ) && $hash === $zip->getCommentName( $name ) ) {
 				++$progress['reused'];
 			} else {
+				if ( false !== $zip->locateName( $name ) ) {
+					self::check( $zip->deleteName( $name ), 'write' );
+				}
 				$bytes += filesize( $path );
 				self::check( disk_free_space( $this->dir ) > $bytes + 1048576, 'space' );
 				self::check( $zip->addFile( $path, $name ) && $zip->setCommentName( $name, $hash ), 'write' );
@@ -581,6 +587,7 @@ final class Vault {
 				$metadata = array(
 					'format'    => 1,
 					'mode'      => $mode,
+					'network'   => is_multisite(),
 					'origin'    => $this->db->origin(),
 					'encrypted' => '' !== $this->password,
 				);
@@ -600,6 +607,7 @@ final class Vault {
 				'id'        => $id,
 				'mode'      => $mode,
 				'kind'      => $kind,
+				'network'   => defined( 'ABSPATH' ) && is_multisite(),
 				'parent'    => $task['parent'] ?? '',
 				'reused'    => $task['reused'] ?? 0,
 				'count'     => $count,
@@ -662,6 +670,7 @@ final class Vault {
 					self::check( in_array( $action, array( 'verify', 'restore' ), true ), 'mode' );
 					$zip = $this->open( $item );
 					if ( 'restore' === $action ) {
+						self::check( ! defined( 'ABSPATH' ) || is_multisite() === ( $item['network'] ?? false ), 'network' );
 						$scope = $args['mode'] ?? $item['mode'];
 						self::check( $scope === $item['mode'] || ( 'full' === $item['mode'] && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
 						$safety = $this->build( $scope, array(), array(), 'safety' );
