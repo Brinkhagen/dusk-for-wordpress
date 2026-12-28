@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DUSK Doctor 1.0.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dusk-doctor\n"
-"POT-Creation-Date: 2026-12-28T17:18:07+00:00\n"
+"POT-Creation-Date: 2026-12-28T00:00:00+00:00\n"
 "PO-Revision-Date: 2026-12-28 00:00+0000\n"
 "Last-Translator: DUSK Doctor contributors\n"
 "Language-Team: German\n"
@@ -45,7 +45,7 @@ msgstr "BRINKHAGEN"
 msgid "https://brinkhagen.de/"
 msgstr "https://brinkhagen.de/"
 
-#: dusk-doctor.php:37
+#: dusk-doctor.php:42
 msgid "Activate Doctor separately on each site."
 msgstr "Aktiviere Doctor für jede Website einzeln."
 
@@ -101,15 +101,15 @@ msgstr "Support"
 msgid "Access denied."
 msgstr "Zugriff verweigert."
 
-#: lib/console.php:100
+#: lib/console.php:99
 msgid "Unknown operation."
 msgstr "Unbekannte Aktion."
 
-#: lib/journal.php:140
+#: lib/journal.php:155
 msgid "Review these incidents in your WordPress dashboard."
 msgstr "Prüfe diese Vorfälle in deinem WordPress-Dashboard."
 
-#: lib/journal.php:144
+#: lib/journal.php:159
 msgid "DUSK Doctor incident summary"
 msgstr "DUSK Doctor – Vorfallsübersicht"
 
@@ -329,43 +329,63 @@ msgstr "HTML erkannt"
 msgid "Post schema detected"
 msgstr "Beitragsschema erkannt"
 
-#: lib/view.php:84
+#: lib/view.php:68
+msgid "Emergency hold"
+msgstr "Notfallpause"
+
+#: lib/view.php:69
+msgid "Active list restored"
+msgstr "Aktive Liste wiederhergestellt"
+
+#: lib/view.php:70
+msgid "Checkpoint closed"
+msgstr "Wiederherstellungspunkt geschlossen"
+
+#: lib/view.php:71
+msgid "Package checkpoint"
+msgstr "Paketsicherung"
+
+#: lib/view.php:72
+msgid "Package restored"
+msgstr "Paket wiederhergestellt"
+
+#: lib/view.php:89
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: lib/view.php:85
+#: lib/view.php:90
 msgid "System"
 msgstr "System"
 
-#: lib/view.php:86
+#: lib/view.php:91
 msgid "Light"
 msgstr "Hell"
 
-#: lib/view.php:87
+#: lib/view.php:92
 msgid "Dark"
 msgstr "Dunkel"
 
-#: lib/view.php:97
+#: lib/view.php:102
 msgid "Refresh"
 msgstr "Aktualisieren"
 
-#: lib/view.php:105
+#: lib/view.php:110
 msgid "Health checks passed"
 msgstr "Bestandene Zustandsprüfungen"
 
-#: lib/view.php:106
+#: lib/view.php:111
 msgid "Review checks"
 msgstr "Prüfungen ansehen"
 
-#: lib/view.php:113
+#: lib/view.php:118
 msgid "Passed"
 msgstr "Bestanden"
 
-#: lib/view.php:113
+#: lib/view.php:118
 msgid "Review"
 msgstr "Prüfen"
 
-#: lib/view.php:121
+#: lib/view.php:126
 msgid ""
 "Profile a fresh posts query and health checks in one admin request. Only "
 "counts, sources and timings are stored."
@@ -373,19 +393,19 @@ msgstr ""
 "Miss eine neue Beitragsabfrage und die Zustandsprüfungen in einer Admin-"
 "Anfrage. Gespeichert werden nur Anzahlen, Quellen und Zeiten."
 
-#: lib/view.php:123
+#: lib/view.php:128
 msgid "Query recording is disabled by server configuration."
 msgstr "Die Serverkonfiguration deaktiviert die Aufzeichnung von Abfragen."
 
-#: lib/view.php:125
+#: lib/view.php:130
 msgid "Run sample"
 msgstr "Messung starten"
 
-#: lib/view.php:129
+#: lib/view.php:134
 msgid "Download diagnostic JSON"
 msgstr "Diagnose als JSON herunterladen"
 
-#: lib/view.php:133
+#: lib/view.php:138
 msgid ""
 "Run a control with no exclusions. Then exclude one plugin at a time for a "
 "single admin request. Compare results on staging."
@@ -394,11 +414,11 @@ msgstr ""
 " für eine einzelne Admin-Anfrage aus. Vergleiche die Ergebnisse in einer "
 "Testumgebung."
 
-#: lib/view.php:137
+#: lib/view.php:142
 msgid "Test request"
 msgstr "Anfrage testen"
 
-#: lib/view.php:140
+#: lib/view.php:145
 msgid ""
 "Single-site staging only. An administrator with plugin permissions must "
 "install the optional probe in mu-plugins. See README."
@@ -406,32 +426,34 @@ msgstr ""
 "Nur für einzelne Testwebsites. Ein Administrator mit Plugin-Rechten muss das"
 " optionale Prüfmodul in mu-plugins installieren. Siehe README."
 
-#: lib/view.php:144
+#: lib/view.php:149
 msgid ""
 "Make a verified backup first. Compare homepage and REST responses before and"
-" after updating. Zero means no HTTP response. Doctor does not undo updates."
+" after updating. Zero means no HTTP response. Use the host CLI for a "
+"confirmed package rollback on staging. See README."
 msgstr ""
 "Erstelle zuerst eine geprüfte Sicherung. Vergleiche die Antworten der "
 "Startseite und der REST-API vor und nach dem Update. Null bedeutet, dass "
-"keine HTTP-Antwort vorliegt. Doctor macht Updates nicht rückgängig."
+"keine HTTP-Antwort vorliegt. Eine bestätigte Paketwiederherstellung ist in "
+"der Testumgebung über die Server-Shell möglich. Siehe README."
 
-#: lib/view.php:145
+#: lib/view.php:150
 msgid "Capture baseline"
 msgstr "Ausgangszustand erfassen"
 
-#: lib/view.php:147
+#: lib/view.php:152
 msgid "Check again"
 msgstr "Erneut prüfen"
 
-#: lib/view.php:148
+#: lib/view.php:153
 msgid "Before"
 msgstr "Vorher"
 
-#: lib/view.php:148
+#: lib/view.php:153
 msgid "After"
 msgstr "Nachher"
 
-#: lib/view.php:158
+#: lib/view.php:163
 msgid ""
 "If the dashboard fails, use the WordPress recovery email or run this read-"
 "only command from a trusted host shell. Replace the table prefix if needed."
@@ -440,61 +462,117 @@ msgstr ""
 "oder führe diesen Lesebefehl in einer vertrauenswürdigen Server-Shell aus. "
 "Passe bei Bedarf das Tabellenpräfix an."
 
-#: lib/view.php:162
+#: lib/view.php:165
+msgid "If WordPress cannot start, query the database directly."
+msgstr "Falls WordPress nicht startet, frage die Datenbank direkt ab."
+
+#: lib/view.php:169
 msgid "Retention in days"
 msgstr "Aufbewahrung in Tagen"
 
-#: lib/view.php:163
+#: lib/view.php:170
 msgid "Email the site administrator"
 msgstr "E-Mail an die Website-Administration"
 
-#: lib/view.php:165
+#: lib/view.php:172
 msgid "Off"
 msgstr "Aus"
 
-#: lib/view.php:165
+#: lib/view.php:172
 msgid "Critical errors and failures"
 msgstr "Kritische Fehler und Fehlschläge"
 
-#: lib/view.php:165
+#: lib/view.php:172
 msgid "Include warnings, database and browser errors"
 msgstr "Warnungen, Datenbank- und Browserfehler einschließen"
 
-#: lib/view.php:168
+#: lib/view.php:175
 msgid "Minimum interval in hours"
 msgstr "Mindestabstand in Stunden"
 
-#: lib/view.php:169
+#: lib/view.php:176
 msgid "Save settings"
 msgstr "Einstellungen speichern"
 
-#: lib/view.php:170
+#: lib/view.php:177
 msgid "Erase event log"
 msgstr "Ereignisprotokoll löschen"
 
-#: lib/view.php:174
+#: lib/view.php:181
 msgid "Recent events"
 msgstr "Letzte Ereignisse"
 
-#: lib/view.php:175
+#: lib/view.php:182
 msgid "Search events"
 msgstr "Ereignisse suchen"
 
-#: lib/view.php:176
+#: lib/view.php:183
 msgid "Event type"
 msgstr "Ereignistyp"
 
-#: lib/view.php:177
+#: lib/view.php:184
 msgid "Order"
 msgstr "Sortierung"
 
-#: lib/view.php:177
+#: lib/view.php:184
 msgid "Newest first"
 msgstr "Neueste zuerst"
 
-#: lib/view.php:177
+#: lib/view.php:184
 msgid "Oldest first"
 msgstr "Älteste zuerst"
+
+#: package.php:13
+msgid ""
+"Package operation stopped. Check the environment, private storage, package "
+"identifier and checkpoint digest. Preserve both directories for inspection."
+msgstr ""
+"Paketvorgang gestoppt. Prüfe Umgebung, privaten Speicher, Paketkennung und "
+"Prüfsumme. Bewahre beide Verzeichnisse zur Prüfung auf."
+
+#: package.php:148
+msgid ""
+"Checkpoint restored. Verify the site and review the displaced package in "
+"private storage."
+msgstr ""
+"Sicherung wiederhergestellt. Prüfe die Website und das verschobene Paket im "
+"privaten Speicher."
+
+#: rescue.php:13
+msgid "Use both skip flags on a single site with Doctor installed."
+msgstr ""
+"Verwende beide Optionen zum Überspringen auf einer Einzelwebsite mit "
+"installiertem Doctor."
+
+#: rescue.php:35
+msgid "Check the action, plugin identifier, environment and confirmation."
+msgstr "Prüfe Aktion, Plugin-Kennung, Umgebung und Bestätigung."
+
+#: rescue.php:39
+msgid "Resolve the current hold first or select an active plugin."
+msgstr "Beende zuerst die laufende Pause oder wähle ein aktives Plugin aus."
+
+#: rescue.php:47
+msgid "Could not save the recovery checkpoint."
+msgstr "Der Wiederherstellungspunkt konnte nicht gespeichert werden."
+
+#: rescue.php:51
+msgid "Plugin state changed. Review the active list manually."
+msgstr "Der Plugin-Status hat sich geändert. Prüfe die aktive Liste manuell."
+
+#: rescue.php:56
+msgid "Restore the missing plugin package first."
+msgstr "Stelle zuerst das fehlende Plugin-Paket wieder her."
+
+#: rescue.php:65
+msgid "Could not verify the active list. Check the recovery checkpoint."
+msgstr ""
+"Die aktive Liste konnte nicht verifiziert werden. Prüfe den "
+"Wiederherstellungspunkt."
+
+#: rescue.php:79
+msgid "Active list verified. Test the site before continuing."
+msgstr "Aktive Liste geprüft. Teste die Website, bevor du fortfährst."
 
 #: ui/doctor.js:31
 msgid "Events by day"

@@ -22,7 +22,27 @@ If WordPress stops loading, use the WordPress recovery email or a trusted host s
 
     wp --skip-plugins --skip-themes db query "SELECT stamp,kind,origin,metric FROM wp_dusk_doctor ORDER BY id DESC LIMIT 20"
 
+For a broken ordinary plugin on a non-production single site, the included rescue.php runs with normal plugins and themes skipped. Use a trusted host shell, take a separate backup, stop competing activation changes and check the exact plugin identifier in status. With the standard content path:
+
+    wp --skip-plugins --skip-themes eval-file wp-content/plugins/dusk-doctor/rescue.php status
+    wp --skip-plugins --skip-themes eval-file wp-content/plugins/dusk-doctor/rescue.php hold example/example.php CONFIRM
+
+Hold changes the active list globally on the test site, bypassing normal activation hooks. It stores one checkpoint before the change. After repairing and verifying the package, use resume with the same identifier and confirmation to restore the previous list. Use accept to keep the current list and discard the checkpoint. A changed list blocks automatic restoration. Status works without confirmation. This tool cannot run when core, MU plugins or database access fail. It does not repair files.
+
 Inspect the last package changed, confirm the affected component on a clone and use your verified host backup for restoration. MU plugins still load in many WP-CLI commands. Doctor has no public recovery script and cannot restore files or a database. Failures before its handler loads and database outages may leave no incident.
+
+## Controlled package rollback on a staging host
+
+This is a manual, host-only file checkpoint for one plugin or theme directory. Take a separate verified full backup. Stop concurrent writes and put the test site behind maintenance access at the host. Run as the site owner, never as root. Provision a fresh empty private directory outside **all** web roots on the same filesystem. Set DUSK_DOCTOR_PRIVATE to its absolute canonical path in the shell. Unix permissions must be 0700. On Windows restrict the directory ACL to the operator. Doctor cannot check web server aliases or Windows ACLs.
+
+From the WordPress root, substitute the actual directory slug and save the printed SHA-256 separately before updating.
+
+    wp --skip-plugins --skip-themes eval-file wp-content/plugins/dusk-doctor/package.php checkpoint plugin example
+    wp --skip-plugins --skip-themes eval-file wp-content/plugins/dusk-doctor/package.php rollback plugin example SAVED_SHA256 CONFIRM
+
+For themes use theme instead of plugin. The second command moves the changed directory into private storage and installs the verified snapshot. If interrupted between moves, rerun with the same digest. Inspect both paths on any error. Verify ownership, permissions, caches and the site before reopening. Keep or securely dispose of private copies under your own retention policy. Uninstall does not touch them. Use a fresh private directory for the next operation.
+
+Only standard directories inside a non-production single site are eligible. No core, Doctor itself, loose plugin files, linked content, special files, trees above 20,000 entries or 256 MiB. No database or activation rollback. Changes to database schema, permissions, ACLs and ownership require independent review. This workflow assumes a trusted local filesystem and exclusive operator access. It cannot safely recover a compromised host.
 
 ## Administration and development
 

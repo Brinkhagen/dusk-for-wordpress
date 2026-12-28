@@ -6,10 +6,10 @@
 	const state = $( '#dd-state' ), filter = $( '#dd-filter' ), order = $( '#dd-order' ), mode = $( '#dd-mode' );
 	const errorKinds = [ 'fatal', 'warning', 'notice', 'javascript', 'database' ];
 	const types = {
-		errors: errorKinds, recovery: [ 'fatal', 'failed' ], notifications: [ 'sent', 'unsent' ],
+		errors: errorKinds, recovery: [ 'fatal', 'failed', 'hold', 'resume', 'accept' ], notifications: [ 'sent', 'unsent' ],
 		conflicts: [ 'probe' ], performance: [ 'elapsed', 'duration', 'peak', 'slow' ],
 		database: [ 'database', 'queries', 'duplicate', 'pattern', 'slow', 'duration' ],
-		updates: [ 'installed', 'failed', 'finished', 'baseline', 'passed' ]
+		updates: [ 'installed', 'failed', 'finished', 'baseline', 'passed', 'checkpoint', 'rollback' ]
 	};
 	let rows = [], section, busy = false, day;
 	let dates, numbers;
@@ -76,7 +76,7 @@
 		for ( const r of grouped.values() ) {
 			const line = el( 'div', '' );
 			line.className = 'dd-event';
-			const title = el( 'strong', ( labels[ r.kind ] || r.kind ) + ( r.count > 1 ? ' Ã— ' + fmt( r.count ) : '' ) );
+			const title = el( 'strong', ( labels[ r.kind ] || r.kind ) + ( r.count > 1 ? ' × ' + fmt( r.count ) : '' ) );
 			if ( errorKinds.includes( r.kind ) || r.kind === 'failed' ) title.className = 'dd-review';
 			line.append( title, el( 'span', r.origin ), el( 'b', +r.metric || types.performance.includes( r.kind ) ? fmt( r.metric ) : '' ), el( 'time', dates.format( r.stamp * 1000 ) ) );
 			stream.append( line );
@@ -105,7 +105,7 @@
 			if ( !res.ok ) throw Error();
 			const report = await res.json();
 			rows = report.events;
-			state.textContent = __( 'Latest events', 'dusk-doctor' ) + ' Â· ' + fmt( rows.length ) + ' / ' + fmt( 300 );
+			state.textContent = __( 'Latest events', 'dusk-doctor' ) + ' · ' + fmt( rows.length ) + ' / ' + fmt( 300 );
 			if ( !$( '#dd-bars' ).contains( document.activeElement ) ) bars();
 			render();
 		} catch {
@@ -133,10 +133,10 @@
 		try {
 			const ticket = await probe( input );
 			const result = await probe( new URLSearchParams( { ticket } ) );
-			item.append( ' â†’ ' + labels.probe + ' ' + fmt( result.active.length ) + ' Â· ' + labels.peak + ' ' + fmt( result.peak ) );
+			item.append( ' → ' + labels.probe + ' ' + fmt( result.active.length ) + ' · ' + labels.peak + ' ' + fmt( result.peak ) );
 			reload();
 		} catch {
-			item.append( ' â†’ ' + __( 'Test failed. Check the helper and server logs.', 'dusk-doctor' ) );
+			item.append( ' → ' + __( 'Test failed. Check the helper and server logs.', 'dusk-doctor' ) );
 		} finally {
 			button.disabled = false;
 		}

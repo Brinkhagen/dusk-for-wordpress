@@ -73,9 +73,9 @@ function handle() {
 	$task = sanitize_key( wp_unslash( $_POST['task'] ?? '' ) );
 	switch ( $task ) {
 		case 'settings':
-			$days  = min( 90, max( 1, absint( $_POST['days'] ?? 14 ) ) );
-			$hours = min( 168, max( 1, absint( $_POST['hours'] ?? 6 ) ) );
-			$level = min( 2, absint( $_POST['level'] ?? 0 ) );
+			$days  = min( 90, max( 1, absint( wp_unslash( $_POST['days'] ?? 14 ) ) ) );
+			$hours = min( 168, max( 1, absint( wp_unslash( $_POST['hours'] ?? 6 ) ) ) );
+			$level = min( 2, absint( wp_unslash( $_POST['level'] ?? 0 ) ) );
 			update_option( 'dusk_doctor_settings', compact( 'days', 'hours', 'level' ), false );
 			break;
 		case 'sample':
@@ -116,6 +116,13 @@ function probe() {
 		if ( ! defined( 'DUSK_DOCTOR_PROBE' ) ) {
 			wp_send_json_error( null, 409 );
 		}
+		$loaded = array_map( 'wp_normalize_path', get_included_files() );
+		foreach ( array_diff( get_option( 'active_plugins' ), DUSK_DOCTOR_PROBE ) as $excluded ) {
+			$real = realpath( WP_PLUGIN_DIR . '/' . $excluded );
+			if ( $real && in_array( wp_normalize_path( $real ), $loaded, true ) ) {
+				wp_send_json_error( null, 409 );
+			}
+		}
 		record( 'probe', 'admin', count( DUSK_DOCTOR_PROBE ) );
 		wp_send_json_success(
 			array(
@@ -124,7 +131,7 @@ function probe() {
 			)
 		);
 	}
-	$skip   = array_intersect( get_option( 'active_plugins' ), array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['skip'] ?? array() ) ) );
+	$skip   = array_intersect( get_option( 'active_plugins' ), array_map( 'sanitize_text_field', array_filter( (array) wp_unslash( $_POST['skip'] ?? array() ), 'is_string' ) ) );
 	$ticket = bin2hex( random_bytes( 32 ) );
 	set_transient(
 		'dusk_doctor_' . hash( 'sha256', $ticket ),

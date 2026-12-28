@@ -20,7 +20,7 @@ function record( $kind, $origin = 'WordPress', $metric = 0 ) {
 	global $wpdb;
 	static $busy  = false;
 	static $count = 0;
-	if ( $busy || ! $wpdb->ready || ( ++$count > 40 && 'fatal' !== $kind ) ) {
+	if ( $busy || ! isset( $wpdb ) || ! $wpdb->ready || ( ++$count > 40 && 'fatal' !== $kind ) ) {
 		return;
 	}
 	$busy = true;
@@ -102,6 +102,13 @@ function monitor() {
 			if ( in_array( $name, array( 'siteurl', 'home', 'permalink_structure', 'users_can_register', 'default_role', 'dusk_doctor_settings' ), true ) ) {
 				record( 'configuration', $name );
 			}
+		}
+	);
+	add_filter(
+		'upgrader_package_options',
+		static function ( $options ) {
+			outstanding( $options['hook_extra'] ?? array(), true );
+			return $options;
 		}
 	);
 	add_filter( 'upgrader_pre_install', __NAMESPACE__ . '\\before', 10, 2 );

@@ -27,6 +27,11 @@ require_once __DIR__ . '/lib/journal.php';
 require_once __DIR__ . '/lib/checks.php';
 require_once __DIR__ . '/lib/console.php';
 
+// Observe failures in later plugins, including those before plugins_loaded.
+if ( ! did_action( 'plugins_loaded' ) && get_option( 'dusk_doctor_version' ) ) {
+	monitor();
+}
+
 register_activation_hook( ENTRY, __NAMESPACE__ . '\\install' );
 register_deactivation_hook( ENTRY, __NAMESPACE__ . '\\pause' );
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\start', 1 );
@@ -68,7 +73,6 @@ function start() {
 	if ( VERSION !== get_option( 'dusk_doctor_version' ) ) {
 		install();
 	}
-	monitor();
 	add_action( 'dusk_doctor_tick', __NAMESPACE__ . '\\maintain' );
 	add_action( 'dusk_doctor_compare', __NAMESPACE__ . '\\compare' );
 	add_action( 'admin_menu', __NAMESPACE__ . '\\menu' );

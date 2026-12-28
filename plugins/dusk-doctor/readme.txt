@@ -24,7 +24,7 @@ Development preview. Do not install on production. Local diagnostics, no telemet
 
 = Will Doctor roll back updates? =
 
-No. Verify your independent recovery procedure before installing any updates.
+The staging CLI can restore a previously captured plugin or theme directory after digest verification and operator confirmation. Keep an independent full backup for database and core recovery.
 
 == Changelog ==
 

@@ -1,5 +1,6 @@
 <?php
 // Synthetic fixture for local browser tests only.
+defined( 'ABSPATH' ) || exit;
 if ( 'local' === wp_get_environment_type() && isset( $_GET['doctor_fixture'] ) ) {
 	add_action(
 		'init',

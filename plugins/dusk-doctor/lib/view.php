@@ -65,6 +65,11 @@ function labels() {
 		'time'               => __( 'Time', 'dusk-doctor' ),
 		'home_valid'         => __( 'HTML detected', 'dusk-doctor' ),
 		'rest_valid'         => __( 'Post schema detected', 'dusk-doctor' ),
+		'hold'               => __( 'Emergency hold', 'dusk-doctor' ),
+		'resume'             => __( 'Active list restored', 'dusk-doctor' ),
+		'accept'             => __( 'Checkpoint closed', 'dusk-doctor' ),
+		'checkpoint'         => __( 'Package checkpoint', 'dusk-doctor' ),
+		'rollback'           => __( 'Package restored', 'dusk-doctor' ),
 	);
 }
 
@@ -141,7 +146,7 @@ function screen() {
 	<?php endif; ?>
 	</section>
 	<section data-panel="updates" class="dd-card">
-	<p><?php esc_html_e( 'Make a verified backup first. Compare homepage and REST responses before and after updating. Zero means no HTTP response. Doctor does not undo updates.', 'dusk-doctor' ); ?></p>
+	<p><?php esc_html_e( 'Make a verified backup first. Compare homepage and REST responses before and after updating. Zero means no HTTP response. Use the host CLI for a confirmed package rollback on staging. See README.', 'dusk-doctor' ); ?></p>
 	<button name="task" value="baseline"><?php esc_html_e( 'Capture baseline', 'dusk-doctor' ); ?></button>
 	<?php if ( get_option( 'dusk_doctor_before' ) ) : ?>
 	<button name="task" value="compare"><?php esc_html_e( 'Check again', 'dusk-doctor' ); ?></button>
@@ -156,6 +161,8 @@ function screen() {
 	</section>
 	<section data-panel="recovery" class="dd-card">
 	<p><?php esc_html_e( 'If the dashboard fails, use the WordPress recovery email or run this read-only command from a trusted host shell. Replace the table prefix if needed.', 'dusk-doctor' ); ?></p>
+	<code dir="ltr">wp --skip-plugins --skip-themes eval-file wp-content/plugins/dusk-doctor/rescue.php status</code>
+	<p><?php esc_html_e( 'If WordPress cannot start, query the database directly.', 'dusk-doctor' ); ?></p>
 	<code dir="ltr">wp --skip-plugins --skip-themes db query "SELECT stamp,kind,origin,metric FROM wp_dusk_doctor ORDER BY id DESC LIMIT 20"</code>
 	</section>
 	<section data-panel="settings notifications" class="dd-card">

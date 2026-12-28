@@ -35,7 +35,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: wp-cli, phpunit:11
-          extensions: mysqli
+          extensions: mysqli, zip
           coverage: none
       - name: Build twice and run disposable WordPress
         env:
@@ -64,6 +64,36 @@ jobs:
           wp eval-file "$plugin/tests/wordpress.php"
           wp plugin deactivate dusk-doctor
           wp plugin activate dusk-doctor
+          wp eval-file "$plugin/tests/failed-update.php"
+          wp eval 'if (!in_array("plugin-incomplete",array_column(Dusk\Doctor\events(),"origin"),true)) exit(1);'
+          export DUSK_DOCTOR_PRIVATE="$(mktemp -d "$RUNNER_TEMP/doctor.XXXXXX")"
+          package=wp-content/plugins/dusk-doctor/package.php
+          sample=wp-content/plugins/doctor-sample
+          mkdir -p "$sample/nested"
+          echo '<?php /** Plugin Name: Synthetic Sample */' > "$sample/main.php"
+          echo before > "$sample/nested/data.txt"
+          digest=$(wp --skip-plugins --skip-themes eval-file "$package" checkpoint plugin doctor-sample)
+          echo after > "$sample/nested/data.txt"
+          if wp --skip-plugins --skip-themes eval-file "$package" rollback plugin doctor-sample wrong CONFIRM; then exit 1; fi
+          test "$(cat "$sample/nested/data.txt")" = after
+          wp --skip-plugins --skip-themes eval-file "$package" rollback plugin doctor-sample "$digest" CONFIRM
+          test "$(cat "$sample/nested/data.txt")" = before
+          rescue=wp-content/plugins/dusk-doctor/rescue.php
+          fixture=zz-doctor-fixture.php
+          cat > "wp-content/plugins/$fixture" <<'PHP'
+          <?php
+          /** Plugin Name: Synthetic hold fixture */
+          if ('1' === getenv('DOCTOR_CRASH')) throw new RuntimeException('fixture');
+          PHP
+          wp plugin activate zz-doctor-fixture
+          if DOCTOR_CRASH=1 wp option get home; then exit 1; fi
+          DOCTOR_CRASH=1 wp --skip-plugins --skip-themes eval-file "$rescue" status
+          if wp --skip-plugins --skip-themes eval-file "$rescue" hold "$fixture"; then exit 1; fi
+          wp --skip-plugins --skip-themes eval-file "$rescue" hold "$fixture" CONFIRM
+          DOCTOR_CRASH=1 wp option get home
+          wp --skip-plugins --skip-themes eval-file "$rescue" resume "$fixture" CONFIRM
+          wp plugin is-active zz-doctor-fixture
+          wp plugin deactivate zz-doctor-fixture
           wp core multisite-convert --title=Lab
           wp eval-file "$plugin/tests/wordpress.php"
           wp plugin deactivate dusk-doctor

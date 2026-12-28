@@ -75,6 +75,29 @@ function baseline() {
 	do_action( 'dusk_doctor_baseline', $state );
 }
 
+// The installer can exit on download or extraction errors before the result hook.
+function outstanding( $meta, $begin ) {
+	static $attempts = array();
+	static $watching = false;
+	$type            = $meta['type'] ?? '';
+	if ( ! in_array( $type, array( 'plugin', 'theme', 'core' ), true ) || 'update' !== ( $meta['action'] ?? '' ) ) {
+		return;
+	}
+	if ( ! $watching ) {
+		$watching = true;
+		register_shutdown_function(
+			static function () use ( &$attempts ) {
+				foreach ( $attempts as $source => $pending ) {
+					if ( $pending > 0 ) {
+						record( 'failed', $source . '-incomplete', $pending );
+					}
+				}
+			}
+		);
+	}
+	$attempts[ $type ] = max( 0, ( $attempts[ $type ] ?? 0 ) + ( $begin ? 1 : -1 ) );
+}
+
 function before( $response, $meta ) {
 	if ( 'install' !== ( $meta['action'] ?? '' ) && ! is_wp_error( $response ) && in_array( $meta['type'] ?? '', array( 'plugin', 'theme', 'core' ), true ) && ! get_option( 'dusk_doctor_pending' ) ) {
 		baseline();
@@ -85,6 +108,7 @@ function before( $response, $meta ) {
 }
 
 function after( $result, $meta ) {
+	outstanding( $meta, false );
 	record( is_wp_error( $result ) ? 'failed' : 'installed', $meta['type'] ?? 'unknown' );
 	return $result;
 }

@@ -19,7 +19,7 @@ generated = {
     'languages/dusk-doctor-de_DE.mo': po.to_binary(),
     'languages/dusk-doctor-de_DE-dusk-doctor.json': json.dumps(jed, sort_keys=True).encode(),
 }
-paths = ['LICENSE', 'readme.txt', 'README.md', 'dusk-doctor.php', 'uninstall.php', 'tools/dusk-doctor-probe.php']
+paths = ['LICENSE', 'readme.txt', 'README.md', 'dusk-doctor.php', 'uninstall.php', 'rescue.php', 'package.php', 'tools/dusk-doctor-probe.php']
 paths.extend(str(p.relative_to(root).as_posix()) for folder in ('lib', 'ui') for p in (root / folder).iterdir() if p.suffix in ('.js','.css','.php','.svg'))
 files = {name: (root / name).read_bytes().replace(b'\r\n', b'\n') for name in paths}
 out = Path('dusk-doctor-1.0.0-alpha.1.zip')
