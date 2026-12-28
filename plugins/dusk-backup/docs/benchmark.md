@@ -1,0 +1,28 @@
+# Functional comparison and independent implementation
+
+## Scope and method
+
+Three supplied ZIP distributions passed a local CRC scan. Their plugin headers identify two 5.2.0 builds and one professional 5.3.1 build. The static inventory covered 2,426, 3,588 and 3,619 entries respectively, including directories. The professional builds had the same top-level add-on groups. The text inventory inspected PHP, JavaScript, JSON, Markdown and text resources across 1,772, 2,664 and 2,690 entries respectively. Shared code also references features outside the active module set. A mention, menu item or file count cannot establish availability, performance or behavior. No reference installation, account, endpoint, activation attempt or proprietary format conversion was used. This is a static functional assessment, not an end-to-end equivalence test.
+
+The headers and root license files identify GPL version 2 or later for the plugin. Brand assets, service access and separately licensed components require their own review. The development branch uses independently implemented DUSK code and canonical project artwork. No reference source, templates, translations, binaries, marks, upstream ZIPs or customer records are distributed. The optional operator tools require separately installed software. No license key, subscription, analytics endpoint or edition split is needed.
+
+## Capability inventory
+
+| Functional area observed in professional builds | DUSK approach and remaining differences |
+|---|---|
+| Backup profiles, named templates, exclusions, scanning and environment diagnostics | One schedule profile, path and table filters, capacity and permission checks. Reusable templates and detailed preflight diagnostics remain open. |
+| Multiple archive engines, large packages, compression and protected content | Independent ZIP format with entry checks, optional AES encryption and separate catalog authentication. No proprietary reader, engine switching, split volumes or automatic throughput tuning. |
+| Database discovery, selective dumps and replacement | Paginated row export and schema checks. Full InnoDB restore into matching structures. No routines, views, custom schema provisioning or row-level change tracking. |
+| Incremental file and table changes, run history, synchronization and stale transfer cleanup | Independent completed archives, hash comparison, changed member replacement, job history and external scheduled replication. Each selected table still needs a consistent read. Remote delta transfer and orphan lifecycle remain open. |
+| Queue, worker selection, progress, failure, cancellation and retry | Background file batches, checkpoints, cancellation, retry and a signed restore restart record. Database and final checks remain synchronous. |
+| Calendar schedules, retention, email summaries and status widgets | Single recurrence, local retention, administrator notification and independently configured remote retention. Multiple concurrent profiles, timezone acceptance, summary mail and delivery verification remain open. |
+| Local, FTP, FTPS, SFTP, object storage and delegated OAuth | Tested local protocol endpoints plus WebDAV. Account-assisted S3, R2, B2, Spaces, Wasabi, Vultr, Google Cloud, DreamObjects, Drive, OneDrive and Dropbox flows require provider tests. No hosted account brokerage or embedded OAuth consent UI. |
+| Download, drag-and-drop upload, remote URL transfer, server pairing and import | Authenticated one-time downloads, host-approved digest, chunked upload and offline import. Direct paired transfer and remote URL ingestion remain open. |
+| Fresh install, archive deployment, configuration edits, URL and path rewriting | Separate shell kit bootstraps a vanilla single site from an approved snapshot. Destination configuration retained. Nested serialized values handled without restoring arbitrary objects during rewriting. No general hosting panel integration or web installer. |
+| Recovery dashboard, emergency records and protected restoration | Signed catalog, replay intent, safety archive, transaction rollback, private shell kit. Recovery needs the keys and compatible schemas. No browser rescue link or guarantee of automatic recovery from power loss. |
+| Network scans, site selection and site conversion | Whole-network recovery and matching subdirectory network migration. Subdomain networks, extraction, merge and conversion require separate work. |
+| Staging, isolation, site management and deployment | Explicit clone into an isolated, preconfigured site. Web host protection is mandatory. Provisioning, safe lifecycle deletion, change comparison and selective promotion remain open. |
+| Audit events, tools, role delegation, capabilities, command line and administrative automation | Bounded local activity, restricted status ability, operator filter, REST and WP-CLI. Configuration diffs, full role editor, remote monitoring and broader capability catalog remain open. |
+| Setup, help, brand customization, service integration, updates and analytics | DUSK-only identity and accessible setup target. Commercial activation, product telemetry and white-label substitution are intentionally excluded. Independent update authorization and full accessibility review remain open. |
+
+The newer professional inventory adds detail around incremental history, storage status, cancellation, settings changes, usage metrics and archive reading. These observations informed coverage and error handling. They do not imply that every module is available under every upstream plan. See [release gates](coverage.md), [test evidence](../QA.md) and [operating procedures](operations.md).

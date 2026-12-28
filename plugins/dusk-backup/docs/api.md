@@ -1,20 +1,21 @@
 # DUSK Backup development API
 
-Use the WordPress REST root provided by the target installation. For logged-in dashboard requests send the WordPress wp_rest nonce as X-WP-Nonce with same-origin cookies. REST authorization requires manage_options, install_plugins, edit_users and file modification permission. Multisite additionally requires the main site, primary network, super administrator status and manage_network_options. Network import is denied. The dusk_backup_allow_operator filter receives true and the user ID after these checks. It can narrow access without overriding the preceding checks. Cron and local shell operations are separate trusted contexts.
+Use the WordPress REST root provided by the target installation. For logged-in dashboard requests send the WordPress wp_rest nonce as X-WP-Nonce with same-origin cookies. REST authorization requires manage_options, install_plugins, edit_users and file modification permission. Multisite additionally requires the main site, primary network, super administrator status and manage_network_options. Network import over REST is denied. The dusk_backup_allow_operator filter receives true and the user ID after these checks. It can narrow access without overriding the preceding checks. Cron and local shell operations are separate trusted contexts.
 
 ## Routes
 
-GET /dusk-backup/v1/vault returns authenticated recovery point metadata, activity, job progress, pending flag, retry count, free bytes, schedule, encryption setting, allowed import digest and software versions. Keep responses private. POST to the same path with a JSON object.
+GET /dusk-backup/v1/vault returns authenticated recovery point metadata, activity, job progress, pending flag, retry count, free bytes, schedule, encryption setting, allowed import digest and software versions. The recovery field describes an outstanding authenticated restore. Before setup a supported installation returns only the proposed setup path. Keep responses private. POST to the same path with a JSON object.
 
 | action | Request fields |
 |---|---|
+| setup | confirm equal to the exact proposed path returned by GET. Creates host-local keys and never accepts a caller-selected location |
 | create | mode (full, files, database), exclude and tables as newline-separated strings |
 | queue | full or files, same filters, optional parent archive ID |
 | step, cancel | Advance one batch or discard the unfinished snapshot |
 | plan | Same profile as create plus interval (off, hourly, daily, weekly, monthly, custom), hours, keep and mail |
 | verify | id |
 | download | id. Returns a short-lived URL for the current authenticated browser |
-| restore | id, confirm equal to id, mode |
+| restore | id, confirm equal to id, mode. To replay a pending restore repeat the original selection with resume set to JSON true |
 | delete | id and confirm equal to id |
 
 Except for download, successful operations return the current status. Conflicts use HTTP 409 with a dusk_backup_ prefixed code. A 401 or 403 requires renewed authentication or permission review. A failed operation must be checked in Activity before retrying.

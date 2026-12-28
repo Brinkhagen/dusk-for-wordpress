@@ -1,6 +1,6 @@
 # DUSK Backup
 
-BRINKHAGEN • 0.2.0 development build • GPL-2.0-or-later
+BRINKHAGEN • 0.3.0 development build • GPL-2.0-or-later
 
 **Premium by design. Open Source by conviction.**
 
@@ -21,7 +21,11 @@ wp i18n make-mo languages dist/language-check
 git diff --exit-code -- languages
 ```
 
+See [locale coverage](docs/locales.csv). To regenerate it, run `wp --path=/path/to/test-site language core list --fields=language --format=json | python3 tests/locales.py` from this folder. The [German readme](languages/readme-de_DE.txt) is a draft for separate review.
+
 ## Install and upgrade
+
+On supported POSIX single sites, upload the plugin ZIP, activate it and open Settings. Review the [guided encrypted setup](docs/operations.md) instead of manually editing wp-config.php. For other environments follow the steps below. The same guide covers interrupted restores, new installations, matching network migrations and scheduled remote replication.
 
 1. Use PHP 8.2+ with ZIP and Sodium, WordPress 6.5+ and an isolated site. Create an empty, private directory dedicated to this installation outside all public directories, on the same filesystem as WordPress. Set mode 0700 on Unix. Restrict its Windows ACL to trusted administrators and the PHP service account.
 2. Set both absolute paths before WordPress loads in wp-config.php. Use the actual document root even when WordPress runs in a subdirectory.
@@ -30,15 +34,15 @@ git diff --exit-code -- languages
         define( 'DUSK_BACKUP_DIR', '/srv/example/vault' );
 
 3. For AES-256 ZIP encryption, set the same DUSK_BACKUP_PASSWORD in web, cron and CLI environments. Use a random secret of at least 16 characters, kept outside site files. Without the variable ZIPs are unencrypted. Store the password and a protected copy of auth.key independently. Do not lose either.
-4. Run `python build.py` from this folder or use a reviewed build. Compare the ZIP digest with the independently trusted value in QA.md. Deactivate 0.1.0 before replacement to prevent its old autoloader from running during activation. Do not uninstall if retaining schedule settings. Upload only `dist/dusk-backup-0.2.0.zip` in Plugins → Add Plugin → Upload Plugin. Activate and follow Settings.
-5. For a single Multisite network, activate for the network. The main site super administrator operates the entire network through Network Admin. Keep a vault exclusively for this network. Network-to-network migration and individual subsite extraction are unavailable.
+4. Run `python build.py` from this folder or use a reviewed build. Compare the ZIP digest with the independently trusted value in QA.md. Deactivate 0.1.0 before replacement to prevent its old autoloader from running during activation. Do not uninstall if retaining schedule settings. Upload only `dist/dusk-backup-0.3.0.zip` in Plugins → Add Plugin → Upload Plugin. Activate and follow Settings.
+5. For a single Multisite network, activate for the network. The main site super administrator operates the entire network through Network Admin. Keep a vault exclusively for this network. Matching subdirectory networks can migrate through WP-CLI. Individual subsite extraction is unavailable.
 
 ## Backup and recovery
 
 - Choose a full, file-only or database snapshot. Exclusions are exact relative paths with forward slashes, one per line. A directory excludes descendants. Select tables by full name including prefix. A blank selection includes every eligible prefixed table. Dedicate the database or use distinct, non-overlapping prefixes.
 - The tree starts at ABSPATH. Links, empty directories, wp-content/database and resources outside the root are omitted. Rows and column types are preserved for existing alphanumeric/underscore table names. Database recovery requires matching columns and transactional InnoDB tables on MySQL or MariaDB. No DDL reconstruction, triggers, routines or database server accounts.
 - For background file collection leave WP-Cron enabled. The worker inventories paths, updates up to 256 entries per checkpoint and retries interrupted work. Use Continue after a pause or Cancel to discard unfinished work. The initial scan, database dump and final ZIP check can each need a long PHP execution window.
-- Choose an existing local file or full snapshot for incremental processing. Matching entry hashes reuse compressed data. Each completed ZIP is a new self-contained archive. Changed files and new files are included, removed paths are omitted. Rows are freshly collected. Budget space for several archive copies plus the database export.
+- Choose an existing local file or full snapshot for incremental processing. Matching entry hashes reuse compressed data. Each completed ZIP is a new self-contained archive. Changed files and new files are included, removed paths are omitted. Rows are freshly collected. Identical table exports reuse the corresponding compressed entries. Budget space for several archive copies plus the database export.
 - Select a recovery point, verify it, then download or restore. Download tickets are tied to the current user, expire after 120 seconds and are consumed once. Full snapshots allow a file-only or database-only restore. Restore overwrites matching files and replaces rows in included tables. Extra files remain. Concurrent writes must be paused. A safety copy is created before mutation. Recoverable errors attempt to reverse file writes and roll back uncommitted SQL. Hard crashes require manual recovery.
 - Activity stores the last 100 results. Storage totals count ZIP bytes. Timestamps follow the browser. Deactivation clears scheduled events. Uninstall removes local schedule settings without touching private archives, history or keys.
 

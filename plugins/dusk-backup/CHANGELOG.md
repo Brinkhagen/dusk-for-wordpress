@@ -1,5 +1,14 @@
 # Change log
 
+## 0.3.0 — Unreleased
+
+- Reuse byte-identical database table exports in full incremental snapshots. Each selected table is still scanned.
+- Guided encrypted private storage setup for eligible single-site hosts.
+- Authenticated restore intent, safety-copy preservation, restart from dashboard or shell and blocked conflicting writes.
+- Separate fresh-site installer for standard schemas and a matching subdirectory network migration command.
+- Scheduled remote replication with verified readback and opt-in rotation via the separate storage utility.
+- Expanded German and English messages, test coverage and [operating procedures](docs/operations.md).
+
 ## 0.2.0 — Unreleased
 
 - Added ZIP checkpoints, incremental reuse of unchanged file entries, retries, cancellation and scoped scheduling controls.

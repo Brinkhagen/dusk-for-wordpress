@@ -1,0 +1,53 @@
+=== DUSK Backup ===
+Contributors: brinkhagen
+Tags: backup, recovery, archive
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 8.2
+Stable tag: 0.3.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Erstelle geprüfte Backups, stelle Dateien und Datenbankinhalte wieder her und ziehe deine Website in eine kompatible WordPress-Installation um.
+
+== Beschreibung ==
+
+Diese Entwicklungsversion ist für isolierte Tests bestimmt. Du brauchst die PHP-Erweiterungen ZIP und Sodium. Die lokale Sicherung funktioniert ohne externes Konto.
+
+Sichere die ganze Website, nur Dateien oder nur die Datenbank. Im Hintergrund kannst du unveränderte Einträge wiederverwenden. Du kannst automatische Sicherungen planen und lokale Archive wiederherstellen. Für die Sicherung und Wiederherstellung eines Netzwerks brauchst du eine Installation mit genau einem Netzwerk und die Rechte eines Super-Administrators.
+
+Der Migrationsassistent unterstützt einzelne Websites mit kompatiblen Tabellen. Das separate Wiederherstellungspaket kann eine neue Einzelinstallation mit WordPress-Standardtabellen einrichten. Über WP-CLI kannst du Netzwerke mit übereinstimmenden Unterverzeichnissen übertragen.
+
+Importiere ausschließlich vertrauenswürdige Archive. Vergleiche die SHA-256-Prüfsumme über einen unabhängigen Kanal. Der Zielserver muss den Wert über DUSK_BACKUP_IMPORT_SHA256 freigeben. Eine Wiederherstellung überschreibt Dateien, Benutzerkonten und Daten. Halte eine unabhängige Sicherung bereit und verhindere währenddessen Schreibzugriffe.
+
+== Screenshots ==
+
+1. Sicherungsverlauf, Speicher und Wiederherstellungspunkte.
+2. Umfang, Ausschlüsse und Verarbeitung im Hintergrund.
+3. Dunkle Ansicht mit Daten der Testwebsite.
+4. Verwaltung auf dem Smartphone.
+
+== Installation ==
+
+1. Verwende eine isolierte Testwebsite. Deaktiviere Version 0.1.0 vor dem Austausch. Lade das Plugin-ZIP hoch, aktiviere es und öffne die Einstellungen.
+2. Bestätige bei geeigneten POSIX-Einzelinstallationen den vorgeschlagenen Speicherort erst, wenn du geprüft hast, dass er unter keiner öffentlichen Adresse erreichbar ist. Verwahre gesonderte, geschützte Kopien von archive.secret und auth.key.
+3. Für die manuelle Einrichtung benötigst du ein leeres privates Verzeichnis außerhalb der öffentlich erreichbaren Ordner. Beschränke den Zugriff auf das PHP-Konto. Definiere DUSK_BACKUP_DIR und DUSK_BACKUP_PUBLIC_ROOT in wp-config.php mit absoluten Pfaden.
+4. Für AES-Verschlüsselung bei manueller Einrichtung musst du DUSK_BACKUP_PASSWORD in der Serverumgebung setzen. Ohne diese Variable sind manuell konfigurierte Backups unverschlüsselt. Bewahre Passwort und Schlüssel getrennt von deinen Sicherungen auf.
+
+== Häufige Fragen ==
+
+= Was geschieht bei der Deinstallation? =
+
+Archive und Schlüssel bleiben erhalten. WordPress entfernt den gespeicherten Zeitplan.
+
+== Änderungsprotokoll ==
+
+= 0.3.0 =
+* Geführte verschlüsselte Einrichtung, Wiederverwendung unveränderter Tabellen und Migration kompatibler Netzwerke.
+* Unterbrochene Wiederherstellungen lassen sich mit der ursprünglichen geprüften Sicherheitskopie neu starten.
+
+= 0.2.0 =
+* Vom Zielserver freigegebener Import in Teilen, Domainwechsel, Rücknahme von Dateiänderungen und Übernahme des Systemfarbschemas.
+
+= 0.1.0 =
+* Erste lokale Entwicklungsversion.
