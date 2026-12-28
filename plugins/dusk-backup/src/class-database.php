@@ -67,15 +67,28 @@ final class Database {
 			$work();
 			return;
 		}
+		$session = $this->session();
 		Vault::check( false !== $db->query( 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ' ), 'database' );
 		Vault::check( false !== $db->query( 'START TRANSACTION WITH CONSISTENT SNAPSHOT' ), 'database' );
 		try {
 			$work();
+			Vault::check( $session === $db->get_var( 'SELECT @dusk_backup_session' ), 'database' );
 			Vault::check( false !== $db->query( 'COMMIT' ), 'database' );
 		} catch ( \Throwable $error ) {
 			$db->query( 'ROLLBACK' );
 			throw $error;
 		}
+	}
+
+	/**
+	 * Detect automatic reconnects even when the database reuses connection IDs.
+	 *
+	 * @return string
+	 */
+	private function session(): string {
+		$token = bin2hex( random_bytes( 16 ) );
+		Vault::check( false !== $this->db->query( $this->db->prepare( 'SET @dusk_backup_session = %s', $token ) ), 'database' );
+		return $token;
 	}
 
 	/**
@@ -186,10 +199,12 @@ final class Database {
 				Vault::check( 'InnoDB' === $engine, 'schema' );
 			}
 		}
+		$session = defined( 'SQLITE_DB_DROPIN_VERSION' ) ? '' : $this->session();
+		$guard   = $session ? $db->prepare( ' WHERE @dusk_backup_session = %s', $session ) : '';
 		Vault::check( false !== $db->query( 'START TRANSACTION' ), 'database' );
 		try {
 			foreach ( $streams as $name => $handle ) {
-				Vault::check( false !== $db->query( "DELETE FROM `{$name}`" ), 'database' );
+				Vault::check( false !== $db->query( "DELETE FROM `{$name}`" . $guard ), 'database' );
 				while ( ! feof( $handle ) ) {
 					$line = fgets( $handle );
 					if ( false === $line ) {
@@ -202,12 +217,20 @@ final class Database {
 					if ( $migration ) {
 						$values = $migration->row( $values, $schemas[ $name ], $name );
 					}
-					Vault::check( false !== $db->insert( $name, $values ), 'database' );
+					if ( ! $session ) {
+						Vault::check( false !== $db->insert( $name, $values ), 'database' );
+						continue;
+					}
+					$fields = implode( ',', array_map( static fn( $field ) => '`' . str_replace( '`', '``', $field ) . '`', array_keys( $values ) ) );
+					$cells  = array_map( static fn( $value ) => null === $value ? 'NULL' : $db->prepare( '%s', $value ), $values );
+					$sql    = "INSERT INTO `{$name}` ($fields) SELECT " . implode( ',', $cells ) . ' FROM DUAL' . $guard;
+					Vault::check( 1 === $db->query( $sql ), 'database' );
 				}
 				Vault::check( feof( $handle ), 'database' );
 				unset( $streams[ $name ] );
 			}
 			Vault::check( false !== $db->query( 'COMMIT' ), 'database' );
+			Vault::check( ! $session || $session === $db->get_var( 'SELECT @dusk_backup_session' ), 'database' );
 			wp_cache_flush();
 		} catch ( \Throwable $error ) {
 			$db->query( 'ROLLBACK' );

@@ -40,6 +40,22 @@ try {
     } catch (JsonException $expected) {
         Vault::check(10000===(int)$wpdb->get_var("SELECT COUNT(*) FROM $name"),'rollback');
     }
+    $loseSession=static function($sql) use ($wpdb,$name) {
+        if (str_starts_with($sql,"INSERT INTO `$name`")) {
+            $wpdb->query('SET @dusk_backup_session = NULL');
+        }
+        return $sql;
+    };
+    add_filter('query',$loseSession);
+    try {
+        $db->restore([$name=>$zip->getStream('rows/'.$name)]);
+        throw new RuntimeException('Session loss was accepted');
+    } catch (RuntimeException $error) {
+        Vault::check('database'===$error->getMessage() && 10000===(int)$wpdb->get_var("SELECT COUNT(*) FROM $name"),'session rollback');
+    } finally {
+        remove_filter('query',$loseSession);
+    }
+    echo "Database session loss rejected and transaction rolled back.\n";
     echo "10,000 rows, concurrent writer and forced SQL rollback passed.\n";
 } finally {
     $wpdb->query("DROP TABLE $name");

@@ -16,7 +16,7 @@ Diese Entwicklungsversion ist für isolierte Tests bestimmt. Du brauchst die PHP
 
 Sichere die ganze Website, nur Dateien oder nur die Datenbank. Im Hintergrund kannst du unveränderte Einträge wiederverwenden. Du kannst automatische Sicherungen planen und lokale Archive wiederherstellen. Für die Sicherung und Wiederherstellung eines Netzwerks brauchst du eine Installation mit genau einem Netzwerk und die Rechte eines Super-Administrators.
 
-Der Migrationsassistent unterstützt einzelne Websites mit kompatiblen Tabellen. Das separate Wiederherstellungspaket kann eine neue Einzelinstallation mit WordPress-Standardtabellen einrichten. Über WP-CLI kannst du Netzwerke mit übereinstimmenden Unterverzeichnissen übertragen.
+Der Migrationsassistent unterstützt einzelne Websites mit kompatiblen Tabellen. Das separate Wiederherstellungspaket kann eine neue Einzelinstallation mit Standardtabellen und unterstützten eigenen InnoDB-Tabellen einrichten. Über WP-CLI kannst du bei gleichen Website-IDs und Kürzeln zwischen Unterverzeichnissen und Subdomains wechseln.
 
 Importiere ausschließlich vertrauenswürdige Archive. Vergleiche die SHA-256-Prüfsumme über einen unabhängigen Kanal. Der Zielserver muss den Wert über DUSK_BACKUP_IMPORT_SHA256 freigeben. Eine Wiederherstellung überschreibt Dateien, Benutzerkonten und Daten. Halte eine unabhängige Sicherung bereit und verhindere währenddessen Schreibzugriffe.
 
@@ -32,9 +32,9 @@ Die lokale Sicherung funktioniert unabhängig von externen Diensten. Für Cloud-
 == Screenshots ==
 
 1. Sicherungsverlauf, Speicher und Wiederherstellungspunkte.
-2. Umfang, Ausschlüsse und Verarbeitung im Hintergrund.
-3. Dunkle Ansicht mit Daten der Testwebsite.
-4. Verwaltung auf dem Smartphone.
+2. Übersicht im dunklen Modus.
+3. Geplante Sicherungen und Aufbewahrung.
+4. Migration und Prüfung der Quelle.
 
 == Installation ==
 
@@ -52,6 +52,9 @@ Archive und Schlüssel bleiben erhalten. WordPress entfernt den gespeicherten Ze
 == Änderungsprotokoll ==
 
 = 1.0.0-dev =
+* Fehlende unterstützte InnoDB-Tabellen wieder anlegen und Netzwerkadressen umstellen.
+* Eine geschützte Staging-Kopie mit dem separaten Installationsprogramm einrichten.
+* Private Speicherprofile und Browserfreigabe im Wiederherstellungspaket einrichten.
 * Unabhängige Zeitpläne und verschlüsselte Übertragungen über den Speicherdienst.
 * Vorschau ausgewählter Staging-Dateien vor der Übernahme.
 * Zwei kompatible Sicherungen nach Datei- und Tabelleninhalt vergleichen. Nur für Entwicklungstests.

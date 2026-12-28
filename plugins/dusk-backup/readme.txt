@@ -29,10 +29,10 @@ Local use is independent. Optional cloud transfers require a separately installe
 
 == Screenshots ==
 
-1. Backup history, storage and recovery points.
-2. Select scope, exclusions and background collection.
-3. Dark mode with live site data.
-4. Mobile administration.
+1. Backup history, storage use and recovery points.
+2. Dashboard in dark mode.
+3. Scheduled backups and retention.
+4. Migration and source verification.
 
 == Installation ==
 
@@ -46,13 +46,6 @@ Local use is independent. Optional cloud transfers require a separately installe
 = What happens on removal? =
 
 Archives and the vault key remain. The saved schedule is removed on uninstall.
-
-== Screenshots ==
-
-1. Backup history, storage use and recovery points.
-2. Dashboard in dark mode.
-3. Scheduled backups and retention.
-4. Migration and source verification.
 
 == Changelog ==
 
