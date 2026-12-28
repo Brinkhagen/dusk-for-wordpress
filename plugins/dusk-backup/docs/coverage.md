@@ -1,21 +1,21 @@
-# Requirements and acceptance
+# DUSK Backup coverage and release gates
 
-Single edition. Independent implementation. Only approved source belongs here; never ship reference archives. Static inventory was used for feature requirements, without executing reference code. The two 5.2.0 distributions contained 3588 and 2426 entries. Both separate archive, database, installer and package responsibilities. The larger has dedicated incremental, storage, import, recovery, scheduling, templates, staging, Multisite and CLI modules. File names do not prove runtime behavior or completeness. The following is the target contract, including extensions requested beyond observed modules.
+0.2.0 is a development milestone in the single free edition. See [current evidence](../QA.md). No reference source, license mechanism, template, graphic or private development history is included. Two previously inventoried distributions contained 3,588 and 2,426 entries. Their static module inventory informed the target areas below. Filenames cannot establish runtime parity.
 
-| Gate | Scope | Acceptance |
+| Area | Tested or implemented scope | Remaining gate for 1.0 |
 |---|---|---|
-| Local recovery | Local full, files, database, folder, file and table selections | Compare restored bytes and rows on disposable installations, reject links and altered archives |
-| Local recovery | ZIP, encryption, capacity, checksums, background jobs and progress | Fail closed on missing key, disk shortage and corruption. Observe real job counters |
-| Local recovery | Dashboard, history, storage, filters, activity, diagnostics, English/German, themes | Exercise narrow and desktop views, keyboard and reduced motion |
-| Local recovery | Hourly, daily, weekly, monthly, custom schedules, cron, retention, mail and profiles | Check recurrence and protected recovery points, retry after interruption |
-| Migration & recovery | Incremental, bounded resumable jobs, retries, large and multipart transfers | Rebuild a chain after interruption and detect missing parents |
-| Migration & recovery | Import by drop, server transfer, local/live, domain and host migration, cloning | Authenticate sources, test serialized data, URLs, paths, config, prefixes and networks |
-| Migration & recovery | Dashboard and standalone selective recovery, validation, safety backup, rollback, cleanup | Exercise failure mid-restore and expiring credentials without working WordPress |
-| Extended capabilities | Local, Amazon and compatible S3, R2, B2, Wasabi, Spaces, Drive, Dropbox, OneDrive, FTP/S, SFTP, WebDAV | Per-provider upload, read, verify and prune using owner credentials and authorized APIs |
-| Extended capabilities | Subdomain and subdirectory staging, password, no indexing, lifecycle, promotion | Verify isolation and rollback before live writes |
-| Extended capabilities | REST, CLI, Abilities, hooks, roles, white label, network admin | Test denied and permitted access including cross-site isolation |
-| Extended capabilities | Release and updates | Rebuild byte-identical ZIP, test signed metadata, tampering and rollback, pass QA matrix and obtain owner approval |
+| Local backups | Full WordPress root and site rows, files only, database only, path exclusions and table selections | Nonstandard layouts, custom tables, out-of-root content and missing-schema reconstruction |
+| Incremental processing | File hash reuse, removals, new entries, independent ZIP recovery after deleting base | Incremental database processing and performance across large histories |
+| Encryption and integrity | AES-256 ZIP entries, HMAC catalog, SHA-256 archive and member checks, private vault, permissions, lock and capacity preflight | Key rotation, actual filesystem exhaustion during write, independent review |
+| Jobs | WP-Cron file batches, continuation, retry watchdog, cancel, dashboard counters and CLI steps | Resumable initial scan, database export, final verification, transfer after page reload and interrupted restores |
+| Recovery | Scope selection, safety backup, transactional SQL rollback, file reversal on handled errors, shell recovery for files and existing InnoDB schemas | Crash recovery journal, fresh-server installer, browser recovery with expiring authentication, fine-grained restore |
+| Portable migration | Host-approved chunked drop upload, domain/path/prefix mapping, nested values, retained target credentials, compatible target clone | Direct server pairing, custom serializers, new schema creation, configuration automation, network topology migration |
+| Scheduling | Hourly, daily, weekly, monthly and custom hours, one saved profile, server cron, retention and admin notification code | Verify all recurrences through timezone transitions and mail delivery, multiple reusable profiles and retry policy for scheduled backups |
+| Storage | Local vault. Optional Python/rclone operator utility tested with loopback S3, FTP, FTPS, SFTP and WebDAV | Integrated provider management, remote rotation and authenticated checks against Amazon S3, R2, Backblaze B2, Wasabi, Spaces, Google Drive, Dropbox, OneDrive, FTPS and third-party hosts |
+| Staging | Clone into a separate preprovisioned staging target. WordPress noindex, HTTPS and server identity checks, mail and HTTP API restrictions | Provision subdirectory and subdomain hosts, verify web-server password boundaries and static content, manage lifecycle, delete instances, controlled promotion and conflict handling |
+| Network and roles | Main network super administrator, whole-network database recovery, denied site administrator, operator restriction filter | Site extraction, cross-network migration, role-management UI and independent capability audit |
+| Developer APIs | REST, CLI, hooks, restricted status ability when available | Broader ability catalog, compatibility matrix, white-label settings consistent with brand policy |
+| Admin and identity | Original mark, responsive dashboard, activity, filters, recovery points, light/dark/system, German and English core flows, actual installed-plugin links | Full language review including system and CLI messages, keyboard and screen-reader audit, timeline usability on long histories |
+| Quality and distribution | Deterministic independent ZIPs, known hashes, hosted checks, separate directory assets | Review directory metadata, official submission requirements and name availability. No automatic release. Owner must authorize release |
 
-## Architecture
-
-A private local vault owns the lock, job counters, ZIP payload and authenticated catalog. Publish a catalog entry only after re-reading the archive. Keep keys outside archives. Database rows are binary-safe data, never executable SQL from an archive. Recovery is restricted to the same installation and existing schema in the first increment. Separate acquisition, verification and mutation. Use a safety snapshot before writes. Future portable imports need independent trust establishment, resource bounds and a separate migration planner.
+The [developer guide](api.md) describes the format, execution boundaries and reproduction commands. Keep provider credentials and production data outside this repository.

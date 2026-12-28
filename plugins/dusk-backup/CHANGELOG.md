@@ -1,10 +1,17 @@
 # Change log
 
-## 0.1.0 — Unreleased
+## 0.2.0 — Unreleased
 
-- Original local ZIP format with authenticated metadata, optional AES encryption and verification.
-- Same-site file and row restoration with safety copies and a shell-only file recovery command.
-- Bilingual admin dashboard, scheduling, activity, REST and WP-CLI.
-- Deterministic development build. See QA.md for release blockers.
+- Added ZIP checkpoints, incremental reuse of unchanged file entries, retries, cancellation and scoped scheduling controls.
+- Added digest-authorized chunked transfer, serialized URL and path migration, prefix mapping and guarded staging clones.
+- Added InnoDB snapshots, SQL rollback tests, reversible file replacement and shell-only database recovery.
+- Added whole-network recovery, a restricted status ability, operator filtering and time-limited single-use downloads.
+- Added an optional rclone-based encrypted transfer helper and local protocol tests.
+- Added system theme, accessible progress labels, English and German screens, directory artwork and tested plugin-list links.
+- Switched to WordPress class filenames and separate recovery packaging. Deactivate 0.1.0 before replacement. ZIP and Sodium are required.
+- Release gates and unresolved limits are tracked in QA.md.
 
-- Continue development in the public DUSK for WordPress repository; add plugin details, author, Settings, DUSK CMS and GitHub links. No release.
+## 0.1.0 — Development baseline
+
+- Original local ZIP format, authenticated metadata, optional encryption, schedule, activity, REST and WP-CLI.
+- Initial public development snapshot with canonical DUSK mark. No public release.

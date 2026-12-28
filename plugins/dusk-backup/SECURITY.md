@@ -1,9 +1,16 @@
-# Security and update policy
+# DUSK Backup security
 
-Report suspected vulnerabilities privately to the repository owner. Include a synthetic reproduction, environment and affected version. Do not post archives, credentials or customer information in public issues.
+Follow the [repository disclosure policy](../../SECURITY.md). Keep reports private and use synthetic reproduction data. Do not upload archives, keys, credentials, site contents or internal logs.
 
-The local process, its private directory and host account form one trust boundary. Keep one directory per site, inaccessible through aliases, HTTP, untrusted users, links and network shares. An attacker who controls the vault key can authenticate changes. HMAC-SHA-256 covers catalog metadata including the ZIP digest. SHA-256 per-entry hashes are checked by streaming each member. Encrypted ZIP filenames and sizes remain visible. Intermediate row files are plaintext in the private directory. Use encrypted disks and inspect interrupted tasks for leftover data.
+## Trust boundaries
 
-Do not copy arbitrary ZIPs into the directory. Recovery uses only an authenticated local catalog. No downloaded executable, remote update endpoint or inbound archive upload is enabled. Do not run during simultaneous writes, upgrades or plugin changes. A crash can leave a partial restore. Keep an independent tested backup and stop writes before manual rollback. Do not assume transactional consistency across files and tables.
+- A backup is executable site code plus personal and secret data. Never use an untrusted source. Only authorize a digest independently obtained from the trusted operator. Remove authorization after transfer. A matching digest does not establish that the source is safe.
+- PHP, the host operator and the private vault are one trust boundary. Use one outside-web-root directory per site or network, no public aliases or shared writers. A person controlling the key can authenticate changes. The recovery shell relies on operating-system access. Keep independent tested backups and preserve keys separately.
+- Optional ZIP encryption leaves filenames and sizes visible. Database exports and restore staging can exist in plaintext within the private directory. Use disk encryption and inspect interrupted tasks before cleanup. Do not delete the vault key or working files of a live operation.
+- Stop concurrent writes and isolate visitors during recovery. InnoDB snapshot isolation does not cover the file tree, nontransactional tables, schema changes or other connections. Recoverable exceptions trigger file rollback. Hard process exits, out-of-space errors and machine failure may require manual intervention. Do not assume one atomic transaction across SQL and files.
+- Keep host access controls for staging active independently of WordPress. Protect static files, direct PHP entry points and alternate hostnames. WordPress hooks do not block all third-party network traffic. Do not use production API credentials or shared caches on staging.
+- Remote transfers require trusted operator profiles. Keep secrets out of the web root and logs. Verify host identity and provider scopes. Never send live credentials using unencrypted FTP. Plain HTTP and FTP protocol tests use loopback and generated data only.
 
-The development header blocks automatic directory substitution. Remove the development update override only after confirming slug ownership for a directory release. Future independent updates require a pinned public verification key, signed metadata binding package digest, version, slug and expiry, rollback prevention, safe HTTPS transport and explicit approval. Current checksums detect differences only when compared with an independently trusted digest. No signature or automatic updater is shipped.
+## Update and release policy
+
+No custom update endpoint or automatic deployment. Distribution is restricted to reviewed test packages. Keep automatic updates disabled until directory slug ownership is confirmed. Verify a digest from an independent trusted channel. Checksums do not prove authorship. A third-party update channel would require pinned signature verification, version and identity checks, expiry, rollback prevention and owner authorization. No update signing keys are included.
