@@ -315,14 +315,18 @@ final class Plugin {
 	}
 
 	/**
-	 * Clone a trusted full archive into a preconfigured isolated site.
+	 * Clone a trusted full archive into a preconfigured isolated destination.
 	 *
 	 * @param Vault $vault Destination vault.
 	 * @param array $options Shell options.
 	 * @return array
 	 */
-	private static function clone_stage( Vault $vault, array $options ): array {
-		Vault::check( self::staging() && 'staging' === wp_get_environment_type() && ! is_multisite(), 'stage' );
+	private static function clone_site( Vault $vault, array $options ): array {
+		if ( is_multisite() ) {
+			Vault::check( ! self::staging() && self::allowed(), 'network' );
+		} else {
+			Vault::check( self::staging() && 'staging' === wp_get_environment_type(), 'stage' );
+		}
 		Vault::check( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON, 'stage' );
 		$source = $options['archive'] ?? '';
 		Vault::check( is_file( $source ) && ! is_link( $source ), 'path' );
@@ -521,14 +525,14 @@ final class Plugin {
 				'dusk-backup',
 				static function ( $args, $options ) {
 					$action = $args[0] ?? 'status';
-					if ( in_array( $action, array( 'restore', 'delete', 'stage' ), true ) ) {
+					if ( in_array( $action, array( 'restore', 'delete', 'stage', 'network-migrate' ), true ) ) {
 						\WP_CLI::confirm( 'Apply ' . $action . ' to the local site?', $options );
 					}
 					try {
 						$vault  = self::vault();
 						$result = match ( $action ) {
 							'status' => $vault->status(),
-							'stage' => self::clone_stage( $vault, $options ),
+							is_multisite() ? 'network-migrate' : 'stage' => self::clone_site( $vault, $options ),
 							'queue', 'step', 'cancel' => $vault->worker( $action, $options ),
 							default => $vault->run( $action, $options ),
 						};

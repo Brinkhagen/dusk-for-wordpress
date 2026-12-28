@@ -24,12 +24,26 @@ final class Database {
 	 * @return array
 	 */
 	public function origin(): array {
-		return array(
+		$origin = array(
 			'home'   => get_option( 'home' ),
 			'site'   => get_option( 'siteurl' ),
 			'root'   => untrailingslashit( ABSPATH ),
 			'prefix' => $this->db->prefix,
 		);
+		if ( is_multisite() ) {
+			$network  = get_network();
+			$domain   = $network->domain;
+			$paths    = array();
+			$portable = ! is_subdomain_install() && '/' === $network->path && is_main_site() && 1 === (int) get_main_site_id() && 1 === (int) $network->id;
+			foreach ( get_sites( array( 'number' => 0 ) ) as $site ) {
+				$portable                = $portable && $domain === $site->domain && ! $site->deleted && ! $site->archived;
+				$paths[ $site->blog_id ] = $site->path;
+			}
+			ksort( $paths );
+			$origin['domain']   = $domain;
+			$origin['topology'] = $portable ? hash( 'sha256', wp_json_encode( $paths ) ) : '';
+		}
+		return $origin;
 	}
 
 	/**
@@ -156,7 +170,7 @@ final class Database {
 					$values = array_map( static fn( $v ) => null === $v ? null : sodium_base642bin( $v, SODIUM_BASE64_VARIANT_ORIGINAL ), $row );
 					// Sodium rejects malformed Base64 by throwing before any row is inserted.
 					if ( $migration ) {
-						$values = $migration->row( $values, $schemas[ $name ] );
+						$values = $migration->row( $values, $schemas[ $name ], $name );
 					}
 					Vault::check( false !== $db->insert( $name, $values ), 'database' );
 				}

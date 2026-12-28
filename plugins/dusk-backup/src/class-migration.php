@@ -23,6 +23,12 @@ final class Migration {
 	 * @param array $target Target metadata.
 	 */
 	public function __construct( private array $source, private array $target ) {
+		if ( isset( $source['domain'] ) || isset( $target['domain'] ) ) {
+			Vault::check( ! empty( $source['topology'] ) && ( $target['topology'] ?? '' ) === $source['topology'], 'network' );
+			foreach ( array( $source, $target ) as $location ) {
+				Vault::check( ! empty( $location['domain'] ) && in_array( $location['home'], array( 'https://' . $location['domain'], 'http://' . $location['domain'] ), true ) && $location['home'] === $location['site'], 'network' );
+			}
+		}
 		foreach ( array( 'home', 'site', 'root' ) as $key ) {
 			$from = $source[ $key ] ?? '';
 			$to   = $target[ $key ] ?? '';
@@ -53,16 +59,20 @@ final class Migration {
 	/**
 	 * Translate textual cells and prefix-bound role settings.
 	 *
-	 * @param array $row Data cells.
-	 * @param array $schema MySQL column types.
+	 * @param array  $row Data cells.
+	 * @param array  $schema MySQL column types.
+	 * @param string $table Destination table.
 	 * @return array
 	 */
-	public function row( array $row, array $schema ): array {
+	public function row( array $row, array $schema, string $table = '' ): array {
 		foreach ( $row as $key => $value ) {
 			if ( ! is_string( $value ) || preg_match( '/blob|binary|geometry/i', $schema[ $key ] ) ) {
 				continue;
 			}
-			if ( in_array( $key, array( 'option_name', 'meta_key' ), true ) && str_starts_with( $value, $this->source['prefix'] ) ) {
+			if ( 'domain' === $key && isset( $this->source['domain'] ) && in_array( $table, array( $this->target['prefix'] . 'site', $this->target['prefix'] . 'blogs' ), true ) ) {
+				Vault::check( $value === $this->source['domain'], 'network' );
+				$row[ $key ] = $this->target['domain'];
+			} elseif ( in_array( $key, array( 'option_name', 'meta_key' ), true ) && str_starts_with( $value, $this->source['prefix'] ) ) {
 				$row[ $key ] = $this->table( $value );
 			} elseif ( 'guid' !== $key ) {
 				$row[ $key ] = $this->rewrite( $value );

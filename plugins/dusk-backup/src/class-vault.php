@@ -183,15 +183,27 @@ final class Vault {
 			$zip = new ZipArchive();
 			self::check( true === $zip->open( $path, ZipArchive::RDONLY ), 'invalid' );
 			$meta = json_decode( (string) $zip->getArchiveComment(), true );
-			self::check( empty( $meta['network'] ) && 1 === ( $meta['format'] ?? 0 ) && in_array( $meta['mode'], array( 'full', 'files', 'database' ), true ), 'origin' );
-			new Migration( $meta['origin'], $this->db->origin() );
-			$free  = disk_free_space( $this->dir );
-			$count = $zip->count();
+			self::check( 1 === ( $meta['format'] ?? 0 ) && in_array( $meta['mode'], array( 'full', 'files', 'database' ), true ), 'origin' );
+			$network = ! empty( $meta['network'] );
+			self::check( is_multisite() === $network && ( ! $network || ( defined( 'WP_CLI' ) && WP_CLI && 'full' === $meta['mode'] && ! empty( $meta['origin']['domain'] ) ) ), 'network' );
+			$mapping = new Migration( $meta['origin'], $this->db->origin() );
+			$tables  = array();
+			$free    = disk_free_space( $this->dir );
+			$count   = $zip->count();
 			self::check( $count > 0, 'invalid' );
 			for ( $i = 0; $i < $count; ++$i ) {
 				$entry = $zip->statIndex( $i );
+				if ( $network && str_starts_with( $entry['name'], 'rows/' ) ) {
+					$tables[] = $mapping->table( substr( $entry['name'], 5 ) );
+				}
 				$free -= $entry['size'];
 				self::check( $free > 1048576 && $zip->locateName( $entry['name'] ) === $i, 'space' );
+			}
+			if ( $network ) {
+				$required = $this->db->tables();
+				sort( $tables );
+				sort( $required );
+				self::check( $tables === $required, 'schema' );
 			}
 			$zip->close();
 			$id   = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
@@ -201,6 +213,7 @@ final class Vault {
 				'time'      => time(),
 				'format'    => 1,
 				'mode'      => $meta['mode'],
+				'network'   => $network,
 				'origin'    => $meta['origin'],
 				'sha256'    => $digest,
 				'kind'      => 'imported',
@@ -703,6 +716,9 @@ final class Vault {
 					if ( 'restore' === $action ) {
 						self::check( ! defined( 'ABSPATH' ) || is_multisite() === ( $item['network'] ?? false ), 'network' );
 						$scope = $args['mode'] ?? $item['mode'];
+						if ( ! empty( $item['network'] ) && isset( $item['origin'] ) ) {
+							self::check( 'full' === $scope && defined( 'WP_CLI' ) && WP_CLI && Plugin::allowed(), 'network' );
+						}
 						self::check( $scope === $item['mode'] || ( 'full' === $item['mode'] && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
 						self::check( ! isset( $item['origin'] ) || $this->db instanceof Database, 'origin' );
 						$migration = isset( $item['origin'] ) ? new Migration( $item['origin'], $this->db->origin() ) : null;

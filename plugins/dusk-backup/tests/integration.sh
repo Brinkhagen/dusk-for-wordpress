@@ -103,3 +103,28 @@ wp site create --slug=child --title=Child --email=qa@example.org
 wp plugin install "$here"/dist/*.zip
 wp plugin activate dusk-backup --network
 wp eval-file "$here/tests/network.php"
+
+wp option update dusk_network_url http://network.example/child/
+wp eval '$item=Dusk\Backup\Plugin::vault()->run("create"); echo $item["id"]." ".$item["sha256"].PHP_EOL;' > "$work/net-source"
+read -r net_id net_digest < "$work/net-source"
+export DUSK_BACKUP_IMPORT_SHA256="$net_digest"
+net_archive="$work/network-vault/$net_id.zip"
+mkdir -m 700 "$work/newnetwork" "$work/newnetwork-vault"
+cd "$work/newnetwork"
+wp core download --version="$2"
+wp config create --dbname=dusk --dbuser=root --dbpass="$password" --dbhost="127.0.0.1:$port" --dbprefix=destnet_ --skip-salts
+wp config set DUSK_BACKUP_DIR "$work/newnetwork-vault"
+wp config set DUSK_BACKUP_PUBLIC_ROOT "$work/newnetwork"
+wp config set DISABLE_WP_CRON true --raw
+wp core multisite-install --url=http://newnet.example --title=Destination --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
+wp plugin install "$here"/dist/*.zip
+wp plugin activate dusk-backup --network
+if wp --user=operator dusk-backup network-migrate --archive="$net_archive" --yes; then exit 1; fi
+wp site create --slug=child --title=Child --email=qa@example.org
+if wp dusk-backup network-migrate --archive="$net_archive" --yes; then exit 1; fi
+wp --user=operator dusk-backup network-migrate --archive="$net_archive" --yes
+test "$(wp option get dusk_network_url)" = http://newnet.example/child/
+test "$(wp --url=http://newnet.example/child/ option get dusk_network_test)" = 'subsite data'
+wp site list --field=domain | grep -Fx newnet.example
+wp --url=http://newnet.example/child/ user get network-member --field=roles | grep administrator
+echo "Matching network migration, child data, roles, topology and privilege checks passed"
