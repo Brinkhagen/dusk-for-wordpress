@@ -15,6 +15,7 @@ const __ = (source, domain) => [source, localStorage.duskLang ? source : wp.i18n
 const t = ([source,value], german) => escape(de && source===value ? german : value);
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const labels = () => ({
+    remove_plan:t(__('Delete schedule','dusk-backup'),'Zeitplan löschen'),
     compare:t(__('Compare snapshots','dusk-backup'),'Sicherungen vergleichen'),
     queued:t(__('Queued','dusk-backup'),'In Warteschlange'), cancelled:t(__('Cancelled','dusk-backup'),'Abgebrochen'), queue:t(__('Background backup','dusk-backup'),'Hintergrundsicherung'), step:t(__('Continue','dusk-backup'),'Fortsetzen'), cancel:t(__('Cancel','dusk-backup'),'Abbrechen'),
     migration:t(__('Migration','dusk-backup'),'Migration'), imported:t(__('Imported','dusk-backup'),'Importiert'), system:t(__('System','dusk-backup'),'System'), dark:t(__('Dark','dusk-backup'),'Dunkel'), light:t(__('Light','dusk-backup'),'Hell'), log:t(__('Activity','dusk-backup'),'Aktivität'), home:t(__('Overview','dusk-backup'),'Übersicht'), list:t(__('Backups','dusk-backup'),'Backups'), plan:t(__('Schedule','dusk-backup'),'Zeitplan'),
@@ -62,6 +63,7 @@ function message(code) {
         space:t(__('Free more disk space.','dusk-backup'),'Mehr Speicherplatz freigeben.'),
         key:t(__('Check the archive password and vault key.','dusk-backup'),'Archivpasswort und Tresorschlüssel prüfen.'),
         interrupted:t(__('A restore was interrupted. Check the original site, vault and safety copy before replay.','dusk-backup'),'Wiederherstellung unterbrochen. Prüfe Website, Speicher und Sicherheitskopie vor dem Neustart.'),
+        schedule:t(__('Check the name, recurrence and WordPress cron settings.','dusk-backup'),'Prüfe Namen, Wiederholung und WordPress-Cron-Einstellungen.'),
         busy:t(__('Another job holds the lock.','dusk-backup'),'Ein anderer Auftrag läuft.'),
         invalid:t(__('Archive or checksum invalid. Verify your recovery point.','dusk-backup'),'Archiv oder Prüfsumme ungültig. Wiederherstellungspunkt prüfen.'),
         schema:t(__('Table selection or schema incompatible.','dusk-backup'),'Tabellenauswahl oder Schema inkompatibel.'),
@@ -146,16 +148,40 @@ function history(rows) {
     <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
     <div class="actions">${['download','verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t(__('No matching backups. Create a backup or change the filter.','dusk-backup'),'Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
 }
+let profile='';
+function planner(){
+    const l=labels();
+    const names=t(__('Default schedule','dusk-backup'),'Standardzeitplan');
+    const add=t(__('New schedule','dusk-backup'),'Neuer Zeitplan');
+    const selected=data.profiles.find(p=>p.profile===profile);
+    const heading=selected?(selected.name?escape(selected.name):names):add;
+    return `<section class="plans"><header><h2>${l.plan}</h2>${button('addplan',add,'tint')}</header>
+    <div class="plans-grid"><div class="plans-list">${data.profiles.map(p=>`<button data-action="pickplan" data-id="${escape(p.profile)}" aria-pressed="${p.profile===profile}"><b>${p.name?escape(p.name):names}</b><small>${l[p.mode||'full']} · ${l[p.interval||'off']}</small>${p.next?`<small>${date(p.next)}</small>`:''}</button>`).join('')}</div>
+    <div><h3>${heading}</h3>${selected?.profile?`<code>${escape(selected.profile)}</code>`:''}${form(true)}
+    ${selected?.profile?button('remove_plan',l.remove_plan,'',profile):''}</div></div></section>`;
+}
+function adjustPlan(){
+    const interval=app.querySelector('[name=interval]')?.value;
+    if(!interval)return;
+    for(const input of app.querySelectorAll('[data-intervals]')){
+        input.hidden=!input.dataset.intervals.split(' ').includes(interval);
+        for(const field of input.querySelectorAll('input,select'))field.disabled=input.hidden;
+    }
+}
 function form(planning) {
-    const l=labels(), p=data.plan || {};
+    const l=labels(), p=(planning?data.profiles.find(r=>r.profile===profile):data.plan) || {};
     const field=(name,title)=>`<label>${title}<textarea name="${name}" rows="3">${escape((p[name]||[]).join('\n'))}</textarea></label>`;
     return `<form data-task="${planning?'plan':'create'}">
+    ${planning?`<input type="hidden" name="profile" value="${escape(profile)}">
+    <label>${t(__('Schedule name','dusk-backup'),'Name des Zeitplans')}<input type="text" name="name" ${profile?'required':''} value="${escape(p.name||'')}"></label>`:''}
     <label>${t(__('Scope','dusk-backup'),'Umfang')}<select name="mode">${options(modes,p.mode||'full')}</select></label>
     ${!planning?`<fieldset id="worker"><label><input type="checkbox" name="worker" checked> ${t(__('Run in the background with WP-Cron','dusk-backup'),'Im Hintergrund mit WP-Cron ausführen')}</label>
     <label>${t(__('Incremental backup','dusk-backup'),'Inkrementelle Sicherung')}<select name="parent"><option value="">${t(__('Start from scratch','dusk-backup'),'Ohne Ausgangssicherung')}</option>${data.items.filter(r=>!r.origin && r.mode!=='database' && r.encrypted===data.encrypted).map(r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${bytes(r.size)}</option>`).join('')}</select></label>
     <small>${t(__('Reuses unchanged ZIP entries. Each result is independently restorable.','dusk-backup'),'Unveränderte ZIP-Einträge werden wiederverwendet. Jedes Ergebnis ist unabhängig wiederherstellbar.')}</small></fieldset>`:''}
     ${planning?`<label>${t(__('Frequency','dusk-backup'),'Häufigkeit')}<select name="interval">${options(['off','hourly','daily','weekly','monthly','custom'],p.interval||'off')}</select></label>
-    <label>${t(__('Custom interval in hours','dusk-backup'),'Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>
+    <label data-intervals="daily weekly monthly">${t(__('Site time · monthly runs on day one','dusk-backup'),'Website-Zeit · monatlich am ersten Tag')}<input type="time" name="at" value="${escape(p.at||'')}" ${profile?'required':''}></label>
+    <label data-intervals="weekly">${t(__('Weekday','dusk-backup'),'Wochentag')}<select name="weekday">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${i+1===(p.weekday||1)?'selected':''}>${new Date(2024,0,i+1).toLocaleDateString(app.lang,{weekday:'long'})}</option>`).join('')}</select></label>
+    <label data-intervals="custom">${t(__('Custom interval in hours','dusk-backup'),'Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>
     <label>${t(__('Keep scheduled copies (0 = all)','dusk-backup'),'Geplante Kopien behalten (0 = alle)')}<input type="number" min="0" name="keep" value="${Number(p.keep||0)}"></label>
     <label><input type="checkbox" name="mail" ${p.mail?'checked':''}> ${t(__('Email the administrator','dusk-backup'),'Administrator per E-Mail informieren')}</label>`:''}
     <details><summary>${t(__('File and table filters','dusk-backup'),'Datei- und Tabellenfilter')}</summary>
@@ -227,7 +253,7 @@ function render() {
         if(tab==='list') body=history(rows);
         if(tab==='migration') body=migration(rows);
         if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t(__('No recorded jobs.','dusk-backup'),'Noch keine Einträge.')+'</p>')+'</section>';
-        if(tab==='plan') body=`<section><h2>${l.plan}</h2>${form(true)}</section>`;
+        if(tab==='plan') body=planner();
         if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
@@ -237,6 +263,7 @@ function render() {
     ${data?.stage?`<section class="stage">${t(__('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','dusk-backup'),'Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
     ${data?.network?`<section>${t(__('Network administration · Backups and restores affect all sites in this network.','dusk-backup'),'Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
     ${data?.recovery?`<section role="alert"><h2>${l.restore} · ${l[data.recovery.mode]}</h2><p>${message('interrupted')}</p><p><code>${escape(data.recovery.id)}</code> · ${l.safety} <code>${escape(data.recovery.safety)}</code></p>${button('replay',t(__('Restart verified restore','dusk-backup'),'Geprüfte Wiederherstellung neu starten'),'primary')}</section>`:body}<dialog aria-labelledby="modal-heading"></dialog>`;
+    adjustPlan();
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
     progress();
 }
@@ -264,6 +291,7 @@ async function load(payload) {
     progress();
     try {
         data=await request(payload);
+        if(data.saved!=null)profile=data.saved;
         if(payload && !['setup','queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
     } catch(e) {fault=e.message||'error';}
     finally {active=false;render();}
@@ -271,6 +299,7 @@ async function load(payload) {
 app.addEventListener('change',e=>{
     if(e.target.id==='theme'){theme=e.target.value;localStorage.duskTheme=theme;applyTheme();}
     if(e.target.id==='archive')upload(e.target.files[0]);
+    if(e.target.name==='interval')adjustPlan();
     if(e.target.name==='mode' && app.querySelector('#worker'))app.querySelector('#worker').hidden=e.target.value==='database';
     if(e.target.name==='parent' && e.target.value)app.querySelector('[name=worker]').checked=true;
     if(e.target.name==='worker' && !e.target.checked)app.querySelector('[name=parent]').value='';
@@ -282,6 +311,14 @@ app.addEventListener('click',e=>{
     const {action:a,id}=b.dataset, l=labels();
     if(['inspect','backpage','nextpage'].includes(a))return;
     if(a==='compare')return comparePoints(data.items);
+    if(a==='addplan'||a==='pickplan'){
+        profile=a==='addplan'?'new':id;
+        notice='';render();app.querySelector('[name=name]')?.focus();return;
+    }
+    if(a==='remove_plan'){
+        if(confirm(t(__('Delete this schedule and keep its existing backups?','dusk-backup'),'Zeitplan löschen und vorhandene Backups behalten?')))return load({action:a,profile:id,confirm:id});
+        return;
+    }
     if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
     if(a==='close'){app.querySelector('dialog').close();return;}
     if(a==='reload') return load();
@@ -322,6 +359,7 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('submit',e=>{
     e.preventDefault();
+    if(active)return;
     const f=e.target;
     app.querySelector('dialog').close();
     const values=Object.fromEntries(new FormData(f));

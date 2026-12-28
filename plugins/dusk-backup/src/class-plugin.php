@@ -74,42 +74,18 @@ final class Plugin {
 	}
 
 	/**
-	 * Replace the next scheduled event.
-	 *
-	 * @param array $settings Schedule options.
-	 * @return void
-	 * @throws \RuntimeException When validation or execution fails.
-	 */
-	private static function schedule( array $settings ): void {
-		$interval = $settings['interval'] ?? 'off';
-		Vault::check( in_array( $interval, array( 'off', 'hourly', 'daily', 'weekly', 'monthly', 'custom' ), true ), 'mode' );
-		wp_clear_scheduled_hook( 'dusk_backup_tick' );
-		update_option( 'dusk_backup_plan', $settings, false );
-		if ( 'off' !== $interval ) {
-			$next = match ( $interval ) {
-				'hourly' => time() + HOUR_IN_SECONDS,
-				'daily' => time() + DAY_IN_SECONDS,
-				'weekly' => time() + WEEK_IN_SECONDS,
-				'monthly' => current_datetime()->modify( 'first day of next month midnight' )->getTimestamp(),
-				'custom' => time() + $settings['hours'] * HOUR_IN_SECONDS,
-				default => throw new \RuntimeException( 'schedule' ),
-			};
-			Vault::check( true === wp_schedule_single_event( $next, 'dusk_backup_tick' ), 'schedule' );
-		}
-	}
-
-	/**
 	 * Run a saved backup profile and optionally notify the administrator.
 	 *
+	 * @param string $id Profile key.
 	 * @return void
 	 */
-	public static function tick(): void {
-		$plan = get_option( 'dusk_backup_plan', array() );
+	public static function tick( string $id = '' ): void {
+		$plan = Schedules::profiles()[ $id ] ?? array();
 		if ( ( $plan['interval'] ?? 'off' ) === 'off' ) {
 			return;
 		}
 		try {
-			self::schedule( $plan );
+			Schedules::arm( $plan );
 			$result  = self::vault()->run( 'scheduled', $plan );
 			$message = __( 'Verified ZIP', 'dusk-backup' ) . ' • SHA-256 ' . $result['sha256'];
 		} catch ( \Throwable $e ) {
@@ -210,8 +186,16 @@ final class Plugin {
 						),
 					);
 				}
-				if ( 'plan' === $action ) {
-					self::schedule( $args );
+				if ( in_array( $action, array( 'plan', 'remove_plan' ), true ) ) {
+					$args['profile'] = (string) $request['profile'];
+					$args['name']    = sanitize_text_field( (string) $request['name'] );
+					$args['at']      = (string) $request['at'];
+					$args['weekday'] = (int) ( $request['weekday'] ?? 1 );
+					if ( 'remove_plan' === $action ) {
+						Vault::check( $request['confirm'] === $args['profile'], 'invalid' );
+					}
+					unset( $args['resume'], $args['parent'], $args['id'] );
+					$saved = Schedules::save( $args, 'remove_plan' === $action );
 				} elseif ( in_array( $action, array( 'queue', 'step', 'cancel' ), true ) ) {
 					$item = $vault->worker( $action, $args );
 					delete_option( 'dusk_backup_attempts' );
@@ -230,12 +214,15 @@ final class Plugin {
 					do_action( 'dusk_backup_completed', $action, $item );
 				}
 			}
+			$profiles = Schedules::profiles();
 			return $vault->status() + array(
 				'managed'  => defined( 'DUSK_BACKUP_DIR' ) ? '' : self::directory(),
 				'network'  => is_multisite(),
 				'stage'    => self::staging(),
 				'attempts' => (int) get_option( 'dusk_backup_attempts', 0 ),
-				'next'     => wp_next_scheduled( 'dusk_backup_tick' ),
+				'next'     => Schedules::earliest( $profiles ),
+				'profiles' => array_values( $profiles ),
+				'saved'    => $saved ?? null,
 				'plan'     => get_option( 'dusk_backup_plan', array() ),
 				'php'      => PHP_VERSION,
 				'wp'       => get_bloginfo( 'version' ),
@@ -520,11 +507,18 @@ final class Plugin {
 		register_deactivation_hook(
 			$file,
 			static function () {
-				wp_clear_scheduled_hook( 'dusk_backup_tick' );
+				wp_unschedule_hook( 'dusk_backup_tick' );
 				wp_clear_scheduled_hook( 'dusk_backup_step' );
 			}
 		);
-		register_activation_hook( $file, static fn() => self::schedule( get_option( 'dusk_backup_plan', array() ) ) );
+		register_activation_hook(
+			$file,
+			static function () {
+				foreach ( Schedules::profiles() as $plan ) {
+					Schedules::arm( $plan );
+				}
+			}
+		);
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command(
 				'dusk-backup',

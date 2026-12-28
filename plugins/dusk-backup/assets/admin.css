@@ -105,3 +105,13 @@
 #dusk-backup .change-line {display:flex;flex-wrap:wrap;gap:8px 14px;padding-block:12px;border-block-start:1px solid var(--line);align-items:baseline}
 #dusk-backup .change-line span {flex:1 1 190px;overflow-wrap:anywhere}
 #dusk-backup .change-line b {color:var(--accent)}
+
+#dusk-backup .plans-grid {display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:24px;margin-block-start:18px}
+#dusk-backup .plans-list {display:flex;flex-direction:column;gap:8px;min-width:0}
+#dusk-backup .plans-list button {display:block;text-align:start;padding:14px;height:auto;white-space:normal;overflow-wrap:anywhere}
+#dusk-backup .plans-list button[aria-pressed=true] {border-color:var(--accent);background:var(--soft)}
+#dusk-backup .plans form input:is([type=time],[type=text]) {display:block;width:100%;margin-block-start:5px}
+#dusk-backup .plans label[hidden],#dusk-backup .plans input[type=hidden] {display:none}
+#dusk-backup .plans h3 {color:inherit;margin:0 0 12px;overflow-wrap:anywhere}
+#dusk-backup .plans [data-action=remove_plan] {margin-block-start:16px}
+@media(max-width:760px){#dusk-backup .plans-grid{grid-template-columns:minmax(0,1fr)}}

@@ -24,7 +24,7 @@ spl_autoload_register(
 	static function ( $symbol ) {
 		if ( str_starts_with( $symbol, __NAMESPACE__ . '\\' ) ) {
 			$file = substr( $symbol, strlen( __NAMESPACE__ ) + 1 );
-			if ( in_array( $file, array( 'Changes', 'Database', 'Vault', 'Plugin', 'Migration' ), true ) ) {
+			if ( in_array( $file, array( 'Schedules', 'Changes', 'Database', 'Vault', 'Plugin', 'Migration' ), true ) ) {
 				require_once __DIR__ . '/src/class-' . strtolower( $file ) . '.php';
 			}
 		}

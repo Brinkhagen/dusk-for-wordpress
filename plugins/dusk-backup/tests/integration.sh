@@ -35,6 +35,7 @@ wp eval-file "$here/tests/setup.php"
 wp config set DUSK_BACKUP_DIR "$work/private"
 wp config set DUSK_BACKUP_PUBLIC_ROOT "$site"
 wp eval-file "$here/tests/wordpress.php"
+wp eval-file "$here/tests/schedules.php"
 wp option update dusk_offline before
 archive=$(wp dusk-backup create --mode=database | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')
 wp option update dusk_offline after

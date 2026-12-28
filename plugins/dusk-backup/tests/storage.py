@@ -71,14 +71,16 @@ echo json_encode($v->run('create',['mode'=>'files']));
             remote.catalog.unlink()
             remote.fetch()
             if protocol=='s3':
-                def schedule():
+                def schedule(profile=''):
                     raw=subprocess.check_output(['php','-r',r'''
 require 'offline-files.php';
 require 'src/class-vault.php';
 $v=new Dusk\Backup\Vault($argv[1],$argv[2],null,bin2hex(random_bytes(24)));
-echo json_encode($v->run('scheduled',['mode'=>'files']));
-''',str(base/'site'),str(base/'vault')],cwd=root)
+echo json_encode($v->run('scheduled',['mode'=>'files','profile'=>$argv[3]]));
+''',str(base/'site'),str(base/'vault'),profile],cwd=root)
                     return json.loads(raw)['id']
+                separate=schedule('named')
+                replicate(base/'vault','test:backups',profile='named')
                 first=schedule()
                 replicate(base/'vault','test:backups')
                 time.sleep(1.05)
@@ -91,6 +93,7 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
                 replicate(base/'vault','test:backups',1,'test:backups')
                 assert not (folder/'backups'/(first+'.zip')).exists()
                 Remote(base/'vault','test:backups',second).verify()
+                Remote(base/'vault','test:backups',separate).verify()
                 remote.verify()
                 print('S3 scheduled replication, rotation confirmation and manual preservation passed')
             remote.delete()

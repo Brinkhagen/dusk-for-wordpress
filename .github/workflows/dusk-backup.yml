@@ -33,6 +33,7 @@ jobs:
         run: |
           php tests/files.php
           php tests/changes.php
+          php tests/calendar.php
           python3 tests/interruption.py
           php tests/migration.php
           php tests/queue.php

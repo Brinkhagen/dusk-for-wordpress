@@ -531,9 +531,10 @@ final class Vault {
 	 * @param array  $tables Selected tables.
 	 * @param string $kind Creation reason.
 	 * @param array  $task Optional completed file checkpoint.
+	 * @param string $profile Retention scope.
 	 * @return array
 	 */
-	private function build( string $mode, array $exclude, array $tables, string $kind, array $task = array() ): array {
+	private function build( string $mode, array $exclude, array $tables, string $kind, array $task = array(), string $profile = '' ): array {
 		self::check( in_array( $mode, array( 'full', 'files', 'database' ), true ), 'mode' );
 		$id            = $task['id'] ?? ( gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) ) );
 		$base          = $this->dir . $id;
@@ -644,6 +645,7 @@ final class Vault {
 				'id'            => $id,
 				'mode'          => $mode,
 				'kind'          => $kind,
+				'profile'       => $profile,
 				'network'       => defined( 'ABSPATH' ) && is_multisite(),
 				'parent'        => $task['parent'] ?? '',
 				'reused'        => $task['reused'] ?? 0,
@@ -738,9 +740,9 @@ final class Vault {
 				)
 			);
 			if ( in_array( $action, array( 'create', 'scheduled' ), true ) ) {
-				$item = $this->build( $args['mode'] ?? 'full', $args['exclude'] ?? array(), $args['tables'] ?? array(), $action );
+				$item = $this->build( $args['mode'] ?? 'full', $args['exclude'] ?? array(), $args['tables'] ?? array(), $action, array(), $args['profile'] ?? '' );
 				if ( 'scheduled' === $action && ( $args['keep'] ?? 0 ) > 0 ) {
-					$scheduled = array_filter( $this->catalog(), fn( $row ) => 'scheduled' === $row['kind'] && $row['id'] !== $item['id'] );
+					$scheduled = array_filter( $this->catalog(), fn( $row ) => 'scheduled' === $row['kind'] && ( $row['profile'] ?? '' ) === $item['profile'] && $row['id'] !== $item['id'] );
 					foreach ( array_slice( $scheduled, $args['keep'] - 1 ) as $old ) {
 						$this->remove( $old['id'] );
 					}

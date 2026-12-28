@@ -97,14 +97,14 @@ class Remote:
             subprocess.run(['rclone', 'deletefile', self.prefix + suffix], check=True)
 
 
-def replicate(vault, remote, keep=0, confirm=None):
+def replicate(vault, remote, keep=0, confirm=None, profile=''):
     # Only signed, encrypted scheduled points from this vault participate in rotation.
     require(keep >= 0 and (keep == 0 or confirm == remote), 'confirm remote before rotation')
     candidates = []
     for path in vault.glob('*.json'):
         item = Remote(vault, remote, path.stem)
         meta = item.metadata(path)
-        if meta['kind'] == 'scheduled':
+        if meta['kind'] == 'scheduled' and meta.get('profile','') == profile:
             candidates.append((meta['time'], path.stem))
     require(candidates, 'no encrypted scheduled points')
     latest = Remote(vault, remote, max(candidates)[1])
@@ -120,7 +120,7 @@ def replicate(vault, remote, keep=0, confirm=None):
         item = Remote(vault,remote,name[:-5])
         with tempfile.TemporaryDirectory(dir=vault) as temp:
             meta = item.read_catalog(Path(temp)/'metadata')
-        if meta['kind']=='scheduled':
+        if meta['kind']=='scheduled' and meta.get('profile','') == profile:
             points.append((meta['time'],item.archive))
     require(len(set(points))==len(points) and points and max(points)[1]==latest.archive,
             'remote listing inconsistent or ahead of local snapshot')
@@ -138,13 +138,14 @@ if __name__ == '__main__':
     parser.add_argument('vault', type=Path)
     parser.add_argument('remote', help='configured-name:bucket/path')
     parser.add_argument('archive', nargs='?')
+    parser.add_argument('--profile',default='')
     parser.add_argument('--keep',type=int,default=0)
     parser.add_argument('--confirm')
     args = parser.parse_args()
     if args.action == 'replicate':
         if args.archive:
             parser.error('replicate selects the latest scheduled archive automatically')
-        replicate(args.vault,args.remote,args.keep,args.confirm)
+        replicate(args.vault,args.remote,args.keep,args.confirm,args.profile)
         print('Scheduled archive verified on remote.')
         raise SystemExit(0)
     if not args.archive or args.keep:
