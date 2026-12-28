@@ -1,0 +1,10 @@
+# Never commit credentials or site data
+.env
+.env.*
+*.sql
+*.zip
+*.log
+wp-config.php
+node_modules/
+vendor/
+.DS_Store
