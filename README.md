@@ -26,12 +26,13 @@ DUSK for WordPress is an independent family of thoughtfully designed, open-sourc
       <a href="docs/products/dusk-ai-bridge.md"><img src="branding/product-ai-bridge.jpg" alt="DUSK AI Bridge" width="100%"></a>
       <p><strong><a href="docs/products/dusk-ai-bridge.md">DUSK AI Bridge</a></strong></p>
       <p>Connect AI-assisted workflows to WordPress with explicit authorization and control.</p>
-      <p><strong>Status:</strong> In development / review</p>
+      <p><strong>Status:</strong> WordPress.org review approved · v0.9.5</p>
+      <p><a href="plugins/dusk-ai-bridge/">Reviewed source</a> · First WordPress.org publication pending</p>
     </td>
   </tr>
 </table>
 
-> **Early access to the project, not the software.** This is our public community and documentation home. Installable plugins and reviewed source will appear here after their release gates are met. There are no approved plugin releases in this repository yet.
+> **Release status:** DUSK AI Bridge has reviewed v0.9.5 source available; its first WordPress.org publication is pending. DUSK Backup is still in development. Do not install the entire monorepo in WordPress.
 
 ## Our principles
 
