@@ -1,0 +1,22 @@
+<?php
+// Ephemeral hosted fixture only. Kill this WP-CLI process inside an open restore transaction.
+use Dusk\Backup\Plugin;
+
+if ( 'true' !== getenv( 'GITHUB_ACTIONS' ) || 'disposable' !== getenv( 'DUSK_TEST_SITE' )
+    || 'cli' !== PHP_SAPI || ! defined( 'WP_CLI' ) || ! WP_CLI || ! function_exists( 'posix_kill' ) ) {
+    throw new RuntimeException( 'Requires isolated WP-CLI with POSIX signals' );
+}
+
+global $wpdb;
+$prefix = 'INSERT INTO `' . $wpdb->options . '`';
+add_filter( 'query', static function ( $sql ) use ( $prefix ) {
+    static $rows = 0;
+    if ( str_starts_with( $sql, $prefix ) && ++$rows === 10 ) {
+        fwrite( STDERR, "Stopping after nine option inserts.\n" );
+        posix_kill( getmypid(), 9 );
+        throw new RuntimeException( 'Signal failed' );
+    }
+    return $sql;
+} );
+Plugin::vault()->run( 'restore', array( 'id' => getenv( 'DUSK_TEST_ARCHIVE' ), 'mode' => 'database' ) );
+throw new RuntimeException( 'Restore did not reach expected interruption' );

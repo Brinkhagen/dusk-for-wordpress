@@ -46,6 +46,17 @@ printf '%s\n' "$archive" | php "$work/kit/dusk-recovery/recovery.php" "$site" "$
 mv wp-load.testing wp-load.php
 test "$(wp option get dusk_offline)" = before
 echo "Standalone database recovery passed"
+wp option update dusk_offline pending
+code=0
+DUSK_TEST_ARCHIVE="$archive" wp eval-file "$here/tests/sql-interruption.php" || code=$?
+test "$code" = 137
+test -s "$work/private/restore.intent"
+test "$(wp option get dusk_offline)" = pending
+if wp dusk-backup restore --id="$archive" --mode=database --yes; then exit 1; fi
+wp dusk-backup restore --id="$archive" --mode=database --resume --yes
+test ! -e "$work/private/restore.intent"
+test "$(wp option get dusk_offline)" = before
+echo "Interrupted SQL restore, transaction rollback, replay guard and recovery passed"
 wp eval-file "$here/tests/database.php"
 DUSK_BACKUP_PASSWORD="$password" wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
