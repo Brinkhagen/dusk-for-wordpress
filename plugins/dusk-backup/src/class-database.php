@@ -34,13 +34,21 @@ final class Database {
 			$network  = get_network();
 			$domain   = $network->domain;
 			$paths    = array();
-			$portable = ! is_subdomain_install() && '/' === $network->path && is_main_site() && 1 === (int) get_main_site_id() && 1 === (int) $network->id;
+			$routes   = array();
+			$portable = '/' === $network->path && is_main_site() && 1 === (int) get_main_site_id() && 1 === (int) $network->id;
 			foreach ( get_sites( array( 'number' => 0 ) ) as $site ) {
-				$portable                = $portable && $domain === $site->domain && ! $site->deleted && ! $site->archived;
-				$paths[ $site->blog_id ] = $site->path;
+				$label = trim( $site->path, '/' );
+				if ( $domain !== $site->domain ) {
+					$portable = $portable && is_subdomain_install() && '/' === $site->path && str_ends_with( $site->domain, '.' . $domain );
+					$label    = substr( $site->domain, 0, -strlen( '.' . $domain ) );
+				}
+				$portable                 = $portable && ! $site->deleted && ! $site->archived && ( 1 === (int) $site->blog_id ? '' === $label : preg_match( '/^[a-z0-9-]+$/D', $label ) );
+				$paths[ $site->blog_id ]  = '' === $label ? '/' : '/' . $label . '/';
+				$routes[ $site->blog_id ] = array( $site->domain, $site->path );
 			}
 			ksort( $paths );
 			$origin['domain']   = $domain;
+			$origin['routes']   = $routes;
 			$origin['topology'] = $portable ? hash( 'sha256', wp_json_encode( $paths ) ) : '';
 		}
 		return $origin;
@@ -114,7 +122,16 @@ final class Database {
 			Vault::check( $file->fwrite( $line ) === strlen( $line ), 'write' );
 		};
 		try {
-			$write( $this->schema( $name ) );
+			$header = $this->schema( $name );
+			if ( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
+				$definition = $this->db->get_var( "SHOW CREATE TABLE `{$name}`", 1 );
+				Vault::check( is_string( $definition ), 'schema' );
+				$header = array(
+					'columns'    => $header,
+					'definition' => $definition,
+				);
+			}
+			$write( $header );
 			for ( $offset = 0; ; $offset += 250 ) {
 				$rows = $this->db->get_results( "SELECT * FROM `{$name}` LIMIT 250 OFFSET {$offset}", ARRAY_A );
 				Vault::check( is_array( $rows ) && ! $this->db->last_error, 'database' );
@@ -142,10 +159,23 @@ final class Database {
 		$db      = $this->db;
 		$allowed = $this->tables();
 		$schemas = array();
+		$create  = array();
+		$headers = array();
 		foreach ( $streams as $name => $handle ) {
-			Vault::check( in_array( $name, $allowed, true ) && is_resource( $handle ), 'schema' );
+			Vault::check( is_resource( $handle ) && str_starts_with( $name, $db->prefix ), 'schema' );
+			$header = Schema::read( $handle );
+			if ( ! in_array( $name, $allowed, true ) ) {
+				Vault::check( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) && isset( $header['definition'] ), 'schema' );
+				$create[ $name ] = Schema::create( $name, $header['definition'] );
+			}
+			$headers[ $name ] = $header['columns'];
+		}
+		foreach ( $create as $statement ) {
+			Vault::check( false !== $db->query( $statement ), 'schema' );
+		}
+		foreach ( $headers as $name => $columns ) {
 			$schemas[ $name ] = $this->schema( $name );
-			Vault::check( json_decode( fgets( $handle ), true ) === $schemas[ $name ], 'schema' );
+			Vault::check( $columns === $schemas[ $name ], 'schema' );
 			if ( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
 				$engine = $db->get_var(
 					$db->prepare(

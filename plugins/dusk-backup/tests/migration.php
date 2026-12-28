@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/schema.php';
 require_once dirname(__DIR__).'/offline-files.php';
 use Dusk\Backup\Migration;
 use Dusk\Backup\Vault;

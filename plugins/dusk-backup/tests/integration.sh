@@ -74,6 +74,12 @@ DUSK_DB_NAME=fresh "${fresh[@]}"
 test "$(wp --path="$work/fresh-site" option get home)" = https://fresh.example
 wp --path="$work/fresh-site" user get 1 --field=roles | grep administrator
 cmp transfer.bin "$work/fresh-site/transfer.bin"
+test "$(wp --path="$work/fresh-site" eval 'global $wpdb;echo $wpdb->get_var("SELECT label FROM wp_dusk_inventory");')" = custom
+mysql -h127.0.0.1 -P"$port" -uroot -e 'CREATE DATABASE staged'
+DUSK_DB_NAME=staged python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/staged" "$work/staged-private" https://stage.example --confirm-host stage.example --stage
+test "$(wp --path="$work/staged" option get dusk_backup_stage_source)" = "$(cat "$work/transfer/digest")"
+test "$(wp --path="$work/staged" option get blog_public)" = 0
+echo "Automatic guarded stage deployment passed"
 echo "Fresh single-site deployment and nonempty database rejection passed"
 (
   cd "$work/destination"
@@ -153,15 +159,15 @@ wp config create --dbname=dusk --dbuser=root --dbpass="$password" --dbhost="127.
 wp config set DUSK_BACKUP_DIR "$work/newnetwork-vault"
 wp config set DUSK_BACKUP_PUBLIC_ROOT "$work/newnetwork"
 wp config set DISABLE_WP_CRON true --raw
-wp core multisite-install --url=http://newnet.example --title=Destination --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
+wp core multisite-install --subdomains --url=http://newnet.example --title=Destination --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
 wp plugin install "$here"/dist/*.zip
 wp plugin activate dusk-backup --network
 if wp --user=operator dusk-backup network-migrate --archive="$net_archive" --yes; then exit 1; fi
 wp site create --slug=child --title=Child --email=qa@example.org
 if wp dusk-backup network-migrate --archive="$net_archive" --yes; then exit 1; fi
 wp --user=operator dusk-backup network-migrate --archive="$net_archive" --yes
-test "$(wp option get dusk_network_url)" = http://newnet.example/child/
-test "$(wp --url=http://newnet.example/child/ option get dusk_network_test)" = 'subsite data'
+test "$(wp option get dusk_network_url)" = http://child.newnet.example/
+test "$(wp --url=http://child.newnet.example/ option get dusk_network_test)" = 'subsite data'
 wp site list --field=domain | grep -Fx newnet.example
-wp --url=http://newnet.example/child/ user get network-member --field=roles | grep administrator
-echo "Matching network migration, child data, roles, topology and privilege checks passed"
+wp --url=http://child.newnet.example/ user get network-member --field=roles | grep administrator
+echo "Directory to subdomain network migration, child data, roles, topology and privilege checks passed"

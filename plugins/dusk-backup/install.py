@@ -24,6 +24,7 @@ def install():
     p.add_argument('vault', type=Path, help='New private path outside every document root')
     p.add_argument('url', help='New HTTPS site origin')
     p.add_argument('--confirm-host', help='Repeat the isolated destination hostname to proceed')
+    p.add_argument('--stage',action='store_true',help='Create a guarded staging clone on a private HTTPS host')
     args = p.parse_args()
     require(os.name=='posix','Run on a POSIX host with WP-CLI, PHP and PDO MySQL.')
     os.umask(0o077)
@@ -46,9 +47,10 @@ def install():
         names=set(z.namelist())
         tables={x for x in names if x.startswith('rows/')}
         core='commentmeta comments links options postmeta posts term_relationships term_taxonomy termmeta terms usermeta users'
-        require(tables=={'rows/'+meta['origin']['prefix']+name for name in core.split()}
+        require(tables>={'rows/'+meta['origin']['prefix']+name for name in core.split()}
                 and {'site/wp-load.php','site/wp-settings.php','site/index.php'}<=names,
-                'Only complete WordPress core table sets are supported. Provision custom schemas separately.')
+                'The full set of WordPress core tables is required.')
+    require(not meta.get('stage') and (not args.stage or args.url!=meta['origin']['home']),'Choose a different destination for a non-staging source.')
     db=os.environ.get('DUSK_DB_NAME','')
     user=os.environ.get('DUSK_DB_USER','')
     port=os.environ.get('DUSK_DB_PORT','3306')
@@ -79,7 +81,12 @@ def install():
     wp('core','install','--url='+args.url,'--title=DUSK','--admin_user=dusk_'+secrets.token_hex(8),
        '--admin_email=installer@example.invalid','--skip-email','--prompt=admin_password',secret=secrets.token_hex(32))
     wp('plugin','install',str(kit/'dusk-backup.zip'),'--activate')
-    wp('eval-file',str(kit/'import.php'))
+    if args.stage:
+        wp('config','set','WP_ENVIRONMENT_TYPE','staging')
+        wp('config','set','DUSK_BACKUP_STAGE','true','--raw')
+        wp('dusk-backup','stage','--archive='+str(args.archive.resolve()),'--yes')
+    else:
+        wp('eval-file',str(kit/'import.php'))
     print('Restored. Keep access closed while reviewing users, permissions, server rules, caches and cron.')
 
 if __name__=='__main__':

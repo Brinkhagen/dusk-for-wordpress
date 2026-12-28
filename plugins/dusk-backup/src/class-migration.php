@@ -29,6 +29,14 @@ final class Migration {
 				Vault::check( ! empty( $location['domain'] ) && in_array( $location['home'], array( 'https://' . $location['domain'], 'http://' . $location['domain'] ), true ) && $location['home'] === $location['site'], 'network' );
 			}
 		}
+		foreach ( $source['routes'] ?? array() as $id => $route ) {
+			$next = $target['routes'][ $id ] ?? null;
+			Vault::check( $next && isset( $route[0], $route[1] ), 'network' );
+			$from               = strstr( $source['home'], '://', true ) . '://' . $route[0] . $route[1];
+			$to                 = strstr( $target['home'], '://', true ) . '://' . $next[0] . $next[1];
+			$this->map[ $from ] = $to;
+			$this->map[ str_replace( '/', '\/', $from ) ] = str_replace( '/', '\/', $to );
+		}
 		foreach ( array( 'home', 'site', 'root' ) as $key ) {
 			$from = $source[ $key ] ?? '';
 			$to   = $target[ $key ] ?? '';
@@ -65,7 +73,17 @@ final class Migration {
 	 * @return array
 	 */
 	public function row( array $row, array $schema, string $table = '' ): array {
+		$route = null;
+		if ( isset( $this->source['routes'] ) && $table === $this->target['prefix'] . 'blogs' ) {
+			$id = $row['blog_id'];
+			Vault::check( ( $this->source['routes'][ $id ] ?? null ) === array( $row['domain'], $row['path'] ), 'network' );
+			$route = $this->target['routes'][ $id ];
+		}
 		foreach ( $row as $key => $value ) {
+			if ( $route && in_array( $key, array( 'domain', 'path' ), true ) ) {
+				$row[ $key ] = $route[ 'domain' === $key ? 0 : 1 ];
+				continue;
+			}
 			if ( ! is_string( $value ) || preg_match( '/blob|binary|geometry/i', $schema[ $key ] ) ) {
 				continue;
 			}
@@ -89,6 +107,9 @@ final class Migration {
 	 * @return string
 	 */
 	public function rewrite( string $value, int $depth = 0 ): string {
+		if ( isset( $this->map[ $value . '/' ] ) ) {
+			return rtrim( $this->map[ $value . '/' ], '/' );
+		}
 		if ( strtr( $value, $this->map ) === $value ) {
 			return $value;
 		}

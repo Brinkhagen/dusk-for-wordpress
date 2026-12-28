@@ -13,6 +13,8 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
 
+require_once __DIR__ . '/src/class-schema.php';
+
 final class Offline_Database {
 	private PDO $pdo;
 	private string $prefix;
@@ -61,7 +63,7 @@ final class Offline_Database {
 			$line = json_encode( $row, JSON_THROW_ON_ERROR ) . "\n";
 			Vault::check( $file->fwrite( $line ) === strlen( $line ), 'write' );
 		};
-		$write( $this->schema( $table ) );
+		$write( [ 'columns' => $this->schema( $table ), 'definition' => $this->pdo->query( "SHOW CREATE TABLE `{$table}`" )->fetchColumn(1) ] );
 		$this->pdo->setAttribute( PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false );
 		try {
 			$rows = $this->pdo->query( "SELECT * FROM `{$table}`" );
@@ -79,9 +81,13 @@ final class Offline_Database {
 		$allowed = $this->tables();
 		$columns = [];
 		foreach ( $streams as $table => $handle ) {
-			Vault::check( in_array( $table, $allowed, true ) && is_resource( $handle ), 'schema' );
+			Vault::check( is_resource( $handle ) && str_starts_with( $table, $this->prefix ), 'schema' );
+			$header = Schema::read( $handle );
+			if ( ! in_array( $table, $allowed, true ) ) {
+				$this->pdo->exec( Schema::create( $table, $header['definition'] ?? '' ) );
+			}
 			$schema = $this->schema( $table );
-			Vault::check( json_decode( fgets( $handle ), true ) === $schema, 'schema' );
+			Vault::check( $header['columns'] === $schema, 'schema' );
 			$columns[ $table ] = array_keys( $schema );
 		}
 		$this->snapshot( function () use ( $streams, $columns ) {

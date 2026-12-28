@@ -12,7 +12,7 @@ version = re.search(r'Version: ([0-9.]+(?:-dev)?)', (root/'dusk-backup.php').rea
 assert f'Stable tag: {version}' in (root/'readme.txt').read_text()
 archive = out / f'dusk-backup-{version}.zip'
 files = ['LICENSE','NOTICE.txt','readme.txt','dusk-backup.php','uninstall.php','assets/logo.svg',
-         'assets/admin.js','assets/admin.css','src/class-plugin.php','src/class-vault.php','src/class-database.php','src/class-migration.php','src/class-changes.php','src/class-schedules.php']
+         'assets/admin.js','assets/admin.css','src/class-plugin.php','src/class-schema.php','src/class-vault.php','src/class-database.php','src/class-migration.php','src/class-changes.php','src/class-schedules.php']
 with ZipFile(archive, 'w') as package:
     for name in sorted(files):
         path = root / name
@@ -28,7 +28,7 @@ kit = out / 'recovery'
 kit.mkdir(exist_ok=True)
 package_path = kit / f'dusk-recovery-{version}.zip'
 with ZipFile(package_path, 'w') as package:
-    for name in ['LICENSE','NOTICE.txt', 'install.py', 'import.php', 'storage.py', 'worker.py', 'cloud.py', 'objectstore.py', 'offline-files.php', 'offline-database.php', 'recovery.php', 'src/class-vault.php']:
+    for name in ['LICENSE','NOTICE.txt', 'install.py', 'import.php', 'storage.py', 'worker.py', 'cloud.py', 'objectstore.py', 'offline-files.php', 'offline-database.php', 'recovery.php', 'src/class-schema.php','src/class-vault.php']:
         info = ZipInfo('dusk-recovery/' + name)
         info.create_system = 3
         info.external_attr = 0o100644 << 16

@@ -12,6 +12,9 @@ $work = getenv('DUSK_TEST_TRANSFER');
 $fixture = static fn()=> ['url'=>home_url('/Köln'),'json'=>wp_json_encode(get_option('siteurl')),'path'=>ABSPATH.'wp-content','array'=>serialize([home_url()])];
 $vault = Plugin::vault();
 if ('source' === $args[0]) {
+    $name=$wpdb->prefix.'dusk_inventory';
+    Vault::check(false!==$wpdb->query("CREATE TABLE $name (id bigint unsigned NOT NULL AUTO_INCREMENT PRIMARY KEY, label varchar(99) NOT NULL DEFAULT 'demo', amount decimal(10,2) DEFAULT NULL, UNIQUE KEY label_key (label(40))) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),'create');
+    $wpdb->query("INSERT INTO $name (label) VALUES ('custom')");
     update_option('dusk_transfer', $fixture());
     for ($i=0; $i<550; $i++) {
         add_option('dusk_page_'.$i, ['index'=>$i,'url'=>home_url()], '', false);
@@ -61,4 +64,7 @@ foreach ($expected as $field=>$value) {
 Vault::check($expected===$actual,'target values');
 Vault::check(get_option('dusk_page_549')['url']===home_url(),'paged rows');
 Vault::check(get_option($wpdb->prefix.'user_roles') && get_user_meta(1,$wpdb->prefix.'capabilities',true),'target roles');
+$name=$wpdb->prefix.'dusk_inventory';
+Vault::check('custom'===$wpdb->get_var("SELECT label FROM $name WHERE id=1") && 2===count($wpdb->get_results("SHOW INDEX FROM $name")),'custom schema');
+echo "Custom table, prefix, index and row reconstruction passed.\n";
 echo "Chunked transfer, digest and access checks, 16 MiB file, domain, paths, roles and nested values passed.\n";
