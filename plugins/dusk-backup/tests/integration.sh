@@ -50,6 +50,10 @@ wp eval-file "$here/tests/database.php"
 DUSK_BACKUP_PASSWORD="$password" wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
 mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"
+asset=wp-content/themes/dusktest/screen.css
+mkdir -p wp-content/themes/dusktest
+echo original > "$asset"
+echo unchanged > wp-content/themes/dusktest/other.css
 wp eval-file "$here/tests/transfer.php" source
 mysql -h127.0.0.1 -P"$port" -uroot -e 'CREATE DATABASE fresh'
 fresh=(python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/fresh-site" "$work/fresh-private" https://fresh.example --confirm-host fresh.example)
@@ -79,6 +83,27 @@ echo "Fresh single-site deployment and nonempty database rejection passed"
   wp dusk-backup stage --archive="$DUSK_TEST_TRANSFER/package.zip" --yes >/dev/null
   wp eval 'if ("0" !== get_option("blog_public") || !is_wp_error(wp_remote_get("https://target.invalid/")) || !is_array(get_option("dusk_transfer")) || false !== apply_filters("pre_wp_mail",null,[])) { exit(1); }'
   echo "Staging clone, mail and HTTP isolation, and noindex option passed"
+  echo reviewed > "$asset"
+  echo unselected > wp-content/themes/dusktest/other.css
+  wp eval '$point=Dusk\Backup\Plugin::vault()->run("create",["mode"=>"files"]); echo $point["id"]." ".$point["sha256"].PHP_EOL;' > "$work/staged"
+)
+(
+  read -r stage_id stage_digest < "$work/staged"
+  export DUSK_BACKUP_IMPORT_SHA256="$stage_digest"
+  id=$(wp dusk-backup import --archive="$work/target-vault/$stage_id.zip" | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')
+  test -n "$id"
+  if wp dusk-backup promote --id="$id" --paths="$asset" --preview; then exit 1; fi
+  if wp --user=operator dusk-backup promote --id="$id" --paths=wp-config.php --preview; then exit 1; fi
+  wp --user=operator dusk-backup promote --id="$id" --paths="$asset" --preview
+  test "$(cat "$asset")" = original
+  echo conflict > "$asset"
+  if wp --user=operator dusk-backup promote --id="$id" --paths="$asset" --yes; then exit 1; fi
+  test "$(cat "$asset")" = conflict
+  echo original > "$asset"
+  wp --user=operator dusk-backup promote --id="$id" --paths="$asset" --yes
+  test "$(cat "$asset")" = reviewed
+  test "$(cat wp-content/themes/dusktest/other.css)" = unchanged
+  echo "Selective staging promotion, preview, permission checks and three-way conflict rejection passed"
 )
 if [ "$2" = latest ]; then
   wp plugin install plugin-check --version=2.2.0 --activate

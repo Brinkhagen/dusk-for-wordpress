@@ -58,27 +58,27 @@ msgstr "Archivprüfung fehlgeschlagen."
 msgid "Sign in through the staging server over HTTPS."
 msgstr "Melde dich über HTTPS am Staging-Server an."
 
-#: src/class-plugin.php:384
+#: src/class-plugin.php:400
 msgid "DUSK Backup status"
 msgstr "Status von DUSK Backup"
 
-#: src/class-plugin.php:385
+#: src/class-plugin.php:401
 msgid "Read the recovery point count and pending job flag."
 msgstr "Anzahl der Wiederherstellungspunkte und Status ausstehender Aufträge lesen."
 
-#: src/class-plugin.php:396
+#: src/class-plugin.php:412
 msgid "Recovery storage unavailable."
 msgstr "Sicherungsspeicher nicht verfügbar."
 
-#: src/class-plugin.php:423
+#: src/class-plugin.php:439
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/class-plugin.php:531
+#: src/class-plugin.php:547
 msgid "Confirm this operation on the local site"
 msgstr "Diesen Vorgang auf der lokalen Website bestätigen"
 
-#: src/class-plugin.php:543
+#: src/class-plugin.php:567
 msgid "DUSK Backup failed"
 msgstr "DUSK Backup fehlgeschlagen"
 
@@ -414,6 +414,10 @@ msgstr "Einträge"
 #: assets/admin.js:317
 msgid "reused"
 msgstr "wiederverwendet"
+
+#: assets/admin.js:165
+msgid "Staging export. Use the promotion command with reviewed paths."
+msgstr "Staging-Export. Verwende den Übertragungsbefehl mit geprüften Pfaden."
 
 #: assets/admin.js:166
 msgid "No matching backups. Create a backup or change the filter."

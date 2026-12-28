@@ -285,6 +285,8 @@ final class Vault {
 				'mode'      => $meta['mode'],
 				'network'   => $network,
 				'origin'    => $meta['origin'],
+				'stage'     => ! empty( $meta['stage'] ),
+				'baseline'  => $meta['baseline'] ?? '',
 				'sha256'    => $digest,
 				'kind'      => 'imported',
 				'size'      => $total,
@@ -696,6 +698,8 @@ final class Vault {
 					'mode'      => $mode,
 					'network'   => is_multisite(),
 					'wordpress' => get_bloginfo( 'version' ),
+					'stage'     => defined( 'DUSK_BACKUP_STAGE' ) && DUSK_BACKUP_STAGE,
+					'baseline'  => get_option( 'dusk_backup_stage_source', '' ),
 					'origin'    => $this->db->origin(),
 					'encrypted' => '' !== $this->password,
 				);
@@ -802,13 +806,15 @@ final class Vault {
 				self::check( empty( $args['resume'] ), 'interrupted' );
 			}
 			self::check( in_array( $action, array( 'create', 'scheduled', 'delete', 'restore', 'verify' ), true ), 'mode' );
-			$this->save(
-				'job',
-				array(
-					'state' => 'starting',
-					'time'  => time(),
-				)
-			);
+			if ( empty( $args['preview'] ) ) {
+				$this->save(
+					'job',
+					array(
+						'state' => 'starting',
+						'time'  => time(),
+					)
+				);
+			}
 			if ( in_array( $action, array( 'create', 'scheduled' ), true ) ) {
 				$item = $this->build( $args['mode'] ?? 'full', $args['exclude'] ?? array(), $args['tables'] ?? array(), $action, array(), $args['profile'] ?? '' );
 				if ( 'scheduled' === $action && ( $args['keep'] ?? 0 ) > 0 ) {
@@ -834,13 +840,26 @@ final class Vault {
 						self::check( $scope === $item['mode'] || ( 'full' === $item['mode'] && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
 						self::check( ! isset( $item['origin'] ) || $this->db instanceof Database, 'origin' );
 						$migration = isset( $item['origin'] ) ? new Migration( $item['origin'], $this->db->origin() ) : null;
+						$selection = $intent['selection'] ?? array();
+						if ( ! empty( $item['stage'] ) || ! empty( $args['promotion'] ) ) {
+							self::check( ! empty( $item['stage'] ) && ! empty( $args['promotion'] ) && 'files' === $scope && defined( 'WP_CLI' ) && WP_CLI && Plugin::allowed() && ! is_multisite(), 'stage' );
+							self::check( ( ! defined( 'DUSK_BACKUP_STAGE' ) || ! DUSK_BACKUP_STAGE ) && self::digest() === $item['sha256'], 'stage' );
+							if ( ! $intent ) {
+								$selection = $this->promotion( $zip, $item, $args );
+							}
+							self::check( ! empty( $selection ), 'stage' );
+							if ( ! empty( $args['preview'] ) ) {
+								return array( 'files' => $selection );
+							}
+						}
 						if ( ! $intent ) {
 							$safety        = $this->build( $scope, array(), array(), 'safety' );
 							$intent        = array(
-								'id'     => $item['id'],
-								'mode'   => $scope,
-								'safety' => $safety['id'],
-								'root'   => hash( 'sha256', $this->root ),
+								'id'        => $item['id'],
+								'mode'      => $scope,
+								'safety'    => $safety['id'],
+								'selection' => $selection,
+								'root'      => hash( 'sha256', $this->root ),
 							);
 							$intent['mac'] = hash_hmac( 'sha256', 'restore:' . $this->encode( $intent ), $this->key );
 							$this->save( 'restore.intent', $intent );
@@ -858,7 +877,7 @@ final class Vault {
 								'safety' => $intent['safety'],
 							)
 						);
-						$this->apply( $zip, $scope, $migration );
+						$this->apply( $zip, $scope, $migration, $selection );
 						self::check( $this->files->delete( $this->dir . 'restore.intent' ), 'write' );
 					}
 					$zip->close();
@@ -874,7 +893,7 @@ final class Vault {
 			);
 			return $item;
 		} catch ( \Throwable $error ) {
-			if ( 'compare' === $action ) {
+			if ( 'compare' === $action || ! empty( $args['preview'] ) ) {
 				throw $error;
 			}
 			$this->record(
@@ -889,6 +908,35 @@ final class Vault {
 		} finally {
 			$lock->flock( LOCK_UN );
 		}
+	}
+
+	/**
+	 * Require a three-way match against the original local snapshot.
+	 *
+	 * @param ZipArchive $zip Approved staging export.
+	 * @param array      $item Catalog entry.
+	 * @param array      $args Explicit relative paths.
+	 * @return array
+	 */
+	private function promotion( ZipArchive $zip, array $item, array $args ): array {
+		$base = array_column( $this->catalog(), null, 'sha256' )[ $item['baseline'] ] ?? null;
+		self::check( $base && ! isset( $base['origin'] ) && 'full' === $base['mode'], 'stage' );
+		$original  = $this->open( $base );
+		$selection = array();
+		foreach ( array_unique( explode( ',', (string) ( $args['paths'] ?? '' ) ) ) as $path ) {
+			self::check( preg_match( '~^wp-content/(themes|plugins)/[a-zA-Z0-9_-]+/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:css|js|json|html|png|jpg|webp|woff2)$~D', $path ), 'path' );
+			$member = 'site/' . $path;
+			$target = $this->target( $path );
+			$before = $original->getCommentName( $member );
+			$after  = $zip->getCommentName( $member );
+			self::check( $before && $after && $before !== $after && is_file( $target ) && hash_file( 'sha256', $target ) === $before, 'conflict' );
+			$selection[ $path ] = array(
+				'before' => $before,
+				'after'  => $after,
+			);
+		}
+		$original->close();
+		return $selection;
 	}
 
 	/**
@@ -920,14 +968,15 @@ final class Vault {
 	 * @param ZipArchive     $zip Verified archive.
 	 * @param string         $scope Restore scope.
 	 * @param Migration|null $migration Optional target mapping.
+	 * @param array          $selection Approved staging members.
 	 * @return void
 	 * @throws \Throwable When validation or execution fails.
 	 */
-	private function apply( ZipArchive $zip, string $scope, ?Migration $migration = null ): void {
+	private function apply( ZipArchive $zip, string $scope, ?Migration $migration, array $selection ): void {
 		$undo   = array();
 		$prefix = 'restore-' . $this->intent()['safety'] . '-';
 		try {
-			$this->install( $zip, $scope, $migration, $undo, $prefix );
+			$this->install( $zip, $scope, $migration, $undo, $prefix, $selection );
 		} catch ( \Throwable $failure ) {
 			$complete = true;
 			foreach ( array_reverse( $undo, true ) as $path => $original ) {
@@ -957,9 +1006,10 @@ final class Vault {
 	 * @param Migration|null $migration Optional target mapping.
 	 * @param array          $undo Rollback file list.
 	 * @param string         $prefix Private replay file prefix.
+	 * @param array          $selection Approved staging members.
 	 * @return void
 	 */
-	private function install( ZipArchive $zip, string $scope, ?Migration $migration, array &$undo, string $prefix ): void {
+	private function install( ZipArchive $zip, string $scope, ?Migration $migration, array &$undo, string $prefix, array $selection ): void {
 		$streams = array();
 		$entries = $zip->count();
 		for ( $i = 0; $i < $entries; ++$i ) {
@@ -974,7 +1024,11 @@ final class Vault {
 			if ( 'database' === $scope || ( $migration && in_array( strtolower( basename( $name ) ), array( 'wp-config.php', '.htaccess', '.user.ini', 'web.config', 'php.ini' ), true ) ) ) {
 				continue;
 			}
-			$path = $this->target( substr( $name, 5 ) );
+			$relative = substr( $name, 5 );
+			if ( $selection && ! isset( $selection[ $relative ] ) ) {
+				continue;
+			}
+			$path = $this->target( $relative );
 			$dir  = dirname( $path );
 			$this->ensure_directory( $dir );
 			$device = stat( $this->dir )['dev'];
@@ -992,6 +1046,10 @@ final class Vault {
 				unset( $out, $in );
 				self::check( $size === $zip->statIndex( $i )['size'] && hash_file( 'sha256', $tmp ) === $zip->getCommentIndex( $i ), 'write' );
 				self::check( $this->files->chmod( $tmp, is_file( $path ) ? fileperms( $path ) & 0777 : 0640 ), 'write' );
+				if ( $selection ) {
+					$rule = $selection[ $relative ];
+					self::check( hash_file( 'sha256', $tmp ) === $rule['after'] && ( ! file_exists( $path ) || in_array( hash_file( 'sha256', $path ), $rule, true ) ), 'conflict' );
+				}
 				$previous = null;
 				if ( is_file( $path ) ) {
 					$previous = $tmp . '.previous';

@@ -162,8 +162,8 @@ function history(rows) {
     <select aria-label="${l.all}"  id="filter">${options(['all',...modes],filter)}</select></header>
     ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t(__('Manual','dusk-backup'),'Manuell'):l[r.kind]}</small></div>
     <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t(__('entries','dusk-backup'),'Einträge')}${r.parent?' · '+(r.reused+(r.reused_tables||0)).toLocaleString(app.lang)+' '+t(__('reused','dusk-backup'),'wiederverwendet'):''}</small></div>
-    <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
-    <div class="actions">${['download','verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t(__('No matching backups. Create a backup or change the filter.','dusk-backup'),'Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
+    <details><summary>SHA-256</summary>${r.stage?`<p>${t(__('Staging export. Use the promotion command with reviewed paths.','dusk-backup'),'Staging-Export. Verwende den Übertragungsbefehl mit geprüften Pfaden.')}</p><code>${escape(r.id)}</code>`:''}<code>${escape(r.sha256)}</code></details>
+    <div class="actions">${['download','verify','restore','delete'].filter(a=>!r.stage||a!=='restore').map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t(__('No matching backups. Create a backup or change the filter.','dusk-backup'),'Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
 }
 let profile='';
 function planner(){

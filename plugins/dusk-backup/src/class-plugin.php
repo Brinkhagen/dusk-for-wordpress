@@ -322,6 +322,24 @@ final class Plugin {
 			Vault::check( self::staging() && 'staging' === wp_get_environment_type(), 'stage' );
 		}
 		Vault::check( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON, 'stage' );
+		$item = self::import_archive( $vault, $options );
+		Vault::check( 'full' === $item['mode'] && get_option( 'home' ) !== $item['origin']['home'] && empty( $item['stage'] ), 'stage' );
+		$result = $vault->run( 'restore', array( 'id' => $item['id'] ) );
+		if ( self::staging() ) {
+			update_option( 'dusk_backup_stage_source', $item['sha256'], false );
+		}
+		return $result;
+	}
+
+	/**
+	 * Import a host-approved archive without applying it.
+	 *
+	 * @param Vault $vault Destination vault.
+	 * @param array $options Shell options.
+	 * @return array
+	 */
+	private static function import_archive( Vault $vault, array $options ): array {
+		Vault::check( ! is_multisite() || self::allowed(), 'network' );
 		$source = $options['archive'] ?? '';
 		Vault::check( is_file( $source ) && ! is_link( $source ), 'path' );
 		$file   = new \SplFileObject( $source, 'rb' );
@@ -333,9 +351,7 @@ final class Plugin {
 			$offset = $part['offset'];
 		}
 		Vault::check( isset( $part['id'] ), 'invalid' );
-		$item = $vault->run( 'verify', $part );
-		Vault::check( 'full' === $item['mode'] && get_option( 'home' ) !== $item['origin']['home'], 'stage' );
-		return $vault->run( 'restore', $part );
+		return $vault->run( 'verify', $part );
 	}
 
 	/**
@@ -527,13 +543,21 @@ final class Plugin {
 				'dusk-backup',
 				static function ( $args, $options ) {
 					$action = $args[0] ?? 'status';
-					if ( in_array( $action, array( 'restore', 'delete', 'stage', 'network-migrate' ), true ) ) {
+					if ( in_array( $action, array( 'restore', 'delete', 'stage', 'network-migrate', 'promote' ), true ) && ( 'promote' !== $action || empty( $options['preview'] ) ) ) {
 						\WP_CLI::confirm( __( 'Confirm this operation on the local site', 'dusk-backup' ) . ' (' . $action . ')?', $options );
 					}
 					try {
 						$vault  = self::vault();
 						$result = match ( $action ) {
 							'status' => $vault->status(),
+							'import' => self::import_archive( $vault, $options ),
+							'promote' => $vault->run(
+								'restore',
+								array(
+									'mode'      => 'files',
+									'promotion' => true,
+								) + $options
+							),
 							is_multisite() ? 'network-migrate' : 'stage' => self::clone_site( $vault, $options ),
 							'queue', 'step', 'cancel' => $vault->worker( $action, $options ),
 							default => $vault->run( $action, $options ),
