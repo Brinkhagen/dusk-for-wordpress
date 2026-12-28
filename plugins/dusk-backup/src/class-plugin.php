@@ -156,6 +156,7 @@ final class Plugin {
 			}
 			return $vault->status() + array(
 				'network'  => is_multisite(),
+				'stage'    => self::staging(),
 				'attempts' => (int) get_option( 'dusk_backup_attempts', 0 ),
 				'next'     => wp_next_scheduled( 'dusk_backup_tick' ),
 				'plan'     => get_option( 'dusk_backup_plan', array() ),
@@ -172,12 +173,78 @@ final class Plugin {
 	}
 
 	/**
+	 * Extra restrictions for an explicitly provisioned staging site.
+	 *
+	 * @return bool
+	 */
+	private static function staging(): bool {
+		return defined( 'DUSK_BACKUP_STAGE' ) && true === DUSK_BACKUP_STAGE;
+	}
+
+	/**
+	 * Keep staging requests behind server authentication and disable side effects.
+	 *
+	 * @return void
+	 */
+	private static function protect_stage(): void {
+		if ( ! self::staging() ) {
+			return;
+		}
+		if ( ! ( defined( 'WP_CLI' ) && WP_CLI ) && ( empty( $_SERVER['REMOTE_USER'] ) || ! is_ssl() ) ) {
+			wp_die( esc_html__( 'Sign in through the staging server over HTTPS.', 'dusk-backup' ), '', array( 'response' => 403 ) );
+		}
+		add_filter( 'pre_option_blog_public', static fn() => '0' );
+		add_filter(
+			'wp_robots',
+			static fn() => array(
+				'noindex'  => true,
+				'nofollow' => true,
+			),
+			PHP_INT_MAX
+		);
+		add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
+		add_filter( 'pre_http_request', static fn() => new \WP_Error( 'dusk_backup_stage' ), PHP_INT_MAX );
+		add_action(
+			'send_headers',
+			static function () {
+				header( 'X-Robots-Tag: noindex, nofollow' );
+			}
+		);
+	}
+
+	/**
+	 * Clone a trusted full archive into a preconfigured isolated site.
+	 *
+	 * @param Vault $vault Destination vault.
+	 * @param array $options Shell options.
+	 * @return array
+	 */
+	private static function clone_stage( Vault $vault, array $options ): array {
+		Vault::check( self::staging() && 'staging' === wp_get_environment_type() && ! is_multisite(), 'stage' );
+		Vault::check( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON, 'stage' );
+		$source = $options['archive'] ?? '';
+		Vault::check( is_file( $source ) && ! is_link( $source ), 'path' );
+		$file   = new \SplFileObject( $source, 'rb' );
+		$size   = $file->getSize();
+		$offset = 0;
+		while ( $offset < $size ) {
+			$part   = $vault->receive( 1, $offset, $size, $file->fread( 1048576 ) );
+			$offset = $part['offset'];
+		}
+		Vault::check( isset( $part['id'] ), 'invalid' );
+		$item = $vault->run( 'verify', $part );
+		Vault::check( 'full' === $item['mode'] && get_option( 'home' ) !== $item['origin']['home'], 'stage' );
+		return $vault->run( 'restore', $part );
+	}
+
+	/**
 	 * Register plugin hooks and commands.
 	 *
 	 * @param string $file Plugin entry file.
 	 * @return void
 	 */
 	public static function boot( string $file ): void {
+		self::protect_stage();
 		$basename = plugin_basename( $file );
 		add_filter(
 			( is_multisite() ? 'network_admin_plugin_action_links_' : 'plugin_action_links_' ) . $basename,
@@ -282,13 +349,14 @@ final class Plugin {
 				'dusk-backup',
 				static function ( $args, $options ) {
 					$action = $args[0] ?? 'status';
-					if ( in_array( $action, array( 'restore', 'delete' ), true ) ) {
+					if ( in_array( $action, array( 'restore', 'delete', 'stage' ), true ) ) {
 						\WP_CLI::confirm( 'Apply ' . $action . ' to the local site?', $options );
 					}
 					try {
 						$vault  = self::vault();
 						$result = match ( $action ) {
 							'status' => $vault->status(),
+							'stage' => self::clone_stage( $vault, $options ),
 							'queue', 'step', 'cancel' => $vault->worker( $action, $options ),
 							default => $vault->run( $action, $options ),
 						};

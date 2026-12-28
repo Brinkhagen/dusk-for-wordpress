@@ -57,6 +57,12 @@ wp eval-file "$here/tests/transfer.php" source
   wp eval-file "$here/tests/transfer.php" destination
   test "$(wp option get siteurl)" = https://target.example
   wp user get 1 --field=roles | grep administrator
+  wp config set WP_ENVIRONMENT_TYPE staging
+  wp config set DUSK_BACKUP_STAGE true --raw
+  wp option update dusk_transfer changed
+  wp dusk-backup stage --archive="$DUSK_TEST_TRANSFER/package.zip" --yes >/dev/null
+  wp eval 'if ("0" !== get_option("blog_public") || !is_wp_error(wp_remote_get("https://target.invalid/")) || !is_array(get_option("dusk_transfer")) || false !== apply_filters("pre_wp_mail",null,[])) { exit(1); }'
+  echo "Staging clone, mail and HTTP isolation, and noindex option passed"
 )
 wp plugin deactivate dusk-backup
 wp plugin activate dusk-backup

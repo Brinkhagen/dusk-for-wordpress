@@ -175,6 +175,7 @@ function render() {
     <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t('Appearance','Darstellung')}">${options(['light','dark','system'],theme)}</select>${data?button('create',l.create,'primary'):''}</div></header>
     <nav>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
     <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t('Reload','Neu laden'))}</section>`:''}
+    ${data?.stage?`<section class="stage">${t('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
     ${data?.network?`<section>${t('Network administration · Backups and restores affect all sites in this network.','Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
     ${body}<dialog aria-labelledby="modal-heading"></dialog>`;
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
