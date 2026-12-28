@@ -4,19 +4,30 @@ namespace Dusk\Backup;
 use ZipArchive;
 
 final class Vault {
+	private object $files;
 	private string $key;
 	private string $root;
 	private string $dir;
 
 	public static function check( bool $valid, string $reason ): void {
 		if ( ! $valid ) {
-			throw new \RuntimeException( $reason );
+			if ( defined( 'ABSPATH' ) ) {
+				throw new \RuntimeException( esc_html( $reason ) );
+			}
+			dusk_backup_offline_failure( $reason );
 		}
 	}
 
 	public function __construct( string $root, string $dir, private ?Database $db = null, private string $password = '' ) {
 		self::check( class_exists( ZipArchive::class ), 'zip' );
-		self::check( is_dir( $root ) && is_dir( $dir ) && ! is_link( $dir ) && is_writable( $dir ), 'vault' );
+		if ( defined( 'ABSPATH' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+			$this->files = new \WP_Filesystem_Direct( null );
+		} else {
+			$this->files = new Offline_Files();
+		}
+		self::check( is_dir( $root ) && is_dir( $dir ) && ! is_link( $dir ) && $this->files->is_writable( $dir ), 'vault' );
 		$this->root = realpath( $root ) . DIRECTORY_SEPARATOR;
 		$this->dir  = realpath( $dir ) . DIRECTORY_SEPARATOR;
 		self::check( stripos( $this->root, $this->dir ) !== 0, 'vault' );
@@ -33,18 +44,22 @@ final class Vault {
 		self::check( ! is_link( $key ) && ( is_file( $key ) || ! glob( $this->dir . '*.json' ) ), 'key' );
 		if ( ! file_exists( $key ) ) {
 			$fp = new \SplFileObject( $key, 'xb' );
-			chmod( $key, 0600 );
+			$this->files->chmod( $key, 0600 );
 			self::check( $fp->fwrite( random_bytes( 32 ) ) === 32, 'key' );
 			unset( $fp );
 		}
-		$this->key = file_get_contents( $key );
+		$this->key = $this->files->get_contents( $key );
 		self::check( strlen( $this->key ) === 32, 'key' );
 	}
 
+	private function encode( array $data ): string {
+		return defined( 'ABSPATH' ) ? wp_json_encode( $data, JSON_THROW_ON_ERROR ) : dusk_backup_offline_json( $data );
+	}
+
 	private function save( string $name, array $data ): void {
-		$json = json_encode( $data, JSON_THROW_ON_ERROR );
+		$json = $this->encode( $data );
 		$path = $this->dir . $name;
-		self::check( file_put_contents( $path . '.tmp', $json ) === strlen( $json ) && rename( $path . '.tmp', $path ), 'write' );
+		self::check( $this->files->put_contents( $path . '.tmp', $json, 0600 ) && $this->files->move( $path . '.tmp', $path, true ), 'write' );
 	}
 
 	public function status(): array {
@@ -52,7 +67,7 @@ final class Vault {
 		return array(
 			'items'     => $this->catalog(),
 			'events'    => $this->events(),
-			'job'       => is_file( $path ) ? json_decode( file_get_contents( $path ), true ) : null,
+			'job'       => is_file( $path ) ? json_decode( $this->files->get_contents( $path ), true ) : null,
 			'free'      => disk_free_space( $this->dir ),
 			'encrypted' => $this->password !== '',
 			'import'    => self::digest(),
@@ -104,25 +119,25 @@ final class Vault {
 				'origin' => $meta['origin'], 'sha256' => $digest, 'kind' => 'imported',
 				'size' => $total, 'count' => $count, 'encrypted' => (bool) $meta['encrypted'],
 			);
-			self::check( rename( $path, $base . '.zip' ), 'write' );
+			self::check( $this->files->move( $path, $base . '.zip' ), 'write' );
 			$this->open( $item )->close();
-			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', json_encode( $item ), $this->key ) ) );
+			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', $this->encode( $item ), $this->key ) ) );
 			$this->record( array( 'state' => 'done', 'action' => 'imported', 'time' => time(), 'id' => $id ) );
 			return array( 'offset' => $next, 'id' => $id );
 		} finally {
 			unset( $zip );
 			if ( is_file( $path ) ) {
-				unlink( $path );
+				$this->files->delete( $path );
 			}
 			if ( isset( $base ) && ! is_file( $base . '.json' ) && is_file( $base . '.zip' ) ) {
-				unlink( $base . '.zip' );
+				$this->files->delete( $base . '.zip' );
 			}
 		}
 	}
 
 	private function events(): array {
 		$path = $this->dir . 'events';
-		return is_file( $path ) ? ( json_decode( file_get_contents( $path ), true ) ?: array() ) : array();
+		return is_file( $path ) ? ( json_decode( $this->files->get_contents( $path ), true ) ?: array() ) : array();
 	}
 
 	private function record( array $event ): void {
@@ -133,12 +148,12 @@ final class Vault {
 	private function catalog(): array {
 		$items = array();
 		foreach ( glob( $this->dir . '*.json' ) as $path ) {
-			$data = json_decode( file_get_contents( $path ), true );
+			$data = json_decode( $this->files->get_contents( $path ), true );
 			self::check( isset( $data['mac'] ), 'invalid' );
 			$mac = $data['mac'];
 			unset( $data['mac'] );
 			self::check(
-				hash_equals( $mac, hash_hmac( 'sha256', json_encode( $data ), $this->key ) )
+				hash_equals( $mac, hash_hmac( 'sha256', $this->encode( $data ), $this->key ) )
 				&& basename( $path ) === $data['id'] . '.json',
 				'invalid'
 			);
@@ -261,7 +276,7 @@ final class Vault {
 				$metadata = array( 'format' => 1, 'mode' => $mode, 'origin' => $this->db->origin(), 'encrypted' => '' !== $this->password );
 				self::check( $zip->setArchiveComment( wp_json_encode( $metadata ) ), 'write' );
 			}
-			self::check( $count > 0 && $zip->close() && rename( $base . '.part', $base . '.zip' ), 'write' );
+			self::check( $count > 0 && $zip->close() && $this->files->move( $base . '.part', $base . '.zip' ), 'write' );
 			$this->save(
 				'job',
 				array(
@@ -279,7 +294,7 @@ final class Vault {
 				'sha256'    => hash_file( 'sha256', $base . '.zip' ),
 			);
 			$this->open( $item )->close();
-			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', json_encode( $item ), $this->key ) ) );
+			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', $this->encode( $item ), $this->key ) ) );
 			return $item;
 		} finally {
 			unset( $add, $zip );
@@ -288,7 +303,7 @@ final class Vault {
 			}
 			foreach ( array_merge( $temp, array( $base . '.part' ) ) as $path ) {
 				if ( is_file( $path ) ) {
-					unlink( $path );
+					$this->files->delete( $path );
 				}
 			}
 		}
@@ -365,10 +380,40 @@ final class Vault {
 	}
 
 	private function remove( string $id ): void {
-		self::check( unlink( $this->dir . $id . '.zip' ) && unlink( $this->dir . $id . '.json' ), 'write' );
+		self::check( $this->files->delete( $this->dir . $id . '.zip' ) && $this->files->delete( $this->dir . $id . '.json' ), 'write' );
+	}
+
+	private function ensure_directory( string $dir ): void {
+		if ( ! is_dir( $dir ) ) {
+			$this->ensure_directory( dirname( $dir ) );
+			self::check( $this->files->mkdir( $dir, 0755 ), 'write' );
+		}
 	}
 
 	private function apply( ZipArchive $zip, string $scope, ?Migration $migration = null ): void {
+		$undo = array();
+		try {
+			$this->install( $zip, $scope, $migration, $undo );
+		} catch ( \Throwable $failure ) {
+			$complete = true;
+			foreach ( array_reverse( $undo, true ) as $path => $original ) {
+				if ( is_file( $path ) && ! $this->files->delete( $path ) ) {
+					$complete = false;
+					continue;
+				}
+				if ( $original && ! $this->files->move( $original, $path ) ) {
+					$complete = false;
+				}
+			}
+			self::check( $complete, 'rollback' );
+			throw $failure;
+		}
+		foreach ( array_filter( $undo ) as $previous ) {
+			$this->files->delete( $previous );
+		}
+	}
+
+	private function install( ZipArchive $zip, string $scope, ?Migration $migration, array &$undo ): void {
 		$streams = array();
 		for ( $i = 0; $i < $zip->numFiles; ++$i ) {
 			$name = $zip->getNameIndex( $i );
@@ -384,23 +429,32 @@ final class Vault {
 			}
 			$path = $this->target( substr( $name, 5 ) );
 			$dir  = dirname( $path );
-			self::check( is_dir( $dir ) || mkdir( $dir, 0755, true ), 'write' );
+			$this->ensure_directory( $dir );
 			self::check( stat( $dir )['dev'] === stat( $this->dir )['dev'], 'write' );
 			$tmp = $this->dir . 'restore-' . bin2hex( random_bytes( 16 ) ) . '.tmp';
 			try {
-				$out = fopen( $tmp, 'xb' );
-				self::check( (bool) $out, 'write' );
-				chmod( $tmp, 0600 );
-				$in   = $zip->getStream( $name );
-				$size = stream_copy_to_stream( $in, $out );
-				fclose( $out );
-				fclose( $in );
+				$out = new \SplFileObject( $tmp, 'xb' );
+				$in  = $zip->getStream( $name );
+				$size = 0;
+				while ( ! feof( $in ) ) {
+					$chunk = stream_get_contents( $in, 1048576 );
+					self::check( false !== $chunk && ( '' !== $chunk || feof( $in ) ) && $out->fwrite( $chunk ) === strlen( $chunk ), 'write' );
+					$size += strlen( $chunk );
+				}
+				unset( $out, $in );
 				self::check( $size === $zip->statIndex( $i )['size'] && hash_file( 'sha256', $tmp ) === $zip->getCommentIndex( $i ), 'write' );
-				self::check( chmod( $tmp, is_file( $path ) ? fileperms( $path ) & 0777 : 0640 ), 'write' );
-				self::check( rename( $tmp, $path ), 'write' );
+				self::check( $this->files->chmod( $tmp, is_file( $path ) ? fileperms( $path ) & 0777 : 0640 ), 'write' );
+				$previous = null;
+				if ( is_file( $path ) ) {
+					$previous = $tmp . '.previous';
+					self::check( $this->files->move( $path, $previous ), 'write' );
+				}
+				$undo[ $path ] = $previous;
+				self::check( $this->files->move( $tmp, $path ), 'write' );
 			} finally {
+				unset( $out, $in );
 				if ( is_file( $tmp ) ) {
-					unlink( $tmp );
+					$this->files->delete( $tmp );
 				}
 			}
 		}

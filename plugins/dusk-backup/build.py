@@ -11,7 +11,7 @@ out.mkdir(exist_ok=True, parents=True)
 version = re.search(r'Version: ([0-9.]+)', (root/'dusk-backup.php').read_text())[1]
 assert f'Stable tag: {version}' in (root/'readme.txt').read_text()
 archive = out / f'dusk-backup-{version}.zip'
-files = ['LICENSE','recovery.php','readme.txt','dusk-backup.php','uninstall.php','assets/logo.svg',
+files = ['LICENSE','readme.txt','dusk-backup.php','uninstall.php','assets/logo.svg',
          'assets/admin.js','assets/admin.css','src/Plugin.php','src/Vault.php','src/Database.php','src/class-migration.php']
 with ZipFile(archive, 'w') as package:
     for name in sorted(files):
@@ -24,3 +24,14 @@ with ZipFile(archive, 'w') as package:
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 archive.with_suffix('.zip.sha256').write_bytes(f'{digest}  {archive.name}\n'.encode())
 print(digest)
+kit = out / 'recovery'
+kit.mkdir(exist_ok=True)
+package_path = kit / f'dusk-recovery-{version}.zip'
+with ZipFile(package_path, 'w') as package:
+    for name in ['LICENSE', 'offline-files.php', 'recovery.php', 'src/Vault.php']:
+        info = ZipInfo('dusk-recovery/' + name)
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        package.writestr(info, (root / name).read_bytes().replace(b'\r\n', b'\n'))
+kit_hash = hashlib.sha256(package_path.read_bytes()).hexdigest()
+package_path.with_suffix('.zip.sha256').write_bytes(f'{kit_hash}  {package_path.name}\n'.encode())

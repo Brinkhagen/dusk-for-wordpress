@@ -51,7 +51,13 @@ $expected=$fixture();
 $vault->run('restore',['id'=>$result->get_data()['id']]);
 Vault::check($config===hash_file('sha256',ABSPATH.'wp-config.php'),'target config');
 Vault::check(file_get_contents($work.'/filehash')===hash_file('sha256',ABSPATH.'transfer.bin'),'file bytes');
-Vault::check($expected===get_option('dusk_transfer'),'target values');
+$actual=get_option('dusk_transfer');
+foreach ($expected as $field=>$value) {
+    if (($actual[$field]??null)!==$value) {
+        echo 'Mismatch in synthetic fixture: '. $field . ' ' . wp_json_encode([$value,$actual[$field]??null]) . PHP_EOL;
+    }
+}
+Vault::check($expected===$actual,'target values');
 Vault::check(get_option('dusk_page_549')['url']===home_url(),'paged rows');
 Vault::check(get_option($wpdb->prefix.'user_roles') && get_user_meta(1,$wpdb->prefix.'capabilities',true),'target roles');
 echo "Chunked transfer, digest and access checks, 16 MiB file, domain, paths, roles and nested values passed.\n";

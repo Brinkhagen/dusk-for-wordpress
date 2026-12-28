@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/offline-files.php';
 require dirname(__DIR__) . '/src/Vault.php';
 use Dusk\Backup\Vault;
 

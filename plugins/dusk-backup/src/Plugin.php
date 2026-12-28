@@ -86,7 +86,7 @@ final class Plugin {
 				'wp'   => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
-			$code = in_array( $e->getMessage(), array( 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'path', 'schedule', 'database', 'mode' ), true )
+			$code = in_array( $e->getMessage(), array( 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
 				? $e->getMessage() : 'error';
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {

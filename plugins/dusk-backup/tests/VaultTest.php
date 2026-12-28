@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/offline-files.php';
 use Dusk\Backup\Vault;
 use PHPUnit\Framework\TestCase;
 
