@@ -39,3 +39,29 @@ jobs:
           cmp dist/*.zip dist/rebuilt/*.zip
           cd dist
           sha256sum -c *.sha256
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: mysql:8.4
+            php: '8.4'
+            wordpress: latest
+          - engine: mariadb:11.4
+            php: '8.2'
+            wordpress: '6.5.5'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, mysqli
+          tools: wp-cli
+          coverage: none
+      - name: Verify the packaged plugin in disposable WordPress
+        working-directory: plugins/dusk-backup
+        run: bash tests/integration.sh "${{ matrix.engine }}" "${{ matrix.wordpress }}"

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Runs only on a fresh hosted runner. Never reuse an existing installation.
+set -euo pipefail
+test "${GITHUB_ACTIONS:-}" = true
+work=$(mktemp -d)
+site="$work/site"
+mkdir -m 700 "$site" "$work/private"
+password=$(openssl rand -hex 24)
+echo "::add-mask::$password"
+export MYSQL_ROOT_PASSWORD="$password"
+container=$(docker run --detach --rm -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=dusk -p 127.0.0.1::3306 "$1")
+trap 'docker stop "$container" >/dev/null' EXIT
+port=$(docker port "$container" 3306/tcp | cut -d: -f2)
+export MYSQL_PWD="$password"
+for try in {1..60}; do
+  if mysql -h127.0.0.1 -P"$port" -uroot -e 'SELECT VERSION()' 2>/dev/null; then break; fi
+  sleep 2
+done
+mysql -h127.0.0.1 -P"$port" -uroot -e 'SELECT VERSION()'
+python3 build.py dist
+here=$PWD
+cd "$site"
+wp core download --version="$2"
+wp config create --dbname=dusk --dbuser=root --dbpass="$password" --dbhost="127.0.0.1:$port" --dbprefix=qa7_ --skip-salts
+wp config set DUSK_BACKUP_DIR "$work/private"
+wp config set DUSK_BACKUP_PUBLIC_ROOT "$site"
+wp config set DISABLE_WP_CRON true --raw
+wp core install --url=http://localhost:8877 --title=DUSK --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
+wp core version
+wp plugin install "$here"/dist/*.zip --activate
+export DUSK_TEST_SITE=disposable
+wp eval-file "$here/tests/wordpress.php"
+wp eval-file "$here/tests/site.php"
+wp plugin deactivate dusk-backup
+wp plugin activate dusk-backup
+wp plugin deactivate dusk-backup
+wp plugin uninstall dusk-backup
+wp eval 'if (get_option("dusk_backup_plan") || wp_next_scheduled("dusk_backup_tick")) { exit(1); }'
+test -s "$work/private/auth.key"
