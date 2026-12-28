@@ -2,7 +2,7 @@
 
 **Backup. Migrate. Restore.**
 
-Status: 0.1.0 development source; isolated testing only. No approved release.
+Status: 0.2.0 development source; isolated testing only. No approved release.
 
 [Development source](../../plugins/dusk-backup/) · [Development issue](https://github.com/Brinkhagen/dusk-for-wordpress/issues/5) · [DUSK CMS website](https://duskcms.org/).
 

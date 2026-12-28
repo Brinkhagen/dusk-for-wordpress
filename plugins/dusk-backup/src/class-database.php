@@ -1,9 +1,28 @@
 <?php
+/**
+ * Stream site tables and restore rows under transaction control.
+ *
+ * @package Dusk_Backup
+ */
+
 namespace Dusk\Backup;
 
+/** Stream site tables and restore rows under transaction control. */
 final class Database {
-	public function __construct( private object $db ) {}
+	/**
+	 * Initialize the storage context.
+	 *
+	 * @param object $db Database adapter.
+	 */
+	public function __construct( private object $db ) {
+		Vault::check( extension_loaded( 'sodium' ), 'sodium' );
+	}
 
+	/**
+	 * Read canonical site locations for portable backups.
+	 *
+	 * @return array
+	 */
 	public function origin(): array {
 		return array(
 			'home'   => get_option( 'home' ),
@@ -13,6 +32,13 @@ final class Database {
 		);
 	}
 
+	/**
+	 * Hold a consistent read view while collecting transactional tables.
+	 *
+	 * @param callable $work Read operation.
+	 * @return void
+	 * @throws \Throwable When validation or execution fails.
+	 */
 	public function snapshot( callable $work ): void {
 		$db = $this->db;
 		if ( defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
@@ -30,6 +56,11 @@ final class Database {
 		}
 	}
 
+	/**
+	 * List eligible site tables.
+	 *
+	 * @return array
+	 */
 	public function tables(): array {
 		$names = $this->db->get_col( 'SHOW TABLES' );
 		Vault::check( $names && ! $this->db->last_error, 'database' );
@@ -42,17 +73,30 @@ final class Database {
 		);
 	}
 
+	/**
+	 * Map column names to server types.
+	 *
+	 * @param string $name Entry name.
+	 * @return array
+	 */
 	private function schema( string $name ): array {
 		$columns = $this->db->get_results( "SHOW COLUMNS FROM `{$name}`", ARRAY_A );
 		Vault::check( $columns && ! $this->db->last_error, 'database' );
 		return array_column( $columns, 'Type', 'Field' );
 	}
 
+	/**
+	 * Write binary-safe rows in bounded pages.
+	 *
+	 * @param string $name Entry name.
+	 * @param string $path Destination file.
+	 * @return void
+	 */
 	public function dump( string $name, string $path ): void {
 		$file = new \SplFileObject( $path, 'xb' );
 		Vault::check( (bool) $file, 'write' );
 		$write = static function ( $value ) use ( $file ) {
-			$line = json_encode( $value, JSON_THROW_ON_ERROR ) . "\n";
+			$line = wp_json_encode( $value, JSON_THROW_ON_ERROR ) . "\n";
 			Vault::check( $file->fwrite( $line ) === strlen( $line ), 'write' );
 		};
 		try {
@@ -61,7 +105,7 @@ final class Database {
 				$rows = $this->db->get_results( "SELECT * FROM `{$name}` LIMIT 250 OFFSET {$offset}", ARRAY_A );
 				Vault::check( is_array( $rows ) && ! $this->db->last_error, 'database' );
 				foreach ( $rows as $row ) {
-					$write( array_map( static fn( $v ) => $v === null ? null : base64_encode( $v ), $row ) );
+					$write( array_map( static fn( $v ) => null === $v ? null : sodium_bin2base64( $v, SODIUM_BASE64_VARIANT_ORIGINAL ), $row ) );
 				}
 				if ( count( $rows ) < 250 ) {
 					break;
@@ -72,6 +116,14 @@ final class Database {
 		}
 	}
 
+	/**
+	 * Validate table compatibility and replace rows transactionally.
+	 *
+	 * @param array          $streams Open row streams.
+	 * @param Migration|null $migration Optional target mapping.
+	 * @return void
+	 * @throws \Throwable When validation or execution fails.
+	 */
 	public function restore( array $streams, ?Migration $migration = null ): void {
 		$db      = $this->db;
 		$allowed = $this->tables();
@@ -87,17 +139,21 @@ final class Database {
 						$name
 					)
 				);
-				Vault::check( $engine === 'InnoDB', 'schema' );
+				Vault::check( 'InnoDB' === $engine, 'schema' );
 			}
 		}
 		Vault::check( false !== $db->query( 'START TRANSACTION' ), 'database' );
 		try {
 			foreach ( $streams as $name => $handle ) {
 				Vault::check( false !== $db->query( "DELETE FROM `{$name}`" ), 'database' );
-				while ( false !== ( $line = fgets( $handle ) ) ) {
+				while ( ! feof( $handle ) ) {
+					$line = fgets( $handle );
+					if ( false === $line ) {
+						break;
+					}
 					$row = json_decode( $line, true, 512, JSON_THROW_ON_ERROR );
 					Vault::check( array_keys( $row ) === array_keys( $schemas[ $name ] ), 'schema' );
-					$values = array_map( static fn( $v ) => $v === null ? null : base64_decode( $v, true ), $row );
+					$values = array_map( static fn( $v ) => null === $v ? null : sodium_base642bin( $v, SODIUM_BASE64_VARIANT_ORIGINAL ), $row );
 					Vault::check( ! in_array( false, $values, true ), 'database' );
 					if ( $migration ) {
 						$values = $migration->row( $values, $schemas[ $name ] );

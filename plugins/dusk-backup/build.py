@@ -12,7 +12,7 @@ version = re.search(r'Version: ([0-9.]+)', (root/'dusk-backup.php').read_text())
 assert f'Stable tag: {version}' in (root/'readme.txt').read_text()
 archive = out / f'dusk-backup-{version}.zip'
 files = ['LICENSE','readme.txt','dusk-backup.php','uninstall.php','assets/logo.svg',
-         'assets/admin.js','assets/admin.css','src/Plugin.php','src/Vault.php','src/Database.php','src/class-migration.php']
+         'assets/admin.js','assets/admin.css','src/class-plugin.php','src/class-vault.php','src/class-database.php','src/class-migration.php']
 with ZipFile(archive, 'w') as package:
     for name in sorted(files):
         path = root / name
@@ -28,7 +28,7 @@ kit = out / 'recovery'
 kit.mkdir(exist_ok=True)
 package_path = kit / f'dusk-recovery-{version}.zip'
 with ZipFile(package_path, 'w') as package:
-    for name in ['LICENSE', 'offline-files.php', 'recovery.php', 'src/Vault.php']:
+    for name in ['LICENSE', 'offline-files.php', 'recovery.php', 'src/class-vault.php']:
         info = ZipInfo('dusk-recovery/' + name)
         info.create_system = 3
         info.external_attr = 0o100644 << 16

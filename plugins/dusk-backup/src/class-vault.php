@@ -1,14 +1,53 @@
 <?php
+/**
+ * Manage authenticated archives in a private local directory.
+ *
+ * @package Dusk_Backup
+ */
+
 namespace Dusk\Backup;
 
 use ZipArchive;
 
+/** Manage authenticated archives in a private local directory. */
 final class Vault {
+	/**
+	 * Local filesystem driver.
+	 *
+	 * @var object
+	 */
 	private object $files;
+
+	/**
+	 * Catalog authentication key.
+	 *
+	 * @var string
+	 */
 	private string $key;
+
+	/**
+	 * Canonical WordPress root.
+	 *
+	 * @var string
+	 */
 	private string $root;
+
+	/**
+	 * Canonical private vault directory.
+	 *
+	 * @var string
+	 */
 	private string $dir;
 
+
+	/**
+	 * Reject an invalid state with a stable error code.
+	 *
+	 * @param bool   $valid Condition to enforce.
+	 * @param string $reason Failure code.
+	 * @return void
+	 * @throws \RuntimeException When validation or execution fails.
+	 */
 	public static function check( bool $valid, string $reason ): void {
 		if ( ! $valid ) {
 			if ( defined( 'ABSPATH' ) ) {
@@ -18,6 +57,14 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * Initialize the storage context.
+	 *
+	 * @param string        $root Site root.
+	 * @param string        $dir Directory path.
+	 * @param Database|null $db Database adapter.
+	 * @param string        $password Archive password.
+	 */
 	public function __construct( string $root, string $dir, private ?Database $db = null, private string $password = '' ) {
 		self::check( class_exists( ZipArchive::class ), 'zip' );
 		if ( defined( 'ABSPATH' ) ) {
@@ -34,12 +81,12 @@ final class Vault {
 		if ( DIRECTORY_SEPARATOR === '/' ) {
 			self::check( ( fileperms( $dir ) & 0077 ) === 0, 'vault' );
 		}
-		foreach ( array( $root, getenv( 'DOCUMENT_ROOT' ) ?: '', defined( 'DUSK_BACKUP_PUBLIC_ROOT' ) ? DUSK_BACKUP_PUBLIC_ROOT : '' ) as $web ) {
-			if ( $web !== '' ) {
+		foreach ( array( $root, (string) getenv( 'DOCUMENT_ROOT' ), defined( 'DUSK_BACKUP_PUBLIC_ROOT' ) ? DUSK_BACKUP_PUBLIC_ROOT : '' ) as $web ) {
+			if ( '' !== $web ) {
 				self::check( is_dir( $web ) && stripos( $this->dir, realpath( $web ) . DIRECTORY_SEPARATOR ) !== 0, 'vault' );
 			}
 		}
-		self::check( $password === '' || strlen( $password ) >= 16, 'key' );
+		self::check( '' === $password || strlen( $password ) >= 16, 'key' );
 		$key = $this->dir . 'auth.key';
 		self::check( ! is_link( $key ) && ( is_file( $key ) || ! glob( $this->dir . '*.json' ) ), 'key' );
 		if ( ! file_exists( $key ) ) {
@@ -52,16 +99,34 @@ final class Vault {
 		self::check( strlen( $this->key ) === 32, 'key' );
 	}
 
+	/**
+	 * Encode metadata identically in WordPress and shell recovery.
+	 *
+	 * @param array $data Metadata fields.
+	 * @return string
+	 */
 	private function encode( array $data ): string {
 		return defined( 'ABSPATH' ) ? wp_json_encode( $data, JSON_THROW_ON_ERROR ) : dusk_backup_offline_json( $data );
 	}
 
+	/**
+	 * Publish a private metadata record.
+	 *
+	 * @param string $name Entry name.
+	 * @param array  $data Metadata fields.
+	 * @return void
+	 */
 	private function save( string $name, array $data ): void {
 		$json = $this->encode( $data );
 		$path = $this->dir . $name;
 		self::check( $this->files->put_contents( $path . '.tmp', $json, 0600 ) && $this->files->move( $path . '.tmp', $path, true ), 'write' );
 	}
 
+	/**
+	 * Read dashboard data under the current vault identity.
+	 *
+	 * @return array
+	 */
 	public function status(): array {
 		$path = $this->dir . 'job';
 		return array(
@@ -69,16 +134,30 @@ final class Vault {
 			'events'    => $this->events(),
 			'job'       => is_file( $path ) ? json_decode( $this->files->get_contents( $path ), true ) : null,
 			'free'      => disk_free_space( $this->dir ),
-			'encrypted' => $this->password !== '',
+			'encrypted' => '' !== $this->password,
 			'import'    => self::digest(),
 		);
 	}
 
+	/**
+	 * Read the host-approved import checksum.
+	 *
+	 * @return string
+	 */
 	private static function digest(): string {
 		$digest = defined( 'DUSK_BACKUP_IMPORT_SHA256' ) ? DUSK_BACKUP_IMPORT_SHA256 : getenv( 'DUSK_BACKUP_IMPORT_SHA256' );
 		return is_string( $digest ) && preg_match( '/^[a-f0-9]{64}$/D', $digest ) ? $digest : '';
 	}
 
+	/**
+	 * Append one contiguous upload chunk and verify the completed archive.
+	 *
+	 * @param int    $user Authenticated user ID.
+	 * @param int    $offset Expected byte offset.
+	 * @param int    $total Declared archive length.
+	 * @param string $chunk Current binary payload.
+	 * @return array
+	 */
 	public function receive( int $user, int $offset, int $total, string $chunk ): array {
 		$digest = self::digest();
 		$length = strlen( $chunk );
@@ -103,8 +182,8 @@ final class Vault {
 			$meta = json_decode( (string) $zip->getArchiveComment(), true );
 			self::check( 1 === ( $meta['format'] ?? 0 ) && in_array( $meta['mode'], array( 'full', 'files', 'database' ), true ), 'origin' );
 			new Migration( $meta['origin'], $this->db->origin() );
-			$free = disk_free_space( $this->dir );
-			$count = $zip->numFiles;
+			$free  = disk_free_space( $this->dir );
+			$count = $zip->count();
 			self::check( $count > 0, 'invalid' );
 			for ( $i = 0; $i < $count; ++$i ) {
 				$entry = $zip->statIndex( $i );
@@ -112,18 +191,35 @@ final class Vault {
 				self::check( $free > 1048576 && $zip->locateName( $entry['name'] ) === $i, 'space' );
 			}
 			$zip->close();
-			$id = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
+			$id   = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
 			$base = $this->dir . $id;
 			$item = array(
-				'id' => $id, 'time' => time(), 'format' => 1, 'mode' => $meta['mode'],
-				'origin' => $meta['origin'], 'sha256' => $digest, 'kind' => 'imported',
-				'size' => $total, 'count' => $count, 'encrypted' => (bool) $meta['encrypted'],
+				'id'        => $id,
+				'time'      => time(),
+				'format'    => 1,
+				'mode'      => $meta['mode'],
+				'origin'    => $meta['origin'],
+				'sha256'    => $digest,
+				'kind'      => 'imported',
+				'size'      => $total,
+				'count'     => $count,
+				'encrypted' => (bool) $meta['encrypted'],
 			);
 			self::check( $this->files->move( $path, $base . '.zip' ), 'write' );
 			$this->open( $item )->close();
 			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', $this->encode( $item ), $this->key ) ) );
-			$this->record( array( 'state' => 'done', 'action' => 'imported', 'time' => time(), 'id' => $id ) );
-			return array( 'offset' => $next, 'id' => $id );
+			$this->record(
+				array(
+					'state'  => 'done',
+					'action' => 'imported',
+					'time'   => time(),
+					'id'     => $id,
+				)
+			);
+			return array(
+				'offset' => $next,
+				'id'     => $id,
+			);
 		} finally {
 			unset( $zip );
 			if ( is_file( $path ) ) {
@@ -135,16 +231,32 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * Read recent operations.
+	 *
+	 * @return array
+	 */
 	private function events(): array {
 		$path = $this->dir . 'events';
-		return is_file( $path ) ? ( json_decode( $this->files->get_contents( $path ), true ) ?: array() ) : array();
+		return is_file( $path ) ? ( json_decode( $this->files->get_contents( $path ), true ) ?? array() ) : array();
 	}
 
+	/**
+	 * Persist terminal state and bounded activity history.
+	 *
+	 * @param array $event Activity fields.
+	 * @return void
+	 */
 	private function record( array $event ): void {
 		$this->save( 'job', $event );
 		$this->save( 'events', array_slice( array_merge( array( $event ), $this->events() ), 0, 100 ) );
 	}
 
+	/**
+	 * Authenticate metadata before returning recovery points.
+	 *
+	 * @return array
+	 */
 	private function catalog(): array {
 		$items = array();
 		foreach ( glob( $this->dir . '*.json' ) as $path ) {
@@ -163,11 +275,17 @@ final class Vault {
 		return array_values( $items );
 	}
 
+	/**
+	 * Resolve each path segment within the site root.
+	 *
+	 * @param string $name Entry name.
+	 * @return string
+	 */
 	private function target( string $name ): string {
-		self::check( $name !== '' && ! preg_match( '~[\\\\:\x00-\x1f]~', $name ), 'path' );
+		self::check( '' !== $name && ! preg_match( '~[\\\\:\x00-\x1f]~', $name ), 'path' );
 		$path = $this->root;
 		foreach ( explode( '/', $name ) as $part ) {
-			self::check( $part !== '' && rtrim( $part, ' .' ) === $part, 'path' );
+			self::check( '' !== $part && rtrim( $part, ' .' ) === $part, 'path' );
 			$path .= $part;
 			self::check( ! is_link( $path ), 'path' );
 			if ( file_exists( $path ) ) {
@@ -178,19 +296,26 @@ final class Vault {
 		return substr( $path, 0, -1 );
 	}
 
+	/**
+	 * Verify the archive and all entry digests before use.
+	 *
+	 * @param array $item Verified catalog record.
+	 * @return ZipArchive
+	 */
 	private function open( array $item ): ZipArchive {
 		$path = $this->dir . $item['id'] . '.zip';
 		self::check(
-			$item['format'] === 1 && is_file( $path ) && ! is_link( $path )
+			1 === $item['format'] && is_file( $path ) && ! is_link( $path )
 			&& hash_equals( $item['sha256'], hash_file( 'sha256', $path ) ),
 			'invalid'
 		);
 		$zip = new ZipArchive();
 		self::check( true === $zip->open( $path, ZipArchive::RDONLY ), 'invalid' );
 		if ( $item['encrypted'] ) {
-			self::check( $this->password !== '' && $zip->setPassword( $this->password ), 'key' );
+			self::check( '' !== $this->password && $zip->setPassword( $this->password ), 'key' );
 		}
-		for ( $i = 0; $i < $zip->numFiles; ++$i ) {
+		$entries = $zip->count();
+		for ( $i = 0; $i < $entries; ++$i ) {
 			$name = $zip->getNameIndex( $i );
 			if ( str_starts_with( $name, 'site/' ) ) {
 				$this->target( substr( $name, 5 ) );
@@ -211,22 +336,33 @@ final class Vault {
 		return $zip;
 	}
 
+	/**
+	 * Build and verify a local recovery point.
+	 *
+	 * @param string $mode Snapshot scope.
+	 * @param array  $exclude Excluded relative paths.
+	 * @param array  $tables Selected tables.
+	 * @param string $kind Creation reason.
+	 * @return array
+	 */
 	private function build( string $mode, array $exclude, array $tables, string $kind ): array {
 		self::check( in_array( $mode, array( 'full', 'files', 'database' ), true ), 'mode' );
 		$id    = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
 		$base  = $this->dir . $id;
 		$zip   = new ZipArchive();
 		$temp  = array();
-		$count = $bytes = 0;
+		$count = 0;
+		$bytes = 0;
 		$add   = function ( $path, $name ) use ( $zip, &$count, &$bytes ) {
 			$bytes += filesize( $path );
 			self::check( disk_free_space( $this->dir ) > $bytes + 1048576, 'space' );
 			$hash = hash_file( 'sha256', $path );
 			self::check( $hash && $zip->addFile( $path, $name ) && $zip->setCommentName( $name, $hash ), 'write' );
-			if ( $this->password !== '' ) {
+			if ( '' !== $this->password ) {
 				self::check( $zip->setEncryptionName( $name, ZipArchive::EM_AES_256, $this->password ), 'key' );
 			}
-			if ( ++$count % 50 === 1 ) {
+			++$count;
+			if ( 1 === $count % 50 ) {
 				$this->save(
 					'job',
 					array(
@@ -240,8 +376,8 @@ final class Vault {
 		};
 		try {
 			self::check( true === $zip->open( $base . '.part', ZipArchive::CREATE | ZipArchive::EXCL ), 'write' );
-			if ( $mode !== 'files' ) {
-				self::check( $this->db !== null, 'database' );
+			if ( 'files' !== $mode ) {
+				self::check( null !== $this->db, 'database' );
 				$allowed = $this->db->tables();
 				self::check( $allowed && ! array_diff( $tables, $allowed ), 'schema' );
 				$this->db->snapshot(
@@ -255,13 +391,13 @@ final class Vault {
 					}
 				);
 			}
-			if ( $mode !== 'database' ) {
+			if ( 'database' !== $mode ) {
 				$tree   = new \RecursiveDirectoryIterator( $this->root, \FilesystemIterator::SKIP_DOTS );
 				$filter = new \RecursiveCallbackFilterIterator(
 					$tree,
 					function ( $file ) use ( $exclude ) {
 						$name = str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) );
-						if ( $file->isLink() || in_array( $name, $exclude, true ) || $name === 'wp-content/database' ) {
+						if ( $file->isLink() || in_array( $name, $exclude, true ) || 'wp-content/database' === $name ) {
 							return false;
 						}
 						$this->target( $name );
@@ -273,7 +409,12 @@ final class Vault {
 				}
 			}
 			if ( $this->db ) {
-				$metadata = array( 'format' => 1, 'mode' => $mode, 'origin' => $this->db->origin(), 'encrypted' => '' !== $this->password );
+				$metadata = array(
+					'format'    => 1,
+					'mode'      => $mode,
+					'origin'    => $this->db->origin(),
+					'encrypted' => '' !== $this->password,
+				);
 				self::check( $zip->setArchiveComment( wp_json_encode( $metadata ) ), 'write' );
 			}
 			self::check( $count > 0 && $zip->close() && $this->files->move( $base . '.part', $base . '.zip' ), 'write' );
@@ -286,10 +427,14 @@ final class Vault {
 					'time'  => time(),
 				)
 			);
-			$item = compact( 'id', 'mode', 'kind', 'count' ) + array(
+			$item = array(
+				'id'        => $id,
+				'mode'      => $mode,
+				'kind'      => $kind,
+				'count'     => $count,
 				'format'    => 1,
 				'time'      => time(),
-				'encrypted' => $this->password !== '',
+				'encrypted' => '' !== $this->password,
 				'size'      => filesize( $base . '.zip' ),
 				'sha256'    => hash_file( 'sha256', $base . '.zip' ),
 			);
@@ -309,6 +454,13 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * Execute a single operation under an exclusive lock.
+	 *
+	 * @param string $action Operation name.
+	 * @param array  $args Operation parameters.
+	 * @throws \Throwable When validation or execution fails.
+	 */
 	public function run( string $action, array $args = array() ): array {
 		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
@@ -323,23 +475,23 @@ final class Vault {
 			);
 			if ( in_array( $action, array( 'create', 'scheduled' ), true ) ) {
 				$item = $this->build( $args['mode'] ?? 'full', $args['exclude'] ?? array(), $args['tables'] ?? array(), $action );
-				if ( $action === 'scheduled' && ( $args['keep'] ?? 0 ) > 0 ) {
-					$scheduled = array_filter( $this->catalog(), fn( $row ) => $row['kind'] === 'scheduled' && $row['id'] !== $item['id'] );
+				if ( 'scheduled' === $action && ( $args['keep'] ?? 0 ) > 0 ) {
+					$scheduled = array_filter( $this->catalog(), fn( $row ) => 'scheduled' === $row['kind'] && $row['id'] !== $item['id'] );
 					foreach ( array_slice( $scheduled, $args['keep'] - 1 ) as $old ) {
 						$this->remove( $old['id'] );
 					}
 				}
 			} else {
 				$item = array_column( $this->catalog(), null, 'id' )[ $args['id'] ?? '' ] ?? null;
-				self::check( $item !== null, 'invalid' );
-				if ( $action === 'delete' ) {
+				self::check( null !== $item, 'invalid' );
+				if ( 'delete' === $action ) {
 					$this->remove( $item['id'] );
 				} else {
 					self::check( in_array( $action, array( 'verify', 'restore' ), true ), 'mode' );
 					$zip = $this->open( $item );
-					if ( $action === 'restore' ) {
+					if ( 'restore' === $action ) {
 						$scope = $args['mode'] ?? $item['mode'];
-						self::check( $scope === $item['mode'] || ( $item['mode'] === 'full' && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
+						self::check( $scope === $item['mode'] || ( 'full' === $item['mode'] && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
 						$safety = $this->build( $scope, array(), array(), 'safety' );
 						$this->save(
 							'job',
@@ -379,10 +531,22 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * Remove an authenticated archive and its catalog entry.
+	 *
+	 * @param string $id Recovery point ID.
+	 * @return void
+	 */
 	private function remove( string $id ): void {
 		self::check( $this->files->delete( $this->dir . $id . '.zip' ) && $this->files->delete( $this->dir . $id . '.json' ), 'write' );
 	}
 
+	/**
+	 * Create missing parents within the validated site tree.
+	 *
+	 * @param string $dir Directory path.
+	 * @return void
+	 */
 	private function ensure_directory( string $dir ): void {
 		if ( ! is_dir( $dir ) ) {
 			$this->ensure_directory( dirname( $dir ) );
@@ -390,6 +554,15 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * Revert installed files on recoverable errors.
+	 *
+	 * @param ZipArchive     $zip Verified archive.
+	 * @param string         $scope Restore scope.
+	 * @param Migration|null $migration Optional target mapping.
+	 * @return void
+	 * @throws \Throwable When validation or execution fails.
+	 */
 	private function apply( ZipArchive $zip, string $scope, ?Migration $migration = null ): void {
 		$undo = array();
 		try {
@@ -413,12 +586,22 @@ final class Vault {
 		}
 	}
 
+	/**
+	 * Replace files and apply the database transaction.
+	 *
+	 * @param ZipArchive     $zip Verified archive.
+	 * @param string         $scope Restore scope.
+	 * @param Migration|null $migration Optional target mapping.
+	 * @param array          $undo Rollback file list.
+	 * @return void
+	 */
 	private function install( ZipArchive $zip, string $scope, ?Migration $migration, array &$undo ): void {
 		$streams = array();
-		for ( $i = 0; $i < $zip->numFiles; ++$i ) {
+		$entries = $zip->count();
+		for ( $i = 0; $i < $entries; ++$i ) {
 			$name = $zip->getNameIndex( $i );
 			if ( str_starts_with( $name, 'rows/' ) ) {
-				if ( $scope !== 'files' ) {
+				if ( 'files' !== $scope ) {
 					$table = substr( $name, 5 );
 					$streams[ $migration ? $migration->table( $table ) : $table ] = $zip->getStream( $name );
 				}
@@ -430,11 +613,12 @@ final class Vault {
 			$path = $this->target( substr( $name, 5 ) );
 			$dir  = dirname( $path );
 			$this->ensure_directory( $dir );
-			self::check( stat( $dir )['dev'] === stat( $this->dir )['dev'], 'write' );
+			$device = stat( $this->dir )['dev'];
+			self::check( stat( $dir )['dev'] === $device, 'write' );
 			$tmp = $this->dir . 'restore-' . bin2hex( random_bytes( 16 ) ) . '.tmp';
 			try {
-				$out = new \SplFileObject( $tmp, 'xb' );
-				$in  = $zip->getStream( $name );
+				$out  = new \SplFileObject( $tmp, 'xb' );
+				$in   = $zip->getStream( $name );
 				$size = 0;
 				while ( ! feof( $in ) ) {
 					$chunk = stream_get_contents( $in, 1048576 );

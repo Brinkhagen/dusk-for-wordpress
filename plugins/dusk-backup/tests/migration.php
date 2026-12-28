@@ -2,7 +2,7 @@
 require_once dirname(__DIR__).'/offline-files.php';
 use Dusk\Backup\Migration;
 use Dusk\Backup\Vault;
-require_once dirname(__DIR__).'/src/Vault.php';
+require_once dirname(__DIR__).'/src/class-vault.php';
 require_once dirname(__DIR__).'/src/class-migration.php';
 $from = ['home'=>'http://localhost:8877','site'=>'http://localhost:8877','root'=>'/var/old','prefix'=>'old_'];
 $to = ['home'=>'https://target.example','site'=>'https://target.example','root'=>'/srv/wordpress','prefix'=>'new_'];

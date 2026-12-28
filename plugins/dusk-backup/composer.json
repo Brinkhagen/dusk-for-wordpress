@@ -2,6 +2,6 @@
   "name": "brinkhagen/dusk-backup",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
-  "require": {"php": ">=8.2", "ext-zip": "*"},
-  "autoload": {"psr-4": {"Dusk\\Backup\\": "src/"}}
+  "require": {"php": ">=8.2", "ext-zip": "*", "ext-sodium": "*"},
+  "autoload": {"classmap": ["src/"]}
 }

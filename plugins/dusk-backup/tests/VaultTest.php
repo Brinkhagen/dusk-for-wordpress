@@ -3,7 +3,7 @@ require_once dirname(__DIR__).'/offline-files.php';
 use Dusk\Backup\Vault;
 use PHPUnit\Framework\TestCase;
 
-require_once dirname(__DIR__) . '/src/Vault.php';
+require_once dirname(__DIR__) . '/src/class-vault.php';
 
 final class VaultTest extends TestCase {
     private string $site;

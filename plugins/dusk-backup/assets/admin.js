@@ -52,6 +52,7 @@ function message(code) {
         serialized:t('Unsupported serialized data. No database changes committed.','Nicht unterstützte Serialisierung. Datenbankänderungen wurden verworfen.'),
         origin:t('Check the source archive, its version and the SHA-256 configured on this host.','Quellarchiv, Formatversion und den auf dem Zielserver hinterlegten SHA-256-Wert prüfen.'),
         vault:t('Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths.','In wp-config.php beide Pfade setzen. DUSK_BACKUP_DIR muss ein beschreibbarer privater Ordner außerhalb von DUSK_BACKUP_PUBLIC_ROOT sein.'),
+        sodium:t('Enable the PHP Sodium extension.','PHP-Sodium-Erweiterung aktivieren.'),
         zip:t('Enable the PHP ZIP extension.','PHP-ZIP-Erweiterung aktivieren.'),
         space:t('Free more disk space.','Mehr Speicherplatz freigeben.'),
         key:t('Check the archive password and vault key.','Archivpasswort und Tresorschlüssel prüfen.'),

@@ -6,7 +6,7 @@ if ( PHP_SAPI !== 'cli' || realpath( $_SERVER['SCRIPT_FILENAME'] ?? '' ) !== __F
 	exit;
 }
 require_once __DIR__ . '/offline-files.php';
-require_once __DIR__ . '/src/Vault.php';
+require_once __DIR__ . '/src/class-vault.php';
 if ( $argc < 3 || $argc > 4 ) {
 	fwrite( STDERR, "Usage: php recovery.php SITE_ROOT PRIVATE_DIRECTORY [ARCHIVE_ID]\n" );
 	exit( 2 );

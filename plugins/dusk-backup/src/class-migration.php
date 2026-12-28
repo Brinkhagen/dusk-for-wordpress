@@ -9,7 +9,11 @@ namespace Dusk\Backup;
 
 /** Rewrites string lengths without instantiating archived objects. */
 final class Migration {
-	/** @var array Plain and JSON-escaped replacements. */
+	/**
+	 * Plain and JSON-escaped replacements.
+	 *
+	 * @var array
+	 */
 	private array $map = array();
 
 	/**
@@ -25,7 +29,7 @@ final class Migration {
 			Vault::check( is_string( $from ) && strlen( $from ) > 1 && is_string( $to ) && strlen( $to ) > 1, 'origin' );
 			if ( $from !== $to ) {
 				Vault::check( ! isset( $this->map[ $from ] ) || $this->map[ $from ] === $to, 'origin' );
-				$this->map[ $from ] = $to;
+				$this->map[ $from ]                           = $to;
 				$this->map[ str_replace( '/', '\/', $from ) ] = str_replace( '/', '\/', $to );
 				$this->map[ str_replace( '\\', '/', $from ) ] = str_replace( '\\', '/', $to );
 			}

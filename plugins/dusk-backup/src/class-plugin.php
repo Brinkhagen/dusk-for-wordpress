@@ -1,25 +1,49 @@
 <?php
+/**
+ * Connect the admin screen, authenticated operations and cron lifecycle.
+ *
+ * @package Dusk_Backup
+ */
+
 namespace Dusk\Backup;
 
+/** Connect the admin screen, authenticated operations and cron lifecycle. */
 final class Plugin {
+	/**
+	 * Open the configured private vault.
+	 *
+	 * @return Vault
+	 */
 	public static function vault(): Vault {
 		global $wpdb;
 		Vault::check( ! is_multisite(), 'network' );
 		Vault::check( defined( 'DUSK_BACKUP_DIR' ) && defined( 'DUSK_BACKUP_PUBLIC_ROOT' ), 'vault' );
-		return new Vault( ABSPATH, DUSK_BACKUP_DIR, new Database( $wpdb ), getenv( 'DUSK_BACKUP_PASSWORD' ) ?: '' );
+		return new Vault( ABSPATH, DUSK_BACKUP_DIR, new Database( $wpdb ), (string) getenv( 'DUSK_BACKUP_PASSWORD' ) );
 	}
 
+	/**
+	 * Check site scope and required privileges.
+	 *
+	 * @return bool
+	 */
 	public static function allowed(): bool {
 		return ! is_multisite() && current_user_can( 'manage_options' ) && current_user_can( 'install_plugins' )
 			&& current_user_can( 'edit_users' ) && wp_is_file_mod_allowed( 'dusk_backup' );
 	}
 
+	/**
+	 * Replace the next scheduled event.
+	 *
+	 * @param array $settings Schedule options.
+	 * @return void
+	 * @throws \RuntimeException When validation or execution fails.
+	 */
 	private static function schedule( array $settings ): void {
 		$interval = $settings['interval'] ?? 'off';
 		Vault::check( in_array( $interval, array( 'off', 'hourly', 'daily', 'weekly', 'monthly', 'custom' ), true ), 'mode' );
 		wp_clear_scheduled_hook( 'dusk_backup_tick' );
 		update_option( 'dusk_backup_plan', $settings, false );
-		if ( $interval !== 'off' ) {
+		if ( 'off' !== $interval ) {
 			$next = match ( $interval ) {
 				'hourly' => time() + HOUR_IN_SECONDS,
 				'daily' => time() + DAY_IN_SECONDS,
@@ -32,6 +56,11 @@ final class Plugin {
 		}
 	}
 
+	/**
+	 * Run a saved backup profile and optionally notify the administrator.
+	 *
+	 * @return void
+	 */
 	public static function tick(): void {
 		$plan = get_option( 'dusk_backup_plan', array() );
 		if ( ( $plan['interval'] ?? 'off' ) === 'off' ) {
@@ -49,6 +78,12 @@ final class Plugin {
 		}
 	}
 
+	/**
+	 * Handle authorized dashboard operations.
+	 *
+	 * @param \WP_REST_Request $request Current REST request.
+	 * @return mixed
+	 */
 	public static function request( \WP_REST_Request $request ): mixed {
 		global $wpdb;
 		$previous = $wpdb->suppress_errors();
@@ -57,23 +92,23 @@ final class Plugin {
 			if ( $request->get_method() === 'POST' ) {
 				$action = $request['action'];
 				$args   = array(
-					'mode'     => $request['mode'] ?: 'full',
+					'mode'     => $request['mode'] ?? 'full',
 					'id'       => (string) $request['id'],
 					'keep'     => absint( $request['keep'] ),
 					'hours'    => max( 1, absint( $request['hours'] ) ),
 					'mail'     => (bool) $request['mail'],
-					'interval' => $request['interval'] ?: 'off',
+					'interval' => $request['interval'] ?? 'off',
 				);
 				foreach ( array( 'tables', 'exclude' ) as $field ) {
 					$args[ $field ] = array_values( array_filter( array_map( 'trim', explode( "\n", (string) $request[ $field ] ) ), 'strlen' ) );
 				}
 				Vault::check( in_array( $args['mode'], array( 'files', 'database', 'full' ), true ), 'mode' );
-				if ( $action === 'plan' ) {
+				if ( 'plan' === $action ) {
 					self::schedule( $args );
 				} else {
 					Vault::check( in_array( $action, array( 'create', 'verify', 'delete', 'restore' ), true ), 'mode' );
 					if ( in_array( $action, array( 'restore', 'delete' ), true ) ) {
-						Vault::check( $request['confirm'] === $args['id'] && $args['id'] !== '', 'invalid' );
+						Vault::check( $request['confirm'] === $args['id'] && '' !== $args['id'], 'invalid' );
 					}
 					$item = $vault->run( $action, $args );
 					do_action( 'dusk_backup_completed', $action, $item );
@@ -86,7 +121,7 @@ final class Plugin {
 				'wp'   => get_bloginfo( 'version' ),
 			);
 		} catch ( \Throwable $e ) {
-			$code = in_array( $e->getMessage(), array( 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
+			$code = in_array( $e->getMessage(), array( 'sodium', 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'serialized', 'origin', 'rollback', 'path', 'schedule', 'database', 'mode' ), true )
 				? $e->getMessage() : 'error';
 			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
 		} finally {
@@ -94,6 +129,12 @@ final class Plugin {
 		}
 	}
 
+	/**
+	 * Register plugin hooks and commands.
+	 *
+	 * @param string $file Plugin entry file.
+	 * @return void
+	 */
 	public static function boot( string $file ): void {
 		$basename = plugin_basename( $file );
 		add_filter(
@@ -167,8 +208,8 @@ final class Plugin {
 					'load-' . $page,
 					static function () use ( $file ) {
 						$url = plugin_dir_url( $file ) . 'assets/';
-						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.1.0' );
-						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array(), '0.1.0', true );
+						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.2.0' );
+						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array(), '0.2.0', true );
 						wp_localize_script(
 							'dusk-backup',
 							'duskBackup',
@@ -197,7 +238,7 @@ final class Plugin {
 					}
 					try {
 						$vault  = self::vault();
-						$result = $action === 'status' ? $vault->status() : $vault->run( $action, $options );
+						$result = 'status' === $action ? $vault->status() : $vault->run( $action, $options );
 						\WP_CLI::line( wp_json_encode( $result ) );
 					} catch ( \Throwable $error ) {
 						\WP_CLI::error( 'DUSK Backup failed: ' . $error->getMessage() );
