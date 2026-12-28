@@ -57,6 +57,16 @@ wp dusk-backup restore --id="$archive" --mode=database --resume --yes
 test ! -e "$work/private/restore.intent"
 test "$(wp option get dusk_offline)" = before
 echo "Interrupted SQL restore, transaction rollback, replay guard and recovery passed"
+wp option update dusk_offline second
+code=0
+DUSK_TEST_ARCHIVE="$archive" DUSK_TEST_BOUNDARY=after wp eval-file "$here/tests/sql-interruption.php" || code=$?
+test "$code" = 137
+test -s "$work/private/restore.intent"
+test "$(wp option get dusk_offline)" = before
+wp dusk-backup restore --id="$archive" --mode=database --resume --yes
+test ! -e "$work/private/restore.intent"
+test "$(wp option get dusk_offline)" = before
+echo "Post-commit interruption and idempotent replay passed"
 wp eval-file "$here/tests/database.php"
 DUSK_BACKUP_PASSWORD="$password" wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
@@ -171,3 +181,11 @@ test "$(wp --url=http://child.newnet.example/ option get dusk_network_test)" = '
 wp site list --field=domain | grep -Fx newnet.example
 wp --url=http://child.newnet.example/ user get network-member --field=roles | grep administrator
 echo "Directory to subdomain network migration, child data, roles, topology and privilege checks passed"
+wp eval '$item=Dusk\Backup\Plugin::vault()->run("create"); echo $item["id"]." ".$item["sha256"].PHP_EOL;' > "$work/net-return"
+read -r return_id return_digest < "$work/net-return"
+cd "$work/network"
+DUSK_BACKUP_IMPORT_SHA256="$return_digest" wp --user=operator dusk-backup network-migrate --archive="$work/newnetwork-vault/$return_id.zip" --yes
+test "$(wp option get dusk_network_url)" = http://network.example/child/
+test "$(wp --url=http://network.example/child/ option get dusk_network_test)" = 'subsite data'
+wp --url=http://network.example/child/ user get network-member --field=roles | grep administrator
+echo "Subdomain to directory migration and child access passed"

@@ -14,7 +14,7 @@ Create verified local backups, restore files and database rows, and move a WordP
 
 Development build for isolated testing. ZIP and Sodium extensions required. No external service or account required.
 
-Choose a full, file-only or database snapshot. Reuse unchanged entries in a background backup, schedule automatic snapshots or recover from a local archive. Whole-network backup and recovery require a single network and a super administrator. Dashboard migration supports single sites with compatible tables. The separate shell tools support fresh installations with standard core tables and WP-CLI supports matching subdirectory networks.
+Choose a full, file-only or database snapshot. Reuse unchanged entries in a background backup, schedule automatic snapshots or recover from a local archive. Whole-network backup and recovery require a single network and a super administrator. Dashboard migration supports single sites with compatible tables. The separate shell tools support fresh installations with standard core tables and WP-CLI supports networks with matching site IDs and slugs, including directory and subdomain conversion.
 
 Only import trusted archives after checking the source digest through an independent channel. The target host must authorize the digest using DUSK_BACKUP_IMPORT_SHA256. Restore replaces files, accounts and data. Keep an independent backup and stop concurrent writes.
 
@@ -47,9 +47,19 @@ Local use is independent. Optional cloud transfers require a separately installe
 
 Archives and the vault key remain. The saved schedule is removed on uninstall.
 
+== Screenshots ==
+
+1. Backup history, storage use and recovery points.
+2. Dashboard in dark mode.
+3. Scheduled backups and retention.
+4. Migration and source verification.
+
 == Changelog ==
 
 = 1.0.0-dev =
+* Recreate missing supported InnoDB tables and convert matching network routes.
+* Provision an isolated staging copy with the separate installer.
+* Configure private storage profiles and browser consent in the recovery kit.
 * Save independent schedules and request encrypted external transfers through a host worker.
 * Preview selected staging assets before promotion.
 * Compare two compatible recovery points by file and table contents. Development only.

@@ -11,6 +11,21 @@ global $wpdb;
 $prefix = 'INSERT INTO `' . $wpdb->options . '`';
 add_filter( 'query', static function ( $sql ) use ( $prefix ) {
     static $rows = 0;
+    if ( 'after' === getenv( 'DUSK_TEST_BOUNDARY' ) ) {
+        if ( str_starts_with( $sql, $prefix ) ) {
+            ++$rows;
+        }
+        if ( 'COMMIT' === $sql && $rows > 10 ) {
+            global $wpdb;
+            if ( ! $wpdb->dbh->commit() ) {
+                throw new RuntimeException( 'Cannot commit fixture' );
+            }
+            fwrite( STDERR, "Stopping immediately after the SQL commit.\n" );
+            posix_kill( getmypid(), 9 );
+            throw new RuntimeException( 'Signal failed' );
+        }
+        return $sql;
+    }
     if ( str_starts_with( $sql, $prefix ) && ++$rows === 10 ) {
         fwrite( STDERR, "Stopping after nine option inserts.\n" );
         posix_kill( getmypid(), 9 );
