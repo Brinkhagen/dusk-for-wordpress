@@ -76,9 +76,9 @@ wp --path="$work/fresh-site" user get 1 --field=roles | grep administrator
 cmp transfer.bin "$work/fresh-site/transfer.bin"
 test "$(wp --path="$work/fresh-site" eval 'global $wpdb;echo $wpdb->get_var("SELECT label FROM wp_dusk_inventory");')" = custom
 mysql -h127.0.0.1 -P"$port" -uroot -e 'CREATE DATABASE staged'
-DUSK_DB_NAME=staged python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/staged" "$work/staged-private" https://stage.example --confirm-host stage.example --stage
-test "$(wp --path="$work/staged" option get dusk_backup_stage_source)" = "$(cat "$work/transfer/digest")"
-test "$(wp --path="$work/staged" option get blog_public)" = 0
+DUSK_DB_NAME=staged python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/staged-site" "$work/staged-private" https://stage.example --confirm-host stage.example --stage
+test "$(wp --path="$work/staged-site" option get dusk_backup_stage_source)" = "$(cat "$work/transfer/digest")"
+test "$(wp --path="$work/staged-site" option get blog_public)" = 0
 echo "Automatic guarded stage deployment passed"
 echo "Fresh single-site deployment and nonempty database rejection passed"
 (

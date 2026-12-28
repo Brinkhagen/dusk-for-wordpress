@@ -213,6 +213,7 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
         item.fetch()
         assert item.package.read_bytes()==saved
         item.delete()
+
         assert not server.objects
         alias='archive'
         def dispatch(action,expected=True):
@@ -245,6 +246,14 @@ $v->dispatch('archive',$argv[3],$argv[4]);
         worker.run(vault,alias,target,backend)
         assert item.package.read_bytes()==saved
         item.delete()
+        import configure
+        profile=dict(provider=provider,alias=provider,namespace='demo',client='fixture',secret='')
+        grant.path.rename(base/(provider+'.grant'))
+        with patch.object(configure,'Grant',lambda kind,path:cloud.Grant(kind,path,local)):
+            configure.save(base,profile)
+            reject(lambda:configure.save(base,profile))
+            configure.dispatch(base,provider,vault)
+        print(provider,'private profile validation and dispatch passed')
         (vault/'remote-archive.status').unlink()
         print(provider,'PHP dispatch, tampered job, replay rejection and worker transfers passed')
         print(provider,'simulated OAuth rotation, paging, upload, readback, conflict, restore and delete passed')

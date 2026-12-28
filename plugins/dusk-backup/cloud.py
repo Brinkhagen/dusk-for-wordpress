@@ -105,7 +105,7 @@ class Grant:
         self.exchange(grant_type='authorization_code',code=fields['code'][0],
                       code_verifier=self.verifier,redirect_uri=REDIRECT)
 
-    def connect(self):
+    def connect(self, launch=None):
         require(not self.path.exists(),'choose an unused private grant file')
         grant=self
         class Callback(BaseHTTPRequestHandler):
@@ -128,7 +128,10 @@ class Grant:
         with HTTPServer(('127.0.0.1',53687),Callback) as server:
             server.timeout=2
             end=time.monotonic()+300
-            print('Open this link on this computer:', self.begin(),flush=True)
+            if launch:
+                require(launch(self.begin()),'browser unavailable')
+            else:
+                print('Open this link on this computer:', self.begin(),flush=True)
             while self.state and time.monotonic()<end:
                 server.handle_request()
         require(self.path.exists(),'connection failed or expired')

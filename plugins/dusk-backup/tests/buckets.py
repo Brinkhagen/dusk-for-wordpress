@@ -48,6 +48,10 @@ echo json_encode($v->run('create',['mode'=>'files']));
         time.sleep(1)
         assert server.poll() is None, server.stderr.read()[:400]
         for provider in PROVIDERS:
+            import configure
+            configure.save(base,dict(provider=provider,alias=provider,namespace=provider,bucket='backups',
+                endpoint='https://'+address,key='tester',password=secret,region='us-east-1',token='',virtual='0'))
+            configure.dispatch(base,provider,private)
             backend=Bucket(provider,'backups',provider)
             remote=Remote(private,provider+':backups',item['id'],backend)
             remote.push()
