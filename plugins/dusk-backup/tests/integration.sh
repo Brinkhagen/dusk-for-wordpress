@@ -213,3 +213,20 @@ test "$(wp option get dusk_network_url)" = http://network.example/child/
 test "$(wp --url=http://network.example/child/ option get dusk_network_test)" = 'subsite data'
 wp --url=http://network.example/child/ user get network-member --field=roles | grep administrator
 echo "Subdomain to directory migration and child access passed"
+
+kit="$work/kit/dusk-recovery"
+wp site create --slug=stories --title=Stories --email=qa@example.org
+stories=$(wp --url=http://network.example/stories/ eval 'echo get_current_blog_id();')
+wp --url=http://network.example/stories/ post delete $(wp --url=http://network.example/stories/ post list --post_type=post,page --format=ids) --force
+wp --url=http://network.example/stories/ post create --post_type=post --post_title='Dusk story' --post_name=dusk-story --post_status=publish --post_content='http://network.example/stories/link'
+if wp eval-file "$kit/sites.php" extract "$stories" "$work/stories.json"; then exit 1; fi
+export DUSK_BACKUP_IMPORT_SHA256=$(wp --user=operator eval-file "$kit/sites.php" extract "$stories" "$work/stories.json")
+cd "$work/newnetwork"
+wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/stories.json"
+DUSK_CONFIRM_SITE=http://child.newnet.example wp --user=operator eval-file "$kit/sites.php" merge 2 "$work/stories.json"
+if wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/stories.json"; then exit 1; fi
+wp --url=http://child.newnet.example post list --name=dusk-story --post_status=draft --field=post_content | grep child.newnet.example/link
+cd "$work/fresh-site"
+DUSK_CONFIRM_SITE=https://fresh.example wp --user=operator eval-file "$kit/sites.php" merge 1 "$work/stories.json"
+wp post list --name=dusk-story --post_status=draft --field=post_content | grep fresh.example/link
+echo "Network content extraction, cross-network merge, duplicate guard and single-site import passed"
