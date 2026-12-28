@@ -32,6 +32,7 @@ jobs:
         working-directory: plugins/dusk-backup
         run: |
           php tests/files.php
+          php tests/changes.php
           python3 tests/interruption.py
           php tests/migration.php
           php tests/queue.php

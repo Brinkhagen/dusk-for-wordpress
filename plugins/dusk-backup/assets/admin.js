@@ -15,6 +15,7 @@ const __ = (source, domain) => [source, localStorage.duskLang ? source : wp.i18n
 const t = ([source,value], german) => escape(de && source===value ? german : value);
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const labels = () => ({
+    compare:t(__('Compare snapshots','dusk-backup'),'Sicherungen vergleichen'),
     queued:t(__('Queued','dusk-backup'),'In Warteschlange'), cancelled:t(__('Cancelled','dusk-backup'),'Abgebrochen'), queue:t(__('Background backup','dusk-backup'),'Hintergrundsicherung'), step:t(__('Continue','dusk-backup'),'Fortsetzen'), cancel:t(__('Cancel','dusk-backup'),'Abbrechen'),
     migration:t(__('Migration','dusk-backup'),'Migration'), imported:t(__('Imported','dusk-backup'),'Importiert'), system:t(__('System','dusk-backup'),'System'), dark:t(__('Dark','dusk-backup'),'Dunkel'), light:t(__('Light','dusk-backup'),'Hell'), log:t(__('Activity','dusk-backup'),'Aktivität'), home:t(__('Overview','dusk-backup'),'Übersicht'), list:t(__('Backups','dusk-backup'),'Backups'), plan:t(__('Schedule','dusk-backup'),'Zeitplan'),
     tools:t(__('Storage & system','dusk-backup'),'Speicher & System'), create:t(__('Create backup','dusk-backup'),'Backup erstellen'),
@@ -87,11 +88,59 @@ function chart(rows) {
         return `<button data-action="point" aria-label="${info}" title="${info}"><i style="height:${100*p.total/peak}%"></i></button>`;
     }).join('')}</div><footer><span>${points[0].day}</span><b id="detail" aria-live="polite">${bytes(points.reduce((a,b)=>a+b.total,0))}</b><span>${points.at(-1).day}</span></footer></section>`;
 }
+function comparePoints(rows) {
+    const modal=app.querySelector('dialog'), l=labels();
+    const available=rows.filter(r=>rows.some(s=>s.id!==r.id && s.mode===r.mode && !!s.network===!!r.network));
+    const choice=r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${escape(r.id.slice(-6))}</option>`;
+    modal.innerHTML=`<header><h2 id="modal-heading">${l.compare}</h2>${button('close',t(__('Close','dusk-backup'),'Schließen'),'square')}</header>
+    <div class="compare-grid"><label>${t(__('Selected snapshot','dusk-backup'),'Ausgewählte Sicherung')}<select id="to">${available.map(choice).join('')}</select></label>
+    <label>${t(__('Compare with','dusk-backup'),'Vergleichen mit')}<select id="from"></select></label></div>
+    <p>${t(__('Only archived contents are compared. Different filters can explain missing entries.','dusk-backup'),'Verglichen werden die Archivinhalte. Unterschiedliche Filter können fehlende Einträge erklären.')}</p>
+    ${button('inspect',l.compare,'primary')}<div role="status" aria-live="polite" id="changes"></div>`;
+    const from=modal.querySelector('#from'), to=modal.querySelector('#to'), output=modal.querySelector('#changes');
+    const reset=()=>{
+        const selected=available.find(r=>r.id===to.value);
+        from.innerHTML=available.filter(r=>r.id!==selected.id && r.mode===selected.mode && !!r.network===!!selected.network).map(choice).join('');
+        if(available.some(r=>r.id===selected.parent && r.mode===selected.mode && !!r.network===!!selected.network))from.value=selected.parent;
+        output.replaceChildren();
+    };
+    reset();
+    to.onchange=reset;
+    from.onchange=()=>output.replaceChildren();
+    const inspect=modal.querySelector('[data-action=inspect]');
+    const show=async offset=>{
+        if(inspect.disabled)return;
+        inspect.disabled=to.disabled=from.disabled=true;
+        output.innerHTML=`<p>${l.checking}</p><progress aria-label="${l.checking}"></progress>`;
+        try {
+            const result=await request({action:'compare',id:to.value,parent:from.value,offset});
+            const labelsByStatus={
+                added:t(__('Added','dusk-backup'),'Hinzugefügt'),
+                modified:t(__('Modified','dusk-backup'),'Geändert'),
+                removed:t(__('Missing','dusk-backup'),'Fehlend')
+            };
+            const fmt=n=>n.toLocaleString(app.lang);
+            const end=offset+result.entries.length;
+            output.innerHTML=`<div class="change-summary">${Object.entries(result.counts).map(([key,count])=>`<div><small>${labelsByStatus[key]}</small><b>${fmt(count)}</b></div>`).join('')}</div>
+            <p>${t(__('Changed tables','dusk-backup'),'Geänderte Tabellen')} · ${fmt(result.tables)} · Δ ${result.bytes<0?'−':'+'}${bytes(Math.abs(result.bytes))}</p>
+            ${result.entries.map(entry=>`<div class="change-line"><b>${labelsByStatus[entry.status]}</b><span>${l[entry.type]} · <bdi>${escape(entry.path)}</bdi></span><small>${bytes(entry.before)} → ${bytes(entry.after)}</small></div>`).join('') || `<p>${t(__('Identical contents','dusk-backup'),'Identische Inhalte')}</p>`}
+            <footer>${offset?button('backpage',t(__('Previous','dusk-backup'),'Zurück')):''}<span>${fmt(end)} / ${fmt(result.total)}</span>${end<result.total?button('nextpage',t(__('Next','dusk-backup'),'Weiter')):''}</footer>`;
+            if(offset)output.querySelector('[data-action=backpage]').onclick=()=>show(Math.max(0,offset-50));
+            if(end<result.total)output.querySelector('[data-action=nextpage]').onclick=()=>show(end);
+        } catch(e) { output.innerHTML=message(e.message); }
+        finally { inspect.disabled=to.disabled=from.disabled=false; modal.scrollTop=0; }
+    };
+    inspect.onclick=()=>show(0);
+    modal.onclose=()=>{modal.classList.remove('comparison');modal.onclose=null;};
+    modal.classList.add('comparison');
+    modal.showModal();
+}
 function history(rows) {
     const l=labels();
     const filtered=rows.filter(r=>filter==='all'||r.mode===filter);
     return `<section><header><h2>${t(__('Recovery points','dusk-backup'),'Wiederherstellungspunkte')}</h2>
-    <select aria-label="${l.all}" id="filter">${options(['all',...modes],filter)}</select></header>
+    ${!data.pending && new Set(rows.map(r=>r.mode+!!r.network)).size<rows.length?button('compare',l.compare,'tint'):''}
+    <select aria-label="${l.all}"  id="filter">${options(['all',...modes],filter)}</select></header>
     ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t(__('Manual','dusk-backup'),'Manuell'):l[r.kind]}</small></div>
     <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t(__('entries','dusk-backup'),'Einträge')}${r.parent?' · '+(r.reused+(r.reused_tables||0)).toLocaleString(app.lang)+' '+t(__('reused','dusk-backup'),'wiederverwendet'):''}</small></div>
     <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
@@ -231,6 +280,8 @@ app.addEventListener('click',e=>{
     const b=e.target.closest('button[data-action]');
     if(!b || active) return;
     const {action:a,id}=b.dataset, l=labels();
+    if(['inspect','backpage','nextpage'].includes(a))return;
+    if(a==='compare')return comparePoints(data.items);
     if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
     if(a==='close'){app.querySelector('dialog').close();return;}
     if(a==='reload') return load();

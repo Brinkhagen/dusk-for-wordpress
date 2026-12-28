@@ -704,6 +704,26 @@ final class Vault {
 		try {
 			self::check( ! is_file( $this->dir . 'queue' ) || 'verify' === $action, 'busy' );
 			$intent = $this->intent();
+			if ( 'compare' === $action ) {
+				self::check( ! $intent, 'interrupted' );
+				$catalog = array_column( $this->catalog(), null, 'id' );
+				$before  = $catalog[ $args['parent'] ?? '' ] ?? null;
+				$after   = $catalog[ $args['id'] ?? '' ] ?? null;
+				self::check( $before && $after && $before['id'] !== $after['id'] && $before['mode'] === $after['mode'] && ( $before['network'] ?? false ) === ( $after['network'] ?? false ), 'invalid' );
+				$offset = filter_var( $args['offset'] ?? 0, FILTER_VALIDATE_INT );
+				self::check( false !== $offset && $offset >= 0, 'invalid' );
+				$previous = $this->open( $before );
+				try {
+					$current = $this->open( $after );
+					try {
+						return Changes::compare( $previous, $current, $offset );
+					} finally {
+						$current->close();
+					}
+				} finally {
+					$previous->close();
+				}
+			}
 			if ( $intent && 'verify' !== $action ) {
 				self::check( 'restore' === $action && ( $args['id'] ?? '' ) === $intent['id'] && ( $args['mode'] ?? '' ) === $intent['mode'] && ! empty( $args['resume'] ), 'interrupted' );
 			} else {
@@ -782,6 +802,9 @@ final class Vault {
 			);
 			return $item;
 		} catch ( \Throwable $error ) {
+			if ( 'compare' === $action ) {
+				throw $error;
+			}
 			$this->record(
 				array(
 					'state'  => 'error',

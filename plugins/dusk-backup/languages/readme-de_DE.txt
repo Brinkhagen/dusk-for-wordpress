@@ -4,7 +4,7 @@ Tags: backup, recovery, archive
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.3.0
+Stable tag: 1.0.0-dev
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -41,6 +41,9 @@ Importiere ausschließlich vertrauenswürdige Archive. Vergleiche die SHA-256-Pr
 Archive und Schlüssel bleiben erhalten. WordPress entfernt den gespeicherten Zeitplan.
 
 == Änderungsprotokoll ==
+
+= 1.0.0-dev =
+* Zwei kompatible Sicherungen nach Datei- und Tabelleninhalt vergleichen. Nur für Entwicklungstests.
 
 = 0.3.0 =
 * Geführte verschlüsselte Einrichtung, Wiederverwendung unveränderter Tabellen und Migration kompatibler Netzwerke.

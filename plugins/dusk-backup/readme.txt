@@ -4,7 +4,7 @@ Tags: backup, recovery, archive
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.3.0
+Stable tag: 1.0.0-dev
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Only import trusted archives after checking the source digest through an indepen
 Archives and the vault key remain. The saved schedule is removed on uninstall.
 
 == Changelog ==
+
+= 1.0.0-dev =
+* Compare two compatible recovery points by file and table contents. Development only.
 
 = 0.3.0 =
 * Add guided encrypted setup, unchanged table reuse and matching subdirectory network migration.

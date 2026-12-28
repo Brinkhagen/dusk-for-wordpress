@@ -189,6 +189,10 @@ final class Plugin {
 					$args[ $field ] = array_values( array_filter( array_map( 'trim', explode( "\n", (string) $request[ $field ] ) ), 'strlen' ) );
 				}
 				Vault::check( in_array( $args['mode'], array( 'files', 'database', 'full' ), true ), 'mode' );
+				if ( 'compare' === $action ) {
+					$args['offset'] = $request['offset'] ?? 0;
+					return $vault->run( 'compare', $args );
+				}
 				if ( 'download' === $action ) {
 					$id = $args['id'];
 					Vault::check( in_array( $id, array_column( $vault->status()['items'], 'id' ), true ), 'invalid' );
@@ -493,8 +497,8 @@ final class Plugin {
 					'load-' . $page,
 					static function () use ( $file ) {
 						$url = plugin_dir_url( $file ) . 'assets/';
-						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.3.0' );
-						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array( 'wp-i18n' ), '0.3.0', true );
+						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '1.0.0-dev' );
+						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array( 'wp-i18n' ), '1.0.0-dev', true );
 						wp_set_script_translations( 'dusk-backup', 'dusk-backup' );
 						wp_localize_script(
 							'dusk-backup',

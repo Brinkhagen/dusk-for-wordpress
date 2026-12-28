@@ -96,3 +96,12 @@
 #dusk-backup .setup p {font-size:15px;line-height:1.65;margin-block:18px}
 #dusk-backup .setup code {display:block;padding:14px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere;direction:ltr}
 #dusk-backup .setup button {white-space:normal;height:auto;min-block-size:44px}
+
+#dusk-backup dialog.comparison {width:min(720px,82vw);max-height:80dvh;overflow:auto}
+#dusk-backup .compare-grid,#dusk-backup .change-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-block:16px}
+#dusk-backup .compare-grid select {width:100%;max-width:100%;text-overflow:ellipsis}
+#dusk-backup .change-summary div {background:var(--soft);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+#dusk-backup .change-summary b {font-size:24px;font-variant-numeric:tabular-nums}
+#dusk-backup .change-line {display:flex;flex-wrap:wrap;gap:8px 14px;padding-block:12px;border-block-start:1px solid var(--line);align-items:baseline}
+#dusk-backup .change-line span {flex:1 1 190px;overflow-wrap:anywhere}
+#dusk-backup .change-line b {color:var(--accent)}
