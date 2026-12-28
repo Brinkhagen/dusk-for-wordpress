@@ -6,6 +6,11 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+/**
+ * Remove only the current site's Doctor table, schedules and preferences.
+ *
+ * @return void
+ */
 function dusk_doctor_erase_site() {
 	global $wpdb;
 	wp_clear_scheduled_hook( 'dusk_doctor_tick' );
@@ -32,7 +37,8 @@ if ( is_multisite() ) {
 			restore_current_blog();
 		}
 		$dusk_doctor_offset += 50;
-	} while ( count( $dusk_doctor_ids ) === 50 );
+		$dusk_doctor_more    = 50 === count( $dusk_doctor_ids );
+	} while ( $dusk_doctor_more );
 } else {
 	dusk_doctor_erase_site();
 }

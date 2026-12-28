@@ -10,6 +10,12 @@ if ( wp_doing_ajax() && ! is_multisite() && 'production' !== wp_get_environment_
 	add_filter( 'option_active_plugins', 'dusk_doctor_filter_probe', PHP_INT_MAX );
 }
 
+/**
+ * Redeem a login-bound test grant before ordinary plugins are included.
+ *
+ * @param array $plugins Original active plugin list.
+ * @return array
+ */
 function dusk_doctor_filter_probe( $plugins ) {
 	if ( ! defined( 'LOGGED_IN_COOKIE' ) || ! defined( 'WP_ADMIN' ) || ! WP_ADMIN || did_action( 'plugins_loaded' ) || ! in_array( 'dusk-doctor/dusk-doctor.php', $plugins, true ) ) {
 		return $plugins;

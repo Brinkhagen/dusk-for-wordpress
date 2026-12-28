@@ -8,6 +8,11 @@ namespace Dusk\Doctor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Merge locally stored preferences with conservative defaults.
+ *
+ * @return array
+ */
 function settings() {
 	return get_option( 'dusk_doctor_settings', array() ) + array(
 		'days'  => 14,
@@ -16,6 +21,14 @@ function settings() {
 	);
 }
 
+/**
+ * Write a bounded, structured event while preventing recursive failures.
+ *
+ * @param string $kind Event key.
+ * @param string $origin Component category.
+ * @param int    $metric Numeric observation or line number.
+ * @return void
+ */
 function record( $kind, $origin = 'WordPress', $metric = 0 ) {
 	global $wpdb;
 	static $busy  = false;
@@ -41,6 +54,12 @@ function record( $kind, $origin = 'WordPress', $metric = 0 ) {
 	}
 }
 
+/**
+ * Read up to 300 recent site events, newest first.
+ *
+ * @param int $after Inclusive Unix timestamp.
+ * @return array
+ */
 function events( $after = 0 ) {
 	global $wpdb;
 	$rows = $wpdb->get_results(
@@ -54,6 +73,12 @@ function events( $after = 0 ) {
 	return is_array( $rows ) ? $rows : array();
 }
 
+/**
+ * Reduce a file path to its owning component without exposing the full path.
+ *
+ * @param string $path Runtime source path.
+ * @return string
+ */
 function component( $path ) {
 	$file = wp_normalize_path( $path );
 	foreach ( array(
@@ -69,6 +94,11 @@ function component( $path ) {
 	return str_starts_with( $file, wp_normalize_path( ABSPATH ) ) ? 'WordPress' : 'unknown';
 }
 
+/**
+ * Attach runtime, account, configuration and update observers.
+ *
+ * @return void
+ */
 function monitor() {
 	$previous = set_error_handler(
 		static function ( $type, $message, $file, $line ) use ( &$previous ) {
@@ -147,6 +177,11 @@ function monitor() {
 	);
 }
 
+/**
+ * Apply retention, refresh health and deliver eligible mail summaries.
+ *
+ * @return void
+ */
 function maintain() {
 	global $wpdb;
 	$config = settings();

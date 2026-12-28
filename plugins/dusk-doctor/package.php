@@ -5,7 +5,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-defined( 'WP_CLI' ) && WP_CLI && 'cli' === PHP_SAPI || exit;
+( defined( 'WP_CLI' ) && WP_CLI && 'cli' === PHP_SAPI ) || exit;
 
 ( static function ( $arguments ) {
 	global $wpdb;

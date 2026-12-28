@@ -39,566 +39,566 @@ msgstr ""
 msgid "https://brinkhagen.de/"
 msgstr ""
 
-#: dusk-doctor.php:45
+#: dusk-doctor.php:51
 msgid "Activate Doctor separately on each site."
 msgstr ""
 
-#: dusk-doctor.php:115
-#: lib/console.php:88
-#: lib/view.php:154
+#: dusk-doctor.php:136
+#: lib/console.php:120
+#: lib/view.php:164
 msgid "Query recording is disabled by server configuration."
 msgstr ""
 
-#: lib/checks.php:26
+#: lib/checks.php:31
 msgid "Disable PHP error display on public sites."
 msgstr ""
 
-#: lib/checks.php:27
+#: lib/checks.php:32
 msgid "Configure private server error logging."
 msgstr ""
 
-#: lib/checks.php:28
+#: lib/checks.php:33
 msgid "Verify configuration file access on the host. A dash means permissions could not be measured."
 msgstr ""
 
-#: lib/checks.php:29
+#: lib/checks.php:34
 msgid "Keep WordPress on a supported release."
 msgstr ""
 
-#: lib/checks.php:30
+#: lib/checks.php:35
 msgid "Use PHP 8.2 or newer."
 msgstr ""
 
-#: lib/checks.php:31
+#: lib/checks.php:36
 msgid "Enable the OpenSSL extension."
 msgstr ""
 
-#: lib/checks.php:32
+#: lib/checks.php:37
 msgid "Check database connectivity and query permissions."
 msgstr ""
 
-#: lib/checks.php:33
+#: lib/checks.php:38
 msgid "Review high memory use before raising limits."
 msgstr ""
 
-#: lib/checks.php:34
+#: lib/checks.php:39
 msgid "Check upload directory ownership and write access."
 msgstr ""
 
-#: lib/checks.php:35
+#: lib/checks.php:40
 msgid "Check overdue tasks and the server scheduler."
 msgstr ""
 
-#: lib/checks.php:36
+#: lib/checks.php:41
 msgid "Configure a trusted certificate and HTTPS site address."
 msgstr ""
 
-#: lib/checks.php:37
+#: lib/checks.php:42
 msgid "Disable public debug output."
 msgstr ""
 
-#: lib/checks.php:38
+#: lib/checks.php:43
 msgid "Check registration of the REST content types route."
 msgstr ""
 
-#: lib/class-ecosystem.php:76
+#: lib/class-ecosystem.php:97
 msgid "Available checkpoints"
 msgstr ""
 
-#: lib/class-ecosystem.php:78
+#: lib/class-ecosystem.php:99
 msgid "Queue full backup"
 msgstr ""
 
-#: lib/class-ecosystem.php:79
+#: lib/class-ecosystem.php:100
 msgid "Wait for completion and verify the backup in DUSK Backup before updating."
 msgstr ""
 
-#: lib/class-ecosystem.php:88
+#: lib/class-ecosystem.php:109
 msgid "Remote access enabled in Bridge"
 msgstr ""
 
-#: lib/class-ecosystem.php:88
+#: lib/class-ecosystem.php:109
 msgid "Remote access disabled in Bridge"
 msgstr ""
 
-#: lib/class-ecosystem.php:89
+#: lib/class-ecosystem.php:110
 msgid "Select a category and review the local summary. Doctor sends nothing. Sharing with an external assistant may incur provider charges."
 msgstr ""
 
-#: lib/class-ecosystem.php:90
+#: lib/class-ecosystem.php:111
 msgid "Incident category"
 msgstr ""
 
-#: lib/console.php:21
-#: lib/view.php:24
+#: lib/console.php:32
+#: lib/view.php:29
 msgid "Settings"
 msgstr ""
 
-#: lib/console.php:24
+#: lib/console.php:35
 msgid "Support"
 msgstr ""
 
-#: lib/console.php:70
+#: lib/console.php:97
 msgid "Access denied."
 msgstr ""
 
-#: lib/console.php:83
+#: lib/console.php:115
 msgid "Backup request failed. Review permissions and vault status in DUSK Backup."
 msgstr ""
 
-#: lib/console.php:107
+#: lib/console.php:135
 msgid "Unknown operation."
 msgstr ""
 
-#: lib/journal.php:179
+#: lib/journal.php:214
 msgid "Review these incidents in your WordPress dashboard."
 msgstr ""
 
-#: lib/journal.php:183
+#: lib/journal.php:218
 msgid "DUSK Doctor incident summary"
 msgstr ""
 
-#: lib/view.php:13
+#: lib/view.php:18
 msgid "Overview"
 msgstr ""
 
-#: lib/view.php:14
+#: lib/view.php:19
 msgid "Site Health"
 msgstr ""
 
-#: lib/view.php:15
+#: lib/view.php:20
 msgid "Diagnostics"
 msgstr ""
 
-#: lib/view.php:16
+#: lib/view.php:21
 msgid "Error Monitor"
 msgstr ""
 
-#: lib/view.php:17
+#: lib/view.php:22
 msgid "Database Monitor"
 msgstr ""
 
-#: lib/view.php:18
+#: lib/view.php:23
 msgid "Performance"
 msgstr ""
 
-#: lib/view.php:19
+#: lib/view.php:24
 msgid "Plugin and Theme Conflicts"
 msgstr ""
 
-#: lib/view.php:20
+#: lib/view.php:25
 msgid "Safe Updates"
 msgstr ""
 
-#: lib/view.php:21
+#: lib/view.php:26
 msgid "Activity Log"
 msgstr ""
 
-#: lib/view.php:22
+#: lib/view.php:27
 msgid "Recovery"
 msgstr ""
 
-#: lib/view.php:23
+#: lib/view.php:28
 msgid "Notifications"
 msgstr ""
 
-#: lib/view.php:25
+#: lib/view.php:30
 msgid "WordPress"
 msgstr ""
 
-#: lib/view.php:26
+#: lib/view.php:31
 msgid "PHP"
 msgstr ""
 
-#: lib/view.php:27
+#: lib/view.php:32
 msgid "Server"
 msgstr ""
 
-#: lib/view.php:28
+#: lib/view.php:33
 msgid "Peak memory"
 msgstr ""
 
-#: lib/view.php:29
+#: lib/view.php:34
 msgid "Uploads"
 msgstr ""
 
-#: lib/view.php:30
+#: lib/view.php:35
 msgid "Cron"
 msgstr ""
 
-#: lib/view.php:31
+#: lib/view.php:36
 msgid "HTTPS"
 msgstr ""
 
-#: lib/view.php:32
+#: lib/view.php:37
 msgid "Debug output"
 msgstr ""
 
-#: lib/view.php:33
+#: lib/view.php:38
 msgid "REST API"
 msgstr ""
 
-#: lib/view.php:34
+#: lib/view.php:39
 msgid "Critical PHP error"
 msgstr ""
 
-#: lib/view.php:35
+#: lib/view.php:40
 msgid "Warning"
 msgstr ""
 
-#: lib/view.php:36
+#: lib/view.php:41
 msgid "Notice"
 msgstr ""
 
-#: lib/view.php:37
+#: lib/view.php:42
 msgid "JavaScript error"
 msgstr ""
 
-#: lib/view.php:38
+#: lib/view.php:43
 msgid "Plugin activated"
 msgstr ""
 
-#: lib/view.php:39
+#: lib/view.php:44
 msgid "Plugin deactivated"
 msgstr ""
 
-#: lib/view.php:40
+#: lib/view.php:45
 msgid "Theme changed"
 msgstr ""
 
-#: lib/view.php:41
+#: lib/view.php:46
 msgid "Sign-in"
 msgstr ""
 
-#: lib/view.php:42
+#: lib/view.php:47
 msgid "Sign-out"
 msgstr ""
 
-#: lib/view.php:43
+#: lib/view.php:48
 msgid "Registration"
 msgstr ""
 
-#: lib/view.php:44
+#: lib/view.php:49
 msgid "Profile edited"
 msgstr ""
 
-#: lib/view.php:45
+#: lib/view.php:50
 msgid "Account removed"
 msgstr ""
 
-#: lib/view.php:46
+#: lib/view.php:51
 msgid "Configuration changed"
 msgstr ""
 
-#: lib/view.php:47
+#: lib/view.php:52
 msgid "Upgrade process finished"
 msgstr ""
 
-#: lib/view.php:48
+#: lib/view.php:53
 msgid "Check or update failed"
 msgstr ""
 
-#: lib/view.php:49
+#: lib/view.php:54
 msgid "Package installed"
 msgstr ""
 
-#: lib/view.php:50
+#: lib/view.php:55
 msgid "Email accepted"
 msgstr ""
 
-#: lib/view.php:51
+#: lib/view.php:56
 msgid "Email failed"
 msgstr ""
 
-#: lib/view.php:52
+#: lib/view.php:57
 msgid "Baseline"
 msgstr ""
 
-#: lib/view.php:53
+#: lib/view.php:58
 msgid "Checks passed"
 msgstr ""
 
-#: lib/view.php:54
+#: lib/view.php:59
 msgid "Duplicate query"
 msgstr ""
 
-#: lib/view.php:55
+#: lib/view.php:60
 msgid "Possible N+1"
 msgstr ""
 
-#: lib/view.php:56
+#: lib/view.php:61
 msgid "Slow query (ms)"
 msgstr ""
 
-#: lib/view.php:57
+#: lib/view.php:62
 msgid "Queries"
 msgstr ""
 
-#: lib/view.php:58
+#: lib/view.php:63
 msgid "Database time (ms)"
 msgstr ""
 
-#: lib/view.php:59
+#: lib/view.php:64
 msgid "Sample time (ms)"
 msgstr ""
 
-#: lib/view.php:60
+#: lib/view.php:65
 msgid "Peak memory (bytes)"
 msgstr ""
 
-#: lib/view.php:61
+#: lib/view.php:66
 msgid "Active plugins in test"
 msgstr ""
 
-#: lib/view.php:62
+#: lib/view.php:67
 msgid "Homepage"
 msgstr ""
 
-#: lib/view.php:63
+#: lib/view.php:68
 msgid "Active plugins"
 msgstr ""
 
-#: lib/view.php:64
+#: lib/view.php:69
 msgid "Theme version"
 msgstr ""
 
-#: lib/view.php:65
+#: lib/view.php:70
 msgid "Time"
 msgstr ""
 
-#: lib/view.php:66
+#: lib/view.php:71
 msgid "HTML detected"
 msgstr ""
 
-#: lib/view.php:67
+#: lib/view.php:72
 msgid "Post schema detected"
 msgstr ""
 
-#: lib/view.php:68
+#: lib/view.php:73
 msgid "Emergency hold"
 msgstr ""
 
-#: lib/view.php:69
+#: lib/view.php:74
 msgid "Active list restored"
 msgstr ""
 
-#: lib/view.php:70
+#: lib/view.php:75
 msgid "Checkpoint closed"
 msgstr ""
 
-#: lib/view.php:71
+#: lib/view.php:76
 msgid "Package checkpoint"
 msgstr ""
 
-#: lib/view.php:72
+#: lib/view.php:77
 msgid "Package restored"
 msgstr ""
 
-#: lib/view.php:73
+#: lib/view.php:78
 msgid "Configuration permissions"
 msgstr ""
 
-#: lib/view.php:74
+#: lib/view.php:79
 msgid "PHP error display"
 msgstr ""
 
-#: lib/view.php:75
+#: lib/view.php:80
 msgid "Server error logging"
 msgstr ""
 
-#: lib/view.php:76
+#: lib/view.php:81
 msgid "Under 10 ms"
 msgstr ""
 
-#: lib/view.php:77
+#: lib/view.php:82
 msgid "10 to under 50 ms"
 msgstr ""
 
-#: lib/view.php:78
+#: lib/view.php:83
 msgid "50 to under 100 ms"
 msgstr ""
 
-#: lib/view.php:79
+#: lib/view.php:84
 msgid "100 to under 500 ms"
 msgstr ""
 
-#: lib/view.php:80
+#: lib/view.php:85
 msgid "500 ms and above"
 msgstr ""
 
-#: lib/view.php:81
+#: lib/view.php:86
 msgid "Time in repeated queries (ms)"
 msgstr ""
 
-#: lib/view.php:82
+#: lib/view.php:87
 msgid "Total database time (ms)"
 msgstr ""
 
-#: lib/view.php:83
+#: lib/view.php:88
 msgid "Backup created"
 msgstr ""
 
-#: lib/view.php:84
+#: lib/view.php:89
 msgid "Backup verified"
 msgstr ""
 
-#: lib/view.php:85
+#: lib/view.php:90
 msgid "Backup restored"
 msgstr ""
 
-#: lib/view.php:86
+#: lib/view.php:91
 msgid "Backup requested"
 msgstr ""
 
-#: lib/view.php:103
+#: lib/view.php:113
 msgid "Appearance"
 msgstr ""
 
-#: lib/view.php:104
+#: lib/view.php:114
 msgid "System"
 msgstr ""
 
-#: lib/view.php:105
+#: lib/view.php:115
 msgid "Light"
 msgstr ""
 
-#: lib/view.php:106
+#: lib/view.php:116
 msgid "Dark"
 msgstr ""
 
-#: lib/view.php:116
+#: lib/view.php:126
 msgid "Refresh"
 msgstr ""
 
-#: lib/view.php:117
+#: lib/view.php:127
 msgid "Loading"
 msgstr ""
 
-#: lib/view.php:124
+#: lib/view.php:134
 msgid "Health checks passed"
 msgstr ""
 
-#: lib/view.php:125
+#: lib/view.php:135
 msgid "Review checks"
 msgstr ""
 
-#: lib/view.php:132
+#: lib/view.php:142
 msgid "Passed"
 msgstr ""
 
-#: lib/view.php:132
+#: lib/view.php:142
 msgid "Review"
 msgstr ""
 
-#: lib/view.php:152
+#: lib/view.php:162
 msgid "Profile a fresh posts query and health checks in one admin request. Only counts, sources and timings are stored."
 msgstr ""
 
-#: lib/view.php:156
+#: lib/view.php:166
 msgid "Run sample"
 msgstr ""
 
-#: lib/view.php:160
+#: lib/view.php:170
 msgid "Download diagnostic JSON"
 msgstr ""
 
-#: lib/view.php:164
+#: lib/view.php:174
 msgid "Run a control with no exclusions. Then exclude one plugin at a time for a single admin request. Compare results on staging."
 msgstr ""
 
-#: lib/view.php:169
+#: lib/view.php:179
 msgid "Theme for this request"
 msgstr ""
 
-#: lib/view.php:179
+#: lib/view.php:189
 msgid "Test request"
 msgstr ""
 
-#: lib/view.php:182
+#: lib/view.php:192
 msgid "Single-site staging only. An administrator with plugin permissions must install the optional probe in mu-plugins. See README."
 msgstr ""
 
-#: lib/view.php:187
+#: lib/view.php:197
 msgid "Make a verified backup first. Compare homepage and REST responses before and after updating. Zero means no HTTP response. Use the host CLI for a confirmed package rollback on staging. See README."
 msgstr ""
 
-#: lib/view.php:188
+#: lib/view.php:198
 msgid "Capture baseline"
 msgstr ""
 
-#: lib/view.php:190
+#: lib/view.php:200
 msgid "Check again"
 msgstr ""
 
-#: lib/view.php:191
+#: lib/view.php:201
 msgid "Before"
 msgstr ""
 
-#: lib/view.php:191
+#: lib/view.php:201
 msgid "After"
 msgstr ""
 
-#: lib/view.php:201
+#: lib/view.php:211
 msgid "If the dashboard fails, use the WordPress recovery email or run this read-only command from a trusted host shell. Replace the table prefix if needed."
 msgstr ""
 
-#: lib/view.php:203
+#: lib/view.php:213
 msgid "If WordPress cannot start, query the database directly."
 msgstr ""
 
-#: lib/view.php:207
+#: lib/view.php:217
 msgid "Retention in days"
 msgstr ""
 
-#: lib/view.php:208
+#: lib/view.php:218
 msgid "Email the site administrator"
 msgstr ""
 
-#: lib/view.php:210
+#: lib/view.php:220
 msgid "Off"
 msgstr ""
 
-#: lib/view.php:210
+#: lib/view.php:220
 msgid "Critical errors and failures"
 msgstr ""
 
-#: lib/view.php:210
+#: lib/view.php:220
 msgid "Include warnings, database and browser errors"
 msgstr ""
 
-#: lib/view.php:213
+#: lib/view.php:223
 msgid "Minimum interval in hours"
 msgstr ""
 
-#: lib/view.php:214
+#: lib/view.php:224
 msgid "Save settings"
 msgstr ""
 
-#: lib/view.php:215
+#: lib/view.php:225
 msgid "Erase event log"
 msgstr ""
 
-#: lib/view.php:219
+#: lib/view.php:229
 msgid "Recent events"
 msgstr ""
 
-#: lib/view.php:220
+#: lib/view.php:230
 msgid "Search events"
 msgstr ""
 
-#: lib/view.php:221
+#: lib/view.php:231
 msgid "Event type"
 msgstr ""
 
-#: lib/view.php:222
+#: lib/view.php:232
 msgid "Order"
 msgstr ""
 
-#: lib/view.php:222
+#: lib/view.php:232
 msgid "Newest first"
 msgstr ""
 
-#: lib/view.php:222
+#: lib/view.php:232
 msgid "Oldest first"
 msgstr ""
 

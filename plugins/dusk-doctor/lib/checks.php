@@ -8,6 +8,11 @@ namespace Dusk\Doctor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Measure effective runtime settings and supply a remediation message for each check.
+ *
+ * @return array
+ */
 function checks() {
 	global $wpdb, $wp_version;
 	$limit  = Core\Runtime::memory_bytes( ini_get( 'memory_limit' ) );
@@ -40,6 +45,11 @@ function checks() {
 	return $health;
 }
 
+/**
+ * Collect the bounded operator report without sending it off site.
+ *
+ * @return array
+ */
 function report() {
 	return array(
 		'version'  => VERSION,
@@ -51,6 +61,11 @@ function report() {
 	);
 }
 
+/**
+ * Request the local homepage and REST schema and retain structural evidence only.
+ *
+ * @return array
+ */
 function snapshot() {
 	global $wp_version;
 	$result = array(
@@ -77,6 +92,11 @@ function snapshot() {
 	return $result;
 }
 
+/**
+ * Replace the last comparison with a new pre-update snapshot.
+ *
+ * @return void
+ */
 function baseline() {
 	$state = snapshot();
 	update_option( 'dusk_doctor_before', $state, false );
@@ -85,7 +105,13 @@ function baseline() {
 	do_action( 'dusk_doctor_baseline', $state );
 }
 
-// The installer can exit on download or extraction errors before the result hook.
+/**
+ * Count attempts that might exit before the installer result hook.
+ *
+ * @param array $meta Core upgrade context.
+ * @param bool  $begin True when starting an attempt.
+ * @return void
+ */
 function outstanding( $meta, $begin ) {
 	static $attempts = array();
 	static $watching = false;
@@ -108,6 +134,13 @@ function outstanding( $meta, $begin ) {
 	$attempts[ $type ] = max( 0, ( $attempts[ $type ] ?? 0 ) + ( $begin ? 1 : -1 ) );
 }
 
+/**
+ * Schedule one delayed comparison per update batch.
+ *
+ * @param mixed $response Original filter value.
+ * @param array $meta Core upgrade context.
+ * @return mixed
+ */
 function before( $response, $meta ) {
 	if ( 'install' !== ( $meta['action'] ?? '' ) && ! is_wp_error( $response ) && in_array( $meta['type'] ?? '', array( 'plugin', 'theme', 'core' ), true ) && (int) get_option( 'dusk_doctor_pending' ) < time() - HOUR_IN_SECONDS ) {
 		baseline();
@@ -120,12 +153,24 @@ function before( $response, $meta ) {
 	return $response;
 }
 
+/**
+ * Log installation results and preserve the original installer outcome.
+ *
+ * @param mixed $result Installation result or WP_Error.
+ * @param array $meta Core upgrade context.
+ * @return mixed
+ */
 function after( $result, $meta ) {
 	outstanding( $meta, false );
 	record( is_wp_error( $result ) ? 'failed' : 'installed', $meta['type'] ?? 'unknown' );
 	return $result;
 }
 
+/**
+ * Run post-update probes and clear the pending comparison marker.
+ *
+ * @return void
+ */
 function compare() {
 	$state = snapshot();
 	update_option( 'dusk_doctor_after', $state, false );
@@ -136,6 +181,11 @@ function compare() {
 	do_action( 'dusk_doctor_result', $state, get_option( 'dusk_doctor_before' ) );
 }
 
+/**
+ * Profile a bounded diagnostic workload in this request.
+ *
+ * @return array|false
+ */
 function sample() {
 	global $wpdb;
 	if ( defined( 'SAVEQUERIES' ) && ! SAVEQUERIES ) {

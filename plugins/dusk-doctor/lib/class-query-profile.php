@@ -15,20 +15,61 @@ defined( 'ABSPATH' ) || exit;
 
 /** No WordPress service dependencies. Never exposes query text or parameters. */
 final class Query_Profile {
-	private array $seen     = array();
+	/**
+	 * Exact statement digests.
+	 *
+	 * @var array
+	 */
+	private array $seen = array();
+	/**
+	 * Distinct statements grouped by component and shape.
+	 *
+	 * @var array
+	 */
 	private array $patterns = array();
-	private array $bands    = array(
+	/**
+	 * Counts by duration band.
+	 *
+	 * @var array
+	 */
+	private array $bands = array(
 		'fast'      => 0,
 		'normal'    => 0,
 		'slow'      => 0,
 		'very_slow' => 0,
 		'critical'  => 0,
 	);
+	/**
+	 * Time spent on repeats in seconds.
+	 *
+	 * @var float
+	 */
 	private float $repeated = 0.0;
-	private float $total    = 0.0;
+	/**
+	 * Cumulative seconds.
+	 *
+	 * @var float
+	 */
+	private float $total = 0.0;
+	/**
+	 * Exact repeat count.
+	 *
+	 * @var int
+	 */
 	private int $duplicates = 0;
-	private int $suspects   = 0;
+	/**
+	 * Patterns reaching the alert threshold.
+	 *
+	 * @var int
+	 */
+	private int $suspects = 0;
 
+	/**
+	 * Classify a measured duration using half-open latency intervals.
+	 *
+	 * @param float $seconds Elapsed database seconds.
+	 * @return string
+	 */
 	public static function band( float $seconds ): string {
 		return match ( true ) {
 			$seconds < 0.01 => 'fast',
@@ -39,6 +80,12 @@ final class Query_Profile {
 		};
 	}
 
+	/**
+	 * Fingerprint normalized SQL for in-memory grouping.
+	 *
+	 * @param string $sql Transient statement text.
+	 * @return string
+	 */
 	private static function shape( string $sql ): string {
 		$normalized = preg_replace( '/\s+/', ' ', trim( $sql ) );
 		$normalized = preg_replace( "/'(?:''|\\\\.|[^'\\\\])*'/", '?', $normalized );
@@ -47,6 +94,14 @@ final class Query_Profile {
 		return hash( 'sha256', $normalized ? $normalized : $sql );
 	}
 
+	/**
+	 * Accumulate timings and identify new duplicate or pattern findings.
+	 *
+	 * @param string $sql Transient statement text.
+	 * @param float  $seconds Query duration.
+	 * @param string $source Component identifier.
+	 * @return array
+	 */
 	public function observe( string $sql, float $seconds, string $source ): array {
 		++$this->bands[ self::band( $seconds ) ];
 		$this->total += $seconds;
@@ -66,6 +121,11 @@ final class Query_Profile {
 		return array();
 	}
 
+	/**
+	 * Return aggregate metrics that are safe to store without query text.
+	 *
+	 * @return array
+	 */
 	public function summary(): array {
 		return array(
 			'bands'      => $this->bands,

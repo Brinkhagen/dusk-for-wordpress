@@ -8,10 +8,16 @@ namespace Dusk\Doctor;
 
 defined( 'ABSPATH' ) || exit;
 
+/** Permission-aware integration with optional local companions. */
 final class Ecosystem {
 	private const VAULT  = '/dusk-backup/v1/vault';
 	private const BRIDGE = '/dusk-ai-bridge/v1/health';
 
+	/**
+	 * Subscribe to companion events without a hard plugin dependency.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
 		add_action(
 			'dusk_backup_completed',
@@ -24,6 +30,11 @@ final class Ecosystem {
 		add_action( 'dusk_backup_worker_error', static fn() => record( 'failed', 'dusk-backup' ) );
 	}
 
+	/**
+	 * Read only permitted checkpoint counts and bridge availability.
+	 *
+	 * @return array
+	 */
 	public static function status(): array {
 		$info = array();
 		if ( ! allowed() ) {
@@ -47,6 +58,11 @@ final class Ecosystem {
 		return $info;
 	}
 
+	/**
+	 * Request a full backup through the companion's permission-checked route.
+	 *
+	 * @return bool
+	 */
 	public static function queue(): bool {
 		if ( is_multisite() || ! allowed() || ! current_user_can( 'install_plugins' ) || ! isset( self::status()['points'] ) ) {
 			return false;
@@ -66,6 +82,11 @@ final class Ecosystem {
 		return true;
 	}
 
+	/**
+	 * Show controls only for available local integrations.
+	 *
+	 * @return void
+	 */
 	public static function render(): void {
 		$info = self::status();
 		if ( isset( $info['points'] ) ) {

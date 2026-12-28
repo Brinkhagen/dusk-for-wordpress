@@ -8,6 +8,11 @@ namespace Dusk\Doctor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Map stable protocol keys to localized display text.
+ *
+ * @return array
+ */
 function labels() {
 	return array(
 		'overview'           => __( 'Overview', 'dusk-doctor' ),
@@ -87,6 +92,11 @@ function labels() {
 	);
 }
 
+/**
+ * Render the secure administration console.
+ *
+ * @return void
+ */
 function screen() {
 	if ( ! allowed() ) {
 		return;

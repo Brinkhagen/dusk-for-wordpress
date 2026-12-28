@@ -39,6 +39,12 @@ register_activation_hook( ENTRY, __NAMESPACE__ . '\\install' );
 register_deactivation_hook( ENTRY, __NAMESPACE__ . '\\pause' );
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\start', 1 );
 
+/**
+ * Create or upgrade the current site's journal and register its cleanup task.
+ *
+ * @param bool $network Whether network activation was requested.
+ * @return void
+ */
 function install( $network = false ) {
 	global $wpdb;
 	if ( $network ) {
@@ -62,16 +68,31 @@ function install( $network = false ) {
 	}
 }
 
+/**
+ * Cancel deferred work without deleting the site's history.
+ *
+ * @return void
+ */
 function pause() {
 	wp_clear_scheduled_hook( 'dusk_doctor_tick' );
 	wp_clear_scheduled_hook( 'dusk_doctor_compare' );
 	delete_option( 'dusk_doctor_pending' );
 }
 
+/**
+ * Check the current site and network privileges for private diagnostics.
+ *
+ * @return bool
+ */
 function allowed() {
 	return current_user_can( 'manage_options' ) && ( ! is_multisite() || is_super_admin() );
 }
 
+/**
+ * Register the console, report route and maintenance commands.
+ *
+ * @return void
+ */
 function start() {
 	Ecosystem::register();
 	if ( VERSION !== get_option( 'dusk_doctor_version' ) ) {

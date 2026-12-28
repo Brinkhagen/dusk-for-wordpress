@@ -8,12 +8,23 @@ namespace Dusk\Doctor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Expose the console to eligible administrators.
+ *
+ * @return void
+ */
 function menu() {
 	if ( allowed() ) {
 		add_menu_page( 'DUSK Doctor', 'DUSK Doctor', 'manage_options', 'dusk-doctor', __NAMESPACE__ . '\\screen', 'dashicons-heart', 81 );
 	}
 }
 
+/**
+ * Prepend settings, project and support links in the plugin list.
+ *
+ * @param array $links Existing row actions.
+ * @return array
+ */
 function links( $links ) {
 	$base = 'https://github.com/Brinkhagen/dusk-for-wordpress';
 	return array_merge(
@@ -27,6 +38,12 @@ function links( $links ) {
 	);
 }
 
+/**
+ * Load the incident listener and page-specific console resources.
+ *
+ * @param string $page WordPress admin page hook.
+ * @return void
+ */
 function assets( $page ) {
 	if ( ! allowed() ) {
 		return;
@@ -52,6 +69,11 @@ function assets( $page ) {
 	}
 }
 
+/**
+ * Record a rate-limited browser event without accepting message text.
+ *
+ * @return void
+ */
 function client_fault() {
 	check_ajax_referer( 'dusk_doctor_fault' );
 	if ( ! allowed() ) {
@@ -65,12 +87,22 @@ function client_fault() {
 	wp_send_json_success();
 }
 
+/**
+ * Dispatch a verified administrative form and redirect to the relevant panel.
+ *
+ * @return void
+ */
 function handle() {
 	if ( ! allowed() || 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		wp_die( esc_html__( 'Access denied.', 'dusk-doctor' ), '', 403 );
 	}
 	check_admin_referer( 'dusk_doctor' );
 	$task = sanitize_key( wp_unslash( $_POST['task'] ?? '' ) );
+	if ( 'export' === $task ) {
+		nocache_headers();
+		header( 'Content-Disposition: attachment; filename="dusk-doctor.json"' );
+		wp_send_json( report() );
+	}
 	switch ( $task ) {
 		case 'settings':
 			$days  = min( 90, max( 1, absint( wp_unslash( $_POST['days'] ?? 14 ) ) ) );
@@ -94,10 +126,6 @@ function handle() {
 		case 'compare':
 			compare();
 			break;
-		case 'export':
-			nocache_headers();
-			header( 'Content-Disposition: attachment; filename="dusk-doctor.json"' );
-			return wp_send_json( report() );
 		case 'clear':
 			delete_option( 'dusk_doctor_profile' );
 			global $wpdb;
@@ -115,6 +143,11 @@ function handle() {
 	exit;
 }
 
+/**
+ * Issue a short-lived grant or verify the isolated bootstrap result.
+ *
+ * @return void
+ */
 function probe() {
 	check_ajax_referer( 'dusk_doctor_probe' );
 	$cookie = filter_input( INPUT_COOKIE, LOGGED_IN_COOKIE );
