@@ -38,7 +38,7 @@ export type Row = {
   phone: number;
   space: number;
   align: "start" | "center" | "end";
-  tone: "plain" | "ink" | "tint" | "accent";
+  tone: "aurora" | "plain" | "ink" | "tint" | "accent";
   show: "all" | "wide" | "small";
 };
 export type Layout = { version: 1; accent: string; rows: Row[] };

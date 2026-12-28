@@ -154,6 +154,21 @@ try {
     if (ENGINE === "chromium") {
       const first = root.locator(".db-block.heading").first();
       const before = root.locator(".db-block.site").first();
+      await root.locator(".db-palette button").nth(3).dragTo(before);
+      assert.equal(await root.locator(".db-block").count(), 9);
+      await button(label("Undo", "Rückgängig")).click();
+      await first.dblclick();
+      const inline = root.locator(".db-inline");
+      await inline.fill("Inline edit");
+      await inline.press("Escape");
+      assert.equal(await first.textContent(), "Inline edit");
+      await button(label("Undo", "Rückgängig")).click();
+      assert.equal(await first.textContent(), "Studio Aurora");
+      await button(label("Focus mode", "Fokusmodus")).click();
+      assert.equal(await root.locator("aside.right").isVisible(), false);
+      await page.keyboard.press("Escape");
+      await root.locator("aside.right").waitFor();
+      console.log("inline and focus passed");
       await first.dragTo(before);
       assert.ok(
         (await root.locator(".db-block").nth(1).innerText()).includes(
@@ -179,13 +194,11 @@ try {
       const layout = JSON.parse(fs.readFileSync(file, "utf8"));
       assert.equal(layout.rows.length, 8);
       layout.rows[2].text = "Imported fixture";
-      await root
-        .locator("input[type=file]")
-        .setInputFiles({
-          name: "fixture.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(JSON.stringify(layout)),
-        });
+      await root.locator("input[type=file]").setInputFiles({
+        name: "fixture.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(layout)),
+      });
       await root
         .locator(".db-block.heading")
         .getByText("Imported fixture")

@@ -3,7 +3,7 @@
  * Plugin Name: DUSK Builder
  * Plugin URI: https://duskcms.org/
  * Description: Compose responsive page layouts with a visual editor and local revisions.
- * Version: 1.0.0-alpha.1
+ * Version: 1.0.0-alpha.2
  * Author: BRINKHAGEN
  * Author URI: https://duskcms.org/
  * Requires at least: 6.8
@@ -18,7 +18,7 @@
 namespace DuskBuilder;
 
 defined( 'ABSPATH' ) || exit;
-const VERSION = '1.0.0-alpha.1';
+const VERSION = '1.0.0-alpha.2';
 const REPO    = 'https://github.com/Brinkhagen/dusk-for-wordpress';
 require_once __DIR__ . '/document.php';
 require_once __DIR__ . '/repository.php';

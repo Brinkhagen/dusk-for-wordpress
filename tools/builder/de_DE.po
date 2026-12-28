@@ -47,6 +47,9 @@ msgstr "Archive"
 msgid "Audio"
 msgstr "Audio"
 
+msgid "Aurora"
+msgstr "Aurora"
+
 msgid "Button"
 msgstr "Schaltfläche"
 
@@ -121,6 +124,12 @@ msgstr "Entwurf gespeichert"
 msgid "Duplicate"
 msgstr "Duplizieren"
 
+msgid "Dynamic"
+msgstr "Dynamisch"
+
+msgid "Edit on canvas"
+msgstr "Direkt bearbeiten"
+
 msgid "Elements"
 msgstr "Elemente"
 
@@ -141,6 +150,9 @@ msgstr "JSON exportieren"
 
 msgid "Find an element"
 msgstr "Element suchen"
+
+msgid "Focus mode"
+msgstr "Fokusmodus"
 
 msgid "Font size"
 msgstr "Schriftgröße"
@@ -172,6 +184,9 @@ msgstr "JSON importieren"
 msgid "Import rejected. Check file size, version and fields."
 msgstr "Import abgelehnt. Prüfe Dateigröße, Version und Felder."
 
+msgid "Interactive"
+msgstr "Interaktiv"
+
 msgid "Invalid layout or unavailable preview."
 msgstr "Ungültiges Layout oder Vorschau nicht verfügbar."
 
@@ -180,6 +195,9 @@ msgstr "Ungültige Anfrage."
 
 msgid "Lavender"
 msgstr "Lavendel"
+
+msgid "Layout"
+msgstr "Layout"
 
 msgid "Layout accent"
 msgstr "Akzentfarbe"

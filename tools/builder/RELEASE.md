@@ -1,5 +1,9 @@
 # Release decision
 
+Current editor preview 1.0.0-alpha.2 remains on hold. The plugin ZIP SHA-256 is 20219b1b2aecd64c7b9e955035811c99265a9630de64d6813acf14d7e09f5d09. See QA.md for test scope.
+
+## Previous package
+
 Hold. Version 1.0.0-alpha.1 is an isolated-site test build. No stable release, merge, distribution submission or commercial readiness claim.
 
 * Tested source b8dbab664ea71267513142d2fae2204ba0b83d2d

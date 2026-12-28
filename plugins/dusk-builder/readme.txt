@@ -4,7 +4,7 @@ Tags: page builder, layout, design
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0-alpha.1
+Stable tag: 1.0.0-alpha.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Contact forms pass answers to the site administrator via WordPress mail. A site-
 2. Activate DUSK Builder and open its menu as a page editor.
 
 == Changelog ==
+
+= 1.0.0-alpha.2 =
+* Full-screen editor, grouped element palette, direct text editing, focus mode and Aurora surface.
 
 = 1.0.0-alpha.1 =
 * First test build with a private editing workflow, responsive layouts and server rendering.

@@ -134,5 +134,11 @@
   "Formatted text": "Formatierter Text",
   "Formatting tags only (strong, em, u, s, br, mark)": "Nur Formatierungs-Tags (strong, em, u, s, br, mark)",
   "Custom CSS": "Eigenes CSS",
-  "Allowed declarations": "Erlaubte Deklarationen"
+  "Allowed declarations": "Erlaubte Deklarationen",
+  "Edit on canvas": "Direkt bearbeiten",
+  "Focus mode": "Fokusmodus",
+  "Layout": "Layout",
+  "Interactive": "Interaktiv",
+  "Dynamic": "Dynamisch",
+  "Aurora": "Aurora"
 }

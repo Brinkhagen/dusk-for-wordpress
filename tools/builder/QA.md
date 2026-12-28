@@ -1,5 +1,11 @@
 # Verification report
 
+## 1.0.0-alpha.2 editor update
+
+Installed the new ZIP over the previous development build on the isolated WordPress 7.2 SQLite site. Chrome 159 passed the studio workflow, new palette drag, direct heading edits, undo, focus mode and Escape, existing drag and keyboard moves, JSON exchange, stale tab, preview, publication and restoration. An early assertion read the block before paint. The test now compares textContent and the selected element stays visible. Axe returned no findings on the sampled editor root. English and Arabic fallback layouts showed no document overflow at 390 px. TypeScript, 5 engine tests, PHPStan level 4, PHPCS, PHPUnit (4 tests, 28 assertions) and Plugin Check passed. Catalog check matched 142 strings. Browser screenshots in this folder now reflect alpha.2, except the public theme example retained from alpha.1. Firefox, WebKit, MySQL, MariaDB and detailed performance results below apply to alpha.1 only.
+
+## Historical alpha.1 matrix
+
 Tested code b8dbab664ea71267513142d2fae2204ba0b83d2d, 1.0.0-alpha.1. Tests used local, disposable sites and synthetic data. No production authorization. Final ZIP SHA-256 is listed in RELEASE.md.
 
 ## Local results

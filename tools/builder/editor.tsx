@@ -99,11 +99,11 @@ function starter(): Layout {
   return {
     ...empty,
     rows: [
-      { ...create("stack", ""), tone: "ink", space: 36 },
+      { ...create("stack", ""), tone: "aurora", space: 44 },
       { ...create("site", "", 1), size: 15 },
       {
         ...create("heading", __("A space for new ideas", "dusk-builder"), 1),
-        size: 56,
+        size: 62,
       },
       {
         ...create(
@@ -136,18 +136,122 @@ function saveFile(doc: Layout) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+const glyphs = {
+  add: "M12 5v14M5 12h14",
+  layers: "m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5",
+  files: "M3 6h7l2 2h9v12H3zM4 3h7l2 2h7",
+  edit: "M4 6h7m4 0h5M4 18h3m4 0h9M4 12h11m4 0h1M11 4v4m4 2v4m-8 2v4",
+  up: "m6 11 6-6 6 6m-6-6v15",
+  down: "m6 13 6 6 6-6m-6 6V4",
+  in: "M4 5h16M4 19h16M4 12h10M10 8l4 4-4 4",
+  out: "M4 5h16M4 19h16M14 12H4M8 8l-4 4 4 4",
+  duplicate: "M9 9h11v11H9zM5 15H3V3h12v2",
+  delete: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+  size: "M2 4h20v13H2zM12 17v3M8 20h8",
+  tablet: "M5 2h14v20H5zM11 19h2",
+  phone: "M7 2h10v20H7zM11 19h2",
+  undo: "M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2",
+  redo: "m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2",
+  eye: "M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  focus: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  save: "M4 3h12l4 4v14H4zM8 3v6h7V3M8 21v-7h8v7",
+  stack: "M3 4h18v6H3zM3 14h18v6H3z",
+  grid: "M3 4h7v16H3zM14 4h7v16h-7z",
+  heading: "M5 4v16M19 4v16M5 12h14",
+  text: "M3 5h18M3 10h14M3 15h18M3 20h10",
+  quote: "M4 8h6v6H4zM10 14q0 5-5 5M14 8h6v6h-6zM20 14q0 5-5 5",
+  button: "M10 18H3V6h18v8m-9-2 2 9 2-4 5-1z",
+  image:
+    "M3 3h18v18H3zM3 18l6-6 4 4 3-3 5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
+  list: "M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13",
+  details: "M3 4h18v16H3zM3 11h18M15 7l2 2 2-2",
+  popup: "M4 5h16v14H4zM9 9h12v12H9z",
+  rule: "M2 12h20M12 5v2m0 10v2",
+  title: "M5 8V4h14v4M12 4v16M8 20h8",
+  site: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18",
+  posts: "M3 4h18v16H3zM7 8h4v4H7zM14 8h3m-3 4h3M7 16h10",
+  products: "M3 8h18l-1 13H4zM8 9V6a4 4 0 1 1 8 0v3",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  video: "M3 4h18v16H3zM10 9l5 3-5 3z",
+  audio:
+    "M9 17V6l10-3v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  progress: "M2 8h20v8H2zM6 12h8",
+  code: "M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16",
+  date: "M4 5h16v16H4zM4 10h16M8 3v4m8-4v4",
+  nav: "M4 6h16M4 12h16M4 18h16",
+  contact: "M3 5h18v14H3zM3 6l9 7 9-7",
+  field: "M3 6h18v12H3zM8 10v4",
+  rich: "M6 4h8a4 4 0 0 1 0 8H6h9a4 4 0 0 1 0 8H6z",
+};
+function Icon({ name }: { name: keyof typeof glyphs }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d={glyphs[name]} />
+    </svg>
+  );
+}
+function Inline({
+  row,
+  update,
+  close,
+  mode,
+}: {
+  row: Row;
+  update: (text: string) => void;
+  close: () => void;
+  mode: Mode;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current!;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + 3 + "px";
+  }, [row.text, mode]);
+  return (
+    <textarea
+      autoFocus
+      ref={ref}
+      aria-label={__("Edit on canvas", "dusk-builder")}
+      className={"db-inline " + row.type}
+      style={{ padding: row.space, fontSize: row[mode], textAlign: row.align }}
+      value={row.text}
+      onChange={(e) => update(e.target.value)}
+      onBlur={close}
+      onKeyDown={(e) => {
+        if (
+          e.key === "Escape" ||
+          (e.key === "Enter" && (e.ctrlKey || e.metaKey))
+        )
+          close();
+      }}
+    />
+  );
+}
+
 const Block = React.memo(function Block({
   row: r,
   active,
   mode,
   select,
   drop,
+  edit,
 }: {
   row: Row;
   active: boolean;
   mode: Mode;
   select: (id: string) => void;
-  drop: (id: string, target: string) => void;
+  edit: (id: string) => void;
+  drop: (id: string, target: string, kind: string) => void;
 }) {
   const label =
     r.type === "title"
@@ -159,17 +263,37 @@ const Block = React.memo(function Block({
     <button
       type="button"
       className={
-        "db-block " + r.tone + " " + (r.type === "button" ? "db-cta" : r.type)
+        "db-block " +
+        (container(r) ? "handle" : r.tone) +
+        " " +
+        (r.type === "button" ? "db-cta" : r.type)
       }
       aria-pressed={active}
       draggable
       onDragStart={(e) => e.dataTransfer.setData("application/dusk", r.id)}
-      onDragOver={(e) => e.preventDefault()}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.currentTarget.classList.add("db-target");
+      }}
+      onDragLeave={(e) => e.currentTarget.classList.remove("db-target")}
       onDrop={(e) => {
         e.preventDefault();
-        drop(e.dataTransfer.getData("application/dusk"), r.id);
+        e.currentTarget.classList.remove("db-target");
+        e.stopPropagation();
+        drop(
+          e.dataTransfer.getData("application/dusk"),
+          r.id,
+          e.dataTransfer.getData("application/dusk-kind"),
+        );
       }}
       onClick={() => select(r.id)}
+      onDoubleClick={() => edit(r.id)}
+      onKeyDown={(e) => {
+        if (e.key === "F2") {
+          e.preventDefault();
+          edit(r.id);
+        }
+      }}
       style={{
         textAlign: r.align,
         fontSize: "min(" + r[mode] + "px,12vw)",
@@ -292,6 +416,21 @@ function App({ data }: { data: State }) {
     blocked = useRef(false),
     firstEdit = useRef(0);
   const [reschedule, setReschedule] = useState(0);
+  const [typing, setTyping] = useState(""),
+    [focus, setFocus] = useState(false);
+  const edit = React.useCallback(
+    (id: string) => {
+      const r = timeline.current.doc.rows.find((row) => row.id === id);
+      if (
+        r &&
+        ["text", "heading", "quote", "button", "list"].includes(r.type)
+      ) {
+        select(id);
+        setTyping(id);
+      }
+    },
+    [timeline],
+  );
   const row = doc.rows.find((r) => r.id === selected);
   function commit(next: Frame, key = "") {
     timeline.commit(next, key);
@@ -306,7 +445,22 @@ function App({ data }: { data: State }) {
     [timeline],
   );
   const drop = React.useCallback(
-    (id: string, target: string) => {
+    (id: string, target: string, kind: string) => {
+      if (kinds.includes(kind as Kind)) {
+        const frame = timeline.current;
+        const index = frame.doc.rows.findIndex((r) => r.id === target);
+        const k = kind as Kind;
+        if (index === -1 || container(frame.doc.rows[index]))
+          commit(insert({ ...frame, selected: target }, create(k, names[k])));
+        else if (frame.doc.rows.length < 3000) {
+          const rows = frame.doc.rows.slice(),
+            item = create(k, names[k], rows[index].depth);
+          rows.splice(index, 0, item);
+          commit({ doc: { ...frame.doc, rows }, selected: item.id });
+        }
+        setPanel("edit");
+        return;
+      }
       if (id)
         commit(command({ ...timeline.current, selected: id }, "drop", target));
     },
@@ -391,6 +545,8 @@ function App({ data }: { data: State }) {
       }
     }
     function key(e: KeyboardEvent) {
+      if (e.key === "Escape" && !modal.current?.open) setFocus(false);
+
       if (
         (e.ctrlKey || e.metaKey) &&
         e.key.toLowerCase() === "z" &&
@@ -468,25 +624,53 @@ function App({ data }: { data: State }) {
     const output: React.ReactNode[] = [];
     while (cursor < doc.rows.length && doc.rows[cursor].depth === depth) {
       const r = doc.rows[cursor++];
-      const item = (
-        <Block
-          key={r.id}
-          row={r}
-          active={selected === r.id}
-          mode={mode}
-          select={select}
-          drop={drop}
-        />
-      );
+      const item =
+        typing === r.id && selected === r.id ? (
+          <Inline
+            key={r.id}
+            row={r}
+            mode={mode}
+            update={(text) => patch({ text })}
+            close={() => setTyping("")}
+          />
+        ) : (
+          <Block
+            key={r.id}
+            row={r}
+            active={selected === r.id}
+            mode={mode}
+            select={select}
+            drop={drop}
+            edit={edit}
+          />
+        );
       output.push(
         container(r) ? (
           <div
             key={r.id}
-            className={"db-group " + r.tone}
+            className={
+              "db-group " + r.tone + (selected === r.id ? " chosen" : "")
+            }
             style={{ padding: r.space }}
           >
             {item}
-            <div className={"db-children " + r.type}>{canvas(depth + 1)}</div>
+            <div
+              className={"db-children " + r.type}
+              onDragOver={(e) => {
+                if (e.currentTarget === e.target) e.preventDefault();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                drop(
+                  e.dataTransfer.getData("application/dusk"),
+                  r.id,
+                  e.dataTransfer.getData("application/dusk-kind"),
+                );
+              }}
+            >
+              {canvas(depth + 1)}
+            </div>
           </div>
         ) : (
           item
@@ -496,17 +680,32 @@ function App({ data }: { data: State }) {
     return output;
   }
   return (
-    <div className={"db-app " + appearance}>
+    <div className={"db-app " + appearance + (focus ? " db-focus" : "")}>
       <header role="group" aria-label="DUSK Builder">
         <a href={c.home} aria-label={__("Pages", "dusk-builder")}>
           <img width="34" height="34" alt="" src={c.logo} />
         </a>
         <strong>DUSK Builder</strong>
-        <button disabled={!timeline.past.length} onClick={() => travel()}>
-          {__("Undo", "dusk-builder")}
+        <span className="db-docname">{c.title}</span>
+        <button
+          className="db-tool undo"
+          title={__("Undo", "dusk-builder")}
+          aria-label={__("Undo", "dusk-builder")}
+          disabled={!timeline.past.length}
+          onClick={() => travel()}
+        >
+          <Icon name="undo" />
+          <span>{__("Undo", "dusk-builder")}</span>
         </button>
-        <button disabled={!timeline.future.length} onClick={() => travel(true)}>
-          {__("Redo", "dusk-builder")}
+        <button
+          className="db-tool redo"
+          title={__("Redo", "dusk-builder")}
+          aria-label={__("Redo", "dusk-builder")}
+          disabled={!timeline.future.length}
+          onClick={() => travel(true)}
+        >
+          <Icon name="redo" />
+          <span>{__("Redo", "dusk-builder")}</span>
         </button>
         <select
           aria-label={__("Appearance", "dusk-builder")}
@@ -517,12 +716,24 @@ function App({ data }: { data: State }) {
           <option value="light">{__("Light", "dusk-builder")}</option>
           <option value="dark">{__("Dark", "dusk-builder")}</option>
         </select>
-        <button onClick={show}>{__("Preview", "dusk-builder")}</button>
         <button
+          className="db-tool eye"
+          title={__("Preview", "dusk-builder")}
+          aria-label={__("Preview", "dusk-builder")}
+          onClick={show}
+        >
+          <Icon name="eye" />
+          <span>{__("Preview", "dusk-builder")}</span>
+        </button>
+        <button
+          className="db-tool save"
+          title={__("Save draft", "dusk-builder")}
+          aria-label={__("Save draft", "dusk-builder")}
           disabled={busy || blocked.current}
           onClick={() => send("draft")}
         >
-          {__("Save draft", "dusk-builder")}
+          <Icon name="save" />
+          <span>{__("Save draft", "dusk-builder")}</span>
         </button>
         {c.publish && (
           <button
@@ -545,7 +756,15 @@ function App({ data }: { data: State }) {
         )}
       </header>
       <div className="db-meta">
-        <b>{c.title}</b>
+        <span className="db-breadcrumb">
+          {c.title}{" "}
+          {row && (
+            <>
+              {" "}
+              / <strong>{names[row.type]}</strong>
+            </>
+          )}
+        </span>
         <span role="status">{status}</span>
         {attached && c.publicPage && (
           <a href={c.view}>{__("View page", "dusk-builder")}</a>
@@ -574,6 +793,7 @@ function App({ data }: { data: State }) {
                 aria-pressed={v === (panel === "edit" ? "add" : panel)}
                 onClick={() => setPanel(v)}
               >
+                <Icon name={v} />
                 {views[v]}
               </button>
             ))}
@@ -679,72 +899,110 @@ function App({ data }: { data: State }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <div className="db-palette">
-                {kinds
-                  .filter((k) =>
-                    names[k].toLowerCase().includes(query.toLowerCase()),
-                  )
-                  .map((k, i) => (
-                    <button
-                      key={k}
-                      disabled={doc.rows.length >= 3000}
-                      onClick={() => {
-                        commit(insert(f, create(k, names[k])));
-                        setPanel("edit");
-                      }}
-                    >
-                      <span aria-hidden="true">
-                        {
-                          [
-                            "▤",
-                            "◫",
-                            "H",
-                            "¶",
-                            "“",
-                            "↗",
-                            "▧",
-                            "☷",
-                            "⌄",
-                            "◱",
-                            "—",
-                            "T",
-                            "◎",
-                            "≡",
-                            "◇",
-                            "⌕",
-                            "▷",
-                            "♫",
-                            "◒",
-                            "{}",
-                            "◷",
-                            "☰",
-                            "✉",
-                            "Aa",
-                            "B",
-                          ][kinds.indexOf(k)]
-                        }
-                      </span>
-                      {names[k]}
-                    </button>
-                  ))}
-              </div>
+              {(
+                [
+                  [__("Layout", "dusk-builder"), ["stack", "grid"]],
+                  [
+                    __("Content", "dusk-builder"),
+                    [
+                      "heading",
+                      "text",
+                      "image",
+                      "button",
+                      "video",
+                      "list",
+                      "quote",
+                      "rule",
+                      "rich",
+                      "audio",
+                      "code",
+                      "progress",
+                    ],
+                  ],
+                  [
+                    __("Interactive", "dusk-builder"),
+                    ["contact", "details", "popup", "search"],
+                  ],
+                  [
+                    __("Dynamic", "dusk-builder"),
+                    [
+                      "title",
+                      "site",
+                      "date",
+                      "field",
+                      "posts",
+                      "products",
+                      "nav",
+                    ],
+                  ],
+                ] as [string, Kind[]][]
+              ).map(([name, group]) => {
+                const items = group.filter((k) =>
+                  names[k].toLowerCase().includes(query.toLowerCase()),
+                );
+                return items.length ? (
+                  <section className="db-category" key={name}>
+                    <h3>{name}</h3>
+                    <div className="db-palette">
+                      {items.map((k) => (
+                        <button
+                          key={k}
+                          draggable
+                          onDragStart={(e) =>
+                            e.dataTransfer.setData("application/dusk-kind", k)
+                          }
+                          disabled={doc.rows.length >= 3000}
+                          onClick={() => {
+                            commit(insert(f, create(k, names[k])));
+                            setPanel("edit");
+                          }}
+                        >
+                          <Icon name={k} />
+                          {names[k]}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ) : null;
+              })}
             </>
           )}
         </aside>
         <section className="db-work">
-          <div className="db-devices">
-            {(Object.keys(modes) as Mode[]).map((k) => (
-              <button
-                key={k}
-                aria-pressed={mode === k}
-                onClick={() => setMode(k)}
-              >
-                {modes[k]}
-              </button>
-            ))}
+          <div className="db-canvas-tools">
+            <div className="db-devices">
+              {(Object.keys(modes) as Mode[]).map((k) => (
+                <button
+                  key={k}
+                  title={modes[k]}
+                  aria-label={modes[k]}
+                  aria-pressed={mode === k}
+                  onClick={() => setMode(k)}
+                >
+                  <Icon name={k} />
+                  <span>{modes[k]}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              title={__("Focus mode", "dusk-builder")}
+              aria-label={__("Focus mode", "dusk-builder")}
+              aria-pressed={focus}
+              onClick={() => setFocus(!focus)}
+            >
+              <Icon name="focus" />
+            </button>
           </div>
           <div
             className={"db-paper " + mode}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes("application/dusk-kind"))
+                e.preventDefault();
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              drop("", "", e.dataTransfer.getData("application/dusk-kind"));
+            }}
             style={{ "--accent": doc.accent } as React.CSSProperties}
           >
             {!doc.rows.length && (
@@ -771,16 +1029,41 @@ function App({ data }: { data: State }) {
           aria-label={__("Settings", "dusk-builder")}
           className={"right " + panel}
         >
-          <h2>{row ? names[row.type] : __("Design", "dusk-builder")}</h2>
+          <h2>
+            <Icon name={row?.type ?? "edit"} />
+            {row ? names[row.type] : __("Design", "dusk-builder")}
+          </h2>
           {row && (
             <>
               <div className="db-actions">
                 {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
-                  <button key={k} onClick={() => commit(command(f, k))}>
-                    {labels[k]}
+                  <button
+                    key={k}
+                    aria-label={labels[k]}
+                    title={labels[k]}
+                    onClick={() => commit(command(f, k))}
+                  >
+                    <Icon name={k} />
                   </button>
                 ))}
               </div>
+              {["text", "heading", "quote", "button", "list"].includes(
+                row.type,
+              ) && (
+                <button
+                  className="db-edit-now"
+                  onClick={() => {
+                    edit(row.id);
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector(".db-inline")
+                        ?.scrollIntoView({ block: "nearest" }),
+                    );
+                  }}
+                >
+                  {__("Edit on canvas", "dusk-builder")}
+                </button>
+              )}
               {![
                 "stack",
                 "grid",
@@ -894,6 +1177,7 @@ function App({ data }: { data: State }) {
                   <option value="plain">
                     {__("Transparent", "dusk-builder")}
                   </option>
+                  <option value="aurora">{__("Aurora", "dusk-builder")}</option>
                   <option value="ink">{__("Midnight", "dusk-builder")}</option>
                   <option value="tint">{__("Lavender", "dusk-builder")}</option>
                   <option value="accent">{__("Accent", "dusk-builder")}</option>

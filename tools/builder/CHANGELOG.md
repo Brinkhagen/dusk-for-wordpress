@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-alpha.2
+
+* Full-screen editor with grouped palette, original SVG controls, contextual group handles, responsive toolbar and focus mode.
+* Insert by dragging from the palette. Edit five text types on the canvas by double-click, F2 or the inspector.
+* Aurora surface with decorative CSS for the studio template and six additional German strings.
+
 ## 1.0.0-alpha.1
 
 * Introduced the portable TypeScript engine and WordPress page adapter.

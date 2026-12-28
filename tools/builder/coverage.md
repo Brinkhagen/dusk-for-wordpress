@@ -4,8 +4,8 @@ See [initial discovery](discovery.md) for reference families. “Tested” below
 
 | Area | Candidate behavior | Evidence and remaining work |
 |---|---|---|
-| Structure | Stack, two-column grid, depth 0–8, reorder, drop, duplicate, delete | Engine tests cover subtree moves, fresh IDs and undo. Pointer and screen reader matrix incomplete. |
-| Editing | Palette, outline, inspector, shortcuts, undo/redo, responsive type, alignment, padding and visibility | Installed studio layout and typing tested. Inline text, cross-document clipboard and arbitrary breakpoints pending. |
+| Structure | Stack, two-column grid, depth 0–8, reorder, drop, duplicate, delete | Engine tests cover subtree moves, fresh IDs and undo. Palette drop and subtree reorder exercised in Chrome. Touch and screen reader matrix incomplete. |
+| Editing | Palette, outline, inspector, shortcuts, undo/redo, responsive type, alignment, padding and visibility | Installed studio layout and typing tested. Direct editing of five text types tested. Cross-document clipboard and arbitrary breakpoints pending. |
 | Content | Heading, paragraph, quote, list, divider, button, code sample, formatted text | Heading, paragraph and button in browser fixture. Limited formatting tags. Rich editing, icons, tabs, galleries, counters, ratings and pricing pending. |
 | Media | Native image, video and audio attachment selection | Implemented. No portable asset remapping, captions editor, carousel or upload processor. |
 | Interaction | Disclosure, click popover, progress, reduced-motion link transition | Implemented. Trigger rules, frequency, advanced motion, modals and off-canvas still open. |

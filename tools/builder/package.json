@@ -1,6 +1,6 @@
 {
   "name": "dusk-builder-tools",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0-alpha.2",
   "scripts": {
     "test": "node --experimental-strip-types test.mjs",
     "build": "tsc && esbuild editor.tsx --bundle --target=es2020 --outfile=../../plugins/dusk-builder/editor.js"

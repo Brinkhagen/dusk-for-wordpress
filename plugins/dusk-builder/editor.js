@@ -197,11 +197,11 @@
     return {
       ...empty,
       rows: [
-        { ...create("stack", ""), tone: "ink", space: 36 },
+        { ...create("stack", ""), tone: "aurora", space: 44 },
         { ...create("site", "", 1), size: 15 },
         {
           ...create("heading", __("A space for new ideas", "dusk-builder"), 1),
-          size: 56
+          size: 62
         },
         {
           ...create(
@@ -234,28 +234,138 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   }
+  var glyphs = {
+    add: "M12 5v14M5 12h14",
+    layers: "m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5",
+    files: "M3 6h7l2 2h9v12H3zM4 3h7l2 2h7",
+    edit: "M4 6h7m4 0h5M4 18h3m4 0h9M4 12h11m4 0h1M11 4v4m4 2v4m-8 2v4",
+    up: "m6 11 6-6 6 6m-6-6v15",
+    down: "m6 13 6 6 6-6m-6 6V4",
+    in: "M4 5h16M4 19h16M4 12h10M10 8l4 4-4 4",
+    out: "M4 5h16M4 19h16M14 12H4M8 8l-4 4 4 4",
+    duplicate: "M9 9h11v11H9zM5 15H3V3h12v2",
+    delete: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+    size: "M2 4h20v13H2zM12 17v3M8 20h8",
+    tablet: "M5 2h14v20H5zM11 19h2",
+    phone: "M7 2h10v20H7zM11 19h2",
+    undo: "M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2",
+    redo: "m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2",
+    eye: "M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+    focus: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+    save: "M4 3h12l4 4v14H4zM8 3v6h7V3M8 21v-7h8v7",
+    stack: "M3 4h18v6H3zM3 14h18v6H3z",
+    grid: "M3 4h7v16H3zM14 4h7v16h-7z",
+    heading: "M5 4v16M19 4v16M5 12h14",
+    text: "M3 5h18M3 10h14M3 15h18M3 20h10",
+    quote: "M4 8h6v6H4zM10 14q0 5-5 5M14 8h6v6h-6zM20 14q0 5-5 5",
+    button: "M10 18H3V6h18v8m-9-2 2 9 2-4 5-1z",
+    image: "M3 3h18v18H3zM3 18l6-6 4 4 3-3 5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
+    list: "M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13",
+    details: "M3 4h18v16H3zM3 11h18M15 7l2 2 2-2",
+    popup: "M4 5h16v14H4zM9 9h12v12H9z",
+    rule: "M2 12h20M12 5v2m0 10v2",
+    title: "M5 8V4h14v4M12 4v16M8 20h8",
+    site: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18",
+    posts: "M3 4h18v16H3zM7 8h4v4H7zM14 8h3m-3 4h3M7 16h10",
+    products: "M3 8h18l-1 13H4zM8 9V6a4 4 0 1 1 8 0v3",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+    video: "M3 4h18v16H3zM10 9l5 3-5 3z",
+    audio: "M9 17V6l10-3v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+    progress: "M2 8h20v8H2zM6 12h8",
+    code: "M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16",
+    date: "M4 5h16v16H4zM4 10h16M8 3v4m8-4v4",
+    nav: "M4 6h16M4 12h16M4 18h16",
+    contact: "M3 5h18v14H3zM3 6l9 7 9-7",
+    field: "M3 6h18v12H3zM8 10v4",
+    rich: "M6 4h8a4 4 0 0 1 0 8H6h9a4 4 0 0 1 0 8H6z"
+  };
+  function Icon({ name }) {
+    return /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        "aria-hidden": "true",
+        width: "19",
+        height: "19",
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: "1.7",
+        strokeLinejoin: "round",
+        strokeLinecap: "round"
+      },
+      /* @__PURE__ */ React.createElement("path", { d: glyphs[name] })
+    );
+  }
+  function Inline({
+    row,
+    update,
+    close,
+    mode
+  }) {
+    const ref = useRef(null);
+    React.useLayoutEffect(() => {
+      const el = ref.current;
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + 3 + "px";
+    }, [row.text, mode]);
+    return /* @__PURE__ */ React.createElement(
+      "textarea",
+      {
+        autoFocus: true,
+        ref,
+        "aria-label": __("Edit on canvas", "dusk-builder"),
+        className: "db-inline " + row.type,
+        style: { padding: row.space, fontSize: row[mode], textAlign: row.align },
+        value: row.text,
+        onChange: (e) => update(e.target.value),
+        onBlur: close,
+        onKeyDown: (e) => {
+          if (e.key === "Escape" || e.key === "Enter" && (e.ctrlKey || e.metaKey))
+            close();
+        }
+      }
+    );
+  }
   var Block = React.memo(function Block2({
     row: r,
     active,
     mode,
     select,
-    drop
+    drop,
+    edit
   }) {
     const label = r.type === "title" ? c.title : r.type === "site" ? c.site : r.text || names[r.type];
     return /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        className: "db-block " + r.tone + " " + (r.type === "button" ? "db-cta" : r.type),
+        className: "db-block " + (container(r) ? "handle" : r.tone) + " " + (r.type === "button" ? "db-cta" : r.type),
         "aria-pressed": active,
         draggable: true,
         onDragStart: (e) => e.dataTransfer.setData("application/dusk", r.id),
-        onDragOver: (e) => e.preventDefault(),
+        onDragOver: (e) => {
+          e.preventDefault();
+          e.currentTarget.classList.add("db-target");
+        },
+        onDragLeave: (e) => e.currentTarget.classList.remove("db-target"),
         onDrop: (e) => {
           e.preventDefault();
-          drop(e.dataTransfer.getData("application/dusk"), r.id);
+          e.currentTarget.classList.remove("db-target");
+          e.stopPropagation();
+          drop(
+            e.dataTransfer.getData("application/dusk"),
+            r.id,
+            e.dataTransfer.getData("application/dusk-kind")
+          );
         },
         onClick: () => select(r.id),
+        onDoubleClick: () => edit(r.id),
+        onKeyDown: (e) => {
+          if (e.key === "F2") {
+            e.preventDefault();
+            edit(r.id);
+          }
+        },
         style: {
           textAlign: r.align,
           fontSize: "min(" + r[mode] + "px,12vw)",
@@ -330,6 +440,17 @@
     const [mode, setMode] = useState("size"), [appearance, setAppearance] = useState("system"), [query, setQuery] = useState(""), [status, setStatus] = useState(__("Ready", "dusk-builder")), [busy, setBusy] = useState(false), [history, setHistory] = useState(data.history), [attached, setAttached] = useState(data.attached), [preview, setPreview] = useState(""), [panel, setPanel] = useState("add");
     const modal = useRef(null), base = useRef(data.rev), saved = useRef(doc), working = useRef(false), blocked = useRef(false), firstEdit = useRef(0);
     const [reschedule, setReschedule] = useState(0);
+    const [typing, setTyping] = useState(""), [focus, setFocus] = useState(false);
+    const edit = React.useCallback(
+      (id) => {
+        const r = timeline.current.doc.rows.find((row2) => row2.id === id);
+        if (r && ["text", "heading", "quote", "button", "list"].includes(r.type)) {
+          select(id);
+          setTyping(id);
+        }
+      },
+      [timeline]
+    );
     const row = doc.rows.find((r) => r.id === selected);
     function commit(next, key = "") {
       timeline.commit(next, key);
@@ -344,7 +465,21 @@
       [timeline]
     );
     const drop = React.useCallback(
-      (id, target) => {
+      (id, target, kind) => {
+        if (kinds.includes(kind)) {
+          const frame = timeline.current;
+          const index = frame.doc.rows.findIndex((r) => r.id === target);
+          const k = kind;
+          if (index === -1 || container(frame.doc.rows[index]))
+            commit(insert({ ...frame, selected: target }, create(k, names[k])));
+          else if (frame.doc.rows.length < 3e3) {
+            const rows = frame.doc.rows.slice(), item = create(k, names[k], rows[index].depth);
+            rows.splice(index, 0, item);
+            commit({ doc: { ...frame.doc, rows }, selected: item.id });
+          }
+          setPanel("edit");
+          return;
+        }
         if (id)
           commit(command({ ...timeline.current, selected: id }, "drop", target));
       },
@@ -422,6 +557,7 @@
         }
       }
       function key(e) {
+        if (e.key === "Escape" && !modal.current?.open) setFocus(false);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
           e.preventDefault();
           travel(e.shiftKey);
@@ -489,7 +625,16 @@
       const output = [];
       while (cursor < doc.rows.length && doc.rows[cursor].depth === depth) {
         const r = doc.rows[cursor++];
-        const item = /* @__PURE__ */ React.createElement(
+        const item = typing === r.id && selected === r.id ? /* @__PURE__ */ React.createElement(
+          Inline,
+          {
+            key: r.id,
+            row: r,
+            mode,
+            update: (text) => patch({ text }),
+            close: () => setTyping("")
+          }
+        ) : /* @__PURE__ */ React.createElement(
           Block,
           {
             key: r.id,
@@ -497,7 +642,8 @@
             active: selected === r.id,
             mode,
             select,
-            drop
+            drop,
+            edit
           }
         );
         output.push(
@@ -505,17 +651,57 @@
             "div",
             {
               key: r.id,
-              className: "db-group " + r.tone,
+              className: "db-group " + r.tone + (selected === r.id ? " chosen" : ""),
               style: { padding: r.space }
             },
             item,
-            /* @__PURE__ */ React.createElement("div", { className: "db-children " + r.type }, canvas(depth + 1))
+            /* @__PURE__ */ React.createElement(
+              "div",
+              {
+                className: "db-children " + r.type,
+                onDragOver: (e) => {
+                  if (e.currentTarget === e.target) e.preventDefault();
+                },
+                onDrop: (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  drop(
+                    e.dataTransfer.getData("application/dusk"),
+                    r.id,
+                    e.dataTransfer.getData("application/dusk-kind")
+                  );
+                }
+              },
+              canvas(depth + 1)
+            )
           ) : item
         );
       }
       return output;
     }
-    return /* @__PURE__ */ React.createElement("div", { className: "db-app " + appearance }, /* @__PURE__ */ React.createElement("header", { role: "group", "aria-label": "DUSK Builder" }, /* @__PURE__ */ React.createElement("a", { href: c.home, "aria-label": __("Pages", "dusk-builder") }, /* @__PURE__ */ React.createElement("img", { width: "34", height: "34", alt: "", src: c.logo })), /* @__PURE__ */ React.createElement("strong", null, "DUSK Builder"), /* @__PURE__ */ React.createElement("button", { disabled: !timeline.past.length, onClick: () => travel() }, __("Undo", "dusk-builder")), /* @__PURE__ */ React.createElement("button", { disabled: !timeline.future.length, onClick: () => travel(true) }, __("Redo", "dusk-builder")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "db-app " + appearance + (focus ? " db-focus" : "") }, /* @__PURE__ */ React.createElement("header", { role: "group", "aria-label": "DUSK Builder" }, /* @__PURE__ */ React.createElement("a", { href: c.home, "aria-label": __("Pages", "dusk-builder") }, /* @__PURE__ */ React.createElement("img", { width: "34", height: "34", alt: "", src: c.logo })), /* @__PURE__ */ React.createElement("strong", null, "DUSK Builder"), /* @__PURE__ */ React.createElement("span", { className: "db-docname" }, c.title), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        className: "db-tool undo",
+        title: __("Undo", "dusk-builder"),
+        "aria-label": __("Undo", "dusk-builder"),
+        disabled: !timeline.past.length,
+        onClick: () => travel()
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "undo" }),
+      /* @__PURE__ */ React.createElement("span", null, __("Undo", "dusk-builder"))
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        className: "db-tool redo",
+        title: __("Redo", "dusk-builder"),
+        "aria-label": __("Redo", "dusk-builder"),
+        disabled: !timeline.future.length,
+        onClick: () => travel(true)
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "redo" }),
+      /* @__PURE__ */ React.createElement("span", null, __("Redo", "dusk-builder"))
+    ), /* @__PURE__ */ React.createElement(
       "select",
       {
         "aria-label": __("Appearance", "dusk-builder"),
@@ -525,13 +711,27 @@
       /* @__PURE__ */ React.createElement("option", { value: "system" }, __("System", "dusk-builder")),
       /* @__PURE__ */ React.createElement("option", { value: "light" }, __("Light", "dusk-builder")),
       /* @__PURE__ */ React.createElement("option", { value: "dark" }, __("Dark", "dusk-builder"))
-    ), /* @__PURE__ */ React.createElement("button", { onClick: show }, __("Preview", "dusk-builder")), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement(
       "button",
       {
+        className: "db-tool eye",
+        title: __("Preview", "dusk-builder"),
+        "aria-label": __("Preview", "dusk-builder"),
+        onClick: show
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "eye" }),
+      /* @__PURE__ */ React.createElement("span", null, __("Preview", "dusk-builder"))
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        className: "db-tool save",
+        title: __("Save draft", "dusk-builder"),
+        "aria-label": __("Save draft", "dusk-builder"),
         disabled: busy || blocked.current,
         onClick: () => send("draft")
       },
-      __("Save draft", "dusk-builder")
+      /* @__PURE__ */ React.createElement(Icon, { name: "save" }),
+      /* @__PURE__ */ React.createElement("span", null, __("Save draft", "dusk-builder"))
     ), c.publish && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -548,7 +748,7 @@
         }
       },
       __("Apply layout", "dusk-builder")
-    )), /* @__PURE__ */ React.createElement("div", { className: "db-meta" }, /* @__PURE__ */ React.createElement("b", null, c.title), /* @__PURE__ */ React.createElement("span", { role: "status" }, status), attached && c.publicPage && /* @__PURE__ */ React.createElement("a", { href: c.view }, __("View page", "dusk-builder"))), /* @__PURE__ */ React.createElement("div", { className: "db-grid-ui" }, /* @__PURE__ */ React.createElement("div", { className: "db-tabs" }, Object.entries(views).map(([v, label]) => /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "db-meta" }, /* @__PURE__ */ React.createElement("span", { className: "db-breadcrumb" }, c.title, " ", row && /* @__PURE__ */ React.createElement(React.Fragment, null, " ", "/ ", /* @__PURE__ */ React.createElement("strong", null, names[row.type]))), /* @__PURE__ */ React.createElement("span", { role: "status" }, status), attached && c.publicPage && /* @__PURE__ */ React.createElement("a", { href: c.view }, __("View page", "dusk-builder"))), /* @__PURE__ */ React.createElement("div", { className: "db-grid-ui" }, /* @__PURE__ */ React.createElement("div", { className: "db-tabs" }, Object.entries(views).map(([v, label]) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: v,
@@ -569,6 +769,7 @@
           "aria-pressed": v === (panel === "edit" ? "add" : panel),
           onClick: () => setPanel(v)
         },
+        /* @__PURE__ */ React.createElement(Icon, { name: v }),
         views[v]
       ))),
       panel === "files" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", null, __("Templates", "dusk-builder")), /* @__PURE__ */ React.createElement(
@@ -642,59 +843,93 @@
           value: query,
           onChange: (e) => setQuery(e.target.value)
         }
-      ), /* @__PURE__ */ React.createElement("div", { className: "db-palette" }, kinds.filter(
-        (k) => names[k].toLowerCase().includes(query.toLowerCase())
-      ).map((k, i) => /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          key: k,
-          disabled: doc.rows.length >= 3e3,
-          onClick: () => {
-            commit(insert(f, create(k, names[k])));
-            setPanel("edit");
-          }
-        },
-        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, [
-          "\u25A4",
-          "\u25EB",
-          "H",
-          "\xB6",
-          "\u201C",
-          "\u2197",
-          "\u25A7",
-          "\u2637",
-          "\u2304",
-          "\u25F1",
-          "\u2014",
-          "T",
-          "\u25CE",
-          "\u2261",
-          "\u25C7",
-          "\u2315",
-          "\u25B7",
-          "\u266B",
-          "\u25D2",
-          "{}",
-          "\u25F7",
-          "\u2630",
-          "\u2709",
-          "Aa",
-          "B"
-        ][kinds.indexOf(k)]),
-        names[k]
-      ))))
-    ), /* @__PURE__ */ React.createElement("section", { className: "db-work" }, /* @__PURE__ */ React.createElement("div", { className: "db-devices" }, Object.keys(modes).map((k) => /* @__PURE__ */ React.createElement(
+      ), [
+        [__("Layout", "dusk-builder"), ["stack", "grid"]],
+        [
+          __("Content", "dusk-builder"),
+          [
+            "heading",
+            "text",
+            "image",
+            "button",
+            "video",
+            "list",
+            "quote",
+            "rule",
+            "rich",
+            "audio",
+            "code",
+            "progress"
+          ]
+        ],
+        [
+          __("Interactive", "dusk-builder"),
+          ["contact", "details", "popup", "search"]
+        ],
+        [
+          __("Dynamic", "dusk-builder"),
+          [
+            "title",
+            "site",
+            "date",
+            "field",
+            "posts",
+            "products",
+            "nav"
+          ]
+        ]
+      ].map(([name, group]) => {
+        const items = group.filter(
+          (k) => names[k].toLowerCase().includes(query.toLowerCase())
+        );
+        return items.length ? /* @__PURE__ */ React.createElement("section", { className: "db-category", key: name }, /* @__PURE__ */ React.createElement("h3", null, name), /* @__PURE__ */ React.createElement("div", { className: "db-palette" }, items.map((k) => /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            key: k,
+            draggable: true,
+            onDragStart: (e) => e.dataTransfer.setData("application/dusk-kind", k),
+            disabled: doc.rows.length >= 3e3,
+            onClick: () => {
+              commit(insert(f, create(k, names[k])));
+              setPanel("edit");
+            }
+          },
+          /* @__PURE__ */ React.createElement(Icon, { name: k }),
+          names[k]
+        )))) : null;
+      }))
+    ), /* @__PURE__ */ React.createElement("section", { className: "db-work" }, /* @__PURE__ */ React.createElement("div", { className: "db-canvas-tools" }, /* @__PURE__ */ React.createElement("div", { className: "db-devices" }, Object.keys(modes).map((k) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: k,
+        title: modes[k],
+        "aria-label": modes[k],
         "aria-pressed": mode === k,
         onClick: () => setMode(k)
       },
-      modes[k]
+      /* @__PURE__ */ React.createElement(Icon, { name: k }),
+      /* @__PURE__ */ React.createElement("span", null, modes[k])
     ))), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        title: __("Focus mode", "dusk-builder"),
+        "aria-label": __("Focus mode", "dusk-builder"),
+        "aria-pressed": focus,
+        onClick: () => setFocus(!focus)
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "focus" })
+    )), /* @__PURE__ */ React.createElement(
       "div",
       {
         className: "db-paper " + mode,
+        onDragOver: (e) => {
+          if (e.dataTransfer.types.includes("application/dusk-kind"))
+            e.preventDefault();
+        },
+        onDrop: (e) => {
+          e.preventDefault();
+          drop("", "", e.dataTransfer.getData("application/dusk-kind"));
+        },
         style: { "--accent": doc.accent }
       },
       !doc.rows.length && /* @__PURE__ */ React.createElement("div", { className: "db-start" }, /* @__PURE__ */ React.createElement("h2", null, __("Start with a layout", "dusk-builder")), /* @__PURE__ */ React.createElement("p", null, __(
@@ -715,8 +950,31 @@
         "aria-label": __("Settings", "dusk-builder"),
         className: "right " + panel
       },
-      /* @__PURE__ */ React.createElement("h2", null, row ? names[row.type] : __("Design", "dusk-builder")),
-      row && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "db-actions" }, Object.keys(labels).map((k) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => commit(command(f, k)) }, labels[k]))), ![
+      /* @__PURE__ */ React.createElement("h2", null, /* @__PURE__ */ React.createElement(Icon, { name: row?.type ?? "edit" }), row ? names[row.type] : __("Design", "dusk-builder")),
+      row && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "db-actions" }, Object.keys(labels).map((k) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: k,
+          "aria-label": labels[k],
+          title: labels[k],
+          onClick: () => commit(command(f, k))
+        },
+        /* @__PURE__ */ React.createElement(Icon, { name: k })
+      ))), ["text", "heading", "quote", "button", "list"].includes(
+        row.type
+      ) && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          className: "db-edit-now",
+          onClick: () => {
+            edit(row.id);
+            requestAnimationFrame(
+              () => document.querySelector(".db-inline")?.scrollIntoView({ block: "nearest" })
+            );
+          }
+        },
+        __("Edit on canvas", "dusk-builder")
+      ), ![
         "stack",
         "grid",
         "title",
@@ -790,6 +1048,7 @@
           onChange: (e) => patch({ tone: e.target.value })
         },
         /* @__PURE__ */ React.createElement("option", { value: "plain" }, __("Transparent", "dusk-builder")),
+        /* @__PURE__ */ React.createElement("option", { value: "aurora" }, __("Aurora", "dusk-builder")),
         /* @__PURE__ */ React.createElement("option", { value: "ink" }, __("Midnight", "dusk-builder")),
         /* @__PURE__ */ React.createElement("option", { value: "tint" }, __("Lavender", "dusk-builder")),
         /* @__PURE__ */ React.createElement("option", { value: "accent" }, __("Accent", "dusk-builder"))

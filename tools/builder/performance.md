@@ -1,4 +1,4 @@
-# Local performance results
+# Local performance results for 1.0.0-alpha.1
 
 Windows 10.0.26300, Intel Core i5-11400H, 16.9 GB physical RAM, Node 24.18, Chrome 159 headless, PHP 8.3.38, WordPress 7.2, SQLite integration 3.2.1, Ipsum 1.0. Local loopback with default browser cache and no artificial throttling. No controlled CPU allocation. No vendor packages executed or comparative speed claims.
 

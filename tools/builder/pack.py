@@ -3,7 +3,7 @@ import zipfile,hashlib,sys
 plugin=Path('../../plugins/dusk-builder')
 out=Path(sys.argv[1]).resolve()
 out.mkdir(exist_ok=True,parents=True)
-path=out/'dusk-builder-1.0.0-alpha.1.zip'
+path=out/'dusk-builder-1.0.0-alpha.2.zip'
 with zipfile.ZipFile(path,'w') as archive:
  for name in sorted(['LICENSE','contact.php','sections.php','logo.svg','menu.svg','editor.js','editor.css','document.php','repository.php','dusk-builder.php','readme.txt','languages/dusk-builder-de_DE.mo','languages/dusk-builder-de_DE-dusk-builder.json']):
   data=(plugin/name).read_bytes()
