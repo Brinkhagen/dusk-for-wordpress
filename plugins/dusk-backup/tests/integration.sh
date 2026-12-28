@@ -26,13 +26,14 @@ here=$PWD
 cd "$site"
 wp core download --version="$2"
 wp config create --dbname=dusk --dbuser=root --dbpass="$password" --dbhost="127.0.0.1:$port" --dbprefix=qa7_ --skip-salts
-wp config set DUSK_BACKUP_DIR "$work/private"
-wp config set DUSK_BACKUP_PUBLIC_ROOT "$site"
 wp config set DISABLE_WP_CRON true --raw
 wp core install --url=http://localhost:8877 --title=DUSK --admin_user=operator --admin_email=qa@example.org --admin_password="$password" --skip-email
 wp core version
 wp plugin install "$here"/dist/*.zip --activate
 export DUSK_TEST_SITE=disposable
+wp eval-file "$here/tests/setup.php"
+wp config set DUSK_BACKUP_DIR "$work/private"
+wp config set DUSK_BACKUP_PUBLIC_ROOT "$site"
 wp eval-file "$here/tests/wordpress.php"
 wp option update dusk_offline before
 archive=$(wp dusk-backup create --mode=database | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')

@@ -17,8 +17,46 @@ final class Plugin {
 	public static function vault(): Vault {
 		global $wpdb;
 		Vault::check( ! is_multisite() || ( is_main_site() && is_main_network() && 1 === (int) get_networks( array( 'count' => true ) ) ), 'network' );
-		Vault::check( defined( 'DUSK_BACKUP_DIR' ) && defined( 'DUSK_BACKUP_PUBLIC_ROOT' ), 'vault' );
-		return new Vault( ABSPATH, DUSK_BACKUP_DIR, new Database( $wpdb ), (string) getenv( 'DUSK_BACKUP_PASSWORD' ) );
+		$path     = self::directory();
+		$password = (string) getenv( 'DUSK_BACKUP_PASSWORD' );
+		if ( ! defined( 'DUSK_BACKUP_DIR' ) ) {
+			$key = $path . '/archive.secret';
+			Vault::check( ! is_link( $path ) && ! is_link( $key ) && is_file( $key ) && 0 === ( fileperms( $key ) & 0077 ), 'vault' );
+			$password = self::driver()->get_contents( $key );
+			Vault::check( is_string( $password ) && preg_match( '/^[a-f0-9]{64}$/D', $password ), 'key' );
+		}
+		return new Vault( ABSPATH, $path, new Database( $wpdb ), $password );
+	}
+
+	/**
+	 * Use the WordPress direct filesystem API for the host-local setup.
+	 *
+	 * @return object
+	 */
+	private static function driver(): object {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		return new \WP_Filesystem_Direct( null );
+	}
+
+	/**
+	 * Resolve explicit settings or the single-site private sibling path.
+	 *
+	 * @return string
+	 */
+	private static function directory(): string {
+		if ( defined( 'DUSK_BACKUP_DIR' ) || defined( 'DUSK_BACKUP_PUBLIC_ROOT' ) ) {
+			Vault::check( defined( 'DUSK_BACKUP_DIR' ) && defined( 'DUSK_BACKUP_PUBLIC_ROOT' ), 'vault' );
+			return DUSK_BACKUP_DIR;
+		}
+		$root   = realpath( ABSPATH );
+		$parent = dirname( $root );
+		$web    = (string) getenv( 'DOCUMENT_ROOT' );
+		Vault::check( ! is_multisite() && '/' === DIRECTORY_SEPARATOR && '/' !== $parent && ! getenv( 'DUSK_BACKUP_PASSWORD' ), 'vault' );
+		Vault::check( ( 'cli' === PHP_SAPI && '' === $web ) || ( '' !== $web && realpath( $web ) === $root ), 'vault' );
+		$device = stat( $root )['dev'];
+		Vault::check( 0 === ( fileperms( $parent ) & 0022 ) && stat( $parent )['dev'] === $device, 'vault' );
+		return $parent . '/.dusk-backup-' . substr( hash( 'sha256', $root ), 0, 20 );
 	}
 
 	/**
@@ -119,8 +157,23 @@ final class Plugin {
 		global $wpdb;
 		$previous = $wpdb->suppress_errors();
 		try {
+			$setup = 'POST' === $request->get_method() && 'setup' === $request['action'];
+			if ( ! defined( 'DUSK_BACKUP_DIR' ) ) {
+				$path = self::directory();
+				if ( ! file_exists( $path ) && ! is_link( $path ) ) {
+					if ( 'GET' === $request->get_method() && self::driver()->is_writable( dirname( $path ) ) ) {
+						return array( 'setup' => $path );
+					}
+					Vault::check( $setup && $path === $request['confirm'] && self::driver()->mkdir( $path, 0700 ), 'vault' );
+					Vault::check( 0 === ( fileperms( $path ) & 0077 ) && self::driver()->put_contents( $path . '/archive.secret', bin2hex( random_bytes( 32 ) ), 0600 ), 'write' );
+				} else {
+					Vault::check( ! $setup, 'vault' );
+				}
+			} else {
+				Vault::check( ! $setup, 'vault' );
+			}
 			$vault = self::vault();
-			if ( $request->get_method() === 'POST' ) {
+			if ( ! $setup && $request->get_method() === 'POST' ) {
 				$action = $request['action'];
 				$args   = array(
 					'mode'     => $request['mode'] ?? 'full',
@@ -174,6 +227,7 @@ final class Plugin {
 				}
 			}
 			return $vault->status() + array(
+				'managed'  => defined( 'DUSK_BACKUP_DIR' ) ? '' : self::directory(),
 				'network'  => is_multisite(),
 				'stage'    => self::staging(),
 				'attempts' => (int) get_option( 'dusk_backup_attempts', 0 ),
@@ -206,7 +260,7 @@ final class Plugin {
 		}
 		try {
 			$item   = self::vault()->run( 'verify', array( 'id' => $id ) );
-			$stream = new \SplFileObject( DUSK_BACKUP_DIR . DIRECTORY_SEPARATOR . $id . '.zip', 'rb' );
+			$stream = new \SplFileObject( self::directory() . DIRECTORY_SEPARATOR . $id . '.zip', 'rb' );
 			nocache_headers();
 			header( 'Content-Type: application/zip' );
 			header( 'Content-Disposition: attachment; filename="dusk-' . $id . '.zip"' );

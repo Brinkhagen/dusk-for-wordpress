@@ -164,7 +164,13 @@ function render() {
     <strong class="big">${bytes(total)}</strong><small>${bytes(data?.free||0)} ${t(__('available','dusk-backup'),'verfügbar')}</small>
     ${modes.map(m=>`<footer><span>${l[m]}</span><b>${bytes(sum(rows.filter(r=>r.mode===m)))}</b></footer>`).join('')}</section>`;
     let body='';
-    if(data) {
+    if(data?.setup) {
+        body=`<section class="setup"><h2>${t(__('Set up encrypted backups','dusk-backup'),'Verschlüsselte Backups einrichten')}</h2>
+        <p>${t(__('Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path.','dusk-backup'),'Erstelle einen privaten Ordner neben dieser Website. Prüfe, dass keine Website, kein Alias und keine öffentliche Freigabe auf diesen Pfad verweist.')}</p>
+        <code>${escape(data.setup)}</code>
+        <p>${t(__('Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt und geschützt auf. Du brauchst beide zur Wiederherstellung.')}</p>
+        ${button('setup',t(__('Confirm private location and set up','dusk-backup'),'Privaten Speicherort bestätigen und einrichten'),'primary')}</section>`;
+    } else if(data) {
         if(tab==='home') body=`<div class="stats">${stat('list',t(__('Recovery points','dusk-backup'),'Wiederherstellungspunkte'),rows.length)}
         ${stat('clock',t(__('Last backup','dusk-backup'),'Letztes Backup'),date(rows[0]?.time))}
         ${stat('plan',t(__('Next backup','dusk-backup'),'Nächstes Backup'),data.next?date(data.next):l.off)}</div>
@@ -173,11 +179,11 @@ function render() {
         if(tab==='migration') body=migration(rows);
         if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t(__('No recorded jobs.','dusk-backup'),'Noch keine Einträge.')+'</p>')+'</section>';
         if(tab==='plan') body=`<section><h2>${l.plan}</h2>${form(true)}</section>`;
-        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2><p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
+        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
-    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
-    <nav>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
+    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.setup&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
+    <nav ${data?.setup||data?.recovery?'hidden':''}>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
     <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t(__('Reload','dusk-backup'),'Neu laden'))}</section>`:''}
     ${data?.stage?`<section class="stage">${t(__('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','dusk-backup'),'Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
     ${data?.network?`<section>${t(__('Network administration · Backups and restores affect all sites in this network.','dusk-backup'),'Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
@@ -209,7 +215,7 @@ async function load(payload) {
     progress();
     try {
         data=await request(payload);
-        if(payload && !['queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
+        if(payload && !['setup','queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
     } catch(e) {fault=e.message||'error';}
     finally {active=false;render();}
 }
@@ -228,6 +234,7 @@ app.addEventListener('click',e=>{
     if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
     if(a==='close'){app.querySelector('dialog').close();return;}
     if(a==='reload') return load();
+    if(a==='setup' && data.setup)return load({action:a,confirm:data.setup});
     if(a==='replay' && data.recovery){
         const {id,mode}=data.recovery;
         if(confirm(t(__('Overwrite this site again using the original restore point?','dusk-backup'),'Diese Website erneut mit dem ursprünglichen Wiederherstellungspunkt überschreiben?')))return load({action:'restore',id,mode,confirm:id,resume:true});
@@ -271,7 +278,7 @@ app.addEventListener('submit',e=>{
     load({action,id:f.dataset.id,...values});
 });
 setInterval(async()=>{
-    if(!data || document.hidden || (active && tab==='migration')) return;
+    if(!data || data.setup || document.hidden || (active && tab==='migration')) return;
     const before=data;
     try {
         const latest=await request();

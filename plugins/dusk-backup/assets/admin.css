@@ -91,3 +91,8 @@
 #dusk-backup article {font-variant-numeric:tabular-nums}
 #dusk-backup article:hover {background:var(--soft)}
 @media(max-width:620px){#dusk-backup .migrate li{padding-left:0}#dusk-backup .migrate li::before {position:static;display:inline-block;margin-right:8px}}
+#dusk-backup nav[hidden] {display:none}
+#dusk-backup .setup {max-inline-size:650px;margin:clamp(16px,5vw,68px) auto;padding:clamp(18px,4vw,48px)}
+#dusk-backup .setup p {font-size:15px;line-height:1.65;margin-block:18px}
+#dusk-backup .setup code {display:block;padding:14px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere;direction:ltr}
+#dusk-backup .setup button {white-space:normal;height:auto;min-block-size:44px}

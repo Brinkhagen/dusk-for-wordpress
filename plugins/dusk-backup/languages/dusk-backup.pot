@@ -37,43 +37,43 @@ msgstr ""
 msgid "https://brinkhagen.de/"
 msgstr ""
 
-#: src/class-plugin.php:76
+#: src/class-plugin.php:114
 msgid "Verified ZIP"
 msgstr ""
 
-#: src/class-plugin.php:78
+#: src/class-plugin.php:116
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr ""
 
-#: src/class-plugin.php:205
+#: src/class-plugin.php:259
 msgid "Download expired or unavailable."
 msgstr ""
 
-#: src/class-plugin.php:219
+#: src/class-plugin.php:273
 msgid "Archive verification failed."
 msgstr ""
 
-#: src/class-plugin.php:242
+#: src/class-plugin.php:296
 msgid "Sign in through the staging server over HTTPS."
 msgstr ""
 
-#: src/class-plugin.php:331
+#: src/class-plugin.php:385
 msgid "DUSK Backup status"
 msgstr ""
 
-#: src/class-plugin.php:332
+#: src/class-plugin.php:386
 msgid "Read the recovery point count and pending job flag."
 msgstr ""
 
-#: src/class-plugin.php:343
+#: src/class-plugin.php:397
 msgid "Recovery storage unavailable."
 msgstr ""
 
-#: src/class-plugin.php:370
+#: src/class-plugin.php:424
 msgid "Settings"
 msgstr ""
 
-#: src/class-plugin.php:483
+#: src/class-plugin.php:537
 msgid "DUSK Backup failed"
 msgstr ""
 
@@ -312,7 +312,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/admin.js:93
-#: assets/admin.js:168
+#: assets/admin.js:174
 msgid "Recovery points"
 msgstr ""
 
@@ -325,7 +325,7 @@ msgid "entries"
 msgstr ""
 
 #: assets/admin.js:96
-#: assets/admin.js:192
+#: assets/admin.js:198
 msgid "reused"
 msgstr ""
 
@@ -441,74 +441,94 @@ msgstr ""
 msgid "available"
 msgstr ""
 
+#: assets/admin.js:168
+msgid "Set up encrypted backups"
+msgstr ""
+
 #: assets/admin.js:169
+msgid "Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path."
+msgstr ""
+
+#: assets/admin.js:171
+msgid "Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery."
+msgstr ""
+
+#: assets/admin.js:172
+msgid "Confirm private location and set up"
+msgstr ""
+
+#: assets/admin.js:175
 msgid "Last backup"
 msgstr ""
 
-#: assets/admin.js:170
+#: assets/admin.js:176
 msgid "Next backup"
 msgstr ""
 
-#: assets/admin.js:174
+#: assets/admin.js:180
 msgid "No recorded jobs."
 msgstr ""
 
-#: assets/admin.js:176
-msgid "Unencrypted"
-msgstr ""
-
-#: assets/admin.js:179
-msgid "Appearance"
-msgstr ""
-
-#: assets/admin.js:181
-msgid "Reload"
+#: assets/admin.js:182
+msgid "Store archive.secret and auth.key separately from your backups."
 msgstr ""
 
 #: assets/admin.js:182
+msgid "Unencrypted"
+msgstr ""
+
+#: assets/admin.js:185
+msgid "Appearance"
+msgstr ""
+
+#: assets/admin.js:187
+msgid "Reload"
+msgstr ""
+
+#: assets/admin.js:188
 msgid "Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled"
 msgstr ""
 
-#: assets/admin.js:183
+#: assets/admin.js:189
 msgid "Network administration · Backups and restores affect all sites in this network."
 msgstr ""
 
-#: assets/admin.js:184
+#: assets/admin.js:190
 msgid "Restart verified restore"
 msgstr ""
 
-#: assets/admin.js:192
+#: assets/admin.js:198
 msgid "Paused after three attempts"
 msgstr ""
 
-#: assets/admin.js:196
+#: assets/admin.js:202
 msgid "Processing…"
 msgstr ""
 
-#: assets/admin.js:196
+#: assets/admin.js:202
 msgid "Processing"
 msgstr ""
 
-#: assets/admin.js:233
+#: assets/admin.js:240
 msgid "Overwrite this site again using the original restore point?"
 msgstr ""
 
-#: assets/admin.js:237
+#: assets/admin.js:244
 msgid "Discard this unfinished backup?"
 msgstr ""
 
-#: assets/admin.js:250
+#: assets/admin.js:257
 msgid "Close"
 msgstr ""
 
-#: assets/admin.js:252
+#: assets/admin.js:259
 msgid "Existing data will be overwritten after a safety backup. Additional files remain."
 msgstr ""
 
-#: assets/admin.js:252
+#: assets/admin.js:259
 msgid "Permanently remove this archive?"
 msgstr ""
 
-#: assets/admin.js:253
+#: assets/admin.js:260
 msgid "I confirm this action"
 msgstr ""
