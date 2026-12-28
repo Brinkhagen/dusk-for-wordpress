@@ -4,7 +4,7 @@ Status: isolated testing only. No release, live data, customer credentials or su
 
 ## Exact package evidence
 
-[GitHub Actions run 52374214601](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601) tested commit 7b7903a. The Windows build and Linux integration jobs generated the same plugin SHA-256. Two separate local builds of each ZIP were byte-identical and passed ZIP CRC checks.
+[GitHub Actions run 52375292277](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52375292277) tested commit 11842a5. The Windows build and Linux integration jobs generated the same plugin SHA-256. Two separate local builds of each ZIP were byte-identical and passed ZIP CRC checks.
 
 | Package | SHA-256 |
 |---|---|
@@ -13,16 +13,18 @@ Status: isolated testing only. No release, live data, customer credentials or su
 
 | Environment | Result |
 |---|---|
-| [MySQL 8.4.13, WP 7.2, PHP 8.4](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601/job/161997996634) | Pass. 4,156 entries restored, 17 cron batches, 4,144 entries reused. Status ability authorization passed. Plugin Check 2.2.0 and WordPress PHPCS on installed ZIP passed |
-| [MariaDB 11.4.14, WP 6.5.5, PHP 8.2](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601/job/161997996678) | Pass. 3,026 entries restored, 12 cron batches, 3,014 entries reused |
+| [MySQL 8.4.13, WP 7.2, PHP 8.4](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52375292277/job/162001622722) | Pass. 4,156 entries restored, 17 cron batches, 4,144 entries reused. Status ability authorization passed. Plugin Check 2.2.0 and WordPress PHPCS on installed ZIP passed |
+| [MariaDB 11.4.14, WP 6.5.5, PHP 8.2](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52375292277/job/162001622329) | Pass. 3,026 entries restored, 12 cron batches, 3,014 entries reused |
 | Ubuntu 24.04, PHP 8.2, 8.3, 8.4, 8.5 | Lint, file tests, migration tests, queue, resource bounds, PHPUnit 11 (5 tests, 6 assertions), JavaScript syntax, logo equality and deterministic builds passed |
 | Windows, PHP 8.3.38, WP 7.2, SQLite integration 3.2.1 | Installed ZIP, authorized and denied REST requests, status ability, nested option restore, Plugin Check 2.2.0 and PHPCS WordPress on installed PHP passed. Zero errors and warnings on the installable WordPress code. PHPStan level 4 passed for src with WordPress, WP-CLI and offline definitions |
 
 ## Feature regression evidence
 
+- On both SQL engines the disposable WP-CLI restore process received SIGKILL just before its tenth options insert. The test required exit 137, a pending recovery record, the pre-restore marker in a new connection and rejection of an unconfirmed restart. An explicit --resume restored the archived value and cleared the intent. This covers client loss before commit. Database server failure, power loss and a crash at the commit boundary remain untested.
+
 - Both SQL jobs passed authenticated comparison and guest denial, independent schedule registration, validation, rotation and removal. Calendar fixtures covered both DST transitions, weekdays, leap day and the year boundary. A separate [local comparison](docs/provenance.md) matched the original classifications on 120 pairs.
 - Both jobs tested a staged clone and selective asset deployment. Unauthorized preview and wp-config.php selection failed. A change to the live file blocked deployment. After restoring the baseline only the selected asset changed.
-- [PHP and Python checks](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601/job/161997996252) tested Drive, Dropbox and OneDrive with actual loopback callbacks and simulated provider responses. Cases included PKCE and state, replay, refresh rotation after 401, paging, segmented uploads, conflicts, failed service responses, readback, fetch and deletion. Signed dispatch rejected tampered jobs and replay.
+- [PHP and Python checks](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52375292277/job/162001622710) tested Drive, Dropbox and OneDrive with actual loopback callbacks and simulated provider responses. Cases included PKCE and state, replay, refresh rotation after 401, paging, segmented uploads, conflicts, failed service responses, readback, fetch and deletion. Signed dispatch rejected tampered jobs and replay.
 - Windows tests/buckets.py used a single local TLS S3 service for AWS, R2, Spaces, DreamObjects, Google Cloud Storage, Wasabi, B2, Vultr and generic S3 configurations. All nine completed encrypted upload, authenticated readback, listing, fetch and deletion. These tests do not establish live interoperability. See [external prerequisites](docs/cloud.md).
 - Chrome tested [comparison](docs/screenshots/compare-de.png) and [named weekly schedules](docs/screenshots/schedules-de.png) including reload and removal on a disposable site. The storage panel sent an encrypted snapshot through a host worker to a local test namespace, verified it, then fetched a matching copy after removal of the local test pair.
 - During a rapid German login redirect one run logged an undefined setLocaleData reference. Waiting for login navigation to finish gave a clean rerun. Cause unconfirmed.
@@ -34,7 +36,7 @@ Some scenarios below originated in earlier development builds. The linked jobs i
 - Both engines reused eleven unchanged table exports, deleted the original encrypted full backup, then restored the changed option from the independent incremental archive. The table scan itself is still complete.
 
 - Confirmed private setup created restricted directories and keys, rejected an unauthorized request, a mismatched path and an ancestor document root, and verified an encrypted readback. The setup screen still needs a usability pass on real shared hosts.
-- A separate PHP process was killed after it started replacing 600 files. Deletion, an unconfirmed replay, an incorrect archive and a changed intent failed closed. Restart restored all 600 files and the original safety archive then restored their previous contents. No power loss or SQL process kill was simulated.
+- A separate PHP process was killed after it started replacing 600 files. Deletion, an unconfirmed replay, an incorrect archive and a changed intent failed closed. Restart restored all 600 files and the original safety archive then restored their previous contents. No power loss or database server crash was simulated.
 - The fresh-site tool rejected a populated database and installed into an empty database with a new root. Checked the new HTTPS origin, administrator and binary content. This only covers standard core schemas. The matching network test rejected a topology mismatch and a missing operator, then checked child data, URLs and administrator roles on a second network.
 - A separate Windows test using SQLite selected two tables from a full encrypted base. Exactly one unchanged table was reused. The new archive contained one file and two tables. Restoring the database after deleting the base recovered the changed option.
 - Local S3-compatible replication verified both scheduled archives. Rotation rejected a mismatched destination confirmation and retained the newest scheduled pair and an independent manual archive and a separate named schedule.
@@ -58,4 +60,4 @@ WP-CLI extracted 166 entries, including metadata and a plural. The development d
 
 ## Release blockers
 
-[Coverage matrix](docs/coverage.md) lists the remaining functionality. Independent security and accessibility review, real hosting, provider-account acceptance, interruption during database operations and restore, custom schema reconstruction, mixed-topology migration, staging provisioning and cleanup, retention under server failure and broader scale testing remain open. No signed update channel, unattended production promotion or release approval. Do not treat successful checks as WordPress.org approval.
+[Coverage matrix](docs/coverage.md) lists the remaining functionality. Independent security and accessibility review, real hosting, provider-account acceptance, database server failure and commit-boundary interruption, custom schema reconstruction, mixed-topology migration, staging provisioning and cleanup, retention under server failure and broader scale testing remain open. No signed update channel, unattended production promotion or release approval. Do not treat successful checks as WordPress.org approval.
