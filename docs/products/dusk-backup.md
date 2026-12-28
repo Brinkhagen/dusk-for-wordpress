@@ -2,7 +2,9 @@
 
 **Backup. Migrate. Restore.**
 
-Status: In development; not available for installation from this repository.
+Status: 0.1.0 development source; isolated testing only. No approved release.
+
+[Development source](../../plugins/dusk-backup/) · [Development issue](https://github.com/Brinkhagen/dusk-for-wordpress/issues/5) · [DUSK CMS website](https://duskcms.org/).
 
 An independent WordPress backup and migration suite with a premium, accessible admin experience and no paid feature gates.
 

@@ -1,0 +1,71 @@
+#dusk-backup {
+    --ink:#171b29; --sub:#596477; --line:#e4e7ec; --paper:#fff; --soft:#f5f2ff; --accent:#6d28d9;
+    color:var(--ink); max-width:1240px; margin:24px auto; padding:16px 26px 48px;
+    font:14px/1.55 system-ui,sans-serif; display:grid; gap:18px; grid-template-columns:minmax(0,1fr);
+}
+#dusk-backup.dark {
+    --ink:#f8fafc; --sub:#b6bfd1; --line:#32394d; --paper:#171b29; --soft:#2c2448; --accent:#c5abff;
+    background:#0b0d14; border-radius:20px;
+}
+#dusk-backup :is(h1,h2,p,small,strong) {color:inherit;margin:0;padding:0;line-height:1.45}
+#dusk-backup h1 {font-size:23px;font-weight:750;letter-spacing:-.7px}
+#dusk-backup h2 {font-size:17px;font-weight:670;letter-spacing:-.35px}
+#dusk-backup :is(header,footer,.brand,.actions,nav,small,button) {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#dusk-backup :is(header,footer) {justify-content:space-between}
+#dusk-backup :is(small,footer,p) {font-size:13px;color:var(--sub)}
+#dusk-backup .brand small {font-size:10px;font-weight:700;letter-spacing:2px}
+#dusk-backup nav {border-bottom:1px solid var(--line);padding-bottom:10px}
+#dusk-backup :is(button,input:not([type=checkbox]),textarea,select) {
+    background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+    min-height:40px;padding:8px 13px;font:inherit;line-height:1.4;max-width:100%;margin:0;
+}
+#dusk-backup select {appearance:auto}
+#dusk-backup button {justify-content:center;cursor:pointer;font-weight:600;transition:background .16s,transform .16s}
+#dusk-backup nav button {background:transparent;border-color:transparent;color:var(--sub)}
+#dusk-backup :is(button:hover,.selected,.tint) {background:var(--soft);color:var(--accent)}
+#dusk-backup button:active {transform:scale(.97)}
+#dusk-backup button.primary {background:#6d28d9;color:white;border:0;padding-inline:18px}
+#dusk-backup button.primary:hover {background:#5620ae}
+#dusk-backup button.square {padding:8px;width:40px}
+#dusk-backup :focus-visible {outline:3px solid #8b5cf6;outline-offset:2px}
+#dusk-backup :is(section,dialog) {
+    background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 6px 26px #171b2908;padding:22px;min-width:0;
+}
+#dusk-backup :is(.stats,.split) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#dusk-backup .split {grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}
+#dusk-backup :is(.big,.stat strong) {display:block;font-size:clamp(20px,2vw,28px);letter-spacing:-.7px;margin-top:12px}
+#dusk-backup .stat svg {color:var(--accent)}
+#dusk-backup footer {margin-top:12px}
+#dusk-backup .bars {height:140px;display:flex;gap:1%;align-items:end;margin-top:18px;background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 35px)}
+#dusk-backup .bars button {height:100%;flex:1;align-items:end;border:0;background:transparent;padding:0;min-width:0}
+#dusk-backup .bars i {width:100%;background:#8b5cf6;border-radius:6px 6px 0 0;transition:height .25s}
+#dusk-backup .bars button:hover i {background:var(--accent)}
+#dusk-backup article {display:grid;grid-template-columns:1.25fr 1fr .8fr auto;align-items:center;border-top:1px solid var(--line);padding:16px 0;gap:14px}
+#dusk-backup section>header {margin-bottom:16px}
+#dusk-backup summary {cursor:pointer;color:var(--accent);font-weight:600}
+#dusk-backup code {display:block;overflow-wrap:anywhere;white-space:normal;max-width:16em}
+#dusk-backup dialog {width:min(440px,78vw)}
+#dusk-backup dialog::backdrop {background:#0b0d1488;backdrop-filter:blur(4px)}
+#dusk-backup form {display:grid;max-width:580px;gap:16px;margin-top:20px}
+#dusk-backup label {display:block;font-weight:550}
+#dusk-backup details label {margin-top:12px}
+#dusk-backup form :is(textarea,select,input[type=number]) {display:block;width:100%;margin-top:5px;font-weight:400}
+#dusk-backup #job:empty {display:none}
+#dusk-backup progress {accent-color:#8b5cf6;display:block;width:100%}
+#dusk-backup [role=alert] {border-left:4px solid #e05848}
+@media(max-width:1050px){
+    #dusk-backup .split {grid-template-columns:1fr}
+    #dusk-backup article {grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+    #dusk-backup {padding:10px;gap:12px;margin:12px 0}
+    #dusk-backup .stats {grid-template-columns:1fr}
+    #dusk-backup section {padding:16px}
+    #dusk-backup article {grid-template-columns:1fr}
+    #dusk-backup nav button {padding:6px;font-size:13px}
+    #dusk-backup .stat strong {margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){
+    #dusk-backup * {transition:none!important;transform:none!important}
+}

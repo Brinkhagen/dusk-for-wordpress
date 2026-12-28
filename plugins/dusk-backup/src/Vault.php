@@ -1,0 +1,338 @@
+<?php
+namespace Dusk\Backup;
+
+use ZipArchive;
+
+final class Vault {
+	private string $key;
+	private string $root;
+	private string $dir;
+
+	public static function check( bool $valid, string $reason ): void {
+		if ( ! $valid ) {
+			throw new \RuntimeException( $reason );
+		}
+	}
+
+	public function __construct( string $root, string $dir, private ?Database $db = null, private string $password = '' ) {
+		self::check( class_exists( ZipArchive::class ), 'zip' );
+		self::check( is_dir( $root ) && is_dir( $dir ) && ! is_link( $dir ) && is_writable( $dir ), 'vault' );
+		$this->root = realpath( $root ) . DIRECTORY_SEPARATOR;
+		$this->dir  = realpath( $dir ) . DIRECTORY_SEPARATOR;
+		self::check( stripos( $this->root, $this->dir ) !== 0, 'vault' );
+		if ( DIRECTORY_SEPARATOR === '/' ) {
+			self::check( ( fileperms( $dir ) & 0077 ) === 0, 'vault' );
+		}
+		foreach ( array( $root, getenv( 'DOCUMENT_ROOT' ) ?: '', defined( 'DUSK_BACKUP_PUBLIC_ROOT' ) ? DUSK_BACKUP_PUBLIC_ROOT : '' ) as $web ) {
+			if ( $web !== '' ) {
+				self::check( is_dir( $web ) && stripos( $this->dir, realpath( $web ) . DIRECTORY_SEPARATOR ) !== 0, 'vault' );
+			}
+		}
+		self::check( $password === '' || strlen( $password ) >= 16, 'key' );
+		$key = $this->dir . 'auth.key';
+		self::check( ! is_link( $key ) && ( is_file( $key ) || ! glob( $this->dir . '*.json' ) ), 'key' );
+		if ( ! file_exists( $key ) ) {
+			$fp = new \SplFileObject( $key, 'xb' );
+			chmod( $key, 0600 );
+			self::check( $fp->fwrite( random_bytes( 32 ) ) === 32, 'key' );
+			unset( $fp );
+		}
+		$this->key = file_get_contents( $key );
+		self::check( strlen( $this->key ) === 32, 'key' );
+	}
+
+	private function save( string $name, array $data ): void {
+		$json = json_encode( $data, JSON_THROW_ON_ERROR );
+		$path = $this->dir . $name;
+		self::check( file_put_contents( $path . '.tmp', $json ) === strlen( $json ) && rename( $path . '.tmp', $path ), 'write' );
+	}
+
+	public function status(): array {
+		$path = $this->dir . 'job';
+		return array(
+			'items'     => $this->catalog(),
+			'events'    => $this->events(),
+			'job'       => is_file( $path ) ? json_decode( file_get_contents( $path ), true ) : null,
+			'free'      => disk_free_space( $this->dir ),
+			'encrypted' => $this->password !== '',
+		);
+	}
+
+	private function events(): array {
+		$path = $this->dir . 'events';
+		return is_file( $path ) ? ( json_decode( file_get_contents( $path ), true ) ?: array() ) : array();
+	}
+
+	private function record( array $event ): void {
+		$this->save( 'job', $event );
+		$this->save( 'events', array_slice( array_merge( array( $event ), $this->events() ), 0, 100 ) );
+	}
+
+	private function catalog(): array {
+		$items = array();
+		foreach ( glob( $this->dir . '*.json' ) as $path ) {
+			$data = json_decode( file_get_contents( $path ), true );
+			self::check( isset( $data['mac'] ), 'invalid' );
+			$mac = $data['mac'];
+			unset( $data['mac'] );
+			self::check(
+				hash_equals( $mac, hash_hmac( 'sha256', json_encode( $data ), $this->key ) )
+				&& basename( $path ) === $data['id'] . '.json',
+				'invalid'
+			);
+			$items[ $data['id'] ] = $data;
+		}
+		krsort( $items );
+		return array_values( $items );
+	}
+
+	private function target( string $name ): string {
+		self::check( $name !== '' && ! preg_match( '~[\\\\:\x00-\x1f]~', $name ), 'path' );
+		$path = $this->root;
+		foreach ( explode( '/', $name ) as $part ) {
+			self::check( $part !== '' && rtrim( $part, ' .' ) === $part, 'path' );
+			$path .= $part;
+			self::check( ! is_link( $path ), 'path' );
+			if ( file_exists( $path ) ) {
+				self::check( stripos( (string) realpath( $path ), $this->root ) === 0, 'path' );
+			}
+			$path .= DIRECTORY_SEPARATOR;
+		}
+		return substr( $path, 0, -1 );
+	}
+
+	private function open( array $item ): ZipArchive {
+		$path = $this->dir . $item['id'] . '.zip';
+		self::check(
+			$item['format'] === 1 && is_file( $path ) && ! is_link( $path )
+			&& hash_equals( $item['sha256'], hash_file( 'sha256', $path ) ),
+			'invalid'
+		);
+		$zip = new ZipArchive();
+		self::check( true === $zip->open( $path, ZipArchive::RDONLY ), 'invalid' );
+		if ( $item['encrypted'] ) {
+			self::check( $this->password !== '' && $zip->setPassword( $this->password ), 'key' );
+		}
+		for ( $i = 0; $i < $zip->numFiles; ++$i ) {
+			$name = $zip->getNameIndex( $i );
+			if ( str_starts_with( $name, 'site/' ) ) {
+				$this->target( substr( $name, 5 ) );
+			} else {
+				self::check( (bool) preg_match( '~^rows/[A-Za-z0-9_]+$~D', $name ), 'invalid' );
+			}
+			$stream = $zip->getStream( $name );
+			self::check( (bool) $stream, 'key' );
+			$hash = hash_init( 'sha256' );
+			$size = hash_update_stream( $hash, $stream );
+			unset( $stream );
+			self::check(
+				$size === $zip->statIndex( $i )['size'] &&
+				hash_equals( $zip->getCommentIndex( $i ), hash_final( $hash ) ),
+				'invalid'
+			);
+		}
+		return $zip;
+	}
+
+	private function build( string $mode, array $exclude, array $tables, string $kind ): array {
+		self::check( in_array( $mode, array( 'full', 'files', 'database' ), true ), 'mode' );
+		$id    = gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) );
+		$base  = $this->dir . $id;
+		$zip   = new ZipArchive();
+		$temp  = array();
+		$count = $bytes = 0;
+		$add   = function ( $path, $name ) use ( $zip, &$count, &$bytes ) {
+			$bytes += filesize( $path );
+			self::check( disk_free_space( $this->dir ) > $bytes + 1048576, 'space' );
+			$hash = hash_file( 'sha256', $path );
+			self::check( $hash && $zip->addFile( $path, $name ) && $zip->setCommentName( $name, $hash ), 'write' );
+			if ( $this->password !== '' ) {
+				self::check( $zip->setEncryptionName( $name, ZipArchive::EM_AES_256, $this->password ), 'key' );
+			}
+			if ( ++$count % 50 === 1 ) {
+				$this->save(
+					'job',
+					array(
+						'state' => 'building',
+						'count' => $count,
+						'bytes' => $bytes,
+						'time'  => time(),
+					)
+				);
+			}
+		};
+		try {
+			self::check( true === $zip->open( $base . '.part', ZipArchive::CREATE | ZipArchive::EXCL ), 'write' );
+			if ( $mode !== 'files' ) {
+				self::check( $this->db !== null, 'database' );
+				$allowed = $this->db->tables();
+				self::check( $allowed && ! array_diff( $tables, $allowed ), 'schema' );
+				foreach ( array_unique( $tables ?: $allowed ) as $name ) {
+					$temp[] = $path = $base . '.' . $name . '.rows';
+					$this->db->dump( $name, $path );
+					$add( $path, 'rows/' . $name );
+				}
+			}
+			if ( $mode !== 'database' ) {
+				$tree   = new \RecursiveDirectoryIterator( $this->root, \FilesystemIterator::SKIP_DOTS );
+				$filter = new \RecursiveCallbackFilterIterator(
+					$tree,
+					function ( $file ) use ( $exclude ) {
+						$name = str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) );
+						if ( $file->isLink() || in_array( $name, $exclude, true ) || $name === 'wp-content/database' ) {
+							return false;
+						}
+						$this->target( $name );
+						return $file->isDir() || $file->isFile();
+					}
+				);
+				foreach ( new \RecursiveIteratorIterator( $filter ) as $file ) {
+					$add( $file->getPathname(), 'site/' . str_replace( DIRECTORY_SEPARATOR, '/', substr( $file->getPathname(), strlen( $this->root ) ) ) );
+				}
+			}
+			self::check( $count > 0 && $zip->close() && rename( $base . '.part', $base . '.zip' ), 'write' );
+			$this->save(
+				'job',
+				array(
+					'state' => 'checking',
+					'count' => $count,
+					'bytes' => $bytes,
+					'time'  => time(),
+				)
+			);
+			$item = compact( 'id', 'mode', 'kind', 'count' ) + array(
+				'format'    => 1,
+				'time'      => time(),
+				'encrypted' => $this->password !== '',
+				'size'      => filesize( $base . '.zip' ),
+				'sha256'    => hash_file( 'sha256', $base . '.zip' ),
+			);
+			$this->open( $item )->close();
+			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', json_encode( $item ), $this->key ) ) );
+			return $item;
+		} finally {
+			unset( $add, $zip );
+			if ( ! is_file( $base . '.json' ) ) {
+				$temp[] = $base . '.zip';
+			}
+			foreach ( array_merge( $temp, array( $base . '.part' ) ) as $path ) {
+				if ( is_file( $path ) ) {
+					unlink( $path );
+				}
+			}
+		}
+	}
+
+	public function run( string $action, array $args = array() ): array {
+		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
+		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
+		try {
+			self::check( in_array( $action, array( 'create', 'scheduled', 'delete', 'restore', 'verify' ), true ), 'mode' );
+			$this->save(
+				'job',
+				array(
+					'state' => 'starting',
+					'time'  => time(),
+				)
+			);
+			if ( in_array( $action, array( 'create', 'scheduled' ), true ) ) {
+				$item = $this->build( $args['mode'] ?? 'full', $args['exclude'] ?? array(), $args['tables'] ?? array(), $action );
+				if ( $action === 'scheduled' && ( $args['keep'] ?? 0 ) > 0 ) {
+					$scheduled = array_filter( $this->catalog(), fn( $row ) => $row['kind'] === 'scheduled' && $row['id'] !== $item['id'] );
+					foreach ( array_slice( $scheduled, $args['keep'] - 1 ) as $old ) {
+						$this->remove( $old['id'] );
+					}
+				}
+			} else {
+				$item = array_column( $this->catalog(), null, 'id' )[ $args['id'] ?? '' ] ?? null;
+				self::check( $item !== null, 'invalid' );
+				if ( $action === 'delete' ) {
+					$this->remove( $item['id'] );
+				} else {
+					self::check( in_array( $action, array( 'verify', 'restore' ), true ), 'mode' );
+					$zip = $this->open( $item );
+					if ( $action === 'restore' ) {
+						$scope = $args['mode'] ?? $item['mode'];
+						self::check( $scope === $item['mode'] || ( $item['mode'] === 'full' && in_array( $scope, array( 'database', 'files' ), true ) ), 'mode' );
+						$safety = $this->build( $scope, array(), array(), 'safety' );
+						$this->save(
+							'job',
+							array(
+								'state'  => 'restoring',
+								'time'   => time(),
+								'safety' => $safety['id'],
+							)
+						);
+						$this->apply( $zip, $scope );
+					}
+					$zip->close();
+				}
+			}
+			$this->record(
+				array(
+					'state'  => 'done',
+					'action' => $action,
+					'time'   => time(),
+					'id'     => $item['id'],
+				)
+			);
+			return $item;
+		} catch ( \Throwable $error ) {
+			$this->record(
+				array(
+					'state'  => 'error',
+					'action' => in_array( $action, array( 'create', 'scheduled', 'delete', 'restore', 'verify' ), true ) ? $action : 'error',
+					'time'   => time(),
+					'id'     => $item['id'] ?? '',
+				)
+			);
+			throw $error;
+		} finally {
+			$lock->flock( LOCK_UN );
+		}
+	}
+
+	private function remove( string $id ): void {
+		self::check( unlink( $this->dir . $id . '.zip' ) && unlink( $this->dir . $id . '.json' ), 'write' );
+	}
+
+	private function apply( ZipArchive $zip, string $scope ): void {
+		$streams = array();
+		for ( $i = 0; $i < $zip->numFiles; ++$i ) {
+			$name = $zip->getNameIndex( $i );
+			if ( str_starts_with( $name, 'rows/' ) ) {
+				if ( $scope !== 'files' ) {
+					$streams[ substr( $name, 5 ) ] = $zip->getStream( $name );
+				}
+				continue;
+			}
+			if ( $scope === 'database' ) {
+				continue;
+			}
+			$path = $this->target( substr( $name, 5 ) );
+			$dir  = dirname( $path );
+			self::check( is_dir( $dir ) || mkdir( $dir, 0755, true ), 'write' );
+			self::check( stat( $dir )['dev'] === stat( $this->dir )['dev'], 'write' );
+			$tmp = $this->dir . 'restore-' . bin2hex( random_bytes( 16 ) ) . '.tmp';
+			try {
+				$out = fopen( $tmp, 'xb' );
+				self::check( (bool) $out, 'write' );
+				chmod( $tmp, 0600 );
+				$in   = $zip->getStream( $name );
+				$size = stream_copy_to_stream( $in, $out );
+				fclose( $out );
+				fclose( $in );
+				self::check( $size === $zip->statIndex( $i )['size'] && hash_file( 'sha256', $tmp ) === $zip->getCommentIndex( $i ), 'write' );
+				self::check( chmod( $tmp, is_file( $path ) ? fileperms( $path ) & 0777 : 0640 ), 'write' );
+				self::check( rename( $tmp, $path ), 'write' );
+			} finally {
+				if ( is_file( $tmp ) ) {
+					unlink( $tmp );
+				}
+			}
+		}
+		if ( $streams ) {
+			$this->db->restore( $streams );
+		}
+	}
+}

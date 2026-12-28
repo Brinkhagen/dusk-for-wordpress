@@ -1,0 +1,196 @@
+(() => {
+'use strict';
+const app = document.getElementById('dusk-backup');
+const config = window.duskBackup;
+let de = (localStorage.duskLang || config.lang) === 'de';
+let dark = localStorage.duskTheme === 'dark';
+let tab = 'home', data, active = false, fault = '', notice = '', filter = 'all', days = 14;
+const t = (en, german) => de ? german : en;
+const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const labels = () => ({
+    log:t('Activity','Aktivität'), home:t('Overview','Übersicht'), list:'Backups', plan:t('Schedule','Zeitplan'),
+    tools:t('Storage & system','Speicher & System'), create:t('Create backup','Backup erstellen'),
+    full:t('Entire site','Gesamte Website'), files:t('Files','Dateien'), database:t('Database','Datenbank'),
+    verify:t('Verify','Prüfen'), restore:t('Restore','Wiederherstellen'), delete:t('Delete','Löschen'),
+    scheduled:t('Scheduled','Geplant'), safety:t('Safety copy','Sicherheitskopie'),
+    all:t('All types','Alle Typen'), off:t('Off','Aus'), hourly:t('Hourly','Stündlich'),
+    daily:t('Daily','Täglich'), weekly:t('Weekly','Wöchentlich'), monthly:t('Monthly','Monatlich'),
+    custom:t('Custom','Individuell'), building:t('Collecting files','Dateien erfassen'),
+    checking:t('Verifying integrity','Integrität prüfen'), starting:t('Starting','Starten'),
+    restoring:t('Restoring','Wiederherstellung läuft'), done:t('Completed','Abgeschlossen'),
+    error:t('Failed','Fehlgeschlagen')
+});
+const paths = {
+    home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    log:'M2 12h5l3-8 4 16 3-8h5', list:'M3 5h18v6H3z M3 14h18v6H3z M6 8h1 M6 17h1',
+    plan:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',
+    tools:'M3 14l3-10h12l3 10v6H3z M3 14h18 M6 17h1 M10 17h1',
+    create:'M12 5v14 M5 12h14', verify:'M3 12l6 6L21 5',
+    restore:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',
+    delete:'M4 6h16 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',
+    theme:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+    close:'M6 6l12 12 M18 6L6 18', clock:'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
+};
+const icon = name => paths[name] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>` : '';
+const button = (action, text, cls='', id='') => `<button type="button" class="${cls}" data-action="${action}" data-id="${escape(id)}" aria-label="${text}" title="${text}">${icon(action)}${cls.includes('square')?'':text}</button>`;
+const date = stamp => stamp ? new Date(stamp*1000).toLocaleString(de?'de-DE':'en-GB',{day:'2-digit', month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+const bytes = n => {
+    const i = Math.min(4, Math.floor(Math.log(Math.max(1,n))/Math.log(1024)));
+    return (n/1024**i).toLocaleString(de?'de':'en',{maximumFractionDigits:1})+' '+['B','KB','MB','GB','TB'][i];
+};
+const options = (values, value) => values.map(v => `<option value="${v}" ${v===value?'selected':''}>${labels()[v]}</option>`).join('');
+const sum = rows => rows.reduce((a,b)=>a+b.size,0);
+const modes = ['full','database','files'];
+function message(code) {
+    return ({
+        vault:t('Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths.','In wp-config.php beide Pfade setzen. DUSK_BACKUP_DIR muss ein beschreibbarer privater Ordner außerhalb von DUSK_BACKUP_PUBLIC_ROOT sein.'),
+        zip:t('Enable the PHP ZIP extension.','PHP-ZIP-Erweiterung aktivieren.'),
+        space:t('Free more disk space.','Mehr Speicherplatz freigeben.'),
+        key:t('Check the archive password and vault key.','Archivpasswort und Tresorschlüssel prüfen.'),
+        busy:t('Another job holds the lock.','Ein anderer Auftrag läuft.'),
+        invalid:t('Archive or checksum invalid. Verify your recovery point.','Archiv oder Prüfsumme ungültig. Wiederherstellungspunkt prüfen.'),
+        schema:t('Table selection or schema incompatible.','Tabellenauswahl oder Schema inkompatibel.'),
+        write:t('Check file permissions and disk capacity.','Schreibrechte und Speicherplatz prüfen.'),
+        path:t('Unsafe path or link detected.','Unsicherer Pfad oder Link erkannt.'),
+        database:t('Database operation failed. Check the database log.','Datenbankvorgang fehlgeschlagen. Datenbankprotokoll prüfen.')
+    })[code] || t('Request failed. Check access and job status before retrying.','Anfrage fehlgeschlagen. Vor einem neuen Versuch Zugriff und Auftragsstatus prüfen.');
+}
+function chart(rows) {
+    const points = Array.from({length:days},(_,i)=>{
+        const start = new Date();
+        start.setHours(0,0,0,0);
+        start.setDate(start.getDate()-days+i+1);
+        const end = new Date(start);
+        end.setDate(end.getDate()+1);
+        const items = rows.filter(r=>r.time*1000>=start && r.time*1000<end);
+        return {day:start.toLocaleDateString(de?'de':'en-GB',{day:'2-digit',month:'short'}),total:sum(items),count:items.length};
+    });
+    const peak = Math.max(1,...points.map(p=>p.total));
+    return `<section class="plot"><header><h2>${t('Backup history','Backup-Verlauf')}</h2>${button('days',days+' '+t('days','Tage')+' ↔')}</header>
+    <div class="bars">${points.map(p=>{
+        const info=p.day+' · '+p.count+' Backups · '+bytes(p.total);
+        return `<button data-action="point" aria-label="${info}" title="${info}"><i style="height:${p.total?Math.max(5,100*p.total/peak):2}%"></i></button>`;
+    }).join('')}</div><footer><span>${points[0].day}</span><b id="detail">${bytes(points.reduce((a,b)=>a+b.total,0))}</b><span>${points.at(-1).day}</span></footer></section>`;
+}
+function history(rows) {
+    const l=labels();
+    const filtered=rows.filter(r=>filter==='all'||r.mode===filter);
+    return `<section><header><h2>${t('Recovery points','Wiederherstellungspunkte')}</h2>
+    <select aria-label="${l.all}" id="filter">${options(['all',...modes],filter)}</select></header>
+    ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t('Manual','Manuell'):l[r.kind]}</small></div>
+    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t('entries','Einträge')}</small></div>
+    <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
+    <div class="actions">${['verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t('No matching backups. Create a backup or change the filter.','Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
+}
+function form(planning) {
+    const l=labels(), p=data.plan || {};
+    const field=(name,title)=>`<label>${title}<textarea name="${name}" rows="3">${escape((p[name]||[]).join('\n'))}</textarea></label>`;
+    return `<form data-task="${planning?'plan':'create'}">
+    <label>${t('Scope','Umfang')}<select name="mode">${options(modes,p.mode||'full')}</select></label>
+    ${planning?`<label>${t('Frequency','Häufigkeit')}<select name="interval">${options(['off','hourly','daily','weekly','monthly','custom'],p.interval||'off')}</select></label>
+    <label>${t('Custom interval in hours','Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>
+    <label>${t('Keep scheduled copies (0 = all)','Geplante Kopien behalten (0 = alle)')}<input type="number" min="0" name="keep" value="${Number(p.keep||0)}"></label>
+    <label><input type="checkbox" name="mail" ${p.mail?'checked':''}> ${t('Email the administrator','Administrator per E-Mail informieren')}</label>`:''}
+    <details><summary>${t('File and table filters','Datei- und Tabellenfilter')}</summary>
+    ${field('exclude',t('Exclude exact relative paths, one per line','Relative Pfade ausschließen, einer pro Zeile'))}
+    ${field('tables',t('Include tables, one per line. Blank includes all site tables.','Tabellen einschließen, eine pro Zeile. Leer für alle Website-Tabellen.'))}</details>
+    <p>${data.encrypted?'AES-256':t('Local ZIP without encryption','Lokales ZIP ohne Verschlüsselung')}</p>
+    <button class="primary">${planning?t('Save schedule','Zeitplan speichern'):l.create}</button></form>`;
+}
+function render() {
+    const l=labels(), rows=data?.items||[], total=sum(rows);
+    app.classList.toggle('dark',dark);
+    const stat=(key,title,value)=>`<section class="stat"><small>${icon(key)}${title}</small><strong>${value}</strong></section>`;
+    const storage=`<section><h2>${t('Local storage','Lokaler Speicher')}</h2>
+    <strong class="big">${bytes(total)}</strong><small>${bytes(data?.free||0)} ${t('available','verfügbar')}</small>
+    ${modes.map(m=>`<footer><span>${l[m]}</span><b>${bytes(sum(rows.filter(r=>r.mode===m)))}</b></footer>`).join('')}</section>`;
+    let body='';
+    if(data) {
+        if(tab==='home') body=`<div class="stats">${stat('list',t('Recovery points','Wiederherstellungspunkte'),rows.length)}
+        ${stat('clock',t('Last backup','Letztes Backup'),date(rows[0]?.time))}
+        ${stat('plan',t('Next backup','Nächstes Backup'),data.next?date(data.next):l.off)}</div>
+        <div class="split">${chart(rows)}${storage}</div>${history(rows)}`;
+        if(tab==='list') body=history(rows);
+        if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t('No recorded jobs.','Noch keine Einträge.')+'</p>')+'</section>';
+        if(tab==='plan') body=`<section><h2>${l.plan}</h2>${form(true)}</section>`;
+        if(tab==='tools') body=`<div class="split">${storage}<section><h2>System</h2><p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t('Unencrypted','Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
+    }
+    app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
+    <div class="actions">${button('lang',de?'EN':'DE')}${button('theme',t('Change theme','Design wechseln'),'square')}${data?button('create',l.create,'primary'):''}</div></header>
+    <nav>${['home','list','plan','log','tools'].map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
+    <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t('Reload','Neu laden'))}</section>`:''}
+    ${body}<dialog aria-labelledby="modal-heading"></dialog>`;
+    progress();
+}
+function progress() {
+    const job=data?.job, l=labels();
+    const running=job && !['done','error'].includes(job.state);
+    app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t('Processing…','In Bearbeitung…')}<progress></progress></section>`:
+        notice? `<section>${notice}</section>`:job?`<p>${l[job.action]||''} · ${l[job.state]} · ${date(job.time)}</p>`:'';
+}
+async function request(payload) {
+    const res=await fetch(config.endpoint,{method:payload?'POST':'GET',cache:'no-store',headers:{'X-WP-Nonce':config.nonce,'Content-Type':'application/json'},body:payload?JSON.stringify(payload):undefined});
+    const result=await res.json();
+    if(!res.ok) throw new Error(String(result.code).replace('dusk_backup_',''));
+    return result;
+}
+async function load(payload) {
+    if(active) return;
+    active=true;
+    fault=notice='';
+    progress();
+    try {
+        data=await request(payload);
+        if(payload) notice=labels()[payload.action]+' · '+labels().done;
+    } catch(e) {fault=e.message||'error';}
+    finally {active=false;render();}
+}
+app.addEventListener('change',e=>{
+    if(e.target.id==='filter'){filter=e.target.value;render();app.querySelector('#filter').focus();}
+});
+app.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-action]');
+    if(!b || active) return;
+    const {action:a,id}=b.dataset, l=labels();
+    if(a==='point'){app.querySelector('#detail').textContent=b.title;return;}
+    if(a==='close'){app.querySelector('dialog').close();return;}
+    if(a==='reload') return load();
+    if(a==='verify') return load({action:a,id});
+    if(['create','restore','delete'].includes(a)) {
+        const modal=app.querySelector('dialog'), row=data.items.find(r=>r.id===id);
+        modal.innerHTML=`<header><h2 id="modal-heading">${l[a]}</h2>${button('close',t('Close','Schließen'),'square')}</header>`+
+        (a==='create'?form(false):`<form data-task="${a}" data-id="${escape(id)}"><p>${date(row.time)} · ${l[row.mode]} · ${bytes(row.size)}</p>
+        ${a==='restore'?`<select aria-label="${l.restore}" name="mode">${options(row.mode==='full'?modes:[row.mode],row.mode)}</select><p>${t('Existing data will be overwritten after a safety backup. Additional files remain.','Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten.')}</p>`:`<p>${t('Permanently remove this archive?','Dieses Archiv endgültig löschen?')}</p>`}
+        <label><input required type="checkbox" name="confirm" value="${escape(id)}"> ${t('I confirm this action','Ich bestätige diesen Vorgang')}</label>
+        <button class="primary">${l[a]}</button></form>`);
+        modal.showModal();
+        return;
+    }
+    if(a==='theme'){dark=!dark;localStorage.duskTheme=dark?'dark':'light';}
+    if(a==='lang'){de=!de;localStorage.duskLang=de?'de':'en';}
+    if(a==='days')days=days===14?30:14;
+    if(['home','list','plan','log','tools'].includes(a)){tab=a;notice='';}
+    render();
+});
+app.addEventListener('submit',e=>{
+    e.preventDefault();
+    const f=e.target;
+    app.querySelector('dialog').close();
+    load({action:f.dataset.task,id:f.dataset.id,...Object.fromEntries(new FormData(f))});
+});
+setInterval(async()=>{
+    if(!data || document.hidden) return;
+    const before=data;
+    try {
+        const latest=await request();
+        if(before!==data) return;
+        if(active || !app.querySelector('dialog').open){
+            const changed=JSON.stringify(latest.job)!==JSON.stringify(data.job);
+            data=latest;
+            if(changed){notice='';if(!active && tab==='home')render();else progress();}
+        }
+    } catch { /* The next explicit request reports access failures. */ }
+},3000);
+render();
+load();
+})();

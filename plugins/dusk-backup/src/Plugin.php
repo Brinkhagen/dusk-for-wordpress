@@ -1,0 +1,192 @@
+<?php
+namespace Dusk\Backup;
+
+final class Plugin {
+	public static function vault(): Vault {
+		global $wpdb;
+		Vault::check( ! is_multisite(), 'network' );
+		Vault::check( defined( 'DUSK_BACKUP_DIR' ) && defined( 'DUSK_BACKUP_PUBLIC_ROOT' ), 'vault' );
+		return new Vault( ABSPATH, DUSK_BACKUP_DIR, new Database( $wpdb ), getenv( 'DUSK_BACKUP_PASSWORD' ) ?: '' );
+	}
+
+	public static function allowed(): bool {
+		return ! is_multisite() && current_user_can( 'manage_options' ) && current_user_can( 'install_plugins' )
+			&& current_user_can( 'edit_users' ) && wp_is_file_mod_allowed( 'dusk_backup' );
+	}
+
+	private static function schedule( array $settings ): void {
+		$interval = $settings['interval'] ?? 'off';
+		Vault::check( in_array( $interval, array( 'off', 'hourly', 'daily', 'weekly', 'monthly', 'custom' ), true ), 'mode' );
+		wp_clear_scheduled_hook( 'dusk_backup_tick' );
+		update_option( 'dusk_backup_plan', $settings, false );
+		if ( $interval !== 'off' ) {
+			$next = match ( $interval ) {
+				'hourly' => time() + HOUR_IN_SECONDS,
+				'daily' => time() + DAY_IN_SECONDS,
+				'weekly' => time() + WEEK_IN_SECONDS,
+				'monthly' => current_datetime()->modify( 'first day of next month midnight' )->getTimestamp(),
+				'custom' => time() + $settings['hours'] * HOUR_IN_SECONDS,
+				default => throw new \RuntimeException( 'schedule' ),
+			};
+			Vault::check( true === wp_schedule_single_event( $next, 'dusk_backup_tick' ), 'schedule' );
+		}
+	}
+
+	public static function tick(): void {
+		$plan = get_option( 'dusk_backup_plan', array() );
+		if ( ( $plan['interval'] ?? 'off' ) === 'off' ) {
+			return;
+		}
+		try {
+			self::schedule( $plan );
+			$result  = self::vault()->run( 'scheduled', $plan );
+			$message = 'Verified ZIP • SHA-256 ' . $result['sha256'];
+		} catch ( \Throwable $e ) {
+			$message = 'Backup failed. Check DUSK Backup in WordPress.';
+		}
+		if ( ! empty( $plan['mail'] ) ) {
+			wp_mail( get_option( 'admin_email' ), 'DUSK Backup', $message );
+		}
+	}
+
+	public static function request( \WP_REST_Request $request ): mixed {
+		global $wpdb;
+		$previous = $wpdb->suppress_errors();
+		try {
+			$vault = self::vault();
+			if ( $request->get_method() === 'POST' ) {
+				$action = $request['action'];
+				$args   = array(
+					'mode'     => $request['mode'] ?: 'full',
+					'id'       => (string) $request['id'],
+					'keep'     => absint( $request['keep'] ),
+					'hours'    => max( 1, absint( $request['hours'] ) ),
+					'mail'     => (bool) $request['mail'],
+					'interval' => $request['interval'] ?: 'off',
+				);
+				foreach ( array( 'tables', 'exclude' ) as $field ) {
+					$args[ $field ] = array_values( array_filter( array_map( 'trim', explode( "\n", (string) $request[ $field ] ) ), 'strlen' ) );
+				}
+				Vault::check( in_array( $args['mode'], array( 'files', 'database', 'full' ), true ), 'mode' );
+				if ( $action === 'plan' ) {
+					self::schedule( $args );
+				} else {
+					Vault::check( in_array( $action, array( 'create', 'verify', 'delete', 'restore' ), true ), 'mode' );
+					if ( in_array( $action, array( 'restore', 'delete' ), true ) ) {
+						Vault::check( $request['confirm'] === $args['id'] && $args['id'] !== '', 'invalid' );
+					}
+					$item = $vault->run( $action, $args );
+					do_action( 'dusk_backup_completed', $action, $item );
+				}
+			}
+			return $vault->status() + array(
+				'next' => wp_next_scheduled( 'dusk_backup_tick' ),
+				'plan' => get_option( 'dusk_backup_plan', array() ),
+				'php'  => PHP_VERSION,
+				'wp'   => get_bloginfo( 'version' ),
+			);
+		} catch ( \Throwable $e ) {
+			$code = in_array( $e->getMessage(), array( 'zip', 'vault', 'key', 'invalid', 'space', 'busy', 'write', 'schema', 'path', 'schedule', 'database', 'mode' ), true )
+				? $e->getMessage() : 'error';
+			return new \WP_Error( 'dusk_backup_' . $code, 'DUSK Backup', array( 'status' => 409 ) );
+		} finally {
+			$wpdb->suppress_errors( $previous );
+		}
+	}
+
+	public static function boot( string $file ): void {
+		$basename = plugin_basename( $file );
+		add_filter(
+			'plugin_action_links_' . $basename,
+			static function ( array $links ): array {
+				if ( self::allowed() ) {
+					array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . esc_html__( 'Settings', 'dusk-backup' ) . '</a>' );
+				}
+				return $links;
+			}
+		);
+		add_filter(
+			'plugin_row_meta',
+			static function ( array $links, string $plugin_file ) use ( $basename ): array {
+				if ( $plugin_file === $basename ) {
+					$links[] = '<a href="' . esc_url( 'https://duskcms.org/' ) . '">DUSK CMS</a>';
+					$links[] = '<a href="' . esc_url( 'https://github.com/Brinkhagen/dusk-for-wordpress' ) . '">GitHub</a>';
+				}
+				return $links;
+			},
+			10,
+			2
+		);
+		add_action(
+			'rest_api_init',
+			static function () {
+				register_rest_route(
+					'dusk-backup/v1',
+					'/vault',
+					array(
+						'methods'             => array( 'GET', 'POST' ),
+						'callback'            => array( self::class, 'request' ),
+						'permission_callback' => array( self::class, 'allowed' ),
+					)
+				);
+			}
+		);
+		add_action(
+			'admin_menu',
+			static function () use ( $file ) {
+				if ( ! self::allowed() ) {
+					return;
+				}
+				$page = add_menu_page(
+					'DUSK Backup',
+					'DUSK Backup',
+					'manage_options',
+					'dusk-backup',
+					static function () {
+						echo '<div class="wrap" id="dusk-backup"></div>';
+					},
+					'dashicons-backup'
+				);
+				add_action(
+					'load-' . $page,
+					static function () use ( $file ) {
+						$url = plugin_dir_url( $file ) . 'assets/';
+						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.1.0' );
+						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array(), '0.1.0', true );
+						wp_localize_script(
+							'dusk-backup',
+							'duskBackup',
+							array(
+								'endpoint' => rest_url( 'dusk-backup/v1/vault' ),
+								'nonce'    => wp_create_nonce( 'wp_rest' ),
+								'logo'     => $url . 'logo.svg',
+								'lang'     => substr( determine_locale(), 0, 2 ),
+							)
+						);
+					}
+				);
+			}
+		);
+		add_action( 'dusk_backup_tick', array( self::class, 'tick' ) );
+		register_deactivation_hook( $file, static fn() => wp_clear_scheduled_hook( 'dusk_backup_tick' ) );
+		register_activation_hook( $file, static fn() => self::schedule( get_option( 'dusk_backup_plan', array() ) ) );
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command(
+				'dusk-backup',
+				static function ( $args, $options ) {
+					$action = $args[0] ?? 'status';
+					if ( in_array( $action, array( 'restore', 'delete' ), true ) ) {
+						\WP_CLI::confirm( 'Apply ' . $action . ' to the local site?', $options );
+					}
+					try {
+						$vault  = self::vault();
+						$result = $action === 'status' ? $vault->status() : $vault->run( $action, $options );
+						\WP_CLI::line( wp_json_encode( $result ) );
+					} catch ( \Throwable $error ) {
+						\WP_CLI::error( 'DUSK Backup failed: ' . $error->getMessage() );
+					}
+				}
+			);
+		}
+	}
+}
