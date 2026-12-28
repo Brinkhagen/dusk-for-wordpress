@@ -56,3 +56,19 @@ with tempfile.TemporaryDirectory() as work:
     run('restore',safety)
     assert all((site/str(i)).read_text()=='live' for i in range(600))
     print('Process kill, authenticated replay, cleanup and original safety rollback passed.')
+
+    rotated=store.parent/'rotated'
+    import os
+    env=dict(os.environ,DUSK_BACKUP_PASSWORD='fixture-only-password',DUSK_NEW_PASSWORD='a-new-synthetic-secret-for-rotation')
+    rotate=['php','rotate.php',str(site),str(store),str(rotated)]
+    subprocess.run(rotate,cwd=root,env=env,check=True)
+    assert (store/'auth.key').read_bytes()!=(rotated/'auth.key').read_bytes()
+    assert subprocess.run(rotate,cwd=root,env=env,capture_output=True).returncode
+    old=cmd('verify',ident)
+    old[4]=str(rotated)
+    assert subprocess.run(old,cwd=root,capture_output=True).returncode
+    old[2]=program.replace('fixture-only-password',env['DUSK_NEW_PASSWORD'])
+    old[5]='restore'
+    subprocess.run(old,cwd=root,check=True,stdout=subprocess.PIPE)
+    assert all((site/str(i)).read_text()=='archived' for i in range(600))
+    print('Key rotation, password replacement, old-key rejection and restore passed')

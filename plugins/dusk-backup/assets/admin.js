@@ -230,7 +230,10 @@ async function upload(file) {
     fault=notice='';
     const status=app.querySelector('#job');
     try {
-        let offset=0;
+        const checkpoint=await request({action:'uploaded',size:file.size});
+        let offset=Number(checkpoint.offset);
+        if(!Number.isSafeInteger(offset)||offset<0||offset>=file.size)throw new Error('invalid');
+        if(offset&&!confirm(t(__('Continue the interrupted upload? Cancel to restart from zero.','dusk-backup'),'Unterbrochene Übertragung fortsetzen? Abbrechen startet von vorn.')+' · '+bytes(offset)))offset=0;
         while(offset<file.size) {
             status.innerHTML='<section>'+escape(file.name)+' · '+Math.floor(100*offset/file.size)+'%<progress aria-label="'+t(__('Upload','dusk-backup'),'Übertragung')+'" max="'+file.size+'" value="'+offset+'"></progress></section>';
             const chunk=file.slice(offset,offset+1048576);

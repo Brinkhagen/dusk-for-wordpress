@@ -237,4 +237,35 @@ final class Database {
 			throw $error;
 		}
 	}
+
+	/**
+	 * Compare each row with the pinned baseline inside the same transaction.
+	 *
+	 * @param array $before Source.
+	 * @param array $after Reviewed replacement.
+	 * @param bool  $preview Read only.
+	 * @return void
+	 * @throws \Throwable When an intervening change is detected.
+	 */
+	public function promote( array $before, array $after, bool $preview ): void {
+		$db    = $this->db;
+		$table = $db->options;
+		Vault::check( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) && 'InnoDB' === $db->get_var( $db->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', $table ) ), 'schema' );
+		$token = $this->session();
+		Vault::check( false !== $db->query( 'START TRANSACTION' ), 'database' );
+		try {
+			foreach ( $before as $key => $value ) {
+				$current = $db->get_row( $db->prepare( "SELECT option_value FROM `{$table}` WHERE option_name = %s FOR UPDATE", $key ), ARRAY_A );
+				Vault::check( $current && $value === $current['option_value'] && $value !== $after[ $key ], 'conflict' );
+				if ( ! $preview ) {
+					Vault::check( 1 === $db->query( $db->prepare( "UPDATE `{$table}` SET option_value = %s WHERE option_name = %s AND BINARY option_value = %s AND @dusk_backup_session = %s", $after[ $key ], $key, $value, $token ) ), 'conflict' );
+				}
+			}
+			Vault::check( false !== $db->query( 'COMMIT' ) && $token === $db->get_var( 'SELECT @dusk_backup_session' ), 'database' );
+			wp_cache_flush();
+		} catch ( \Throwable $error ) {
+			$db->query( 'ROLLBACK' );
+			throw $error;
+		}
+	}
 }

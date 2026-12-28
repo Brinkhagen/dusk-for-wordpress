@@ -151,7 +151,10 @@ final class Plugin {
 			$vault = self::vault();
 			if ( ! $setup && $request->get_method() === 'POST' ) {
 				$action = $request['action'];
-				$args   = array(
+				if ( 'uploaded' === $action ) {
+					return array( 'offset' => $vault->uploaded( get_current_user_id(), (int) $request['size'] ) );
+				}
+				$args = array(
 					'mode'     => $request['mode'] ?? 'full',
 					'id'       => (string) $request['id'],
 					'parent'   => (string) $request['parent'],
@@ -344,8 +347,9 @@ final class Plugin {
 		Vault::check( is_file( $source ) && ! is_link( $source ), 'path' );
 		$file   = new \SplFileObject( $source, 'rb' );
 		$size   = $file->getSize();
-		$offset = 0;
-		$part   = array();
+		$offset = ! empty( $options['resume'] ) ? $vault->uploaded( 1, $size ) : 0;
+		Vault::check( 0 === $file->fseek( $offset ), 'read' );
+		$part = array();
 		while ( $offset < $size ) {
 			$part   = $vault->receive( 1, $offset, $size, $file->fread( 1048576 ) );
 			$offset = $part['offset'];
@@ -544,7 +548,7 @@ final class Plugin {
 				'dusk-backup',
 				static function ( $args, $options ) {
 					$action = $args[0] ?? 'status';
-					if ( in_array( $action, array( 'restore', 'delete', 'stage', 'network-migrate', 'promote' ), true ) && ( 'promote' !== $action || empty( $options['preview'] ) ) ) {
+					if ( in_array( $action, array( 'restore', 'delete', 'stage', 'network-migrate', 'promote', 'promote-data' ), true ) && ( ! in_array( $action, array( 'promote', 'promote-data' ), true ) || empty( $options['preview'] ) ) ) {
 						\WP_CLI::confirm( __( 'Confirm this operation on the local site', 'dusk-backup' ) . ' (' . $action . ')?', $options );
 					}
 					try {

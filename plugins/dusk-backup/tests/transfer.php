@@ -47,6 +47,19 @@ while ($offset < $size) {
     $data = fread($handle,1048576);
     $result = $send($data,$offset,$size);
     $offset += strlen($data);
+    if ($offset===1048576) {
+        $request=new WP_REST_Request('POST','/dusk-backup/v1/vault');
+        $request->set_body_params(['action'=>'uploaded','size'=>$size]);
+        wp_set_current_user(0);
+        Vault::check(401===rest_do_request($request)->get_status(),'anonymous resume');
+        wp_set_current_user(1);
+        $stored=rest_do_request($request)->get_data()['offset'];
+        Vault::check($stored===$offset && !$vault->uploaded(1,$size+1) && !$vault->uploaded(2,$size),'resume identity');
+        fclose($handle);
+        $handle=fopen($work.'/package.zip','rb');
+        Vault::check(0===fseek($handle,$stored),'resume seek');
+        echo "Authorized transfer resumed after reopening source.\n";
+    }
     Vault::check(200 === $result->get_status() && $result->get_data()['offset'] === $offset,'chunk');
 }
 fclose($handle);

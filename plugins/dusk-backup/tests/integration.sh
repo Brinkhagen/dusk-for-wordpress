@@ -116,11 +116,29 @@ echo "Fresh single-site deployment and nonempty database rejection passed"
   wp dusk-backup stage --archive="$DUSK_TEST_TRANSFER/package.zip" --yes >/dev/null
   wp eval 'if ("0" !== get_option("blog_public") || !is_wp_error(wp_remote_get("https://target.invalid/")) || !is_array(get_option("dusk_transfer")) || false !== apply_filters("pre_wp_mail",null,[])) { exit(1); }'
   echo "Staging clone, mail and HTTP isolation, and noindex option passed"
+  wp option update blogname 'Reviewed title'
+  wp option update posts_per_page 17
+  wp eval '$point=Dusk\Backup\Plugin::vault()->run("create",["mode"=>"database"]); echo $point["id"]." ".$point["sha256"].PHP_EOL;' > "$work/data-stage"
   echo reviewed > "$asset"
   echo unselected > wp-content/themes/dusktest/other.css
   wp eval '$point=Dusk\Backup\Plugin::vault()->run("create",["mode"=>"files"]); echo $point["id"]." ".$point["sha256"].PHP_EOL;' > "$work/staged"
 )
 (
+  read -r data_id data_digest < "$work/data-stage"
+  export DUSK_BACKUP_IMPORT_SHA256="$data_digest"
+  id=$(wp dusk-backup import --archive="$work/target-vault/$data_id.zip" | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')
+  promote=(wp --user=operator dusk-backup promote-data --id="$id")
+  if "${promote[@]}" --options=admin_email --preview; then exit 1; fi
+  "${promote[@]}" --options=blogname --preview
+  original=$(wp option get posts_per_page)
+  wp option update posts_per_page 18
+  if "${promote[@]}" --options=blogname,posts_per_page --yes; then exit 1; fi
+  test "$(wp option get blogname)" = DUSK
+  wp option update posts_per_page "$original"
+  "${promote[@]}" --options=blogname --yes
+  test "$(wp option get blogname)" = 'Reviewed title'
+  test "$(wp option get posts_per_page)" = "$original"
+  echo "Selective settings promotion, forbidden field, conflict and rollback passed"
   read -r stage_id stage_digest < "$work/staged"
   export DUSK_BACKUP_IMPORT_SHA256="$stage_digest"
   id=$(wp dusk-backup import --archive="$work/target-vault/$stage_id.zip" | php -r 'echo json_decode(stream_get_contents(STDIN),true)["id"];')

@@ -222,6 +222,22 @@ final class Vault {
 	}
 
 	/**
+	 * Return the local prefix length for this operator and authorized archive.
+	 *
+	 * @param int $user Operator.
+	 * @param int $total Expected size.
+	 * @return int
+	 */
+	public function uploaded( int $user, int $total ): int {
+		self::check( $user > 0 && $total > 0 && '' !== self::digest(), 'origin' );
+		$path = $this->dir . 'transfer-' . $user . '-' . self::digest() . '-' . $total . '.part';
+		clearstatcache( true, $path );
+		self::check( ! is_link( $path ), 'path' );
+		$bytes = is_file( $path ) ? filesize( $path ) : 0;
+		return $bytes < $total ? (int) $bytes : 0;
+	}
+
+	/**
 	 * Append one contiguous upload chunk and verify the completed archive.
 	 *
 	 * @param int    $user Authenticated user ID.
@@ -237,7 +253,7 @@ final class Vault {
 		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
 		self::check( ! $this->intent(), 'interrupted' );
-		$path = $this->dir . 'transfer-' . $user . '.part';
+		$path = $this->dir . 'transfer-' . $user . '-' . $digest . '-' . $total . '.part';
 		self::check( ! is_link( $path ) && disk_free_space( $this->dir ) > $total - $offset + 1048576, 'space' );
 		clearstatcache( true, $path );
 		$file = new \SplFileObject( $path, 0 === $offset ? 'wb' : 'ab' );
@@ -780,6 +796,25 @@ final class Vault {
 		try {
 			self::check( ! is_file( $this->dir . 'queue' ) || 'verify' === $action, 'busy' );
 			$intent = $this->intent();
+			if ( 'promote-data' === $action ) {
+				self::check( ! $intent && defined( 'WP_CLI' ) && WP_CLI && Plugin::allowed() && ! is_multisite() && ! defined( 'DUSK_BACKUP_STAGE' ), 'stage' );
+				$item = array_column( $this->catalog(), null, 'id' )[ $args['id'] ?? '' ] ?? null;
+				self::check( ! empty( $item['stage'] ) && self::digest() === $item['sha256'] && 'files' !== $item['mode'], 'stage' );
+				$base = array_column( $this->catalog(), null, 'sha256' )[ $item['baseline'] ] ?? null;
+				self::check( $base && ! isset( $base['origin'] ) && 'full' === $base['mode'], 'stage' );
+				$keys   = array_unique( explode( ',', (string) ( $args['options'] ?? '' ) ) );
+				$before = $this->settings( $this->open( $base ), $keys );
+				$after  = $this->settings( $this->open( $item ), $keys );
+				self::check( $this->db instanceof Database, 'database' );
+				$preview = ! empty( $args['preview'] );
+				$safety  = $preview ? null : $this->build( 'database', array(), array(), 'safety' );
+				$this->db->promote( $before, $after, $preview );
+				return array(
+					'before' => $before,
+					'after'  => $after,
+					'safety' => $safety['id'] ?? null,
+				);
+			}
 			if ( 'compare' === $action ) {
 				self::check( ! $intent, 'interrupted' );
 				$catalog = array_column( $this->catalog(), null, 'id' );
@@ -908,6 +943,42 @@ final class Vault {
 		} finally {
 			$lock->flock( LOCK_UN );
 		}
+	}
+
+	/**
+	 * Read explicitly selected scalar settings without unserializing input.
+	 *
+	 * @param ZipArchive $zip Verified ZIP.
+	 * @param array      $keys Option names.
+	 * @return array
+	 */
+	private function settings( ZipArchive $zip, array $keys ): array {
+		self::check( ! array_diff( $keys, array( 'blogname', 'blogdescription', 'posts_per_page', 'rss_use_excerpt', 'posts_per_rss' ) ), 'stage' );
+		$meta   = json_decode( $zip->getArchiveComment(), true );
+		$stream = $zip->getStream( 'rows/' . $meta['origin']['prefix'] . 'options' );
+		self::check( (bool) $stream, 'schema' );
+		Schema::read( $stream );
+		$result = array();
+		while ( ! feof( $stream ) ) {
+			$line = fgets( $stream );
+			if ( false === $line ) {
+				break;
+			}
+			$row  = json_decode( $line, true, 512, JSON_THROW_ON_ERROR );
+			$name = sodium_base642bin( $row['option_name'], SODIUM_BASE64_VARIANT_ORIGINAL );
+			if ( in_array( $name, $keys, true ) ) {
+				$value = sodium_base642bin( $row['option_value'], SODIUM_BASE64_VARIANT_ORIGINAL );
+				self::check( strlen( $value ) <= 1024 && ! is_serialized( $value ) && sanitize_text_field( $value ) === $value, 'stage' );
+				if ( ! in_array( $name, array( 'blogname', 'blogdescription' ), true ) ) {
+					self::check( 'rss_use_excerpt' === $name ? in_array( $value, array( '0', '1' ), true ) : (bool) preg_match( '/^[1-9][0-9]{0,3}$/D', $value ), 'stage' );
+				}
+				$result[ $name ] = $value;
+			}
+		}
+		unset( $stream );
+		$zip->close();
+		self::check( ! array_diff( $keys, array_keys( $result ) ), 'schema' );
+		return $result;
 	}
 
 	/**
