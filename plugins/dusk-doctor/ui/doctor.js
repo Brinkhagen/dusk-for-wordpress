@@ -114,7 +114,7 @@
 			const report = await res.json();
 			rows = report.events.map( r => ( { ...r, day: calendar.format( r.stamp * 1000 ) } ) );
 			summary();
-			state.textContent = __( 'Latest events', 'dusk-doctor' ) + ' · ' + fmt( rows.length ) + ' / ' + fmt( 300 );
+			state.textContent = __( 'Latest events', 'dusk-doctor' ) + ' · ' + '\u2066' + fmt( rows.length ) + ' / ' + fmt( 300 ) + '\u2069';
 			if ( !$( '#dd-bars' ).contains( document.activeElement ) ) bars();
 			render();
 		} catch {

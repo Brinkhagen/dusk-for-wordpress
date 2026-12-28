@@ -92,6 +92,7 @@ await p.locator('html').evaluate((n,d)=>n.dir=d,dir);
 for(const href of await p.locator('#dd nav a').evaluateAll(a=>a.map(e=>e.hash))){
 await p.click('#dd nav a[href="'+href+'"]');
 if(dir==='ltr')await audit(href);
+assert.equal(await p.locator('.dd-hero b').evaluate(n=>getComputedStyle(n).direction),'ltr');
 assert.ok(await p.locator('#dd').evaluate(n=>n.scrollWidth<=n.clientWidth+1),dir+href);
 }}
 console.log(JSON.stringify(issues));assert.deepEqual(issues,[]);console.log('PASS');

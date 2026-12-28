@@ -130,9 +130,9 @@ function screen() {
 	<?php wp_nonce_field( 'dusk_doctor' ); ?>
 	<section data-panel="overview">
 		<div class="dd-hero">
-		<div><b><?php echo esc_html( number_format_i18n( $passed ) . ' / ' . number_format_i18n( count( $checks ) ) ); ?></b>
+		<div><b dir="ltr"><?php echo esc_html( number_format_i18n( $passed ) . ' / ' . number_format_i18n( count( $checks ) ) ); ?></b>
 		<p><?php esc_html_e( 'Health checks passed', 'dusk-doctor' ); ?></p>
-		<a href="#health"><?php esc_html_e( 'Review checks', 'dusk-doctor' ); ?> →</a></div>
+		<a href="#health"><?php esc_html_e( 'Review checks', 'dusk-doctor' ); ?> <span aria-hidden="true"><?php echo is_rtl() ? '←' : '→'; ?></span></a></div>
 		<div id="dd-bars"></div>
 		</div>
 	</section>
