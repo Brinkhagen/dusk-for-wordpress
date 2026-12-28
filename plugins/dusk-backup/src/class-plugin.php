@@ -222,6 +222,7 @@ final class Plugin {
 				'attempts' => (int) get_option( 'dusk_backup_attempts', 0 ),
 				'next'     => Schedules::earliest( $profiles ),
 				'profiles' => array_values( $profiles ),
+				'timezone' => wp_timezone_string(),
 				'saved'    => $saved ?? null,
 				'plan'     => get_option( 'dusk_backup_plan', array() ),
 				'php'      => PHP_VERSION,

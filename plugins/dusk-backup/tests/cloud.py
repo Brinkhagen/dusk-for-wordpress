@@ -1,0 +1,195 @@
+"""Isolated API simulations. Requests are routed only to a disposable loopback HTTP server."""
+from pathlib import Path
+import http.client
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+from urllib.parse import urlsplit, parse_qs
+
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+import cloud
+from storage import Remote
+
+cloud.CHUNK=1310720
+os.environ['DUSK_CLIENT_ID']='fixture'
+os.environ.pop('DUSK_CLIENT_SECRET',None)
+
+
+class API(BaseHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+    def reply(self,status=200,data=None,**headers):
+        self.send_response(status)
+        for key,value in headers.items():
+            self.send_header(key,value)
+        self.end_headers()
+        if data is not None:
+            self.wfile.write(data if isinstance(data,bytes) else json.dumps(data).encode())
+
+    def route(self):
+        target=self.headers['X-Fixture-URL']
+        body=self.rfile.read(int(self.headers.get('Content-Length','0')))
+        verb=self.command
+        state=self.server
+        objects=state.objects
+        provider=state.provider
+        if target==cloud.AUTH[provider][1]:
+            grant=parse_qs(body.decode())
+            assert grant['client_id']==['fixture']
+            if grant['grant_type']==['authorization_code']:
+                assert grant['code']==['approved'] and len(grant['code_verifier'][0])>=43
+                return self.reply(data=dict(access_token='first',refresh_token='refresh',expires_in=3600))
+            assert grant['refresh_token']==['refresh']
+            return self.reply(data=dict(access_token='second',refresh_token='rotated',expires_in=3600))
+        if target.startswith('https://signed.invalid/'):
+            assert 'Authorization' not in self.headers
+            if verb=='GET':
+                return self.reply(data=objects[target.split('/')[-1]])
+        else:
+            if self.headers.get('Authorization')=='Bearer first':
+                return self.reply(401)
+            assert self.headers.get('Authorization')=='Bearer second'
+        parsed=urlsplit(target)
+        path=parsed.path
+        if provider=='drive' and target.startswith(cloud.GOOGLE+'?'):
+            params=parse_qs(parsed.query)
+            assert params['spaces']==['appDataFolder']
+            if 'pageToken' not in params:
+                return self.reply(data={'files':[],'nextPageToken':'more'})
+            return self.reply(data={'files':[dict(id=k,name=k) for k in objects]})
+        if provider=='onedrive' and '/children' in path:
+            if 'second' not in parsed.query:
+                return self.reply(data={'value':[],'@odata.nextLink':cloud.GRAPH+'/special/approot/children?second'})
+            return self.reply(data={'value':[dict(id=k,name=k,file={}) for k in objects]})
+        if provider=='dropbox':
+            if target==cloud.DROPBOX+'list_folder':
+                return self.reply(data=dict(entries=[],cursor='more',has_more=True))
+            if target==cloud.DROPBOX+'list_folder/continue':
+                assert json.loads(body)['cursor']=='more'
+                return self.reply(data=dict(entries=[{'name':k,'id':k,'.tag':'file'} for k in objects],has_more=False))
+            if target==cloud.DROPBOX+'delete_v2':
+                del objects[json.loads(body)['path'][1:]]
+                return self.reply(data={})
+            args=json.loads(self.headers['Dropbox-API-Arg'])
+            if path.endswith('/download'):
+                return self.reply(data=objects[args['path'][1:]])
+            if path.endswith('/upload'):
+                objects[args['path'][1:]]=body
+                return self.reply(data={})
+            if path.endswith('/start'):
+                state.partial=body
+                return self.reply(data={'session_id':'fixture'})
+            assert len(state.partial)==args['cursor']['offset']
+            if state.fail:
+                return self.reply(503)
+            state.partial+=body
+            if path.endswith('/finish'):
+                objects[args['commit']['path'][1:]]=state.partial
+            return self.reply(data={})
+        if verb=='POST':
+            state.partial=b''
+            data=json.loads(body)
+            if provider=='drive':
+                assert '/upload/drive/v3/files' in path and data['parents']==['appDataFolder']
+                state.key=data['name']
+                return self.reply(Location='https://www.googleapis.com/upload/session')
+            assert path.endswith(':/createUploadSession') and data['item']['@microsoft.graph.conflictBehavior']=='fail'
+            state.key=data['item']['name']
+            return self.reply(data={'uploadUrl':'https://signed.invalid/upload'})
+        if verb=='PUT':
+            start,end,total=map(int,re.findall('[0-9]+',self.headers['Content-Range']))
+            assert start==len(state.partial) and end-start+1==len(body)
+            state.partial+=body
+            if end+1==total:
+                objects[state.key]=state.partial
+                return self.reply(201,{'id':state.key})
+            if state.fail:
+                return self.reply(503)
+            if provider=='drive':
+                return self.reply(308,Range=f'bytes=0-{end}')
+            return self.reply(202,{'nextExpectedRanges':[str(end+1)+'-']})
+        if verb=='DELETE':
+            del objects[path.split('/')[-1]]
+            return self.reply(204)
+        if provider=='onedrive':
+            return self.reply(302,Location='https://signed.invalid/'+path.split('/')[-2])
+        return self.reply(data=objects[path.split('/')[-1]])
+
+    do_GET=do_POST=do_PUT=do_DELETE=route
+
+
+def local(method,url,headers,body):
+    conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=10)
+    conn.request(method,'/',body=body,headers=dict(headers,**{'X-Fixture-URL':url}))
+    return conn.getresponse()
+
+
+def reject(work):
+    try:
+        work()
+        raise AssertionError('unsafe operation accepted')
+    except ValueError:
+        pass
+
+
+with tempfile.TemporaryDirectory() as temp, ThreadingHTTPServer(('127.0.0.1',0),API) as server:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    base=Path(temp)
+    vault=base/'private'
+    site=base/'site'
+    vault.mkdir(mode=0o700)
+    site.mkdir()
+    (site/'payload').write_bytes(os.urandom(2*cloud.CHUNK+89))
+    result=subprocess.check_output(['php','-r',r"""
+require 'offline-files.php';
+require 'src/class-vault.php';
+$v=new Dusk\Backup\Vault($argv[1],$argv[2],null,bin2hex(random_bytes(24)));
+echo json_encode($v->run('scheduled',['mode'=>'files']));
+""",str(site),str(vault)],cwd=root)
+    ident=json.loads(result)['id']
+    for provider in cloud.AUTH:
+        server.objects={}
+        server.provider=provider
+        server.fail=False
+        grant=cloud.Grant(provider,base/provider,local)
+        url=grant.begin()
+        query=parse_qs(urlsplit(url).query)
+        assert query['code_challenge_method']==['S256'] and query['redirect_uri']==[cloud.REDIRECT]
+        reject(lambda:grant.complete('/callback?code=x&state=no'))
+        callback='/callback?code=approved&state='+grant.state
+        grant.complete(callback)
+        reject(lambda:grant.complete(callback))
+        backend=cloud.Cloud(grant,'demo')
+        target=provider+':demo'
+        item=Remote(vault,target,ident,backend)
+        server.fail=True
+        reject(item.push)
+        assert not server.objects
+        server.fail=False
+        cloud.replicate(vault,target,1,target,backend=backend)
+        assert len(server.objects)==2
+        assert cloud.Grant(provider,base/provider,local).record['refresh_token']=='rotated'
+        item.push()
+        reject(item.fetch)
+        key='dusk-demo-'+ident+'.zip'
+        saved=server.objects[key]
+        server.objects[key]=b'bad'
+        reject(item.verify)
+        reject(item.push)
+        reject(item.delete)
+        server.objects[key]=saved
+        item.package.unlink()
+        item.catalog.unlink()
+        item.fetch()
+        assert item.package.read_bytes()==saved
+        item.delete()
+        assert not server.objects
+        print(provider,'simulated OAuth rotation, paging, upload, readback, conflict, restore and delete passed')
+    server.shutdown()

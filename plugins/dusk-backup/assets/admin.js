@@ -44,6 +44,15 @@ const paths = {
 const icon = name => paths[name] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>` : '';
 const button = (action, text, cls='', id='') => `<button type="button" class="${cls}" data-action="${action}" data-id="${escape(id)}" aria-label="${text}" title="${text}">${icon(action)}${cls.includes('square')?'':text}</button>`;
 const date = stamp => stamp ? new Date(stamp*1000).toLocaleString(app.lang,{day:'2-digit', month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+function siteTime(stamp){
+    if(!stamp)return '—';
+    const zone=data.timezone||'UTC';
+    const match=/^([+-])([0-9]{2}):([0-9]{2})$/.exec(zone);
+    const minutes=match?(match[1]==='-'?-1:1)*(Number(match[2])*60+Number(match[3])):0;
+    try {
+        return new Date((stamp+minutes*60)*1000).toLocaleString(app.lang,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:match?'UTC':zone})+' · '+escape(zone);
+    } catch {return date(stamp);}
+}
 const bytes = n => {
     const i = Math.min(4, Math.floor(Math.log(Math.max(1,n))/Math.log(1024)));
     return (n/1024**i).toLocaleString(app.lang,{maximumFractionDigits:1})+' '+['B','KB','MB','GB','TB'][i];
@@ -92,7 +101,12 @@ function chart(rows) {
 }
 function comparePoints(rows) {
     const modal=app.querySelector('dialog'), l=labels();
-    const available=rows.filter(r=>rows.some(s=>s.id!==r.id && s.mode===r.mode && !!s.network===!!r.network));
+    const groups=new Map();
+    for(const row of rows){
+        const key=row.mode+!!row.network;
+        groups.set(key,(groups.get(key)||0)+1);
+    }
+    const available=rows.filter(r=>groups.get(r.mode+!!r.network)>1);
     const choice=r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${escape(r.id.slice(-6))}</option>`;
     modal.innerHTML=`<header><h2 id="modal-heading">${l.compare}</h2>${button('close',t(__('Close','dusk-backup'),'Schließen'),'square')}</header>
     <div class="compare-grid"><label>${t(__('Selected snapshot','dusk-backup'),'Ausgewählte Sicherung')}<select id="to">${available.map(choice).join('')}</select></label>
@@ -156,7 +170,7 @@ function planner(){
     const selected=data.profiles.find(p=>p.profile===profile);
     const heading=selected?(selected.name?escape(selected.name):names):add;
     return `<section class="plans"><header><h2>${l.plan}</h2>${button('addplan',add,'tint')}</header>
-    <div class="plans-grid"><div class="plans-list">${data.profiles.map(p=>`<button data-action="pickplan" data-id="${escape(p.profile)}" aria-pressed="${p.profile===profile}"><b>${p.name?escape(p.name):names}</b><small>${l[p.mode||'full']} · ${l[p.interval||'off']}</small>${p.next?`<small>${date(p.next)}</small>`:''}</button>`).join('')}</div>
+    <div class="plans-grid"><div class="plans-list">${data.profiles.map(p=>`<button data-action="pickplan" data-id="${escape(p.profile)}" aria-pressed="${p.profile===profile}"><b>${p.name?escape(p.name):names}</b><small>${l[p.mode||'full']} · ${l[p.interval||'off']}</small>${p.next?`<small>${siteTime(p.next)}</small>`:''}</button>`).join('')}</div>
     <div><h3>${heading}</h3>${selected?.profile?`<code>${escape(selected.profile)}</code>`:''}${form(true)}
     ${selected?.profile?button('remove_plan',l.remove_plan,'',profile):''}</div></div></section>`;
 }
@@ -248,7 +262,7 @@ function render() {
     } else if(data) {
         if(tab==='home') body=`<div class="stats">${stat('list',t(__('Recovery points','dusk-backup'),'Wiederherstellungspunkte'),rows.length)}
         ${stat('clock',t(__('Last backup','dusk-backup'),'Letztes Backup'),date(rows[0]?.time))}
-        ${stat('plan',t(__('Next backup','dusk-backup'),'Nächstes Backup'),data.next?date(data.next):l.off)}</div>
+        ${stat('plan',t(__('Next backup','dusk-backup'),'Nächstes Backup'),data.next?siteTime(data.next):l.off)}</div>
         <div class="split">${chart(rows)}${storage}</div>${history(rows)}`;
         if(tab==='list') body=history(rows);
         if(tab==='migration') body=migration(rows);

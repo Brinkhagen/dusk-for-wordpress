@@ -24,7 +24,8 @@ def digest(path):
 class Remote:
     """Each remote is an explicitly selected name and prefix, never a URL from a request."""
 
-    def __init__(self, vault, remote, archive):
+    def __init__(self, vault, remote, archive, backend=None):
+        self.backend=backend
         require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*:[A-Za-z0-9_/-]+', remote), 'invalid remote')
         require(re.fullmatch(r'[0-9]{14}-[a-f0-9]{12}', archive), 'invalid archive ID')
         self.root = Path(vault).resolve(strict=True)
@@ -58,21 +59,30 @@ class Remote:
     def push(self):
         meta = self.metadata(self.catalog)
         require(not self.package.is_symlink() and digest(self.package) == meta['sha256'], 'local digest mismatch')
-        self.copy(self.package, self.prefix + '.zip', True)
-        self.copy(self.catalog, self.prefix + '.json', True)
+        for path in (self.package,self.catalog):
+            if self.backend:
+                self.backend.put(path.name,path)
+            else:
+                self.copy(path,self.prefix+path.suffix,True)
         self.verify()
 
     def read_catalog(self, meta_path):
-        subprocess.run(['rclone', 'copyto', '--max-transfer', '65537', self.prefix + '.json',
-                        str(meta_path)], check=True)
+        if self.backend:
+            self.backend.get(self.catalog.name,meta_path,65536)
+        else:
+            subprocess.run(['rclone', 'copyto', '--max-transfer', '65537', self.prefix + '.json',
+                            str(meta_path)], check=True)
         return self.metadata(meta_path)
 
     def download(self, folder):
         meta_path, package = folder / 'metadata', folder / 'payload'
         meta = self.read_catalog(meta_path)
         require(meta['size'] < shutil.disk_usage(folder).free, 'insufficient space')
-        subprocess.run(['rclone', 'copyto', '--max-transfer', str(meta['size'] + 1),
-                        self.prefix + '.zip', str(package)], check=True)
+        if self.backend:
+            self.backend.get(self.package.name,package,meta['size'])
+        else:
+            subprocess.run(['rclone', 'copyto', '--max-transfer', str(meta['size'] + 1),
+                            self.prefix + '.zip', str(package)], check=True)
         require(package.stat().st_size == meta['size'] and digest(package) == meta['sha256'], 'remote digest mismatch')
         return meta_path, package
 
@@ -94,30 +104,35 @@ class Remote:
     def delete(self):
         self.verify()
         for suffix in ['.zip', '.json']:
-            subprocess.run(['rclone', 'deletefile', self.prefix + suffix], check=True)
+            if self.backend:
+                self.backend.remove(self.archive+suffix)
+            else:
+                subprocess.run(['rclone', 'deletefile', self.prefix + suffix], check=True)
 
 
-def replicate(vault, remote, keep=0, confirm=None, profile=''):
+def replicate(vault, remote, keep=0, confirm=None, profile='', backend=None):
     # Only signed, encrypted scheduled points from this vault participate in rotation.
     require(keep >= 0 and (keep == 0 or confirm == remote), 'confirm remote before rotation')
+    def point(ident):
+        return Remote(vault,remote,ident,backend)
     candidates = []
     for path in vault.glob('*.json'):
-        item = Remote(vault, remote, path.stem)
+        item = point(path.stem)
         meta = item.metadata(path)
         if meta['kind'] == 'scheduled' and meta.get('profile','') == profile:
             candidates.append((meta['time'], path.stem))
     require(candidates, 'no encrypted scheduled points')
-    latest = Remote(vault, remote, max(candidates)[1])
+    latest = point(max(candidates)[1])
     latest.push()
     if not keep:
         return
-    listing = subprocess.check_output(['rclone', 'lsf', '--files-only', '--max-depth', '1',
+    listing = backend.objects() if backend else subprocess.check_output(['rclone', 'lsf', '--files-only', '--max-depth', '1',
                                        remote], text=True).splitlines()
     points = []
     for name in listing:
         if not re.fullmatch(r'[0-9]{14}-[a-f0-9]{12}\.json',name):
             continue
-        item = Remote(vault,remote,name[:-5])
+        item = point(name[:-5])
         with tempfile.TemporaryDirectory(dir=vault) as temp:
             meta = item.read_catalog(Path(temp)/'metadata')
         if meta['kind']=='scheduled' and meta.get('profile','') == profile:
@@ -127,9 +142,9 @@ def replicate(vault, remote, keep=0, confirm=None, profile=''):
     # Revalidate every retained pair before removing even one older pair.
     ordered = sorted(points,reverse=True)
     for _,ident in ordered[:keep]:
-        Remote(vault,remote,ident).verify()
+        point(ident).verify()
     for _,ident in ordered[keep:]:
-        Remote(vault,remote,ident).delete()
+        point(ident).delete()
 
 
 if __name__ == '__main__':
