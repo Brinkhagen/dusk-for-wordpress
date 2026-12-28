@@ -1,0 +1,124 @@
+name: WordPress.org directory artwork
+on:
+  pull_request:
+    paths:
+      - 'directory-assets/**'
+      - '.github/workflows/wordpress-assets.yml'
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin directory artwork
+        type: choice
+        required: true
+        options:
+          - dusk-ai-bridge
+      confirmation:
+        description: Leave blank for dry run; type PUBLISH ARTWORK to upload
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-release-${{ inputs.plugin || 'assets-validation' }}
+  cancel-in-progress: false
+
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLUGIN: ${{ inputs.plugin || 'dusk-ai-bridge' }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Validate approved artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PLUGIN" = dusk-ai-bridge
+          test -z "$CONFIRMATION" || test "$CONFIRMATION" = "PUBLISH ARTWORK"
+          cd "directory-assets/$PLUGIN"
+          test "$(find . -type f | wc -l)" -eq 5
+          test -z "$(find . -type l -print -quit)"
+          cmp icon.svg "../../branding/logo.svg"
+          sha256sum --check <<'CHECKSUMS'
+          b310b8d9fcaa033d136b823804223c141354d3ed81c5f45bc71da39965fca57a  icon.svg
+          c3c8e8ddf3719d7de9bd469028d0580a18d7b87ae1ab08aad9d20fca74f3218b  icon-128x128.png
+          a5e7fcd0b9ef3f2837a3b1280757b1c6b743e5607afc53ba60739ed6602b1b1d  icon-256x256.png
+          fbc34eeb5313935e44353731883581dde31f7a8772db35cab3e10c46972be30a  banner-772x250.png
+          eee2cb889fda1f9f16a3bbd6984842e8992762231b4208464bcf4c53c7c80531  banner-1544x500.png
+          CHECKSUMS
+          python - <<'PY'
+          import struct
+          from pathlib import Path
+          for name, size in {
+              "icon-128x128.png": (128, 128),
+              "icon-256x256.png": (256, 256),
+              "banner-772x250.png": (772, 250),
+              "banner-1544x500.png": (1544, 500),
+          }.items():
+              b = Path(name).read_bytes()
+              assert b[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", b[16:24]) == size, name
+          PY
+
+      - name: Install SVN client
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends subversion
+
+      - name: Stage assets-only SVN working copy
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset_url="https://plugins.svn.wordpress.org/$PLUGIN/assets"
+          wc="$RUNNER_TEMP/wordpress-directory-assets"
+          source="$GITHUB_WORKSPACE/directory-assets/$PLUGIN"
+          svn checkout --non-interactive --no-auth-cache "$asset_url" "$wc"
+          cd "$wc"
+          test -z "$(svn status)"
+          for name in icon.svg icon-128x128.png icon-256x256.png banner-772x250.png banner-1544x500.png; do
+            # This first artwork upload never overwrites existing assets.
+            test ! -e "$name"
+            cp "$source/$name" "$name"
+            cmp "$source/$name" "$name"
+            svn add "$name"
+            case "$name" in
+              *.png) svn propset svn:mime-type image/png "$name" ;;
+              *.svg) svn propset svn:mime-type image/svg+xml "$name" ;;
+            esac
+          done
+          svn status
+          test "$(svn status | wc -l)" -eq 5
+          test -z "$(svn status | grep -v '^A ' || true)"
+
+      - name: Publish directory images only
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH ARTWORK'
+        env:
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SVN_PASSWORD"
+          cd "$RUNNER_TEMP/wordpress-directory-assets"
+          printf '%s\n' "$SVN_PASSWORD" | svn commit --non-interactive --no-auth-cache \
+            --username brinkhagen --password-from-stdin \
+            -m "Add DUSK AI Bridge directory artwork" \
+            icon.svg icon-128x128.png icon-256x256.png banner-772x250.png banner-1544x500.png
+
+      - name: Verify published assets
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH ARTWORK'
+        shell: bash
+        run: |
+          set -euo pipefail
+          svn export --non-interactive --no-auth-cache "https://plugins.svn.wordpress.org/$PLUGIN/assets" "$RUNNER_TEMP/published-artwork"
+          for name in icon.svg icon-128x128.png icon-256x256.png banner-772x250.png banner-1544x500.png; do
+            cmp "directory-assets/$PLUGIN/$name" "$RUNNER_TEMP/published-artwork/$name"
+          done
