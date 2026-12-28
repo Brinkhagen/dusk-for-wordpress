@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * @param int $id Page ID.
  */
 function editable( int $id ): bool {
-	return $id > 0 && 'page' === get_post_type( $id ) && ! in_array( get_post_status( $id ), array( 'trash', 'auto-draft' ), true ) && current_user_can( 'edit_pages' ) && current_user_can( 'edit_post', $id );
+	return allowed( 'edit' ) && $id > 0 && 'page' === get_post_type( $id ) && ! in_array( get_post_status( $id ), array( 'trash', 'auto-draft' ), true ) && current_user_can( 'edit_pages' ) && current_user_can( 'edit_post', $id );
 }
 
 add_action(
@@ -74,7 +74,7 @@ function handle( \WP_REST_Request $request ) {
 		if ( 'preview' === $op ) {
 			return new \WP_REST_Response( array( 'html' => render_layout( $doc, $id ) ), 200, array( 'Cache-Control' => 'private, no-store' ) );
 		}
-		if ( 'draft' !== $op && ! current_user_can( 'publish_pages' ) ) {
+		if ( 'draft' !== $op && ( ! current_user_can( 'publish_pages' ) || ! allowed( 'publish' ) ) ) {
 			return problem( 403 );
 		}
 		if ( ( $input['rev'] ?? null ) !== $state['rev'] ) {

@@ -1,24 +1,27 @@
-# Capability tracking for issue 21
+# Functional matrix for 1.0.0-alpha.3
 
-See [initial discovery](discovery.md) for reference families. “Tested” below refers to a specific local fixture, without a behavioral comparison to any vendor. “Implemented” indicates source with incomplete test evidence.
+The palette contains 47 element types, including containers and data sources. Each row describes the current implementation and its limits. See [QA](QA.md) for the subset exercised on installed sites. [Discovery](discovery.md) records the static scope of both archives. Counts of files, literal controls and PHP methods cannot establish behavioral equivalence.
 
-| Area | Candidate behavior | Evidence and remaining work |
+| Area | Available in this build | Remaining work |
 |---|---|---|
-| Structure | Stack, two-column grid, depth 0–8, reorder, drop, duplicate, delete | Engine tests cover subtree moves, fresh IDs and undo. Palette drop and subtree reorder exercised in Chrome. Touch and screen reader matrix incomplete. |
-| Editing | Palette, outline, inspector, shortcuts, undo/redo, responsive type, alignment, padding and visibility | Installed studio layout and typing tested. Direct editing of five text types tested. Cross-document clipboard and arbitrary breakpoints pending. |
-| Content | Heading, paragraph, quote, list, divider, button, code sample, formatted text | Heading, paragraph and button in browser fixture. Limited formatting tags. Rich editing, icons, tabs, galleries, counters, ratings and pricing pending. |
-| Media | Native image, video and audio attachment selection | Implemented. No portable asset remapping, captions editor, carousel or upload processor. |
-| Interaction | Disclosure, click popover, progress, reduced-motion link transition | Implemented. Trigger rules, frequency, advanced motion, modals and off-canvas still open. |
-| Data | Site name, page title, page date, public scalar field | Field grant, default deny and escaped value tested. No arbitrary expressions or relationship queries. |
-| Loop and navigation | Latest six posts, optional category, page navigation and native search | Implemented. No query designer, nested mega menu, taxonomy UI or pagination editor. |
-| Commerce | Published visible product links through WooCommerce with optional category | Optional branch unverified with WooCommerce. No product template, cart, checkout, account or payments. |
-| Forms | Contact form, email and message, six optional text questions, mail to admin | Mocked delivery, invalid email, missing nonce and throttle tested. No submission inbox, uploads, webhooks, conditional logic or real delivery test. |
-| Design | Layout accent, four surfaces and five constrained CSS properties | CSS tests cover rejection and valid syntax. Site tokens, inheritance controls and open CSS or JS execution absent. |
-| Templates | Studio starter, DUSK JSON, live public shortcode, versioned previous layouts | Shortcode, rollback and visibility tested. No pinned component dependencies, overrides, migration or third-party imports. |
-| Site | Header and footer snapshots, one rule per slot, seven scopes | Additional footer on pages tested. No theme replacement, priority chains, content slots or full archive designer. |
-| Persistence | Private REST, shared draft, preview, publication, original restoration, stale response | Browser and CLI tests. No offline recovery, automatic merge, multi-user presence or WordPress revision browser. |
-| Roles | Native page, publishing and theme permissions | Subscriber rejection tested. Granular role editor and all delegated combinations open. |
-| Integrations | WordPress action and field filter contracts | AI Bridge, Backup, Doctor, Forms, Fields, SEO, Media and Hub reserved. Provider negotiation, MCP and AI execution pending. |
-| Languages | English source, German catalog, native language packs and RTL CSS | See QA. All other translation and human approvals open. |
+| Editor | Full screen, focus mode, device toolbar, system/light/dark, floating desktop panels with move, resize and collapse, selection, padding grip, direct text editing, context menu, shortcuts, palette drop, subtree move and undo | Touch parity, saved panel workspaces, multi-select, independent margin and side handles, live rendering of all dynamic widgets |
+| Outline | Filter, fold groups, label layers, select, page through 60 entries at a time | Tree keyboard model, bulk operations, assistive technology review |
+| Structure | stack, grid. Depth 0–8 and up to 3,000 rows subject to cost and byte limits | Custom grids, breakpoints, container conditions and large-document virtualization |
+| Content | heading, text, quote, button, list, rule, code, rich, testimonial, notice, table | Rich toolbar, icons, tabs, counters, pricing plans, carousel and additional reference families |
+| Media | image, audio, video, gallery with up to ten local IDs | Gallery picker, asset remapping, captions and media processing |
+| Interaction | details, popup, modal, accordion, progress. Native popovers and dialogs, click, three-second delay or half-scroll for modal, optional tab flag, rise, fade and hover lift | Nested modal layouts, audience rules, campaign schedules, exit intent, off-canvas and motion timelines |
+| Data | site, title, date, author, excerpt, featured, body, tags, categories, field. Public scalar allowlist, body uses stripped text | Membership filters, relationships, richer bindings, taxonomy templates |
+| Queries | posts, nav, search, results, breadcrumb. Latest posts and current query | Query designer, filters, mega menus and loop item designer |
+| WooCommerce | products, price, stock, productimage, rating, sku, buy, cartlink. Public product data and native URLs, product template slot | Variation controls, archive designer, cart, checkout and account layouts, actual order and payments |
+| Form | contact. Required email and message, up to 12 reorderable text, email, number, date, phone, checkbox, select or textarea fields. WordPress mail to administrator | Real delivery, conditional steps, submissions inbox, integrations, uploads and abuse review |
+| Design | Site color, radius and gap on opted-in elements, layout accent, surfaces, responsive typography, padding and visibility, constrained CSS | Typography tokens, aliases, inheritance UI, breakpoint editor and global style migration |
+| Reuse | component. Live reference to public layout, max four per document before other costs, max 150 rows per source, excludes forms, results and further references. Personal selection snapshots, four starter layouts, public shortcode | Parameter overrides, dependency index, synced component versions, bulk and third-party import |
+| Theme | Additional header and footer with scopes. Replacement shell for single post, home/archive, search, 404 and product. One snapshot per slot, public source required | Header and footer replacement, priority chains, arbitrary post types, conflict handling and theme compatibility |
+| Persistence | Shared page draft, autosave, scriptless preview, apply, detach, three prior layouts, revision conflicts, schema 1 JSON exchange | Offline recovery, merge, presence, portable media and migration |
+| Access | WordPress permissions plus administrator role policy for native, draft-only or disabled access | Delegation matrix, per-action policies, simultaneous settings edits |
+| Integrations | Local ready and publication actions, public-field filter and object-scoped API 1 manifest, WordPress media and mail, optional WooCommerce | Companion compatibility, AI Bridge, Backup, Doctor, Forms, Fields, SEO, Media, Hub and MCP workflows |
+| Extension SDK | Versioned field manifest and local hooks | Widget and asset registration, conflict handling and compatibility tests |
+| Migration | Schema 1 validation and draft import | Authorized third-party format adapters, loss reports and inert review of unsupported types |
+| Languages | English source, German catalog, RTL layout smoke test | Human approval, other locales and full accessibility evaluation |
 
-The 25 editor choices include structural containers and dynamic sources. No claim of widget parity. Advanced items from discovery without evidence here remain unsupported or untested.
+No production approval. Each untested path and every blueprint requirement without corresponding evidence remains open.

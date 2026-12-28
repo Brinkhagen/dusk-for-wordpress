@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-alpha.3
+
+* Added floating panels, outline filtering, padding handles, context commands, form samples and responsive spacing.
+* Expanded the element registry to 47 types, including modal dialogs, linked layouts, dynamic post content and product values.
+* Added private templates, site design and role settings, typed form controls and five route slots.
+* Reused inactive root trees, reduced wrapper nodes on browsers with anchor positioning and omitted unused spacing overrides from HTML.
+
 ## 1.0.0-alpha.2
 
 * Full-screen editor with grouped palette, original SVG controls, contextual group handles, responsive toolbar and focus mode.

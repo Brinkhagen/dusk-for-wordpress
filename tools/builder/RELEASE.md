@@ -1,6 +1,10 @@
 # Release decision
 
-Current editor preview 1.0.0-alpha.2 remains on hold. The plugin ZIP SHA-256 is 20219b1b2aecd64c7b9e955035811c99265a9630de64d6813acf14d7e09f5d09. See QA.md for test scope.
+Hold 1.0.0-alpha.3 for isolated testing only. No production authorization, release, merge or directory submission. Compare the rebuilt dusk-builder-1.0.0-alpha.3.zip against SHA-256 `77162da023ca3f7d27aa31f17d656a24b2e392777bba3196ee32388e20709554`. See [matrix](coverage.md), [test scope](QA.md) and [measurements](performance.md). Reference parity, security, accessibility, translation, compatibility and independent acceptance remain open.
+
+## Historical alpha.2
+
+The editor preview 1.0.0-alpha.2 remains on hold. The plugin ZIP SHA-256 is 20219b1b2aecd64c7b9e955035811c99265a9630de64d6813acf14d7e09f5d09. See QA.md for test scope.
 
 ## Previous package
 

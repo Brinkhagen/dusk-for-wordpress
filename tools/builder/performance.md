@@ -1,3 +1,28 @@
+# Local measurements for 1.0.0-alpha.3
+
+Chrome 159 headless, PHP 8.3.38, WordPress 7.2, SQLite and loopback on the Windows host described below. Each row uses groups of one stack and nine text leaves. Selection clicks eight nearby rows cyclically and checks the selected state after two animation frames. PHP measures validation and HTML generation together. Times are milliseconds. Nearest rank over 20 samples, with three PHP warmups. Each reload and draft write has one observation. Heap is used JavaScript memory after forced garbage collection via CDP, excluding native allocations. DOM counts include the WordPress shell.
+
+| Build | Rows | Selection p50 / p95 | Heap MiB | DOM | Reload | Draft | PHP p50 / p95 | HTML bytes |
+|---|---:|---|---:|---:|---:|---:|---|---:|
+| alpha.2 | 30 | 13.9 / 20.2 | 23.41 | 866 | 1131 | 318.1 | 0.19 / 0.29 | 6989 |
+| alpha.2 | 250 | 13.9 / 14.0 | 23.36 | 1152 | 1068 | 277.8 | 1.23 / 1.70 | 39860 |
+| alpha.2 | 1000 | 24.9 / 41.4 | 24.49 | 2127 | 1875 | 425.0 | 6.77 / 9.89 | 152135 |
+| alpha.2 | 3000 | 41.7 / 55.7 | 27.00 | 4727 | 2115 | 570.6 | 20.22 / 40.36 | 453335 |
+| alpha.3 initial | 30 | 13.9 / 28.0 | 23.65 | 985 | 1656 | 280.4 | 0.29 / 0.42 | 8638 |
+| alpha.3 initial | 250 | 14.0 / 21.0 | 23.64 | 1469 | 1668 | 335.2 | 1.97 / 3.10 | 48109 |
+| alpha.3 initial | 1000 | 21.2 / 55.4 | 24.62 | 3119 | 1299 | 407.0 | 8.17 / 12.38 | 182884 |
+| alpha.3 initial | 3000 | 23.7 / 56.3 | 27.20 | 7519 | 1291 | 314.7 | 22.40 / 33.99 | 544084 |
+| alpha.3 optimized | 30 | 13.9 / 14.0 | 23.60 | 958 | 1065 | 279.4 | 0.15 / 0.16 | 7732 |
+| alpha.3 optimized | 250 | 13.8 / 15.9 | 23.63 | 1244 | 1100 | 299.8 | 1.18 / 1.67 | 40163 |
+| alpha.3 optimized | 1000 | 13.9 / 15.4 | 24.55 | 2219 | 1231 | 345.1 | 4.66 / 4.75 | 150938 |
+| alpha.3 optimized | 3000 | 17.6 / 23.9 | 26.97 | 4819 | 1357 | 353.5 | 14.79 / 31.09 | 448138 |
+
+Inactive root groups reuse their rendered trees during selection changes. The first implementation added a wrapper for every leaf. CSS anchor positioning removes those wrappers where supported. With 3,000 rows this saved 2,700 DOM nodes and about 0.22 MiB of JS heap relative to the intermediate build. PHP now omits unused spacing and animation values. The heap difference against alpha.2 is negligible. Small cases also show regressions. Host load, background tasks, warm caches and frame scheduling varied. These observations cannot isolate causality or predict field INP.
+
+The optimized run preceded a form sample CSS class rename, PHP whitespace cleanup and local field discovery. No form or dynamic field widgets occur in the benchmark. See [raw samples](alpha3-results.json), [engine samples](engine-results.json) and [reproduction](QA.md). Further testing needs sustained editing, repeated navigation, low-end hardware, arbitrary selection, media, dynamic sources, modal and checkout workflows.
+
+## Historical measurements
+
 # Local performance results for 1.0.0-alpha.1
 
 Windows 10.0.26300, Intel Core i5-11400H, 16.9 GB physical RAM, Node 24.18, Chrome 159 headless, PHP 8.3.38, WordPress 7.2, SQLite integration 3.2.1, Ipsum 1.0. Local loopback with default browser cache and no artificial throttling. No controlled CPU allocation. No vendor packages executed or comparative speed claims.
@@ -20,4 +45,4 @@ Each repeated group contains one stack and nine text leaves. The selection proxy
 
 The Node experiment moves the first ten-row group then undoes the change. It excludes React and does not measure arbitrary lookup depth. The final editor script is 33,535 bytes (8,310 gzip), stylesheet 7,488 (2,150 gzip), excluding WordPress dependencies. No public editor bundle. Decoration and per-node style attributes inflate public output. Further work includes separating shared styles, measuring long-task traces and memory after repeated navigation, testing heavier form, media, loop and reference workloads, cold starts, slow networks and real mobile field data. These are narrower fixtures than the proposed blueprint scenarios.
 
-Run node benchmark.mjs, wp eval-file benchmark.php and BENCH mode in browser.mjs as described in QA.md. Raw samples are in engine-results.json, server-results.json and browser-results.json. Server tuples contain milliseconds and output bytes. Engine tuples contain batch milliseconds, JSON milliseconds and JSON length.
+Run node benchmark.mjs, wp eval-file benchmark.php and BENCH mode in browser.mjs as described in QA.md. Raw samples are in alpha1-engine.json, server-results.json and browser-results.json. Server tuples contain milliseconds and output bytes. Engine tuples contain batch milliseconds, JSON milliseconds and JSON length.

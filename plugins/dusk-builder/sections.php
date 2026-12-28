@@ -14,11 +14,11 @@ add_action(
 	static function () {
 		register_rest_route(
 			'dusk-builder/v1',
-			'/sections/(?P<slot>header|footer)',
+			'/sections/(?P<slot>header|footer|single|archive|search|error|product)',
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => static function () {
-					return current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' );
+					return allowed( 'publish' ) && current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' );
 				},
 				'callback'            => __NAMESPACE__ . '\assign_section',
 			)
@@ -35,12 +35,16 @@ function assign_section( \WP_REST_Request $request ) {
 	$input = $request->get_json_params();
 	$key   = 'dusk_builder_section_' . $request->get_url_params()['slot'];
 	$scope = $input['scope'] ?? '';
+	$slot  = $request->get_url_params()['slot'];
+	if ( ! in_array( $slot, array( 'header', 'footer' ), true ) && 'off' !== $scope && $scope !== $slot ) {
+		return problem( 400 );
+	}
 	if ( 'off' === $scope ) {
 		delete_option( $key );
 		return ! get_option( $key ) ? array( 'ok' => true ) : problem( 500 );
 	}
 	$page = $input['page'] ?? null;
-	if ( ! is_int( $page ) || ! editable( $page ) || ! public_source( $page ) || ! in_array( $scope, array( 'all', 'front', 'page', 'single', 'archive', 'search', 'error' ), true ) ) {
+	if ( ! is_int( $page ) || ! editable( $page ) || ! public_source( $page ) || ! in_array( $scope, array( 'all', 'front', 'page', 'single', 'archive', 'search', 'error', 'product' ), true ) ) {
 		return problem( 400 );
 	}
 	$state = get_option( 'dusk_builder_' . $page );
@@ -97,7 +101,7 @@ function section( string $slot ): void {
 	$match = match ( $state['scope'] ) {
 		'front' => is_front_page(),
 		'page' => is_page(),
-		'single' => is_single(),
+		'single' => is_singular( 'post' ), 'product'=>is_singular( 'product' ),
 		'archive' => is_archive() || is_home(),
 		'search' => is_search(),
 		'error' => is_404(),
@@ -134,4 +138,31 @@ add_shortcode(
 		$layout = get_option( 'dusk_builder_' . $id )['live'] ?? null;
 		return $layout && valid( $layout ) ? render_layout( $layout, $id ) : '';
 	}
+);
+
+/** Select a verified snapshot for explicit public routes only. */
+function route_layout(): ?array {
+	if ( is_admin() || wp_doing_ajax() || is_feed() || is_embed() || is_preview() || is_trackback() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return null;
+	}
+	$slot = match ( true ) {
+		is_404()=>'error',
+		is_search()=>'search',
+		is_singular( 'post' )=>'single',
+		is_singular( 'product' ) && function_exists( 'wc_get_product' )=>'product',
+		is_home() || is_category() || is_tag() || is_date() || is_author()=>'archive',
+		default=>'',
+	};
+	if ( ! $slot || ( is_singular() && ( ! is_post_publicly_viewable( get_queried_object_id() ) || post_password_required() ) ) ) {
+		return null;
+	}
+	$entry = get_option( 'dusk_builder_section_' . $slot );
+	return $entry && public_source( $entry['page'] ) && valid( $entry['layout'] ) ? $entry : null;
+}
+add_filter(
+	'template_include',
+	static function ( $path ) {
+		return route_layout() ? __DIR__ . '/route.php' : $path;
+	},
+	50
 );

@@ -15,10 +15,14 @@ msgstr "Über 540 px"
 msgid "Accent"
 msgstr "Akzent"
 
-msgid "Add a copy above or below the theme. Apply again to refresh it."
-msgstr ""
-"Füge eine Kopie oberhalb oder unterhalb des Themes ein. Wende sie zum "
-"Aktualisieren erneut an."
+msgid "Accordion"
+msgstr "Akkordeon"
+
+msgid "Add field"
+msgstr "Feld hinzufügen"
+
+msgid "After three seconds"
+msgstr "Nach drei Sekunden"
 
 msgid "Alignment"
 msgstr "Ausrichtung"
@@ -32,11 +36,17 @@ msgstr "Alternativtext"
 msgid "Always"
 msgstr "Immer"
 
+msgid "Animation"
+msgstr "Animation"
+
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
 msgid "Apply layout"
 msgstr "Layout anwenden"
+
+msgid "Apply site styles and role limits across this site?"
+msgstr "Design und Rollenbeschränkungen auf der gesamten Website anwenden?"
 
 msgid "Apply the layout to a public page first."
 msgstr "Wende das Layout zuerst auf eine öffentliche Seite an."
@@ -44,20 +54,53 @@ msgstr "Wende das Layout zuerst auf eine öffentliche Seite an."
 msgid "Archives"
 msgstr "Archive"
 
+msgid "Article layout"
+msgstr "Artikelvorlage"
+
 msgid "Audio"
 msgstr "Audio"
 
 msgid "Aurora"
 msgstr "Aurora"
 
+msgid "Author"
+msgstr "Autor"
+
+msgid "Auto-open once per tab"
+msgstr "Pro Tab einmal automatisch öffnen"
+
+msgid "Availability"
+msgstr "Verfügbarkeit"
+
+msgid "Breadcrumbs"
+msgstr "Brotkrumennavigation"
+
 msgid "Button"
 msgstr "Schaltfläche"
+
+msgid "Cannot save. Check your permissions and reload."
+msgstr "Speichern fehlgeschlagen. Prüfe deine Rechte und lade die Seite neu."
+
+msgid "Cart link"
+msgstr "Warenkorb-Link"
+
+msgid "Categories"
+msgstr "Kategorien"
 
 msgid "Category slug"
 msgstr "Kategorie-Slug"
 
 msgid "Center"
 msgstr "Mittig"
+
+msgid "Change the site template for this route?"
+msgstr "Website-Vorlage für diesen Bereich ändern?"
+
+msgid "Checkbox"
+msgstr "Kontrollkästchen"
+
+msgid "Choices separated by commas"
+msgstr "Optionen, durch Kommas getrennt"
 
 msgid "Choose an element or explore the studio template."
 msgstr "Wähle ein Element oder erkunde die Studiovorlage."
@@ -71,6 +114,12 @@ msgstr "Schließen"
 msgid "Code sample"
 msgstr "Codebeispiel"
 
+msgid "Collapse panel"
+msgstr "Bedienfeld einklappen"
+
+msgid "Commerce"
+msgstr "Shop"
+
 msgid ""
 "Compose responsive page layouts with a visual editor and local revisions."
 msgstr ""
@@ -80,8 +129,17 @@ msgstr ""
 msgid "Contact form"
 msgstr "Kontaktformular"
 
+msgid "Contact layout"
+msgstr "Kontaktvorlage"
+
 msgid "Content"
 msgstr "Inhalt"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Corner radius"
+msgstr "Eckenradius"
 
 msgid "Could not load this page. Reload to retry."
 msgstr "Seite konnte nicht geladen werden. Lade sie erneut."
@@ -97,11 +155,20 @@ msgstr "Eigenes CSS"
 msgid "Dark"
 msgstr "Dunkel"
 
+msgid "Date"
+msgstr "Datum"
+
 msgid "Delete"
 msgstr "Löschen"
 
+msgid "Delete this private template?"
+msgstr "Diese private Vorlage löschen?"
+
 msgid "Design"
 msgstr "Design"
+
+msgid "Design and motion"
+msgstr "Design und Bewegung"
 
 msgid "Desktop"
 msgstr "Desktop"
@@ -118,8 +185,20 @@ msgstr "Entdecke unsere neuesten Projekte und die Menschen dahinter."
 msgid "Divider"
 msgstr "Trennlinie"
 
+msgid "Dock panel"
+msgstr "Bedienfeld andocken"
+
+msgid "Draft only"
+msgstr "Nur Entwürfe"
+
 msgid "Draft saved"
 msgstr "Entwurf gespeichert"
+
+msgid "Drag to adjust padding"
+msgstr "Ziehen, um den Innenabstand anzupassen"
+
+msgid "Dropdown"
+msgstr "Auswahlliste"
 
 msgid "Duplicate"
 msgstr "Duplizieren"
@@ -129,6 +208,9 @@ msgstr "Dynamisch"
 
 msgid "Edit on canvas"
 msgstr "Direkt bearbeiten"
+
+msgid "Element actions"
+msgstr "Elementaktionen"
 
 msgid "Elements"
 msgstr "Elemente"
@@ -142,14 +224,29 @@ msgstr "Ende"
 msgid "Everywhere"
 msgstr "Überall"
 
+msgid "Excerpt"
+msgstr "Textauszug"
+
 msgid "Explore projects"
 msgstr "Projekte entdecken"
 
 msgid "Export JSON"
 msgstr "JSON exportieren"
 
+msgid "Fade in"
+msgstr "Einblenden"
+
+msgid "Featured image"
+msgstr "Beitragsbild"
+
+msgid "Field type"
+msgstr "Feldtyp"
+
 msgid "Find an element"
 msgstr "Element suchen"
+
+msgid "Float panel"
+msgstr "Bedienfeld lösen"
 
 msgid "Focus mode"
 msgstr "Fokusmodus"
@@ -160,6 +257,9 @@ msgstr "Schriftgröße"
 msgid "Footer"
 msgstr "Fußbereich"
 
+msgid "Form fields"
+msgstr "Formularfelder"
+
 msgid "Formatted text"
 msgstr "Formatierter Text"
 
@@ -169,8 +269,27 @@ msgstr "Nur Formatierungs-Tags (strong, em, u, s, br, mark)"
 msgid "Front page"
 msgstr "Startseite"
 
+msgid "Gallery"
+msgstr "Galerie"
+
+msgid "Global accent"
+msgstr "Globale Akzentfarbe"
+
+msgid "Grid gap"
+msgstr "Rasterabstand"
+
+msgid "Halfway down the page"
+msgstr "Auf halber Seitenhöhe"
+
 msgid "Header"
 msgstr "Kopfbereich"
+
+msgid ""
+"Header and footer add sections. Other routes replace the theme layout. Apply"
+" again to refresh a copy."
+msgstr ""
+"Kopf- und Fußbereiche ergänzen das Theme. Andere Vorlagen ersetzen das "
+"Theme-Layout. Zum Aktualisieren erneut anwenden."
 
 msgid "Heading"
 msgstr "Überschrift"
@@ -178,11 +297,17 @@ msgstr "Überschrift"
 msgid "Image"
 msgstr "Bild"
 
+msgid "Image IDs separated by commas"
+msgstr "Bild-IDs, durch Kommas getrennt"
+
 msgid "Import JSON"
 msgstr "JSON importieren"
 
 msgid "Import rejected. Check file size, version and fields."
 msgstr "Import abgelehnt. Prüfe Dateigröße, Version und Felder."
+
+msgid "Insert copy"
+msgstr "Kopie einfügen"
 
 msgid "Interactive"
 msgstr "Interaktiv"
@@ -193,8 +318,14 @@ msgstr "Ungültiges Layout oder Vorschau nicht verfügbar."
 msgid "Invalid request."
 msgstr "Ungültige Anfrage."
 
+msgid "Label"
+msgstr "Beschriftung"
+
 msgid "Lavender"
 msgstr "Lavendel"
+
+msgid "Layer name"
+msgstr "Ebenenname"
 
 msgid "Layout"
 msgstr "Layout"
@@ -211,14 +342,26 @@ msgstr "Dieses Feld leer lassen"
 msgid "Library"
 msgstr "Bibliothek"
 
+msgid "Library operation failed. Check layout limits and access."
+msgstr "Bibliotheksaktion fehlgeschlagen. Prüfe Layoutgrenzen und Zugriff."
+
+msgid "Lift on hover"
+msgstr "Bei Mauszeigerkontakt anheben"
+
 msgid "Light"
 msgstr "Hell"
 
 msgid "Link (HTTPS or /path)"
 msgstr "Link (HTTPS oder /Pfad)"
 
+msgid "Linked layout"
+msgstr "Verknüpftes Layout"
+
 msgid "List"
 msgstr "Liste"
+
+msgid "Long text"
+msgstr "Mehrzeiliger Text"
 
 msgid "Message"
 msgstr "Nachricht"
@@ -226,11 +369,23 @@ msgstr "Nachricht"
 msgid "Midnight"
 msgstr "Mitternacht"
 
+msgid "Modal dialog"
+msgstr "Dialogfenster"
+
 msgid "Move down"
 msgstr "Nach unten"
 
+msgid "Move field up"
+msgstr "Feld nach oben"
+
+msgid "Move panel"
+msgstr "Bedienfeld verschieben"
+
 msgid "Move up"
 msgstr "Nach oben"
+
+msgid "My templates"
+msgstr "Meine Vorlagen"
 
 msgid "Nest"
 msgstr "Einrücken"
@@ -245,14 +400,35 @@ msgid "Newer version found. Export your work and reload."
 msgstr ""
 "Neuere Version gefunden. Exportiere deine Arbeit und lade die Seite neu."
 
+msgid "Next"
+msgstr "Weiter"
+
+msgid "No builder access"
+msgstr "Kein Builder-Zugriff"
+
 msgid "Not found"
 msgstr "Nicht gefunden"
+
+msgid "Notice"
+msgstr "Hinweis"
+
+msgid "Number"
+msgstr "Zahl"
 
 msgid "Off"
 msgstr "Aus"
 
+msgid "On click"
+msgstr "Bei Klick"
+
+msgid "One pair per line, separated by |"
+msgstr "Ein Paar pro Zeile, getrennt durch |"
+
 msgid "Open builder"
 msgstr "Builder öffnen"
+
+msgid "Open dialog"
+msgstr "Dialog öffnen"
 
 msgid "Optional questions, one per line (up to six)"
 msgstr "Optionale Fragen, eine pro Zeile (bis zu sechs)"
@@ -284,6 +460,9 @@ msgstr "Seiten"
 msgid "Paragraph"
 msgstr "Absatz"
 
+msgid "Paste"
+msgstr "Einfügen"
+
 msgid "Percentage"
 msgstr "Prozentsatz"
 
@@ -293,11 +472,35 @@ msgstr "Smartphone"
 msgid "Popover"
 msgstr "Einblendung"
 
+msgid "Post text"
+msgstr "Beitragstext"
+
 msgid "Preview"
 msgstr "Vorschau"
 
+msgid "Previous"
+msgstr "Zurück"
+
 msgid "Previous layouts"
 msgstr "Vorherige Layouts"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Product ID (empty for current product)"
+msgstr "Produkt-ID (leer für aktuelles Produkt)"
+
+msgid "Product image"
+msgstr "Produktbild"
+
+msgid "Product layout"
+msgstr "Produktvorlage"
+
+msgid "Product price"
+msgstr "Produktpreis"
+
+msgid "Product rating"
+msgstr "Produktbewertung"
 
 msgid "Products"
 msgstr "Produkte"
@@ -311,6 +514,22 @@ msgstr "Öffentliches Feld"
 msgid "Public key allowed by the site"
 msgstr "Freigegebener Feldname der Website"
 
+msgid ""
+"Public source page ID (up to 150 elements, no nested layouts, results or "
+"forms)"
+msgstr ""
+"ID der öffentlichen Quellseite (bis zu 150 Elemente, ohne verknüpfte "
+"Layouts, Ergebnisse oder Formulare)"
+
+msgid "Purchase button"
+msgstr "Kaufschaltfläche"
+
+msgid "Query results"
+msgstr "Abfrageergebnisse"
+
+msgid "Question"
+msgstr "Frage"
+
 msgid "Quote"
 msgstr "Zitat"
 
@@ -323,11 +542,14 @@ msgstr "Neueste Beiträge"
 msgid "Redo"
 msgstr "Wiederholen"
 
+msgid "Remove field"
+msgstr "Feld entfernen"
+
 msgid "Replace the draft with this layout?"
 msgstr "Entwurf durch dieses Layout ersetzen?"
 
-msgid "Replace this site section? The theme stays active."
-msgstr "Diesen Website-Bereich ersetzen? Das Theme bleibt aktiv."
+msgid "Required"
+msgstr "Pflichtfeld"
 
 msgid "Restore original WordPress content?"
 msgstr "Ursprünglichen WordPress-Inhalt wiederherstellen?"
@@ -335,8 +557,17 @@ msgstr "Ursprünglichen WordPress-Inhalt wiederherstellen?"
 msgid "Restore original content"
 msgstr "Original wiederherstellen"
 
+msgid "Restrictions only. Site administrators retain access."
+msgstr "Nur Einschränkungen. Website-Administratoren behalten Zugriff."
+
 msgid "Reuse the active public layout"
 msgstr "Aktives öffentliches Layout wiederverwenden"
+
+msgid "Rise"
+msgstr "Aufsteigen"
+
+msgid "SKU"
+msgstr "Artikelnummer"
 
 msgid "Save draft"
 msgstr "Entwurf speichern"
@@ -344,11 +575,23 @@ msgstr "Entwurf speichern"
 msgid "Save failed. Check the layout and retry."
 msgstr "Speichern fehlgeschlagen. Prüfe das Layout und versuche es erneut."
 
+msgid "Save layout"
+msgstr "Layout speichern"
+
+msgid "Save selection"
+msgstr "Auswahl speichern"
+
+msgid "Save site settings"
+msgstr "Website-Einstellungen speichern"
+
 msgid "Saving…"
 msgstr "Speichere…"
 
 msgid "Search"
 msgstr "Suche"
+
+msgid "Search layers"
+msgstr "Ebenen durchsuchen"
 
 msgid "Send message"
 msgstr "Nachricht senden"
@@ -359,6 +602,9 @@ msgstr "Einstellungen"
 msgid "Single posts"
 msgstr "Einzelbeiträge"
 
+msgid "Site design and roles"
+msgstr "Website-Design und Rollen"
+
 msgid "Site name"
 msgstr "Website-Titel"
 
@@ -367,6 +613,9 @@ msgstr "Website-Bereich aktualisiert."
 
 msgid "Site sections"
 msgstr "Website-Bereiche"
+
+msgid "Site settings saved"
+msgstr "Website-Einstellungen gespeichert"
 
 msgid "Stack"
 msgstr "Stapel"
@@ -386,17 +635,38 @@ msgstr "Hintergrund"
 msgid "System"
 msgstr "System"
 
+msgid "Table"
+msgstr "Tabelle"
+
 msgid "Tablet"
 msgstr "Tablet"
 
+msgid "Tags"
+msgstr "Schlagwörter"
+
+msgid "Telephone"
+msgstr "Telefon"
+
+msgid "Template name"
+msgstr "Vorlagenname"
+
 msgid "Templates"
 msgstr "Vorlagen"
+
+msgid "Testimonial"
+msgstr "Kundenstimme"
+
+msgid "Text"
+msgstr "Text"
 
 msgid "Thank you. Your message was accepted."
 msgstr "Vielen Dank. Deine Nachricht wurde angenommen."
 
 msgid "The layout could not be processed."
 msgstr "Das Layout konnte nicht verarbeitet werden."
+
+msgid "Toggle group"
+msgstr "Gruppe ein- oder ausklappen"
 
 msgid "Transparent"
 msgstr "Transparent"
@@ -419,6 +689,9 @@ msgstr "Bis 540 px"
 msgid "Update section"
 msgstr "Bereich aktualisieren"
 
+msgid "Use site design"
+msgstr "Website-Design verwenden"
+
 msgid "Use studio template"
 msgstr "Studiovorlage verwenden"
 
@@ -432,6 +705,9 @@ msgstr ""
 msgid "Video"
 msgstr "Video"
 
+msgid "View cart"
+msgstr "Warenkorb ansehen"
+
 msgid "View page"
 msgstr "Seite ansehen"
 
@@ -440,6 +716,9 @@ msgstr "Sichtbarkeit"
 
 msgid "We bring design and technology together."
 msgstr "Wir verbinden Design und Technologie."
+
+msgid "WordPress permissions"
+msgstr "WordPress-Rechte"
 
 msgid "Your answers will be emailed to the site administrator."
 msgstr ""

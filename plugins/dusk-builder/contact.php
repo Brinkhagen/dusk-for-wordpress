@@ -31,8 +31,14 @@ function contact( array $row, int $page ): string {
 	$html .= '<input type="hidden" name="_dusk_token" value="' . esc_attr( wp_create_nonce( 'dusk_builder_contact_' . $page . '_' . $id ) ) . '">';
 	$html .= '<label hidden>' . esc_html__( 'Leave this field empty', 'dusk-builder' ) . '<input type="text" name="website_check" tabindex="-1" autocomplete="off"></label>';
 	$html .= '<label>' . esc_html__( 'Email address', 'dusk-builder' ) . '<input type="email" name="reply" maxlength="254" required autocomplete="email"></label>';
-	foreach ( questions( $row ) as $index => $question ) {
-		$html .= '<label>' . esc_html( $question ) . '<input type="text" maxlength="150" name="answer_' . $index . '"></label>';
+	if ( isset( $row['opts']['fields'] ) ) {
+		foreach ( $row['opts']['fields'] as $index => $field ) {
+			$html .= field_markup( $field, $index );
+		}
+	} else {
+		foreach ( questions( $row ) as $index => $question ) {
+			$html .= '<label>' . esc_html( $question ) . '<input type="text" maxlength="150" name="answer_' . $index . '"></label>';
+		}
 	}
 	$html .= '<label>' . esc_html__( 'Message', 'dusk-builder' ) . '<textarea name="message" maxlength="2000" required></textarea></label>';
 	return $html . '<p>' . esc_html__( 'Your answers will be emailed to the site administrator.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
@@ -68,10 +74,19 @@ function deliver( array $input, string $address ): int {
 		if ( ! is_email( $reply ) || strlen( $reply ) > 254 || '' === $message ) {
 			return 400;
 		}
-		$body = get_permalink( $page ) . "\n" . sanitize_text_field( $row['text'] ) . "\n" . $reply . "\n";
-		foreach ( questions( $row ) as $index => $label ) {
+		$body   = get_permalink( $page ) . "\n" . sanitize_text_field( $row['text'] ) . "\n" . $reply . "\n";
+		$fields = $row['opts']['fields'] ?? array_map(
+			static fn( $label )=>array(
+				'label'    => $label,
+				'kind'     => 'text',
+				'required' => false,
+			),
+			questions( $row )
+		);
+		foreach ( $fields as $index => $field ) {
+			$label = $field['label'];
 			$value = $input[ 'answer_' . $index ] ?? '';
-			if ( strlen( $value ) > 600 ) {
+			if ( ! answer_valid( $field, $value ) ) {
 				return 400;
 			}
 			$body .= sanitize_text_field( $label ) . ' - ' . sanitize_text_field( $value ) . "\n";

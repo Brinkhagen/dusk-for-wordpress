@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use function DuskBuilder\valid;
 
 define( 'ABSPATH', __DIR__ );
+require_once __DIR__ . '/../../plugins/dusk-builder/elements.php';
 require_once __DIR__ . '/../../plugins/dusk-builder/document.php';
 
 /** Exercise the portable layout rules on the server. */
@@ -108,5 +109,50 @@ final class DocumentTest extends TestCase {
 		$rows[] = self::ROW;
 		self::assertFalse( valid( $this->doc( $rows ) ) );
 		self::assertFalse( valid( $this->doc( array_map( fn( $r )=>array_replace( $r, array( 'type' => 'posts' ) ), array_slice( $rows, 0, 21 ) ) ) ) );
+	}
+
+	/** Ensure arbitrary scripts, unbounded sizes and invalid layouts are rejected. */
+	public function test_options(): void {
+		foreach ( array( array( 'motion' => 'script' ), array( 'trigger' => 'invalid' ), array( 'global' => 1 ), array( 'phoneSpace' => 129 ), array( 'fields' => array( array() ) ), array( 'color' => 'red' ) ) as $bad ) {
+			self::assertFalse( valid( $this->doc( array( array_replace( self::ROW, array( 'opts' => $bad ) ) ) ) ) );
+		}
+		self::assertTrue(
+			valid(
+				$this->doc(
+					array(
+						array_replace(
+							self::ROW,
+							array(
+								'opts' => array(
+									'phoneSpace'  => 0,
+									'tabletSpace' => 45,
+									'motion'      => 'lift',
+									'global'      => true,
+								),
+							)
+						),
+					)
+				)
+			)
+		);
+	}
+	/** Check choice, date and numeric submission constraints. */
+	public function test_fields(): void {
+		$field = array(
+			'kind'     => 'select',
+			'label'    => 'Choice',
+			'choices'  => 'A, B',
+			'required' => true,
+		);
+		self::assertTrue( DuskBuilder\fields_valid( array( $field ) ) );
+		self::assertFalse( DuskBuilder\fields_valid( array_fill( 0, 13, $field ) ) );
+		self::assertTrue( DuskBuilder\answer_valid( $field, 'B' ) );
+		self::assertFalse( DuskBuilder\answer_valid( $field, 'C' ) );
+		self::assertFalse( DuskBuilder\answer_valid( $field, '' ) );
+		$field['kind'] = 'date';
+		self::assertFalse( DuskBuilder\answer_valid( $field, '2025-02-29' ) );
+		self::assertTrue( DuskBuilder\answer_valid( $field, '2024-02-29' ) );
+		$field['kind'] = 'number';
+		self::assertFalse( DuskBuilder\answer_valid( $field, '1e9999' ) );
 	}
 }

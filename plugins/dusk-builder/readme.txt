@@ -4,7 +4,7 @@ Tags: page builder, layout, design
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0-alpha.2
+Stable tag: 1.0.0-alpha.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,12 +22,20 @@ Contact forms pass answers to the site administrator via WordPress mail. A site-
 
 [Website](https://duskcms.org/) | [Source and build tools](https://github.com/Brinkhagen/dusk-for-wordpress)
 
+Save selections in your personal site library. Copies remain in a per-user site option until removed. Linked layouts use published source pages. Theme editors can replace single post, archive, search, missing page and product templates with standalone layouts. Turn off each assignment to restore the theme. Test changes on staging first.
+
+Administrators can restrict existing roles and set shared design values. Product elements require WooCommerce. Modal dialogs can optionally store a frequency flag in the visitor's tab using sessionStorage. Review privacy requirements before enabling this option.
+
 == Installation ==
 
 1. Upload the dusk-builder ZIP through Plugins.
 2. Activate DUSK Builder and open its menu as a page editor.
 
 == Changelog ==
+
+= 1.0.0-alpha.3 =
+* Movable panels, layer filtering, spacing handles, personal templates and linked layouts.
+* Role restrictions, design settings, typed form fields, modal triggers, route layouts and product elements.
 
 = 1.0.0-alpha.2 =
 * Full-screen editor, grouped element palette, direct text editing, focus mode and Aurora surface.

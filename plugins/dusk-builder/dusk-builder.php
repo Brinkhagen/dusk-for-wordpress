@@ -3,7 +3,7 @@
  * Plugin Name: DUSK Builder
  * Plugin URI: https://duskcms.org/
  * Description: Compose responsive page layouts with a visual editor and local revisions.
- * Version: 1.0.0-alpha.2
+ * Version: 1.0.0-alpha.3
  * Author: BRINKHAGEN
  * Author URI: https://duskcms.org/
  * Requires at least: 6.8
@@ -18,10 +18,12 @@
 namespace DuskBuilder;
 
 defined( 'ABSPATH' ) || exit;
-const VERSION = '1.0.0-alpha.2';
+const VERSION = '1.0.0-alpha.3';
 const REPO    = 'https://github.com/Brinkhagen/dusk-for-wordpress';
 require_once __DIR__ . '/document.php';
 require_once __DIR__ . '/repository.php';
+require_once __DIR__ . '/workspace.php';
+require_once __DIR__ . '/elements.php';
 require_once __DIR__ . '/sections.php';
 require_once __DIR__ . '/contact.php';
 
@@ -29,7 +31,7 @@ add_filter(
 	'plugin_action_links_' . plugin_basename( __FILE__ ),
 	static function ( $links ) {
 		$links[] = '<a href="' . esc_url( REPO ) . '">GitHub</a>';
-		if ( current_user_can( 'edit_pages' ) ) {
+		if ( current_user_can( 'edit_pages' ) && allowed( 'edit' ) ) {
 			array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=dusk-builder' ) ) . '">' . esc_html__( 'Open builder', 'dusk-builder' ) . '</a>' );
 		}
 		return $links;
@@ -38,6 +40,9 @@ add_filter(
 add_action(
 	'admin_menu',
 	static function () {
+		if ( ! allowed( 'edit' ) ) {
+			return;
+		}
 		$hook = add_menu_page( 'DUSK Builder', 'DUSK Builder', 'edit_pages', 'dusk-builder', __NAMESPACE__ . '\screen', plugins_url( 'menu.svg', __FILE__ ) );
 		add_action( 'load-' . $hook, __NAMESPACE__ . '\assets' );
 	}
@@ -67,14 +72,23 @@ function assets(): void {
 		'window.duskConfig=' . wp_json_encode(
 			array(
 				'id'         => $id,
-				'sections'   => current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' ) ? array(
-					'header' => section_info( 'header' ),
-					'footer' => section_info( 'footer' ),
+				'fieldKeys'  => field_keys( $id ),
+				'tokens'     => array_diff_key( policy(), array( 'roles' => true ) ),
+				'policy'     => current_user_can( 'manage_options' ) ? policy() : null,
+				'roles'      => current_user_can( 'manage_options' ) ? array_map( 'translate_user_role', wp_roles()->get_names() ) : array(),
+				'sections'   => current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' ) && allowed( 'publish' ) ? array(
+					'header'  => section_info( 'header' ),
+					'footer'  => section_info( 'footer' ),
+					'single'  => section_info( 'single' ),
+					'archive' => section_info( 'archive' ),
+					'search'  => section_info( 'search' ),
+					'error'   => section_info( 'error' ),
+					'product' => section_info( 'product' ),
 				) : null,
 				'title'      => get_the_title( $id ),
 				'home'       => admin_url( 'admin.php?page=dusk-builder' ),
 				'logo'       => plugins_url( 'logo.svg', __FILE__ ),
-				'publish'    => current_user_can( 'publish_pages' ),
+				'publish'    => current_user_can( 'publish_pages' ) && allowed( 'publish' ),
 				'publicPage' => 'publish' === get_post_status( $id ),
 				'view'       => get_permalink( $id ),
 				'site'       => get_bloginfo( 'name' ),
@@ -138,7 +152,7 @@ add_action(
 	static function ( $id ) {
 		if ( 'page' === get_post_type( $id ) ) {
 			delete_option( 'dusk_builder_' . $id );
-			foreach ( array( 'header', 'footer' ) as $slot ) {
+			foreach ( array( 'header', 'footer', 'single', 'archive', 'search', 'error', 'product' ) as $slot ) {
 				if ( section_info( $slot )['page'] === $id ) {
 					delete_option( 'dusk_builder_section_' . $slot );
 				}
@@ -154,11 +168,12 @@ add_action(
 		do_action(
 			'dusk_builder_ready',
 			array(
-				'api'           => 1,
-				'schema'        => 1,
-				'published'     => 'dusk_builder_published',
-				'public_fields' => 'dusk_builder_public_fields',
-				'providers'     => array( 'ai-bridge', 'backup', 'doctor', 'forms', 'fields', 'seo', 'media', 'hub' ),
+				'api'             => 1,
+				'schema'          => 1,
+				'published'       => 'dusk_builder_published',
+				'public_fields'   => 'dusk_builder_public_fields',
+				'fields_manifest' => 'dusk_builder_fields_manifest',
+				'providers'       => array( 'ai-bridge', 'backup', 'doctor', 'forms', 'fields', 'seo', 'media', 'hub' ),
 			)
 		);
 	},

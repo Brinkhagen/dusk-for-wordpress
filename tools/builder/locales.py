@@ -4,7 +4,7 @@ root=Path('../../plugins/dusk-builder')
 lang=root/'languages'
 lang.mkdir(exist_ok=True)
 pat=r"""(?:__|esc_html__)\(\s*['"]([^'"]+)['"],\s*['"]dusk-builder['"]"""
-strings=sorted(set(["Compose responsive page layouts with a visual editor and local revisions."]+re.findall(pat,Path('editor.tsx').read_text(encoding='utf-8')+'\n'.join(p.read_text(encoding="utf-8") for p in root.glob('*.php')))))
+strings=sorted(set(["Compose responsive page layouts with a visual editor and local revisions."]+re.findall(pat,'\n'.join(p.read_text(encoding='utf-8') for p in Path('.').glob('*.tsx'))+'\n'.join(p.read_text(encoding="utf-8") for p in root.glob('*.php')))))
 if not Path('de.json').exists():
  Path('de.json').write_text(json.dumps(dict.fromkeys(strings,''),indent=2))
  print('\n'.join(strings))

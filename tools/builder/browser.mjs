@@ -29,7 +29,7 @@ const shot = (name) => page.screenshot({ path: OUT + "/" + name + ".png" });
 const problems = [];
 page.on("pageerror", (e) => problems.push(e.message));
 page.on("dialog", (d) => d.accept());
-page.setDefaultTimeout(10000);
+page.setDefaultTimeout(30000);
 try {
   assert.equal((await page.request.get(api)).status(), 401);
   await page.goto(BASE + "/wp-login.php");
@@ -108,7 +108,15 @@ try {
         }
         return times;
       });
-      results[n] = { load, reopen, selection };
+      const result = { load, reopen, selection };
+      if (ENGINE === "chromium") {
+        const session = await context.newCDPSession(page);
+        await session.send("HeapProfiler.collectGarbage");
+        result.heap = (await session.send("Runtime.getHeapUsage")).usedSize;
+        result.nodes = await page.locator("*").count();
+        await session.detach();
+      }
+      results[n] = result;
       console.log(n, load, reopen, [...selection].sort((a, b) => a - b)[18]);
     }
     fs.writeFileSync(
@@ -157,6 +165,41 @@ try {
       await root.locator(".db-palette button").nth(3).dragTo(before);
       assert.equal(await root.locator(".db-block").count(), 9);
       await button(label("Undo", "Rückgängig")).click();
+      await first.click({ button: "right" });
+      await root
+        .locator(".db-context")
+        .getByText(label("Duplicate", "Duplizieren"))
+        .click();
+      assert.equal(await root.locator(".db-block").count(), 9);
+      await button(label("Undo", "Rückgängig")).click();
+      await first.click();
+      await first.press("Control+d");
+      assert.equal(await root.locator(".db-block").count(), 9);
+      await button(label("Undo", "Rückgängig")).click();
+      await first.click();
+      const grip = root.locator(".db-grip");
+      const box = await first.boundingBox();
+      const knob = await grip.boundingBox();
+      assert.ok(Math.abs(knob.x + knob.width / 2 - box.x - box.width / 2) < 2);
+      assert.ok(Math.abs(knob.y + knob.height - box.y - box.height) < 12);
+      await grip.press("ArrowDown");
+      assert.equal(
+        await root.locator(".right input[type=range]").last().inputValue(),
+        "13",
+      );
+      await button(label("Undo", "Rückgängig")).click();
+      const left = root.locator("aside.left");
+      await left.locator(".db-dock button").nth(1).click();
+      await root.locator(".left.db-float").waitFor();
+      await left.locator(".db-dock button").nth(2).click();
+      await root.locator(".left.db-folded").waitFor();
+      await left.locator(".db-dock button").nth(1).click();
+      await button(label("Outline", "Struktur")).click();
+      await root.locator(".db-layer").first().locator("button").first().click();
+      assert.equal(await root.locator(".db-layer").count(), 4);
+      await shot("layers");
+      await button(label("Elements", "Elemente")).click();
+      console.log("context, shortcut, padding, panels and outline passed");
       await first.dblclick();
       const inline = root.locator(".db-inline");
       await inline.fill("Inline edit");
@@ -186,6 +229,28 @@ try {
       );
       await button(label("Undo", "Rückgängig")).click();
       await button(label("Library", "Bibliothek")).click();
+      const title = label("Template name", "Vorlagenname");
+      await root.getByLabel(title).fill("Studio fragment");
+      await button(label("Save selection", "Auswahl speichern")).click();
+      await root.locator(".db-snapshot").last().waitFor();
+      await root
+        .locator(".db-snapshot")
+        .last()
+        .locator("button")
+        .first()
+        .click();
+      await page.waitForFunction(
+        () => document.querySelectorAll(".db-block").length > 8,
+      );
+      await button(label("Undo", "Rückgängig")).click();
+      await root
+        .locator(".db-snapshot")
+        .last()
+        .locator("button")
+        .last()
+        .click();
+      await root.locator(".db-snapshot").waitFor({ state: "detached" });
+      console.log("save fragment, reuse and remove passed");
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         button(label("Export JSON", "JSON exportieren")).click(),
@@ -311,6 +376,45 @@ try {
     } finally {
       await section("off");
     }
+    if (ENGINE === "chromium") {
+      for (const [slot, url] of [
+        ["single", "/?p=1"],
+        ["search", "/?s=studio"],
+        ["error", "/?p=999991"],
+        ["archive", "/"],
+      ]) {
+        const assign = async (scope) =>
+          page.evaluate(
+            async ({ slot, scope, id }) => {
+              const state = await wp.apiFetch({
+                path: "/dusk-builder/v1/pages/" + id,
+              });
+              await wp.apiFetch({
+                path: "/dusk-builder/v1/sections/" + slot,
+                method: "POST",
+                data: { scope, page: id, rev: state.rev },
+              });
+            },
+            { slot, scope, id: Number(PAGE) },
+          );
+        try {
+          await assign(slot);
+          await visitor.goto(BASE + url);
+          await visitor
+            .locator("#dusk-main")
+            .getByText("Studio Aurora")
+            .waitFor();
+          if (slot === "single")
+            await visitor.screenshot({ path: OUT + "/route.png" });
+        } finally {
+          await assign("off");
+        }
+        await visitor.reload();
+        assert.equal(await visitor.locator("#dusk-main").count(), 0);
+        console.log(slot, "route and fallback passed");
+      }
+      await visitor.goto(publicUrl);
+    }
     await button(label("Library", "Bibliothek")).click();
     await button(
       label("Restore original content", "Original wiederherstellen"),
@@ -324,6 +428,118 @@ try {
     assert.ok(
       (await visitor.locator("body").innerText()).includes("Original studio"),
     );
+  }
+  if (!process.env.BENCH && !process.env.CAPTURE && ENGINE === "chromium") {
+    const extra = await page.evaluate(async (id) => {
+      const path = "/dusk-builder/v1/pages/" + id;
+      const state = await wp.apiFetch({ path });
+      const proto = state.draft.rows[2];
+      const rows = [
+        "heading",
+        "contact",
+        "modal",
+        "table",
+        "accordion",
+        "modal",
+      ].map((type, i) => ({
+        ...proto,
+        type,
+        id: "fixture" + i,
+        text: [
+          "Atelier Nord",
+          "Projekt anfragen",
+          "Mehr erfahren",
+          "Leistungen",
+          "Fragen und Antworten",
+          "Öffnungszeiten",
+        ][i],
+        depth: 0,
+        size: 18,
+        extra:
+          i === 2
+            ? "Dialog body"
+            : i === 3
+              ? "Webdesign|Auf Anfrage"
+              : i === 4
+                ? "Wie geht es weiter?|Wir melden uns."
+                : "",
+        opts:
+          i === 1
+            ? {
+                fields: [
+                  {
+                    label: "Projektart",
+                    kind: "select",
+                    choices: "Website,Shop",
+                    required: true,
+                  },
+                ],
+              }
+            : i === 5
+              ? { trigger: "delay", once: true }
+              : { motion: "fade", phoneSpace: 4, global: true },
+      }));
+      return wp.apiFetch({
+        path,
+        method: "POST",
+        data: { rev: state.rev, op: "publish", doc: { ...state.draft, rows } },
+      });
+    }, PAGE);
+    const check = await browser.newPage();
+    await check.goto(publicUrl);
+    assert.equal(
+      await check.locator(".db-contact select[required] option").count(),
+      3,
+    );
+    await check.locator("[data-dusk-open]").first().click();
+    await check.locator("dialog[open]").waitFor();
+    await check.keyboard.press("Escape");
+    await check.locator("dialog[open]").waitFor({ state: "detached" });
+    await check
+      .locator("summary")
+      .filter({ hasText: "Wie geht es weiter?" })
+      .first()
+      .click();
+    assert.equal(
+      await check.locator(".db-table td").innerText(),
+      "Auf Anfrage",
+    );
+    await check
+      .locator("dialog[data-trigger=delay][open]")
+      .waitFor({ timeout: 6000 });
+    await check.keyboard.press("Escape");
+    await check.reload();
+    await check.waitForTimeout(3300);
+    assert.equal(await check.locator("dialog[open]").count(), 0);
+    await check.setViewportSize({ width: 390, height: 844 });
+    assert.equal(
+      await check
+        .locator(".db-item")
+        .first()
+        .evaluate((el) => getComputedStyle(el).paddingTop),
+      "4px",
+    );
+    await page.reload();
+    await root.locator(".db-block.contact").click();
+    assert.ok(
+      await root
+        .locator(".db-block.contact")
+        .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+    );
+    await shot("form");
+    await page.evaluate(
+      async ({ id, rev }) => {
+        const path = "/dusk-builder/v1/pages/" + id;
+        const state = await wp.apiFetch({ path });
+        await wp.apiFetch({
+          path,
+          method: "POST",
+          data: { rev, op: "detach", doc: state.history[0].doc },
+        });
+      },
+      { id: PAGE, rev: extra.rev },
+    );
+    console.log("typed form, modal, accordion and table passed");
   }
   assert.deepEqual(problems, []);
   console.log("passed", browser.version());

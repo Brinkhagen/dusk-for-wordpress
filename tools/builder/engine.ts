@@ -24,6 +24,28 @@ export const kinds = [
   "contact",
   "field",
   "rich",
+  "author",
+  "excerpt",
+  "featured",
+  "body",
+  "results",
+  "modal",
+  "price",
+  "stock",
+  "productimage",
+  "rating",
+  "sku",
+  "buy",
+  "cartlink",
+  "accordion",
+  "testimonial",
+  "notice",
+  "table",
+  "breadcrumb",
+  "tags",
+  "categories",
+  "gallery",
+  "component",
 ] as const;
 export type Kind = (typeof kinds)[number];
 export type Row = {
@@ -32,6 +54,7 @@ export type Row = {
   depth: number;
   text: string;
   css?: string;
+  opts?: Options;
   extra: string;
   size: number;
   tablet: number;
@@ -176,4 +199,66 @@ export class Timeline {
       this.key = "";
     }
   }
+}
+export type Field = {
+  label: string;
+  kind:
+    | "text"
+    | "email"
+    | "number"
+    | "date"
+    | "checkbox"
+    | "select"
+    | "textarea"
+    | "tel";
+  required: boolean;
+  choices: string;
+};
+export type Options = {
+  tabletSpace?: number;
+  phoneSpace?: number;
+  motion?: "none" | "rise" | "lift" | "fade";
+  trigger?: "click" | "delay" | "scroll";
+  once?: boolean;
+  global?: boolean;
+  fields?: Field[];
+  name?: string;
+};
+export function padding(row: Row, mode: "size" | "tablet" | "phone") {
+  return (
+    (mode === "phone"
+      ? row.opts?.phoneSpace
+      : mode === "tablet"
+        ? row.opts?.tabletSpace
+        : undefined) ?? row.space
+  );
+}
+export function fragment(f: Frame): Layout {
+  const rows = f.doc.rows,
+    i = rows.findIndex((r) => r.id === f.selected);
+  if (i < 0) return { ...f.doc, rows: [] };
+  return {
+    ...f.doc,
+    rows: rows
+      .slice(i, end(rows, i))
+      .map((r) => ({ ...r, depth: r.depth - rows[i].depth })),
+  };
+}
+export function paste(f: Frame, doc: Layout): Frame {
+  const rows = f.doc.rows.slice(),
+    i = rows.findIndex((r) => r.id === f.selected);
+  const depth = i < 0 ? 0 : rows[i].depth + Number(container(rows[i]));
+  if (
+    !doc.rows.length ||
+    rows.length + doc.rows.length > 3000 ||
+    doc.rows.some((r) => r.depth + depth > 8)
+  )
+    return f;
+  const copy = doc.rows.map((r) => ({
+    ...r,
+    id: crypto.randomUUID(),
+    depth: r.depth + depth,
+  }));
+  rows.splice(i < 0 ? rows.length : end(rows, i), 0, ...copy);
+  return { doc: { ...f.doc, rows }, selected: copy[0].id };
 }

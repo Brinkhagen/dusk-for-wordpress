@@ -1068,3 +1068,313 @@ body:has(.db-app) #wpcontent {
 .db-paper .db-block[aria-pressed="true"] {
   content-visibility: visible;
 }
+.db-dock {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 -10px !important;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.db-app .db-dock button {
+  padding: 4px 8px;
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+.db-app .db-dock .db-handle {
+  cursor: move;
+  touch-action: none;
+  text-align: start;
+  flex: 1;
+}
+.db-app .db-selected {
+  position: relative;
+  min-width: 0;
+}
+.db-app .db-paper .db-grip {
+  position: absolute;
+  inset-block-end: -9px;
+  inset-inline-start: calc(50% - 17px);
+  width: 34px;
+  padding: 0;
+  line-height: 18px;
+  border: 0;
+  border-radius: 8px;
+  cursor: ns-resize;
+  background: #633acc;
+  color: white;
+  z-index: 3;
+  touch-action: none;
+  font-size: 12px;
+}
+.db-paper [data-site] {
+  --accent: var(--site);
+  border-radius: var(--radius);
+}
+.db-paper [data-site] > .db-children.grid {
+  gap: var(--gap);
+}
+.db-options {
+  margin-block: 14px;
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+}
+.db-options fieldset {
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 8px;
+}
+.db-options label {
+  margin: 8px 0;
+}
+.db-app aside input[type="checkbox"] {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-inline-end: 7px;
+}
+.db-options button,
+.db-snapshot button {
+  margin: 4px 4px 4px 0;
+  font-size: 12px;
+  padding: 7px;
+}
+.db-snapshot b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.db-layer {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 3px !important;
+}
+.db-layer button {
+  padding: 7px 5px;
+  text-align: start;
+  min-width: 0;
+}
+.db-layer button:last-child {
+  flex: 1;
+}
+.db-layer small {
+  display: block;
+  opacity: 0.8;
+}
+.db-context,
+.db-demo {
+  position: fixed;
+  z-index: 35;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--fg);
+  padding: 8px;
+  width: 182px;
+  box-shadow: 0 12px 40px #09062630;
+  max-height: 85vh;
+  overflow: auto;
+}
+.db-context button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border: 0;
+}
+.db-demo {
+  inset-inline-start: 274px;
+  top: 36%;
+  pointer-events: none;
+  text-align: center;
+  font-size: 12px;
+}
+.db-sample {
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: var(--active);
+  margin-bottom: 7px;
+  border-radius: 9px;
+}
+.db-sample svg {
+  width: 42px;
+  height: 42px;
+  color: var(--violet);
+}
+.db-sample i {
+  width: 70%;
+  height: 8px;
+  background: var(--violet);
+  border-radius: 4px;
+  opacity: 0.65;
+}
+.db-sample i:last-child {
+  width: 49%;
+}
+.sample-grid {
+  flex-direction: row;
+  padding: 14px;
+}
+.sample-grid i {
+  height: 100%;
+}
+.db-sample strong {
+  font-size: 39px;
+}
+.db-sample b {
+  background: #6542cd;
+  color: white;
+  border-radius: 5px;
+  padding: 6px 12px;
+}
+@media (min-width: 1131px) {
+  .db-grid-ui {
+    --left: 264px;
+    --right: 278px;
+    grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  }
+  .db-grid-ui:has(.left:is(.db-float, .db-folded)) {
+    --left: 0px;
+  }
+  .db-grid-ui:has(.right:is(.db-float, .db-folded)) {
+    --right: 0px;
+  }
+  .db-grid-ui .db-work {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .db-grid-ui .right {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .db-grid-ui .left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .db-app.db-focus .db-grid-ui .db-work {
+    grid-column: 1;
+  }
+  .db-app aside:is(.db-float, .db-folded) {
+    position: fixed;
+    z-index: 12;
+    min-width: 244px;
+    max-width: min(560px, 90vw);
+    max-height: 85vh;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 14px 42px #12122626;
+    resize: both;
+  }
+  .db-app aside.db-folded {
+    resize: none;
+    min-width: 178px;
+    padding-bottom: 0;
+  }
+  .db-app .db-folded:not(.db-float) {
+    top: 76px;
+  }
+  .db-app .left.db-folded:not(.db-float) {
+    inset-inline-start: 6px;
+  }
+  .db-app .right.db-folded:not(.db-float) {
+    inset-inline-end: 6px;
+  }
+  .db-app .db-folded > :not(.db-dock) {
+    display: none !important;
+  }
+}
+@media (max-width: 1130px) {
+  .db-dock,
+  .db-demo {
+    display: none;
+  }
+}
+
+.db-paper .db-group.chosen {
+  z-index: 4;
+}
+.db-paper .db-group .db-grid,
+.db-paper .db-selected {
+  min-width: 0;
+}
+.db-layer small {
+  overflow-wrap: anywhere;
+}
+.db-app .db-dock {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+}
+.db-app .db-switch {
+  top: 41px;
+}
+.db-app .db-paper .db-block:is(.notice, .updated) {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+.db-app .db-work .db-group .db-grip {
+  inset-block-end: 0;
+}
+.db-app .db-float {
+  resize: both;
+}
+.db-app .db-options input[type="checkbox"] {
+  appearance: auto;
+}
+@supports (top: anchor(bottom)) {
+  .db-paper .db-block[aria-pressed="true"]:not(.handle) {
+    anchor-name: --db-active;
+  }
+  .db-app .db-work .db-paper .db-block:not(.handle) + .db-grip {
+    position-anchor: --db-active;
+    inset: auto;
+    top: calc(anchor(bottom) - 18px);
+    left: calc(anchor(center) - 17px);
+  }
+}
+.db-paper .db-field-preview {
+  display: grid;
+  gap: 9px;
+  font-size: 15px;
+  max-width: 620px;
+  line-height: 1.4;
+}
+.db-field-preview strong {
+  font-size: 1.45em;
+}
+.db-field-preview .db-input {
+  display: block;
+  min-height: 36px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  opacity: 0.5;
+  padding-inline: 12px;
+  text-align: end;
+}
+.db-field-preview .db-input-checkbox {
+  min-height: 18px;
+  width: 18px;
+  padding: 0;
+}
+.db-field-preview .db-input-textarea {
+  min-height: 68px;
+}
+.db-field-preview .db-send {
+  justify-self: start;
+  background: #6040ca;
+  color: white;
+  border-radius: 7px;
+  padding: 10px 18px;
+}
+.db-field-preview .db-pair {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #9996;
+  padding-block: 10px;
+}

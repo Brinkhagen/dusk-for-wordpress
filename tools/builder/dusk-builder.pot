@@ -15,7 +15,13 @@ msgstr ""
 msgid "Accent"
 msgstr ""
 
-msgid "Add a copy above or below the theme. Apply again to refresh it."
+msgid "Accordion"
+msgstr ""
+
+msgid "Add field"
+msgstr ""
+
+msgid "After three seconds"
 msgstr ""
 
 msgid "Alignment"
@@ -30,10 +36,16 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
+msgid "Animation"
+msgstr ""
+
 msgid "Appearance"
 msgstr ""
 
 msgid "Apply layout"
+msgstr ""
+
+msgid "Apply site styles and role limits across this site?"
 msgstr ""
 
 msgid "Apply the layout to a public page first."
@@ -42,19 +54,52 @@ msgstr ""
 msgid "Archives"
 msgstr ""
 
+msgid "Article layout"
+msgstr ""
+
 msgid "Audio"
 msgstr ""
 
 msgid "Aurora"
 msgstr ""
 
+msgid "Author"
+msgstr ""
+
+msgid "Auto-open once per tab"
+msgstr ""
+
+msgid "Availability"
+msgstr ""
+
+msgid "Breadcrumbs"
+msgstr ""
+
 msgid "Button"
+msgstr ""
+
+msgid "Cannot save. Check your permissions and reload."
+msgstr ""
+
+msgid "Cart link"
+msgstr ""
+
+msgid "Categories"
 msgstr ""
 
 msgid "Category slug"
 msgstr ""
 
 msgid "Center"
+msgstr ""
+
+msgid "Change the site template for this route?"
+msgstr ""
+
+msgid "Checkbox"
+msgstr ""
+
+msgid "Choices separated by commas"
 msgstr ""
 
 msgid "Choose an element or explore the studio template."
@@ -69,6 +114,12 @@ msgstr ""
 msgid "Code sample"
 msgstr ""
 
+msgid "Collapse panel"
+msgstr ""
+
+msgid "Commerce"
+msgstr ""
+
 msgid ""
 "Compose responsive page layouts with a visual editor and local revisions."
 msgstr ""
@@ -76,7 +127,16 @@ msgstr ""
 msgid "Contact form"
 msgstr ""
 
+msgid "Contact layout"
+msgstr ""
+
 msgid "Content"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Corner radius"
 msgstr ""
 
 msgid "Could not load this page. Reload to retry."
@@ -91,10 +151,19 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
+msgid "Date"
+msgstr ""
+
 msgid "Delete"
 msgstr ""
 
+msgid "Delete this private template?"
+msgstr ""
+
 msgid "Design"
+msgstr ""
+
+msgid "Design and motion"
 msgstr ""
 
 msgid "Desktop"
@@ -112,7 +181,19 @@ msgstr ""
 msgid "Divider"
 msgstr ""
 
+msgid "Dock panel"
+msgstr ""
+
+msgid "Draft only"
+msgstr ""
+
 msgid "Draft saved"
+msgstr ""
+
+msgid "Drag to adjust padding"
+msgstr ""
+
+msgid "Dropdown"
 msgstr ""
 
 msgid "Duplicate"
@@ -122,6 +203,9 @@ msgid "Dynamic"
 msgstr ""
 
 msgid "Edit on canvas"
+msgstr ""
+
+msgid "Element actions"
 msgstr ""
 
 msgid "Elements"
@@ -136,13 +220,28 @@ msgstr ""
 msgid "Everywhere"
 msgstr ""
 
+msgid "Excerpt"
+msgstr ""
+
 msgid "Explore projects"
 msgstr ""
 
 msgid "Export JSON"
 msgstr ""
 
+msgid "Fade in"
+msgstr ""
+
+msgid "Featured image"
+msgstr ""
+
+msgid "Field type"
+msgstr ""
+
 msgid "Find an element"
+msgstr ""
+
+msgid "Float panel"
 msgstr ""
 
 msgid "Focus mode"
@@ -154,6 +253,9 @@ msgstr ""
 msgid "Footer"
 msgstr ""
 
+msgid "Form fields"
+msgstr ""
+
 msgid "Formatted text"
 msgstr ""
 
@@ -163,7 +265,24 @@ msgstr ""
 msgid "Front page"
 msgstr ""
 
+msgid "Gallery"
+msgstr ""
+
+msgid "Global accent"
+msgstr ""
+
+msgid "Grid gap"
+msgstr ""
+
+msgid "Halfway down the page"
+msgstr ""
+
 msgid "Header"
+msgstr ""
+
+msgid ""
+"Header and footer add sections. Other routes replace the theme layout. Apply"
+" again to refresh a copy."
 msgstr ""
 
 msgid "Heading"
@@ -172,10 +291,16 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
+msgid "Image IDs separated by commas"
+msgstr ""
+
 msgid "Import JSON"
 msgstr ""
 
 msgid "Import rejected. Check file size, version and fields."
+msgstr ""
+
+msgid "Insert copy"
 msgstr ""
 
 msgid "Interactive"
@@ -187,7 +312,13 @@ msgstr ""
 msgid "Invalid request."
 msgstr ""
 
+msgid "Label"
+msgstr ""
+
 msgid "Lavender"
+msgstr ""
+
+msgid "Layer name"
 msgstr ""
 
 msgid "Layout"
@@ -205,13 +336,25 @@ msgstr ""
 msgid "Library"
 msgstr ""
 
+msgid "Library operation failed. Check layout limits and access."
+msgstr ""
+
+msgid "Lift on hover"
+msgstr ""
+
 msgid "Light"
 msgstr ""
 
 msgid "Link (HTTPS or /path)"
 msgstr ""
 
+msgid "Linked layout"
+msgstr ""
+
 msgid "List"
+msgstr ""
+
+msgid "Long text"
 msgstr ""
 
 msgid "Message"
@@ -220,10 +363,22 @@ msgstr ""
 msgid "Midnight"
 msgstr ""
 
+msgid "Modal dialog"
+msgstr ""
+
 msgid "Move down"
 msgstr ""
 
+msgid "Move field up"
+msgstr ""
+
+msgid "Move panel"
+msgstr ""
+
 msgid "Move up"
+msgstr ""
+
+msgid "My templates"
 msgstr ""
 
 msgid "Nest"
@@ -238,13 +393,34 @@ msgstr ""
 msgid "Newer version found. Export your work and reload."
 msgstr ""
 
+msgid "Next"
+msgstr ""
+
+msgid "No builder access"
+msgstr ""
+
 msgid "Not found"
+msgstr ""
+
+msgid "Notice"
+msgstr ""
+
+msgid "Number"
 msgstr ""
 
 msgid "Off"
 msgstr ""
 
+msgid "On click"
+msgstr ""
+
+msgid "One pair per line, separated by |"
+msgstr ""
+
 msgid "Open builder"
+msgstr ""
+
+msgid "Open dialog"
 msgstr ""
 
 msgid "Optional questions, one per line (up to six)"
@@ -277,6 +453,9 @@ msgstr ""
 msgid "Paragraph"
 msgstr ""
 
+msgid "Paste"
+msgstr ""
+
 msgid "Percentage"
 msgstr ""
 
@@ -286,10 +465,34 @@ msgstr ""
 msgid "Popover"
 msgstr ""
 
+msgid "Post text"
+msgstr ""
+
 msgid "Preview"
 msgstr ""
 
+msgid "Previous"
+msgstr ""
+
 msgid "Previous layouts"
+msgstr ""
+
+msgid "Product"
+msgstr ""
+
+msgid "Product ID (empty for current product)"
+msgstr ""
+
+msgid "Product image"
+msgstr ""
+
+msgid "Product layout"
+msgstr ""
+
+msgid "Product price"
+msgstr ""
+
+msgid "Product rating"
 msgstr ""
 
 msgid "Products"
@@ -304,6 +507,20 @@ msgstr ""
 msgid "Public key allowed by the site"
 msgstr ""
 
+msgid ""
+"Public source page ID (up to 150 elements, no nested layouts, results or "
+"forms)"
+msgstr ""
+
+msgid "Purchase button"
+msgstr ""
+
+msgid "Query results"
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
 msgid "Quote"
 msgstr ""
 
@@ -316,10 +533,13 @@ msgstr ""
 msgid "Redo"
 msgstr ""
 
+msgid "Remove field"
+msgstr ""
+
 msgid "Replace the draft with this layout?"
 msgstr ""
 
-msgid "Replace this site section? The theme stays active."
+msgid "Required"
 msgstr ""
 
 msgid "Restore original WordPress content?"
@@ -328,7 +548,16 @@ msgstr ""
 msgid "Restore original content"
 msgstr ""
 
+msgid "Restrictions only. Site administrators retain access."
+msgstr ""
+
 msgid "Reuse the active public layout"
+msgstr ""
+
+msgid "Rise"
+msgstr ""
+
+msgid "SKU"
 msgstr ""
 
 msgid "Save draft"
@@ -337,10 +566,22 @@ msgstr ""
 msgid "Save failed. Check the layout and retry."
 msgstr ""
 
+msgid "Save layout"
+msgstr ""
+
+msgid "Save selection"
+msgstr ""
+
+msgid "Save site settings"
+msgstr ""
+
 msgid "Saving…"
 msgstr ""
 
 msgid "Search"
+msgstr ""
+
+msgid "Search layers"
 msgstr ""
 
 msgid "Send message"
@@ -352,6 +593,9 @@ msgstr ""
 msgid "Single posts"
 msgstr ""
 
+msgid "Site design and roles"
+msgstr ""
+
 msgid "Site name"
 msgstr ""
 
@@ -359,6 +603,9 @@ msgid "Site section updated."
 msgstr ""
 
 msgid "Site sections"
+msgstr ""
+
+msgid "Site settings saved"
 msgstr ""
 
 msgid "Stack"
@@ -379,16 +626,37 @@ msgstr ""
 msgid "System"
 msgstr ""
 
+msgid "Table"
+msgstr ""
+
 msgid "Tablet"
 msgstr ""
 
+msgid "Tags"
+msgstr ""
+
+msgid "Telephone"
+msgstr ""
+
+msgid "Template name"
+msgstr ""
+
 msgid "Templates"
+msgstr ""
+
+msgid "Testimonial"
+msgstr ""
+
+msgid "Text"
 msgstr ""
 
 msgid "Thank you. Your message was accepted."
 msgstr ""
 
 msgid "The layout could not be processed."
+msgstr ""
+
+msgid "Toggle group"
 msgstr ""
 
 msgid "Transparent"
@@ -412,6 +680,9 @@ msgstr ""
 msgid "Update section"
 msgstr ""
 
+msgid "Use site design"
+msgstr ""
+
 msgid "Use studio template"
 msgstr ""
 
@@ -423,6 +694,9 @@ msgstr ""
 msgid "Video"
 msgstr ""
 
+msgid "View cart"
+msgstr ""
+
 msgid "View page"
 msgstr ""
 
@@ -430,6 +704,9 @@ msgid "Visibility"
 msgstr ""
 
 msgid "We bring design and technology together."
+msgstr ""
+
+msgid "WordPress permissions"
 msgstr ""
 
 msgid "Your answers will be emailed to the site administrator."

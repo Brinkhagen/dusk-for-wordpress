@@ -10,6 +10,14 @@ Install the single ZIP in Plugins. Create a WordPress page and save it. In DUSK 
 
 Drafts are shared by authorized page editors. Apply layout immediately switches the content filter on a published page. It never changes page status. Library restores WordPress content, loads one of three prior live layouts as a draft or round-trips a DUSK JSON file. A JSON file references local media IDs. Review the destination before applying. Use the displayed shortcode to reference a public page. Theme editors can assign a separate snapshot without contact forms above or below theme output. Choose Off to remove a snapshot. Later changes to the source do not edit the copy.
 
+## Workspace and templates
+
+Use Outline to filter and fold groups. Right-click a block for local editing commands. On desktop, float a panel from its title bar, drag the bar to move it and use the resize corner. The selected padding handle supports dragging and the arrow keys. Tablet and phone padding default to desktop until overridden. Form, table, accordion and progress elements display samples in the editor.
+
+Library can save a selected subtree as a personal copy. Insertions receive fresh IDs. A linked layout instead reads a public source at render time. A theme assignment pins a snapshot. Assign only on disposable sites. Single post, archive/home, search, missing page and product templates replace the active template with a standalone shell. Header and footer remain additive. Use the same slot's Off control to restore the previous theme path.
+
+Administrators can restrict existing roles and change shared design values. Draft-only roles cannot apply layouts. A disabled role takes precedence among multiple roles. Administrators retain access. Shared design changes affect opted-in public elements immediately.
+
 ## Build from a clean checkout
 
 Use Node 24.18.0, npm with the committed lock, Python 3.14 and polib 1.2.0. From tools/builder run the following. Build commands write compiled assets to plugins/dusk-builder. The ZIP uses fixed entry metadata, sorted paths, LF-normalized text and stored entries. It excludes development dependencies, tests, reports and the reference inventory.
@@ -28,11 +36,31 @@ Compare the two printed SHA-256 values. On Windows check PHP line endings before
 
 ## Architecture decisions
 
-* engine.ts has no WordPress dependency. Version 1 stores a flat preorder sequence with stable IDs and an explicit depth. Groups own the following deeper range. This eliminates parent cycles by construction. A move copies the ordered array and changes only the moved rows when depth changes. Selection and insertion can scan O(n). Memoized React blocks keep unchanged leaf content stable. The navigator shows up to 80 nearby rows. The canvas retains every element.
+* engine.ts has no WordPress dependency. Version 1 stores a flat preorder sequence with stable IDs and an explicit depth. Groups own the following deeper range. This eliminates parent cycles by construction. A move copies the ordered array and changes only the moved rows when depth changes. Selection and insertion can scan O(n). Memoized React blocks keep unchanged leaf content stable. The navigator paginates filtered rows in groups of 60. Unaffected root groups reuse their rendered trees during selection changes. The canvas retains every element.
 * editor.tsx binds the portable operations to WordPress. An 80-step history coalesces typing within 700 ms. Autosave waits 2.2 seconds with a 15-second maximum during continuous edits. Server validation gates both preview and storage. The server stores private non-autoloaded options per blog and page with a monotonic revision and conditional SQL update. This keeps the draft, live snapshot and three previous layouts together. Large writes and persistent object cache behavior remain review items.
 * The PHP adapter renders only validated rows and emits no editor runtime on the public page. Native disclosure and popover controls use browser behavior. CSS container queries use 900 and 540 px. Public output uses inline scoped rules. Strict CSP and themes with aggressive filters require compatibility work.
 * The editor depends on secure-context Web Crypto for new IDs. Use HTTPS or loopback. No worker, WASM or external compute service is shipped. The measured JSON work is small in these fixtures. Full document rendering and storage still need profiling on slower devices.
 * The dusk_builder_ready action announces contract version 1 and reserved DUSK provider names. dusk_builder_published exposes page ID, revision and operation after apply or detach. The dusk_builder_public_fields filter accepts an array of explicitly public scalar post meta keys and the page ID. Protected metadata is excluded. No provider receives drafts automatically. The contracts do not establish companion compatibility.
+
+## Optional local field integration
+
+A trusted WordPress extension may filter `dusk_builder_fields_manifest` with three arguments (previous manifest, target post ID, requested API integer). Return the previous value for unknown targets and versions. One active manifest per object is supported. A minimal local fixture for a post with a public project name follows.
+
+```php
+add_filter(
+    'dusk_builder_fields_manifest',
+    static function ( $previous, $post_id, $api ) {
+        if ( 1 !== $api || 123 !== $post_id ) {
+            return $previous;
+        }
+        return array( 'api' => 1, 'enabled' => true, 'public_meta' => array( 'project_name' ) );
+    },
+    10,
+    3
+);
+```
+
+Only opt in keys that are public to every visitor. The inspector suggests keys for the current page. Rendering negotiates again for the actual target object. Revocation removes the grant on the next uncached render. The older public fields filter grants keys independently. Remove both grants and purge external caches when revoking access. No remote call, credential, draft or provider callback is stored in the document. Test coverage uses a fixture adapter. Compatibility with a released DUSK Fields plugin remains open.
 
 ## Provenance
 
