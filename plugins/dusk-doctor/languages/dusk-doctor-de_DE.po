@@ -1,0 +1,812 @@
+# Copyright (C) 2026 BRINKHAGEN
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: DUSK Doctor 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dusk-doctor\n"
+"POT-Creation-Date: 2026-12-28T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-12-28 00:00+0000\n"
+"Last-Translator: DUSK Doctor contributors\n"
+"Language-Team: German\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: dusk-doctor\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: dusk-doctor.php:3
+msgid "DUSK Doctor"
+msgstr "DUSK Doctor"
+
+#. Plugin URI of the plugin
+#: dusk-doctor.php:4
+msgid "https://duskcms.org/"
+msgstr "https://duskcms.org/"
+
+#. Description of the plugin
+#: dusk-doctor.php:5
+msgid ""
+"Check site health, investigate recurring failures and compare update "
+"outcomes locally."
+msgstr ""
+"Prüfe den Website-Zustand, untersuche wiederkehrende Fehler und vergleiche "
+"Update-Ergebnisse lokal."
+
+#. Author of the plugin
+#: dusk-doctor.php:9
+msgid "BRINKHAGEN"
+msgstr "BRINKHAGEN"
+
+#. Author URI of the plugin
+#: dusk-doctor.php:10
+msgid "https://brinkhagen.de/"
+msgstr "https://brinkhagen.de/"
+
+#: dusk-doctor.php:51
+msgid "Activate Doctor separately on each site."
+msgstr "Aktiviere Doctor für jede Website einzeln."
+
+#: dusk-doctor.php:136 lib/console.php:120 lib/view.php:208
+msgid "Query recording is disabled by server configuration."
+msgstr "Die Serverkonfiguration deaktiviert die Aufzeichnung von Abfragen."
+
+#: lib/checks.php:31
+msgid "Disable PHP error display on public sites."
+msgstr "Deaktiviere die PHP-Fehlerausgabe auf öffentlichen Websites."
+
+#: lib/checks.php:32
+msgid "Configure private server error logging."
+msgstr "Richte eine private Fehlerprotokollierung auf dem Server ein."
+
+#: lib/checks.php:33
+msgid ""
+"Verify configuration file access on the host. A dash means permissions could"
+" not be measured."
+msgstr ""
+"Prüfe den Zugriff auf die Konfigurationsdatei beim Hoster. Ein Strich "
+"bedeutet, dass die Berechtigungen nicht ermittelt werden konnten."
+
+#: lib/checks.php:34
+msgid "Keep WordPress on a supported release."
+msgstr "Halte WordPress auf einer unterstützten Version."
+
+#: lib/checks.php:35
+msgid "Use PHP 8.2 or newer."
+msgstr "Verwende PHP 8.2 oder neuer."
+
+#: lib/checks.php:36
+msgid "Enable the OpenSSL extension."
+msgstr "Aktiviere die OpenSSL-Erweiterung."
+
+#: lib/checks.php:37
+msgid "Check database connectivity and query permissions."
+msgstr "Prüfe die Datenbankverbindung und die Abfragerechte."
+
+#: lib/checks.php:38
+msgid "Review high memory use before raising limits."
+msgstr "Untersuche hohen Speicherverbrauch, bevor du das Limit erhöhst."
+
+#: lib/checks.php:39
+msgid "Check upload directory ownership and write access."
+msgstr "Prüfe Eigentümer und Schreibrechte des Upload-Verzeichnisses."
+
+#: lib/checks.php:40
+msgid "Check overdue tasks and the server scheduler."
+msgstr "Prüfe überfällige Aufgaben und die Aufgabenplanung des Servers."
+
+#: lib/checks.php:41
+msgid "Configure a trusted certificate and HTTPS site address."
+msgstr "Richte ein vertrauenswürdiges Zertifikat und eine HTTPS-Adresse ein."
+
+#: lib/checks.php:42
+msgid "Disable public debug output."
+msgstr "Deaktiviere die öffentliche Debug-Ausgabe."
+
+#: lib/checks.php:43
+msgid "Check registration of the REST content types route."
+msgstr "Prüfe, ob die REST-Route für Inhaltstypen registriert ist."
+
+#: lib/class-ecosystem.php:103
+msgid "Available checkpoints"
+msgstr "Verfügbare Wiederherstellungspunkte"
+
+#: lib/class-ecosystem.php:105
+msgid "A backup job is pending. Check its progress in DUSK Backup."
+msgstr ""
+"Ein Sicherungsauftrag steht aus. Prüfe den Fortschritt in DUSK Backup."
+
+#: lib/class-ecosystem.php:107
+msgid "Queue full backup"
+msgstr "Vollsicherung einplanen"
+
+#: lib/class-ecosystem.php:108
+msgid ""
+"Wait for completion and verify the backup in DUSK Backup before updating."
+msgstr ""
+"Warte auf den Abschluss und prüfe die Sicherung in DUSK Backup, bevor du das"
+" Update startest."
+
+#: lib/class-ecosystem.php:117
+msgid "Remote access enabled in Bridge"
+msgstr "Fernzugriff in Bridge aktiviert"
+
+#: lib/class-ecosystem.php:117
+msgid "Remote access disabled in Bridge"
+msgstr "Fernzugriff in Bridge deaktiviert"
+
+#: lib/class-ecosystem.php:118
+msgid ""
+"Select a category and review the local summary. Doctor sends nothing. "
+"Sharing with an external assistant may incur provider charges."
+msgstr ""
+"Wähle eine Kategorie und prüfe die lokale Zusammenfassung. Doctor sendet "
+"keine Daten. Beim Teilen mit einem externen Assistenten können Kosten beim "
+"Anbieter entstehen."
+
+#: lib/class-ecosystem.php:119
+msgid "Incident category"
+msgstr "Vorfallskategorie"
+
+#: lib/console.php:32 lib/view.php:29
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: lib/console.php:35
+msgid "Support"
+msgstr "Support"
+
+#: lib/console.php:97 lib/console.php:131
+msgid "Access denied."
+msgstr "Zugriff verweigert."
+
+#: lib/console.php:115
+msgid ""
+"Backup request failed. Review permissions and vault status in DUSK Backup."
+msgstr ""
+"Sicherungsanfrage fehlgeschlagen. Prüfe Berechtigungen und Speicherstatus in"
+" DUSK Backup."
+
+#: lib/console.php:135
+msgid "Could not erase the journal."
+msgstr "Das Protokoll konnte nicht gelöscht werden."
+
+#: lib/console.php:140
+msgid "Unknown operation."
+msgstr "Unbekannte Aktion."
+
+#: lib/journal.php:216
+msgid "Review these incidents in your WordPress dashboard."
+msgstr "Prüfe diese Vorfälle in deinem WordPress-Dashboard."
+
+#: lib/journal.php:220
+msgid "DUSK Doctor incident summary"
+msgstr "DUSK Doctor – Vorfallsübersicht"
+
+#: lib/view.php:18
+msgid "Overview"
+msgstr "Übersicht"
+
+#: lib/view.php:19
+msgid "Site Health"
+msgstr "Website-Zustand"
+
+#: lib/view.php:20 lib/view.php:149
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+#: lib/view.php:21
+msgid "Error Monitor"
+msgstr "Fehlerüberwachung"
+
+#: lib/view.php:22
+msgid "Database Monitor"
+msgstr "Datenbankmonitor"
+
+#: lib/view.php:23
+msgid "Performance"
+msgstr "Leistung"
+
+#: lib/view.php:24
+msgid "Plugin and Theme Conflicts"
+msgstr "Plugin- und Theme-Konflikte"
+
+#: lib/view.php:25
+msgid "Update checks"
+msgstr "Update-Prüfungen"
+
+#: lib/view.php:26
+msgid "Activity Log"
+msgstr "Aktivitätsprotokoll"
+
+#: lib/view.php:27
+msgid "Recovery"
+msgstr "Wiederherstellung"
+
+#: lib/view.php:28
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: lib/view.php:30
+msgid "WordPress"
+msgstr "WordPress"
+
+#: lib/view.php:31
+msgid "PHP"
+msgstr "PHP"
+
+#: lib/view.php:32
+msgid "Server"
+msgstr "Server"
+
+#: lib/view.php:33
+msgid "Peak memory"
+msgstr "Speicherspitze"
+
+#: lib/view.php:34
+msgid "Uploads"
+msgstr "Uploads"
+
+#: lib/view.php:35
+msgid "Cron"
+msgstr "Cron"
+
+#: lib/view.php:36
+msgid "HTTPS"
+msgstr "HTTPS"
+
+#: lib/view.php:37
+msgid "Debug output"
+msgstr "Debug-Ausgabe"
+
+#: lib/view.php:38
+msgid "REST API"
+msgstr "REST-API"
+
+#: lib/view.php:39
+msgid "Critical PHP error"
+msgstr "Kritischer PHP-Fehler"
+
+#: lib/view.php:40
+msgid "Warning"
+msgstr "Warnung"
+
+#: lib/view.php:41
+msgid "Notice"
+msgstr "Hinweis"
+
+#: lib/view.php:42
+msgid "JavaScript error"
+msgstr "JavaScript-Fehler"
+
+#: lib/view.php:43
+msgid "Plugin activated"
+msgstr "Plugin aktiviert"
+
+#: lib/view.php:44
+msgid "Plugin deactivated"
+msgstr "Plugin deaktiviert"
+
+#: lib/view.php:45
+msgid "Theme changed"
+msgstr "Theme gewechselt"
+
+#: lib/view.php:46
+msgid "Sign-in"
+msgstr "Anmeldung"
+
+#: lib/view.php:47
+msgid "Sign-out"
+msgstr "Abmeldung"
+
+#: lib/view.php:48
+msgid "Registration"
+msgstr "Registrierung"
+
+#: lib/view.php:49
+msgid "Profile edited"
+msgstr "Profil bearbeitet"
+
+#: lib/view.php:50
+msgid "Account removed"
+msgstr "Konto entfernt"
+
+#: lib/view.php:51
+msgid "Configuration changed"
+msgstr "Konfiguration geändert"
+
+#: lib/view.php:52
+msgid "Upgrade process finished"
+msgstr "Updatevorgang beendet"
+
+#: lib/view.php:53
+msgid "Check or update failed"
+msgstr "Prüfung oder Update fehlgeschlagen"
+
+#: lib/view.php:54
+msgid "Package installed"
+msgstr "Paket installiert"
+
+#: lib/view.php:55
+msgid "Email accepted"
+msgstr "E-Mail angenommen"
+
+#: lib/view.php:56
+msgid "Email failed"
+msgstr "E-Mail fehlgeschlagen"
+
+#: lib/view.php:57
+msgid "Baseline"
+msgstr "Ausgangszustand"
+
+#: lib/view.php:58
+msgid "Checks passed"
+msgstr "Prüfungen bestanden"
+
+#: lib/view.php:59
+msgid "Duplicate query"
+msgstr "Doppelte Abfrage"
+
+#: lib/view.php:60
+msgid "Possible N+1"
+msgstr "Mögliches N+1-Problem"
+
+#: lib/view.php:61
+msgid "Slow query (ms)"
+msgstr "Langsame Abfrage (ms)"
+
+#: lib/view.php:62
+msgid "Queries"
+msgstr "Abfragen"
+
+#: lib/view.php:63
+msgid "Database time (ms)"
+msgstr "Datenbankzeit (ms)"
+
+#: lib/view.php:64
+msgid "Sample time (ms)"
+msgstr "Messdauer (ms)"
+
+#: lib/view.php:65
+msgid "Peak memory (bytes)"
+msgstr "Speicherspitze (Bytes)"
+
+#: lib/view.php:66
+msgid "Active plugins in test"
+msgstr "Aktive Plugins im Test"
+
+#: lib/view.php:67
+msgid "Homepage"
+msgstr "Startseite"
+
+#: lib/view.php:68
+msgid "Active plugins"
+msgstr "Aktive Plugins"
+
+#: lib/view.php:69
+msgid "Theme version"
+msgstr "Theme-Version"
+
+#: lib/view.php:70
+msgid "Time"
+msgstr "Zeit"
+
+#: lib/view.php:71
+msgid "HTML detected"
+msgstr "HTML erkannt"
+
+#: lib/view.php:72
+msgid "Post schema detected"
+msgstr "Beitragsschema erkannt"
+
+#: lib/view.php:73
+msgid "Emergency hold"
+msgstr "Notfallpause"
+
+#: lib/view.php:74
+msgid "Active list restored"
+msgstr "Aktive Liste wiederhergestellt"
+
+#: lib/view.php:75
+msgid "Checkpoint closed"
+msgstr "Wiederherstellungspunkt geschlossen"
+
+#: lib/view.php:76
+msgid "Package checkpoint"
+msgstr "Paketsicherung"
+
+#: lib/view.php:77
+msgid "Package restored"
+msgstr "Paket wiederhergestellt"
+
+#: lib/view.php:78
+msgid "Configuration permissions"
+msgstr "Berechtigungen der Konfigurationsdatei"
+
+#: lib/view.php:79
+msgid "PHP error display"
+msgstr "PHP-Fehlerausgabe"
+
+#: lib/view.php:80
+msgid "Server error logging"
+msgstr "Server-Fehlerprotokoll"
+
+#: lib/view.php:81
+msgid "Under 10 ms"
+msgstr "Unter 10 ms"
+
+#: lib/view.php:82
+msgid "10 to under 50 ms"
+msgstr "10 bis unter 50 ms"
+
+#: lib/view.php:83
+msgid "50 to under 100 ms"
+msgstr "50 bis unter 100 ms"
+
+#: lib/view.php:84
+msgid "100 to under 500 ms"
+msgstr "100 bis unter 500 ms"
+
+#: lib/view.php:85
+msgid "500 ms and above"
+msgstr "Ab 500 ms"
+
+#: lib/view.php:86
+msgid "Time in repeated queries (ms)"
+msgstr "Zeit für wiederholte Abfragen (ms)"
+
+#: lib/view.php:87
+msgid "Total database time (ms)"
+msgstr "Gesamte Datenbankzeit (ms)"
+
+#: lib/view.php:88
+msgid "Backup created"
+msgstr "Sicherung erstellt"
+
+#: lib/view.php:89
+msgid "Backup verified"
+msgstr "Sicherung geprüft"
+
+#: lib/view.php:90
+msgid "Backup restored"
+msgstr "Sicherung wiederhergestellt"
+
+#: lib/view.php:91
+msgid "Backup requested"
+msgstr "Sicherung angefordert"
+
+#: lib/view.php:111
+msgid "Navigation"
+msgstr "Navigation"
+
+#: lib/view.php:116
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: lib/view.php:119 lib/view.php:173
+msgid "System"
+msgstr "System"
+
+#: lib/view.php:120
+msgid "Light"
+msgstr "Hell"
+
+#: lib/view.php:121
+msgid "Dark"
+msgstr "Dunkel"
+
+#: lib/view.php:132
+msgid "Workspace"
+msgstr "Arbeitsbereich"
+
+#: lib/view.php:133
+msgid "Monitoring"
+msgstr "Überwachung"
+
+#: lib/view.php:134
+msgid "Tools"
+msgstr "Werkzeuge"
+
+#: lib/view.php:135
+msgid "Preferences"
+msgstr "Verwaltung"
+
+#: lib/view.php:148
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: lib/view.php:151
+msgid "Loading"
+msgstr "Wird geladen"
+
+#: lib/view.php:166
+msgid "Health checks passed"
+msgstr "Bestandene Zustandsprüfungen"
+
+#: lib/view.php:167
+msgid "Review checks"
+msgstr "Prüfungen ansehen"
+
+#: lib/view.php:176
+msgid "Database"
+msgstr "Datenbank"
+
+#: lib/view.php:186 lib/view.php:249
+msgid "Passed"
+msgstr "Bestanden"
+
+#: lib/view.php:186 lib/view.php:249
+msgid "Review"
+msgstr "Prüfen"
+
+#: lib/view.php:206
+msgid ""
+"Profile a fresh posts query and health checks in one admin request. Only "
+"counts, sources and timings are stored."
+msgstr ""
+"Miss eine neue Beitragsabfrage und die Zustandsprüfungen in einer Admin-"
+"Anfrage. Gespeichert werden nur Anzahlen, Quellen und Zeiten."
+
+#: lib/view.php:210
+msgid "Run sample"
+msgstr "Messung starten"
+
+#: lib/view.php:214
+msgid "Download diagnostic JSON"
+msgstr "Diagnose als JSON herunterladen"
+
+#: lib/view.php:218
+msgid ""
+"Run a control with no exclusions. Then exclude one plugin at a time for a "
+"single admin request. Compare results on staging."
+msgstr ""
+"Starte einen Kontrolllauf ohne Ausschlüsse. Schließe dann jeweils ein Plugin"
+" für eine einzelne Admin-Anfrage aus. Vergleiche die Ergebnisse in einer "
+"Testumgebung."
+
+#: lib/view.php:223
+msgid "Theme for this request"
+msgstr "Theme für diese Anfrage"
+
+#: lib/view.php:233
+msgid "Test request"
+msgstr "Anfrage testen"
+
+#: lib/view.php:236
+msgid ""
+"Single-site staging only. An administrator with plugin permissions must "
+"install the optional probe in mu-plugins. See README."
+msgstr ""
+"Nur für einzelne Testwebsites. Ein Administrator mit Plugin-Rechten muss das"
+" optionale Prüfmodul in mu-plugins installieren. Siehe README."
+
+#: lib/view.php:241
+msgid ""
+"Make a verified backup first. Compare homepage and REST responses before and"
+" after updating. Zero means no HTTP response. Use the host CLI for a "
+"confirmed package rollback on staging. See README."
+msgstr ""
+"Erstelle zuerst eine geprüfte Sicherung. Vergleiche die Antworten der "
+"Startseite und der REST-API vor und nach dem Update. Null bedeutet, dass "
+"keine HTTP-Antwort vorliegt. Eine bestätigte Paketwiederherstellung ist in "
+"der Testumgebung über die Server-Shell möglich. Siehe README."
+
+#: lib/view.php:242
+msgid "Capture baseline"
+msgstr "Ausgangszustand erfassen"
+
+#: lib/view.php:244
+msgid "Check again"
+msgstr "Erneut prüfen"
+
+#: lib/view.php:245
+msgid "Before"
+msgstr "Vorher"
+
+#: lib/view.php:245
+msgid "After"
+msgstr "Nachher"
+
+#: lib/view.php:255
+msgid "Offline recovery"
+msgstr "Offline-Wiederherstellung"
+
+#: lib/view.php:256
+msgid ""
+"Before updates, save a verified core and database snapshot with the separate"
+" host tool. Restore into a new directory and database. See README.md for "
+"prerequisites and verification."
+msgstr ""
+"Erstelle vor Updates mit dem separaten Werkzeug auf dem Server eine geprüfte"
+" Sicherung von WordPress-Core und Datenbank. Stelle sie in einem neuen "
+"Verzeichnis und einer neuen Datenbank wieder her. Voraussetzungen und "
+"Prüfschritte findest du in README.md."
+
+#: lib/view.php:257
+msgid ""
+"If the dashboard fails, use the WordPress recovery email or run this read-"
+"only command from a trusted host shell. Replace the table prefix if needed."
+msgstr ""
+"Wenn das Dashboard ausfällt, nutze die WordPress-Wiederherstellungs-E-Mail "
+"oder führe diesen Lesebefehl in einer vertrauenswürdigen Server-Shell aus. "
+"Passe bei Bedarf das Tabellenpräfix an."
+
+#: lib/view.php:259
+msgid "If WordPress cannot start, query the database directly."
+msgstr "Falls WordPress nicht startet, frage die Datenbank direkt ab."
+
+#: lib/view.php:263
+msgid "Retention in days"
+msgstr "Aufbewahrung in Tagen"
+
+#: lib/view.php:264
+msgid "Email the site administrator"
+msgstr "E-Mail an die Website-Administration"
+
+#: lib/view.php:266
+msgid "Off"
+msgstr "Aus"
+
+#: lib/view.php:266
+msgid "Critical errors and failures"
+msgstr "Kritische Fehler und Fehlschläge"
+
+#: lib/view.php:266
+msgid "Include warnings, database and browser errors"
+msgstr "Warnungen, Datenbank- und Browserfehler einschließen"
+
+#: lib/view.php:269
+msgid "Minimum interval in hours"
+msgstr "Mindestabstand in Stunden"
+
+#: lib/view.php:270
+msgid "Save settings"
+msgstr "Einstellungen speichern"
+
+#: lib/view.php:272
+msgid "Erase event log"
+msgstr "Ereignisprotokoll löschen"
+
+#: lib/view.php:276
+msgid "Recent events"
+msgstr "Letzte Ereignisse"
+
+#: lib/view.php:278
+msgid "Filters"
+msgstr "Filter"
+
+#: lib/view.php:279
+msgid "Search events"
+msgstr "Ereignisse suchen"
+
+#: lib/view.php:280
+msgid "Event type"
+msgstr "Ereignistyp"
+
+#: lib/view.php:281
+msgid "Order"
+msgstr "Sortierung"
+
+#: lib/view.php:281
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+#: lib/view.php:281
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+#: lib/view.php:284
+msgid "View activity log"
+msgstr "Aktivitätsprotokoll öffnen"
+
+#: package.php:13
+msgid ""
+"Package operation stopped. Check the environment, private storage, package "
+"identifier and checkpoint digest. Preserve both directories for inspection."
+msgstr ""
+"Paketvorgang gestoppt. Prüfe Umgebung, privaten Speicher, Paketkennung und "
+"Prüfsumme. Bewahre beide Verzeichnisse zur Prüfung auf."
+
+#: package.php:20 rescue.php:17
+msgid "A recovery operation is already in progress."
+msgstr "Eine Wiederherstellung läuft bereits."
+
+#: package.php:156
+msgid ""
+"Checkpoint restored. Verify the site and review the displaced package in "
+"private storage."
+msgstr ""
+"Sicherung wiederhergestellt. Prüfe die Website und das verschobene Paket im "
+"privaten Speicher."
+
+#: rescue.php:13
+msgid "Use both skip flags on a single site with Doctor installed."
+msgstr ""
+"Verwende beide Optionen zum Überspringen auf einer Einzelwebsite mit "
+"installiertem Doctor."
+
+#: rescue.php:40
+msgid "Check the action, plugin identifier, environment and confirmation."
+msgstr "Prüfe Aktion, Plugin-Kennung, Umgebung und Bestätigung."
+
+#: rescue.php:44
+msgid "Resolve the current hold first or select an active plugin."
+msgstr "Beende zuerst die laufende Pause oder wähle ein aktives Plugin aus."
+
+#: rescue.php:52
+msgid "Could not save the recovery checkpoint."
+msgstr "Der Wiederherstellungspunkt konnte nicht gespeichert werden."
+
+#: rescue.php:56
+msgid "Plugin state changed. Review the active list manually."
+msgstr "Der Plugin-Status hat sich geändert. Prüfe die aktive Liste manuell."
+
+#: rescue.php:61
+msgid "Restore the missing plugin package first."
+msgstr "Stelle zuerst das fehlende Plugin-Paket wieder her."
+
+#: rescue.php:70
+msgid "Could not verify the active list. Check the recovery checkpoint."
+msgstr ""
+"Die aktive Liste konnte nicht verifiziert werden. Prüfe den "
+"Wiederherstellungspunkt."
+
+#: rescue.php:84
+msgid "Active list verified. Test the site before continuing."
+msgstr "Aktive Liste geprüft. Teste die Website, bevor du fortfährst."
+
+#: ui/doctor.js:30
+msgid ""
+"Explain likely causes and safe next steps for these recent WordPress "
+"incidents."
+msgstr ""
+"Erkläre mögliche Ursachen und sichere nächste Schritte für diese jüngsten "
+"WordPress-Vorfälle."
+
+#: ui/doctor.js:82
+msgid "Events by day"
+msgstr "Ereignisse pro Tag"
+
+#: ui/doctor.js:82
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+#: ui/doctor.js:121
+msgid "Events"
+msgstr "Ereignisse"
+
+#: ui/doctor.js:139
+msgid "All events"
+msgstr "Alle Ereignisse"
+
+#: ui/doctor.js:166
+msgid "Matching events"
+msgstr "Passende Ereignisse"
+
+#: ui/doctor.js:168
+msgid "No matching events."
+msgstr "Keine passenden Ereignisse."
+
+#: ui/doctor.js:218
+msgid "Latest events"
+msgstr "Letzte Einträge"
+
+#: ui/doctor.js:223
+msgid "Could not load events. Check your session and REST access."
+msgstr ""
+"Ereignisse konnten nicht geladen werden. Prüfe deine Sitzung und den REST-"
+"Zugriff."
+
+#: ui/doctor.js:243
+msgid "Control"
+msgstr "Kontrolllauf"
+
+#: ui/doctor.js:251
+msgid "Test failed. Check the helper and server logs."
+msgstr "Test fehlgeschlagen. Prüfe das Hilfsmodul und die Serverprotokolle."
+
+#: ui/doctor.js:264
+msgid "Permanently erase all recorded events?"
+msgstr "Alle aufgezeichneten Ereignisse unwiderruflich löschen?"

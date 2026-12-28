@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 772 250">
+<defs><radialGradient id="glow"><stop stop-color="#8B5CF6" stop-opacity=".48"/><stop offset="1" stop-color="#171B29" stop-opacity="0"/></radialGradient></defs>
+<rect width="772" height="250" fill="#0B0D14"/><circle cx="658" cy="145" r="290" fill="url(#glow)"/>
+<image href="pulse.svg" x="336" y="12" width="436" height="226" preserveAspectRatio="none"/>
+<image href="logo.svg" x="48" y="52" width="70" height="70"/>
+<text font-family="Segoe UI, sans-serif" font-weight="700" font-size="52" letter-spacing="-2" fill="#F8FAFC" x="46" y="184">DUSK Doctor</text>
+</svg>

@@ -1,0 +1,22 @@
+DUSK Doctor · BRINKHAGEN · GPL-2.0-or-later
+Canonical logo: DUSK, from branding/logo.svg in the public DUSK for WordPress repository.
+
+Modified GPL source attribution
+WP Debug Toolkit Pro 1.2.3 by WP Debug Toolkit (https://wpdebugtoolkit.com).
+License declared in the plugin header and readme: GPL v2 or later.
+License text distributed in LICENSE. The selected files contain no additional
+copyright or warranty notice. Upstream authors retain their respective rights.
+
+Modified 2026-12-28 by BRINKHAGEN:
+- includes/services/class-query-logger.php: SQL normalization, time categories,
+  repeated pattern grouping and parse_memory_limit are adapted into
+  lib/class-query-profile.php and lib/class-runtime.php. New implementations
+  distinguish duplicates from varying arguments, aggregate repeated duration
+  and validate memory suffixes. Raw SQL is never returned.
+- includes/services/class-health-check.php: environment-aware display and
+  configuration permission checks adapted in lib/class-runtime.php and
+  lib/checks.php. Checks are read-only and do not elevate permissions.
+
+No upstream assets, bundles, bootstrap, activation, license, third-party viewer,
+update code or service authentication code is included. This distribution is
+provided without warranty, as described in LICENSE.
