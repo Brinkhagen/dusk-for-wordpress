@@ -28,10 +28,14 @@ kit = out / 'recovery'
 kit.mkdir(exist_ok=True)
 package_path = kit / f'dusk-recovery-{version}.zip'
 with ZipFile(package_path, 'w') as package:
-    for name in ['LICENSE', 'offline-files.php', 'offline-database.php', 'recovery.php', 'src/class-vault.php']:
+    for name in ['LICENSE', 'install.py', 'import.php', 'offline-files.php', 'offline-database.php', 'recovery.php', 'src/class-vault.php']:
         info = ZipInfo('dusk-recovery/' + name)
         info.create_system = 3
         info.external_attr = 0o100644 << 16
         package.writestr(info, (root / name).read_bytes().replace(b'\r\n', b'\n'))
+    info = ZipInfo('dusk-recovery/dusk-backup.zip')
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    package.writestr(info, archive.read_bytes())
 kit_hash = hashlib.sha256(package_path.read_bytes()).hexdigest()
 package_path.with_suffix('.zip.sha256').write_bytes(f'{kit_hash}  {package_path.name}\n'.encode())

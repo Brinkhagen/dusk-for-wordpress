@@ -49,6 +49,15 @@ wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
 mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"
 wp eval-file "$here/tests/transfer.php" source
+mysql -h127.0.0.1 -P"$port" -uroot -e 'CREATE DATABASE fresh'
+fresh=(python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/fresh-site" "$work/fresh-private" https://fresh.example --confirm-host fresh.example)
+if "${fresh[@]}"; then exit 1; fi
+test ! -e "$work/fresh-site"
+DUSK_DB_NAME=fresh "${fresh[@]}"
+test "$(wp --path="$work/fresh-site" option get home)" = https://fresh.example
+wp --path="$work/fresh-site" user get 1 --field=roles | grep administrator
+cmp transfer.bin "$work/fresh-site/transfer.bin"
+echo "Fresh single-site deployment and nonempty database rejection passed"
 (
   cd "$work/destination"
   wp core download --version="$2"

@@ -1,0 +1,86 @@
+"""Provision a single isolated WordPress site from a verified DUSK full backup."""
+import argparse
+import getpass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+from zipfile import ZipFile
+
+kit = Path(__file__).resolve().parent
+
+def require(test, message):
+    if not test:
+        raise SystemExit(message)
+
+def install():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('archive', type=Path)
+    p.add_argument('sha256', help='Independent digest from the source site')
+    p.add_argument('site', type=Path, help='New isolated document root')
+    p.add_argument('vault', type=Path, help='New private path outside every document root')
+    p.add_argument('url', help='New HTTPS site origin')
+    p.add_argument('--confirm-host', help='Repeat the isolated destination hostname to proceed')
+    args = p.parse_args()
+    require(os.name=='posix','Run on a POSIX host with WP-CLI, PHP and PDO MySQL.')
+    os.umask(0o077)
+    for path in (args.site,args.vault):
+        require(path.is_absolute() and path.resolve()==path and path.parent.is_dir()
+                and not path.exists() and not path.is_symlink(),'Use two new absolute directories with existing parents and no links.')
+    require(args.site!=args.vault and args.site.parent.stat().st_dev==args.vault.parent.stat().st_dev,
+            'Use separate locations on the same filesystem.')
+    require(re.fullmatch(r'https://[a-zA-Z0-9][a-zA-Z0-9.-]*',args.url)
+            and args.url=='https://'+str(args.confirm_host) and args.confirm_host,'Confirm the HTTPS hostname.')
+    require(args.archive.is_file() and not args.archive.is_symlink(),'Use a local regular file.')
+    with args.archive.open('rb') as f:
+        require(hashlib.file_digest(f,'sha256').hexdigest()==args.sha256,'Source digest mismatch.')
+    with ZipFile(args.archive) as z:
+        meta=json.loads(z.comment)
+        version=meta.get('wordpress','')
+        require(meta['format']==1 and meta['mode']=='full' and not meta.get('network')
+                and re.fullmatch(r'\d+\.\d+(?:\.\d+)?',version),'Use a new full single-site backup.')
+        require(not meta['encrypted'] or os.getenv('DUSK_BACKUP_PASSWORD'),'Set the source encryption password.')
+        names=set(z.namelist())
+        tables={x for x in names if x.startswith('rows/')}
+        core='commentmeta comments links options postmeta posts term_relationships term_taxonomy termmeta terms usermeta users'
+        require(tables=={'rows/'+meta['origin']['prefix']+name for name in core.split()}
+                and {'site/wp-load.php','site/wp-settings.php','site/index.php'}<=names,
+                'Only complete WordPress core table sets are supported. Provision custom schemas separately.')
+    db=os.environ.get('DUSK_DB_NAME','')
+    user=os.environ.get('DUSK_DB_USER','')
+    port=os.environ.get('DUSK_DB_PORT','3306')
+    require(all(re.fullmatch('[A-Za-z0-9_]+',s) for s in (db,user)) and port.isdecimal()
+            and 0<int(port)<65536,'Supply DUSK_DB_NAME, DUSK_DB_USER and optional DUSK_DB_PORT.')
+    password=os.getenv('DUSK_DB_PASSWORD') or getpass.getpass('Local database password: ')
+    require(password and password.strip()==password and not re.search(r'[\r\n\x00]',password),'Invalid password input.')
+    env=dict(os.environ,DUSK_DB_PASSWORD=password,DUSK_DB_PORT=port)
+    subprocess.run(['php','-r',"""
+    $pdo = new PDO("mysql:host=127.0.0.1;port=".getenv("DUSK_DB_PORT").";dbname=".getenv("DUSK_DB_NAME"),
+      getenv("DUSK_DB_USER"),getenv("DUSK_DB_PASSWORD"));
+    if ($pdo->query("SHOW TABLES")->fetchColumn()!==false) {fwrite(STDERR,"Database must be empty.\\n");exit(2);}
+    """],env=env,check=True)
+    env.pop('DUSK_DB_PASSWORD')
+    env.pop('MYSQL_PWD',None)
+    env.update(DUSK_BACKUP_IMPORT_SHA256=args.sha256,DUSK_INSTALL_ARCHIVE=str(args.archive.resolve()))
+    args.site.mkdir(mode=0o700)
+    args.vault.mkdir(mode=0o700)
+    def wp(*cmd,secret=''):
+        subprocess.run(['wp','--path='+str(args.site),*cmd],cwd=args.site,env=env,
+                       input=secret+'\n',text=True,check=True)
+    wp('core','download','--version='+version)
+    wp('config','create','--dbhost=127.0.0.1:'+port,'--dbname='+db,'--dbuser='+user,
+       '--prompt=dbpass',secret=password)
+    wp('config','set','DUSK_BACKUP_DIR',str(args.vault))
+    wp('config','set','DUSK_BACKUP_PUBLIC_ROOT',str(args.site))
+    wp('config','set','DISABLE_WP_CRON','true','--raw')
+    wp('core','install','--url='+args.url,'--title=DUSK','--admin_user=dusk_'+secrets.token_hex(8),
+       '--admin_email=installer@example.invalid','--skip-email','--prompt=admin_password',secret=secrets.token_hex(32))
+    wp('plugin','install',str(kit/'dusk-backup.zip'),'--activate')
+    wp('eval-file',str(kit/'import.php'))
+    print('Restored. Keep access closed while reviewing users, permissions, server rules, caches and cron.')
+
+if __name__=='__main__':
+    install()

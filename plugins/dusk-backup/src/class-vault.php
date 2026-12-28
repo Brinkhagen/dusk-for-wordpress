@@ -592,6 +592,7 @@ final class Vault {
 					'format'    => 1,
 					'mode'      => $mode,
 					'network'   => is_multisite(),
+					'wordpress' => get_bloginfo( 'version' ),
 					'origin'    => $this->db->origin(),
 					'encrypted' => '' !== $this->password,
 				);
