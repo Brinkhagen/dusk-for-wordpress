@@ -94,6 +94,7 @@ jobs:
           wp --skip-plugins --skip-themes eval-file "$rescue" resume "$fixture" CONFIRM
           wp plugin is-active zz-doctor-fixture
           wp plugin deactivate zz-doctor-fixture
+          bash "$plugin/tests/offline.sh" "$plugin"
           wp core multisite-convert --title=Lab
           wp site create --slug=doctor-child --porcelain
           wp --url=http://localhost/doctor-child/ plugin activate dusk-doctor
