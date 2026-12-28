@@ -515,6 +515,7 @@ final class Plugin {
 								'nonce'    => wp_create_nonce( 'wp_rest' ),
 								'logo'     => $url . 'logo.svg',
 								'lang'     => substr( determine_locale(), 0, 2 ),
+								'locale'   => determine_locale(),
 							)
 						);
 					}

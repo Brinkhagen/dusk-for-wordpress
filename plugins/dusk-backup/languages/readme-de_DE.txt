@@ -20,6 +20,15 @@ Der Migrationsassistent unterstützt einzelne Websites mit kompatiblen Tabellen.
 
 Importiere ausschließlich vertrauenswürdige Archive. Vergleiche die SHA-256-Prüfsumme über einen unabhängigen Kanal. Der Zielserver muss den Wert über DUSK_BACKUP_IMPORT_SHA256 freigeben. Eine Wiederherstellung überschreibt Dateien, Benutzerkonten und Daten. Halte eine unabhängige Sicherung bereit und verhindere währenddessen Schreibzugriffe.
 
+== Externe Dienste ==
+
+Die lokale Sicherung funktioniert unabhängig von externen Diensten. Für Cloud-Übertragungen benötigst du den separat installierten Speicherdienst und ein eigenes Konto beim Anbieter. Er erhält verschlüsselte Archive, unverschlüsselte Archivmetadaten und Objektnamen. Dateinamen und Größen können sichtbar sein. Prüfe vor dem Verbinden die Nutzungs- und Datenschutzbedingungen. OAuth-Zugangsdaten liegen außerhalb von WordPress. BRINKHAGEN erhält keine Zugangsdaten.
+
+* Google Drive und Google Cloud Storage: https://policies.google.com/terms und https://policies.google.com/privacy
+* Microsoft OneDrive: https://www.microsoft.com/servicesagreement und https://privacy.microsoft.com/privacystatement
+* Dropbox: https://www.dropbox.com/terms und https://www.dropbox.com/privacy
+* Bei selbst konfigurierten S3- und Dateiservern bestimmt der Betreiber den Endpunkt und prüft die geltenden Bedingungen.
+
 == Screenshots ==
 
 1. Sicherungsverlauf, Speicher und Wiederherstellungspunkte.
@@ -43,6 +52,8 @@ Archive und Schlüssel bleiben erhalten. WordPress entfernt den gespeicherten Ze
 == Änderungsprotokoll ==
 
 = 1.0.0-dev =
+* Unabhängige Zeitpläne und verschlüsselte Übertragungen über den Speicherdienst.
+* Vorschau ausgewählter Staging-Dateien vor der Übernahme.
 * Zwei kompatible Sicherungen nach Datei- und Tabelleninhalt vergleichen. Nur für Entwicklungstests.
 
 = 0.3.0 =

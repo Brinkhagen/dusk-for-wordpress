@@ -38,7 +38,7 @@ class Remote:
         require(not key.is_symlink() and key.stat().st_size == 32, 'missing local vault key')
         self.key = key.read_bytes()
 
-    def metadata(self, path):
+    def metadata(self, path, *, inventory=False):
         require(not path.is_symlink() and path.stat().st_size <= 65536, 'invalid catalog size')
         raw = path.read_bytes()
         value = json.loads(raw)
@@ -46,7 +46,7 @@ class Remote:
         expected = hmac.new(self.key, body + b'}', 'sha256').hexdigest()
         require(sep and tag == b'"' + expected.encode() + b'"}' and
                 hmac.compare_digest(expected, value['mac']), 'invalid catalog authentication')
-        require(value['id'] == self.archive and value['format'] == 1 and value['encrypted'] is True,
+        require(value['id'] == self.archive and value['format'] == 1 and (inventory or value['encrypted'] is True),
                 'only authenticated encrypted archives are accepted')
         return value
 
@@ -118,8 +118,8 @@ def replicate(vault, remote, keep=0, confirm=None, profile='', backend=None):
     candidates = []
     for path in vault.glob('*.json'):
         item = point(path.stem)
-        meta = item.metadata(path)
-        if meta['kind'] == 'scheduled' and meta.get('profile','') == profile:
+        meta = item.metadata(path,inventory=True)
+        if meta['encrypted'] is True and meta['kind'] == 'scheduled' and meta.get('profile','') == profile:
             candidates.append((meta['time'], path.stem))
     require(candidates, 'no encrypted scheduled points')
     latest = point(max(candidates)[1])

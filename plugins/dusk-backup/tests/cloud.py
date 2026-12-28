@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from unittest.mock import patch
 import tempfile
 import threading
 from urllib.parse import urlsplit, parse_qs
@@ -161,11 +162,32 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
         server.fail=False
         grant=cloud.Grant(provider,base/provider,local)
         url=grant.begin()
+        denied=cloud.Grant(provider,base/'denied',local)
+        denied.begin()
+        reject(lambda:denied.complete('/callback?error=access_denied&state='+denied.state))
+        assert not denied.path.exists()
         query=parse_qs(urlsplit(url).query)
         assert query['code_challenge_method']==['S256'] and query['redirect_uri']==[cloud.REDIRECT]
         reject(lambda:grant.complete('/callback?code=x&state=no'))
-        callback='/callback?code=approved&state='+grant.state
-        grant.complete(callback)
+        class Captured:
+            def __init__(self):
+                self.event=threading.Event()
+            def __call__(self,label,url,**kwargs):
+                self.url=url
+                self.event.set()
+        output=Captured()
+        with patch('builtins.print',output):
+            auth=threading.Thread(target=grant.connect,daemon=True)
+            auth.start()
+            assert output.event.wait(5)
+            state=parse_qs(urlsplit(output.url).query)['state'][0]
+            callback='/callback?code=approved&state='+state
+            conn=http.client.HTTPConnection('127.0.0.1',53687,timeout=10)
+            conn.request('GET',callback)
+            assert conn.getresponse().status==200
+            conn.close()
+            auth.join(10)
+            assert not auth.is_alive() and grant.path.is_file()
         reject(lambda:grant.complete(callback))
         backend=cloud.Cloud(grant,'demo')
         target=provider+':demo'

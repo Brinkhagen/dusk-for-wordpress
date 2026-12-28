@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-from storage import Remote, require
+from storage import Remote, require, digest
 
 
 @contextmanager
@@ -88,7 +88,6 @@ def run(vault,alias,remote,backend=None,identity=''):
                 else:
                     # An interrupted worker may already have published both verified files.
                     meta=point.metadata(point.catalog)
-                    from storage import digest
                     require(not point.package.is_symlink() and digest(point.package)==meta['sha256'],'local conflict')
                     point.verify()
                 state['result']='done'
@@ -96,7 +95,7 @@ def run(vault,alias,remote,backend=None,identity=''):
                 ['rclone','lsf','--files-only','--max-depth','1',remote],text=True).splitlines())
             state['items']=sorted([n[:-5] for n in names if re.fullmatch(r'[0-9]{14}-[a-f0-9]{12}\.json',n)
                                    and n[:-5]+'.zip' in names],reverse=True)
-            if not job and state['result']=='offline':
+            if not job and state['result'] in ('offline','running'):
                 state['result']='ready'
         except Exception:
             state['result']='error' if job else 'offline'

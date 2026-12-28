@@ -6,7 +6,10 @@ let de = (localStorage.duskLang || config.lang) === 'de';
 let theme = localStorage.duskTheme || 'system';
 const system = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
-    app.lang=localStorage.duskLang || config.lang;
+    const requested=localStorage.duskLang||config.locale||config.lang;
+    try {app.lang=Intl.getCanonicalLocales(requested.replaceAll('_','-'))[0]||'en';}
+    catch {app.lang=config.lang||'en';}
+    if(localStorage.duskLang)app.dir='ltr';else app.removeAttribute('dir');
     app.classList.toggle('dark',theme==='dark'||(theme==='system'&&system.matches));
 }
 system.addEventListener('change',applyTheme);
@@ -41,6 +44,7 @@ const paths = {
     download:'M12 3v12 M6 9l6 6 6-6 M4 15v5h16v-5', restore:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',
     delete:'M4 6h16 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',
     migration:'M3 7h17l-4-4 M21 17H4l4 4', theme:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+    locale:'M3 12h18 M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 3c-6 5-6 13 0 18c6-5 6-13 0-18',
     close:'M6 6l12 12 M18 6L6 18', clock:'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
 };
 const icon = name => paths[name] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>` : '';
@@ -299,12 +303,12 @@ function render() {
         if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${siteTime(data.next)}</p></section></div>${destinations()}`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
-    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.setup&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
+    <div class="actions">${button('lang',de?'EN':'DE')}${localStorage.duskLang?button('locale',t(__('Use WordPress language','dusk-backup'),'WordPress-Sprache verwenden'),'square'):''}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.setup&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
     <nav ${data?.setup||data?.recovery?'hidden':''}>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
     <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t(__('Reload','dusk-backup'),'Neu laden'))}</section>`:''}
     ${data?.stage?`<section class="stage">${t(__('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','dusk-backup'),'Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
     ${data?.network?`<section>${t(__('Network administration · Backups and restores affect all sites in this network.','dusk-backup'),'Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
-    ${data?.recovery?`<section role="alert"><h2>${l.restore} · ${l[data.recovery.mode]}</h2><p>${message('interrupted')}</p><p><code>${escape(data.recovery.id)}</code> · ${l.safety} <code>${escape(data.recovery.safety)}</code></p>${button('replay',t(__('Restart verified restore','dusk-backup'),'Geprüfte Wiederherstellung neu starten'),'primary')}</section>`:body}<dialog aria-labelledby="modal-heading"></dialog>`;
+    ${data?.recovery?`<section role="alert"><h2>${l.restore} · ${l[data.recovery.mode]}</h2><p>${message('interrupted')}</p><p><code>${escape(data.recovery.id)}</code> · ${l.safety} <code>${escape(data.recovery.safety)}</code></p>${Object.keys(data.recovery.selection||{}).length?t(__('Resume the approved asset transfer with WP-CLI.','dusk-backup'),'Setze die freigegebene Dateiübertragung mit WP-CLI fort.'):button('replay',t(__('Restart verified restore','dusk-backup'),'Geprüfte Wiederherstellung neu starten'),'primary')}</section>`:body}<dialog aria-labelledby="modal-heading"></dialog>`;
     adjustPlan();
     app.querySelectorAll('[data-location=remote]').forEach(adjustRemote);
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
@@ -404,6 +408,7 @@ app.addEventListener('click',e=>{
         return;
     }
     if(a==='migration')filter='all';
+    if(a==='locale'){delete localStorage.duskLang;de=config.lang==='de';notice='';}
     if(a==='lang'){notice='';de=!de;localStorage.duskLang=de?'de':'en';}
     if(a==='days')days=days===14?30:14;
     if(['home','list','migration','plan','log','tools'].includes(a)){tab=a;notice='';}

@@ -18,6 +18,15 @@ Choose a full, file-only or database snapshot. Reuse unchanged entries in a back
 
 Only import trusted archives after checking the source digest through an independent channel. The target host must authorize the digest using DUSK_BACKUP_IMPORT_SHA256. Restore replaces files, accounts and data. Keep an independent backup and stop concurrent writes.
 
+== External services ==
+
+Local use is independent. Optional cloud transfers require a separately installed operator worker and your own provider account. A transfer sends encrypted site archives, unencrypted archive metadata and object names to the selected destination. Archive names and sizes may be visible. Only connect a provider after reviewing its terms and privacy policy. The host stores OAuth grants outside WordPress. No credentials are sent to BRINKHAGEN.
+
+* Google Drive and Google Cloud Storage: https://policies.google.com/terms and https://policies.google.com/privacy
+* Microsoft OneDrive: https://www.microsoft.com/servicesagreement and https://privacy.microsoft.com/privacystatement
+* Dropbox: https://www.dropbox.com/terms and https://www.dropbox.com/privacy
+* For operator-configured S3-compatible and file servers the operator chooses the endpoint and must obtain the applicable service terms.
+
 == Screenshots ==
 
 1. Backup history, storage and recovery points.
@@ -41,6 +50,8 @@ Archives and the vault key remain. The saved schedule is removed on uninstall.
 == Changelog ==
 
 = 1.0.0-dev =
+* Save independent schedules and request encrypted external transfers through a host worker.
+* Preview selected staging assets before promotion.
 * Compare two compatible recovery points by file and table contents. Development only.
 
 = 0.3.0 =
