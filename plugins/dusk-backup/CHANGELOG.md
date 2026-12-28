@@ -1,5 +1,13 @@
 # Change log
 
+## 1.0.0-dev — Unreleased
+
+- Adapt GPL comparison and scheduling logic with [attribution](docs/provenance.md). Compare file and table hashes through the dashboard, REST and WP-CLI.
+- Add named calendar schedules, local-time controls and per-profile rotation.
+- Add signed host-worker transfers, Google Drive, Dropbox and OneDrive OAuth clients and nine S3-compatible configurations. Live acceptance is deferred.
+- Preview selected staging assets and reject conflicting changes against a pinned source snapshot.
+- Expand German strings, time zone handling and integration tests. See [remaining release gates](docs/coverage.md).
+
 ## 0.3.0 — Unreleased
 
 - Reuse byte-identical database table exports in full incremental snapshots. Each selected table is still scanned.

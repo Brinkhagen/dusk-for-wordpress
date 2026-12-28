@@ -14,3 +14,7 @@ Follow the [repository disclosure policy](../../SECURITY.md). Keep reports priva
 ## Update and release policy
 
 No custom update endpoint or automatic deployment. Distribution is restricted to reviewed test packages. Keep automatic updates disabled until directory slug ownership is confirmed. Verify a digest from an independent trusted channel. Checksums do not prove authorship. A third-party update channel would require pinned signature verification, version and identity checks, expiry, rollback prevention and owner authorization. No update signing keys are included.
+
+## Host workers
+
+Use a separate restricted account and encrypted storage for refresh tokens. Grant files are secrets. Protect them with filesystem permissions and keep them outside the site and vault. Avoid command-line secrets, shared logs and inherited credentials. Pin worker configuration and dedicate each alias to one provider and namespace. A compromised vault signing key can authorize transfers. Stop workers and revoke grants on suspected compromise. Never reuse an alias for a different destination. Require TLS or pinned host keys and disable plain FTP outside isolated tests. Read the [worker guide](docs/cloud.md) before enabling transfers.

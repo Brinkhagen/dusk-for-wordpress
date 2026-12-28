@@ -1,4 +1,4 @@
-# Deployment and recovery · 0.3.0 development build
+# Deployment and recovery · 1.0.0-dev development build
 
 Run these procedures only on isolated, disposable hosts with independent backups. Do not expose a site during provisioning or recovery. Test access at the web server, including static content. Keep visitors, scheduled tasks and other writers out. Never run two transfers, restores or key changes against the same location concurrently.
 
@@ -19,7 +19,7 @@ A restore records its archive ID, site root fingerprint, selected scope and orig
 
 ## Fresh single-site deployment
 
-Use the verified, extracted recovery kit on a POSIX host with Python 3.11+, WP-CLI, PHP with PDO MySQL, ZIP and Sodium, a dedicated empty local database, an independently verified digest and a full 0.3.0 source archive. Prepare the two parent folders with restrictive permissions. The site and vault paths must not yet exist. Use an isolated account and a trusted WP-CLI installation without inherited project hooks. The installer downloads the matching WordPress release. It supports the standard twelve core tables and a single HTTPS origin. It cannot infer custom tables or server configuration.
+Use the verified, extracted recovery kit on a POSIX host with Python 3.11+, WP-CLI, PHP with PDO MySQL, ZIP and Sodium, a dedicated empty local database, an independently verified digest and a full 1.0.0-dev source archive. Prepare the two parent folders with restrictive permissions. The site and vault paths must not yet exist. Use an isolated account and a trusted WP-CLI installation without inherited project hooks. The installer downloads the matching WordPress release. It supports the standard twelve core tables and a single HTTPS origin. It cannot infer custom tables or server configuration.
 
 Set DUSK_DB_NAME, DUSK_DB_USER and optionally DUSK_DB_PORT. Supply the password at the prompt or through a protected DUSK_DB_PASSWORD environment variable. Supply DUSK_BACKUP_PASSWORD for encrypted archives. Do not place secrets in the command line.
 
@@ -39,9 +39,23 @@ wp --user=operator dusk-backup network-migrate --archive=/private/network.zip
 
 Check each child URL, roles, uploads, network administration and external integrations. Remove the import authorization. Subdomain networks, extracting one site and combining unrelated networks are out of scope.
 
+## Selective asset deployment
+
+Keep the full source snapshot used to create the stage in the destination vault. Keep an independent backup as well. After the stage clone, create a files snapshot there with `wp dusk-backup create --mode=files`. Transfer it privately and independently verify its digest and contents. Scripts and HTML may execute in visitors' browsers. Review every proposed change. Pause writers on the disposable destination and temporarily pin DUSK_BACKUP_IMPORT_SHA256 there to the reviewed staging ZIP.
+
+```sh
+wp dusk-backup import --archive=/private/reviewed.zip
+wp --user=operator dusk-backup promote --id=ID --paths=wp-content/themes/example/screen.css --preview
+wp --user=operator dusk-backup promote --id=ID --paths=wp-content/themes/example/screen.css
+```
+
+Replace ID with the imported snapshot ID and operator with an authorized account. Use comma-separated relative paths. Confirm only after reviewing the preview. DUSK checks the live file against the original baseline and takes a safety copy before replacement. Resolve conflicting edits on an isolated clone and repeat the review. For interrupted deployment use the same selection and ID with --resume. Verify selected and unselected files, clear the temporary pin and test the site before reopening it.
+
+Only existing theme and plugin assets with restricted filenames and extensions (css, js, json, html, png, jpg, webp, woff2) are eligible. No database merge, addition, deletion, PHP deployment or general filesystem synchronization.
+
 ## Remote replication
 
-Configure a dedicated rclone remote per vault, with trusted certificates or pinned host keys and protected configuration outside WordPress. Provider authentication including OAuth remains with the operator's rclone installation. DUSK never asks for OAuth client secrets. Use encrypted snapshots only. Run after the scheduled job has finished and before local rotation. The following commands show independent alternatives.
+Configure a dedicated rclone remote per vault, with trusted certificates or pinned host keys and protected configuration outside WordPress. For storage.py the operator configures authentication in rclone. The [native OAuth and object store tools](cloud.md) use separate worker credentials. Use encrypted snapshots only. Run after the scheduled job has finished and before local rotation. The following commands show independent alternatives.
 
 ```sh
 python3 storage.py replicate /srv/private/vault storage:backups/site

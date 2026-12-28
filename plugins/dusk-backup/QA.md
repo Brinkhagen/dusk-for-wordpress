@@ -1,24 +1,35 @@
-# Validation report · 0.3.0 development build
+# Validation report · 1.0.0-dev development build
 
 Status: isolated testing only. No release, live data, customer credentials or submission. [Issue #5](https://github.com/Brinkhagen/dusk-for-wordpress/issues/5) and [draft PR #6](https://github.com/Brinkhagen/dusk-for-wordpress/pull/6) track the work.
 
 ## Exact package evidence
 
-[GitHub Actions run 52346399702](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52346399702) tested commit 3615ed6. The Windows build and Linux integration jobs generated the same plugin SHA-256. Two separate local builds of each ZIP were byte-identical and passed ZIP CRC checks.
+[GitHub Actions run 52374214601](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601) tested commit 7b7903a. The Windows build and Linux integration jobs generated the same plugin SHA-256. Two separate local builds of each ZIP were byte-identical and passed ZIP CRC checks.
 
 | Package | SHA-256 |
 |---|---|
-| dusk-backup-0.3.0.zip | `f2927b72d826909564903a88c8b1b47a8877f1fd5bfab9e71c8e82a11b35653d` |
-| dusk-recovery-0.3.0.zip | `46016f70c1b3102eb1cf60d359ce38f17fd3456f4e99318d2c29af229905b1d8` |
+| dusk-backup-1.0.0-dev.zip | `ab59cecaf3f3dd347593fe80597da5e68fff43662e01bfe3872fc80deb6e4aa3` |
+| dusk-recovery-1.0.0-dev.zip | `ad2e78c7ac5bce80e3857fc755315cc1cfbfa55457061f1bc11bf51638b1ecc5` |
 
 | Environment | Result |
 |---|---|
-| [MySQL 8.4.13, WP 7.2, PHP 8.4](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52346399702/job/161902510693) | Pass. 4,153 entries restored, 17 cron batches, 4,141 entries reused. Status ability authorization passed. Plugin Check 2.2.0 and WordPress PHPCS on installed ZIP passed |
-| [MariaDB 11.4.14, WP 6.5.5, PHP 8.2](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52346399702/job/161902510520) | Pass. 3,023 entries restored, 12 cron batches, 3,011 entries reused |
+| [MySQL 8.4.13, WP 7.2, PHP 8.4](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601/job/161997996634) | Pass. 4,156 entries restored, 17 cron batches, 4,144 entries reused. Status ability authorization passed. Plugin Check 2.2.0 and WordPress PHPCS on installed ZIP passed |
+| [MariaDB 11.4.14, WP 6.5.5, PHP 8.2](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601/job/161997996678) | Pass. 3,026 entries restored, 12 cron batches, 3,014 entries reused |
 | Ubuntu 24.04, PHP 8.2, 8.3, 8.4, 8.5 | Lint, file tests, migration tests, queue, resource bounds, PHPUnit 11 (5 tests, 6 assertions), JavaScript syntax, logo equality and deterministic builds passed |
 | Windows, PHP 8.3.38, WP 7.2, SQLite integration 3.2.1 | Installed ZIP, authorized and denied REST requests, status ability, nested option restore, Plugin Check 2.2.0 and PHPCS WordPress on installed PHP passed. Zero errors and warnings on the installable WordPress code. PHPStan level 4 passed for src with WordPress, WP-CLI and offline definitions |
 
-## What was exercised
+## Feature regression evidence
+
+- Both SQL jobs passed authenticated comparison and guest denial, independent schedule registration, validation, rotation and removal. Calendar fixtures covered both DST transitions, weekdays, leap day and the year boundary. A separate [local comparison](docs/provenance.md) matched the original classifications on 120 pairs.
+- Both jobs tested a staged clone and selective asset deployment. Unauthorized preview and wp-config.php selection failed. A change to the live file blocked deployment. After restoring the baseline only the selected asset changed.
+- [PHP and Python checks](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52374214601/job/161997996252) tested Drive, Dropbox and OneDrive with actual loopback callbacks and simulated provider responses. Cases included PKCE and state, replay, refresh rotation after 401, paging, segmented uploads, conflicts, failed service responses, readback, fetch and deletion. Signed dispatch rejected tampered jobs and replay.
+- Windows tests/buckets.py used a single local TLS S3 service for AWS, R2, Spaces, DreamObjects, Google Cloud Storage, Wasabi, B2, Vultr and generic S3 configurations. All nine completed encrypted upload, authenticated readback, listing, fetch and deletion. These tests do not establish live interoperability. See [external prerequisites](docs/cloud.md).
+- Chrome tested [comparison](docs/screenshots/compare-de.png) and [named weekly schedules](docs/screenshots/schedules-de.png) including reload and removal on a disposable site. The storage panel sent an encrypted snapshot through a host worker to a local test namespace, verified it, then fetched a matching copy after removal of the local test pair.
+- During a rapid German login redirect one run logged an undefined setLocaleData reference. Waiting for login navigation to finish gave a clean rerun. Cause unconfirmed.
+
+## Additional regression coverage
+
+Some scenarios below originated in earlier development builds. The linked jobs identify exactly which tests ran against the current package.
 
 - Both engines reused eleven unchanged table exports, deleted the original encrypted full backup, then restored the changed option from the independent incremental archive. The table scan itself is still complete.
 
@@ -26,7 +37,7 @@ Status: isolated testing only. No release, live data, customer credentials or su
 - A separate PHP process was killed after it started replacing 600 files. Deletion, an unconfirmed replay, an incorrect archive and a changed intent failed closed. Restart restored all 600 files and the original safety archive then restored their previous contents. No power loss or SQL process kill was simulated.
 - The fresh-site tool rejected a populated database and installed into an empty database with a new root. Checked the new HTTPS origin, administrator and binary content. This only covers standard core schemas. The matching network test rejected a topology mismatch and a missing operator, then checked child data, URLs and administrator roles on a second network.
 - A separate Windows test using SQLite selected two tables from a full encrypted base. Exactly one unchanged table was reused. The new archive contained one file and two tables. Restoring the database after deleting the base recovered the changed option.
-- Local S3-compatible replication verified both scheduled archives. Rotation rejected a mismatched destination confirmation and retained the newest scheduled pair and an independent manual archive.
+- Local S3-compatible replication verified both scheduled archives. Rotation rejected a mismatched destination confirmation and retained the newest scheduled pair and an independent manual archive and a separate named schedule.
 
 - Both SQL jobs installed a fresh package on a disposable site, deactivated, reactivated, uninstalled and verified schedule removal and key retention. They restored an actual binary file and option after mutation. The test checks representative values and entry hashes, not every possible plugin's behavior.
 - Both SQL engines restored 10,000 rows with 2 KiB payloads, observed a consistent read during a concurrent writer and rolled back after an intentionally invalid row. The separately extracted CLI kit restored a database with wp-load.php temporarily unavailable.
@@ -43,7 +54,7 @@ Status: isolated testing only. No release, live data, customer credentials or su
 
 The [locale report](docs/locales.csv) records all 140 targets returned by WP-CLI on the test site. en_US is the source. de_DE has a development catalog and a [draft translated readme](languages/readme-de_DE.txt). The other 138 targets have no project catalog. This does not measure community language packs.
 
-WP-CLI extracted 129 entries, including metadata and a plural. The development de_DE catalog supplies all 129, compiles to MO and remains outside the installable ZIP. English is the source. German and English browser flows passed, including German user locale on an English site. A browser smoke test with RTL direction and two long Arabic strings found no dashboard overflow at 320, 390, 768 and 1440 pixels. This is extraction and layout evidence only. A complete audit of untranslated output, screen readers, RTL, long labels, readme translation review and all other locales remains outstanding.
+WP-CLI extracted 166 entries, including metadata and a plural. The development de_DE catalog supplies all 166, compiles to MO and remains outside the installable ZIP. English is the source. German and English browser flows passed, including German user locale on an English site. A browser smoke test with RTL direction and two long Arabic strings found no dashboard overflow at 320, 390, 768 and 1440 pixels. This is extraction and layout evidence only. A complete audit of untranslated output, screen readers, RTL, long labels, readme translation review and all other locales remains outstanding.
 
 ## Release blockers
 

@@ -1,6 +1,6 @@
 # DUSK Backup
 
-BRINKHAGEN • 0.3.0 development build • GPL-2.0-or-later
+BRINKHAGEN • 1.0.0-dev development build • GPL-2.0-or-later
 
 **Premium by design. Open Source by conviction.**
 
@@ -34,7 +34,7 @@ On supported POSIX single sites, upload the plugin ZIP, activate it and open Set
         define( 'DUSK_BACKUP_DIR', '/srv/example/vault' );
 
 3. For AES-256 ZIP encryption, set the same DUSK_BACKUP_PASSWORD in web, cron and CLI environments. Use a random secret of at least 16 characters, kept outside site files. Without the variable ZIPs are unencrypted. Store the password and a protected copy of auth.key independently. Do not lose either.
-4. Run `python build.py` from this folder or use a reviewed build. Compare the ZIP digest with the independently trusted value in QA.md. Deactivate 0.1.0 before replacement to prevent its old autoloader from running during activation. Do not uninstall if retaining schedule settings. Upload only `dist/dusk-backup-0.3.0.zip` in Plugins → Add Plugin → Upload Plugin. Activate and follow Settings.
+4. Run `python build.py` from this folder or use a reviewed build. Compare the ZIP digest with the independently trusted value in QA.md. Deactivate 0.1.0 before replacement to prevent its old autoloader from running during activation. Do not uninstall if retaining schedule settings. Upload only `dist/dusk-backup-1.0.0-dev.zip` in Plugins → Add Plugin → Upload Plugin. Activate and follow Settings.
 5. For a single Multisite network, activate for the network. The main site super administrator operates the entire network through Network Admin. Keep a vault exclusively for this network. Matching subdirectory networks can migrate through WP-CLI. Individual subsite extraction is unavailable.
 
 ## Backup and recovery
@@ -46,9 +46,13 @@ On supported POSIX single sites, upload the plugin ZIP, activate it and open Set
 - Select a recovery point, verify it, then download or restore. Download tickets are tied to the current user, expire after 120 seconds and are consumed once. Full snapshots allow a file-only or database-only restore. Restore overwrites matching files and replaces rows in included tables. Extra files remain. Concurrent writes must be paused. A safety copy is created before mutation. Recoverable errors attempt to reverse file writes and roll back uncommitted SQL. Hard crashes require manual recovery.
 - Activity stores the last 100 results. Storage totals count ZIP bytes. Timestamps follow the browser. Deactivation clears scheduled events. Uninstall removes local schedule settings without touching private archives, history or keys.
 
+## Compare recovery points
+
+Select two verified snapshots of the same scope in the dashboard. Review additions, modifications and removals by content hash. A changed filter can look like a deletion. A changed table represents a whole export. Use [the API](docs/api.md) to page through long results.
+
 ## Scheduling
 
-Use Schedule to save one profile with filters, scope, retention and optional administrator mail. Hourly, daily, weekly and custom hours run relative to execution. Monthly runs on the first day in site time. WP-Cron requires traffic or a server cron invoking `wp cron event run --due-now`. Rotation runs only after a successful scheduled backup. Zero keeps all. Manual and safety snapshots are retained. Scheduled backups run in a single cron invocation.
+Use Schedule to save multiple named profiles with independent filters, scope, retention and optional administrator mail. Select the local time for daily, weekly and monthly events and the weekday for weekly events. Check the WordPress timezone and the next event before leaving the screen. Hourly and custom hours use elapsed time. Monthly runs on the first day in site time. WP-Cron requires traffic or a server cron invoking `wp cron event run --due-now`. Rotation runs only after a successful scheduled backup. Zero keeps all. Manual and safety snapshots are retained. Scheduled backups run in a single cron invocation.
 
 ## Migration and staging
 
@@ -56,7 +60,7 @@ Use Schedule to save one profile with filters, scope, retention and optional adm
 2. Download a new ZIP and obtain its SHA-256 separately from the trusted source dashboard. Never trust a checksum delivered by an unknown sender. Set DUSK_BACKUP_IMPORT_SHA256 on the destination host to that lowercase digest. Use the source password for encrypted packages. A single password is used throughout a vault.
 3. Choose Migration. Drop the file or select it. Uploading and checking the file does not restore it. Review the source and destination and confirm Restore. The importer keeps target wp-config.php, .htaccess, .user.ini, web.config and php.ini. It maps URLs, paths, table prefixes and role keys in supported database values. Post GUIDs stay unchanged. Source PHP, users and access settings can replace local ones. Keep independent administrator access.
 4. Remove the import authorization and temporary transfers. Clear persistent caches. Verify URLs, login, media, permalinks and mail before opening access. Custom serialized encodings and embedded configuration files require separate review.
-5. Optional staging clone on a provisioned target requires WP_ENVIRONMENT_TYPE set to staging, DUSK_BACKUP_STAGE set to boolean true, DISABLE_WP_CRON true, server authentication setting REMOTE_USER, and HTTPS. Run `wp dusk-backup stage --archive=/private/source.zip` on that target with the pinned digest. Confirm the prompt. While the plugin is active, guarded WordPress requests require server authentication and TLS, discourage indexing and block WP mail and HTTP API calls. Enforce egress isolation separately. To promote changes, test a new backup on a disposable destination first. No automated DNS, host creation, teardown or production deployment is performed.
+5. Optional staging clone on a provisioned target requires WP_ENVIRONMENT_TYPE set to staging, DUSK_BACKUP_STAGE set to boolean true, DISABLE_WP_CRON true, server authentication setting REMOTE_USER, and HTTPS. Run `wp dusk-backup stage --archive=/private/source.zip` on that target with the pinned digest. Confirm the prompt. While the plugin is active, guarded WordPress requests require server authentication and TLS, discourage indexing and block WP mail and HTTP API calls. Enforce egress isolation separately. Follow the [selective deployment procedure](docs/operations.md#selective-asset-deployment) on a disposable destination first. No automated DNS, host creation, teardown or production deployment is performed.
 
 ## Command line and recovery kit
 
@@ -66,7 +70,7 @@ For offline disaster recovery extract the separately built recovery ZIP in a tru
 
 ## Optional offsite copies
 
-The standalone [storage helper](storage.py) uses Python 3.11+ and the operator's separately installed rclone (MIT). No third-party binary or credential is bundled. Configure a named remote outside the web root with personal credentials and provider-authorized scopes. Require trusted TLS or a pinned SSH host key. Use a dedicated namespace. The helper accepts encrypted archives only. Store auth.key separately. Use the same key on a recovery host.
+See [cloud accounts and host workers](docs/cloud.md) for native OAuth, object stores and dashboard transfers. The standalone [storage helper](storage.py) uses Python 3.11+ and the operator's separately installed rclone (MIT). No third-party binary or credential is bundled. Configure a named remote outside the web root with personal credentials and provider-authorized scopes. Require trusted TLS or a pinned SSH host key. Use a dedicated namespace. The helper accepts encrypted archives only. Store auth.key separately. Use the same key on a recovery host.
 
     python storage.py push /private/vault myremote:backups/site ID
     python storage.py verify /private/vault myremote:backups/site ID
@@ -77,4 +81,4 @@ Push includes authenticated readback. Fetch refuses to overwrite a local archive
 
 ## Development
 
-See [developer notes](docs/api.md), [release gates](QA.md), [change log](CHANGELOG.md) and [artwork](../../directory-assets/dusk-backup/). Follow root AGENTS.md, coordinate via issue #5 and PR #6, keep fixtures synthetic, add regression tests and rerun checks. No references, customer data, real archives, credentials or private history in Git. Review source and license changes before submission.
+See [developer notes](docs/api.md), [release gates](QA.md), [change log](CHANGELOG.md) and [artwork](../../directory-assets/dusk-backup/). Follow root AGENTS.md, coordinate via issue #5 and PR #6, keep fixtures synthetic, add regression tests and rerun checks. Keep the [source notices](docs/provenance.md). No private archives, customer data, real archives, credentials or private history in Git. Review source and license changes before submission.
