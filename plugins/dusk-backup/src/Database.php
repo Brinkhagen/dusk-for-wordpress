@@ -6,8 +6,8 @@ final class Database {
 
 	public function origin(): array {
 		return array(
-			'home'   => home_url(),
-			'site'   => site_url(),
+			'home'   => get_option( 'home' ),
+			'site'   => get_option( 'siteurl' ),
 			'root'   => untrailingslashit( ABSPATH ),
 			'prefix' => $this->db->prefix,
 		);

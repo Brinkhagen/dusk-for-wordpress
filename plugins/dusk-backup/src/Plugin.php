@@ -173,6 +173,7 @@ final class Plugin {
 							'dusk-backup',
 							'duskBackup',
 							array(
+								'transfer' => rest_url( 'dusk-backup/v1/transfer' ),
 								'endpoint' => rest_url( 'dusk-backup/v1/vault' ),
 								'nonce'    => wp_create_nonce( 'wp_rest' ),
 								'logo'     => $url . 'logo.svg',

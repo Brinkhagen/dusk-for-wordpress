@@ -52,6 +52,29 @@ final class VaultTest extends TestCase {
         $other->run('restore', $item);
     }
 
+    public function testRollbackOnDestinationConflict(): void {
+        $vault = new Vault($this->site, $this->store);
+        file_put_contents($this->site.'/second','second');
+        $item = $vault->run('create',['mode'=>'files']);
+        $zip = new ZipArchive();
+        $zip->open($this->store.'/'.$item['id'].'.zip');
+        $first = $this->site.'/'.substr($zip->getNameIndex(0),5);
+        $second = $this->site.'/'.substr($zip->getNameIndex(1),5);
+        $zip->close();
+        file_put_contents($first,'live');
+        unlink($second);
+        mkdir($second);
+        try {
+            $vault->run('restore',$item);
+            self::fail('Expected file/directory conflict');
+        } catch (RuntimeException $error) {
+            self::assertSame('write',$error->getMessage());
+            self::assertSame('live', file_get_contents($first));
+        } finally {
+            rmdir($second);
+        }
+    }
+
     public function testExcludesSymbolicLinks(): void {
         if (DIRECTORY_SEPARATOR === '\\') {
             self::markTestSkipped('Requires link privileges on Windows');

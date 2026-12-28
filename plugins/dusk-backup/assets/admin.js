@@ -3,12 +3,17 @@
 const app = document.getElementById('dusk-backup');
 const config = window.duskBackup;
 let de = (localStorage.duskLang || config.lang) === 'de';
-let dark = localStorage.duskTheme === 'dark';
+let theme = localStorage.duskTheme || 'system';
+const system = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+    app.classList.toggle('dark',theme==='dark'||(theme==='system'&&system.matches));
+}
+system.addEventListener('change',applyTheme);
 let tab = 'home', data, active = false, fault = '', notice = '', filter = 'all', days = 14;
 const t = (en, german) => de ? german : en;
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const labels = () => ({
-    log:t('Activity','Aktivität'), home:t('Overview','Übersicht'), list:'Backups', plan:t('Schedule','Zeitplan'),
+    migration:'Migration', imported:t('Imported','Importiert'), system:'System', dark:t('Dark','Dunkel'), light:t('Light','Hell'), log:t('Activity','Aktivität'), home:t('Overview','Übersicht'), list:'Backups', plan:t('Schedule','Zeitplan'),
     tools:t('Storage & system','Speicher & System'), create:t('Create backup','Backup erstellen'),
     full:t('Entire site','Gesamte Website'), files:t('Files','Dateien'), database:t('Database','Datenbank'),
     verify:t('Verify','Prüfen'), restore:t('Restore','Wiederherstellen'), delete:t('Delete','Löschen'),
@@ -28,7 +33,7 @@ const paths = {
     create:'M12 5v14 M5 12h14', verify:'M3 12l6 6L21 5',
     restore:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',
     delete:'M4 6h16 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',
-    theme:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+    migration:'M3 7h17l-4-4 M21 17H4l4 4', theme:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
     close:'M6 6l12 12 M18 6L6 18', clock:'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
 };
 const icon = name => paths[name] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>` : '';
@@ -43,6 +48,9 @@ const sum = rows => rows.reduce((a,b)=>a+b.size,0);
 const modes = ['full','database','files'];
 function message(code) {
     return ({
+        rollback:t('Rollback was incomplete. Stop writes and inspect the safety copy.','Rollback unvollständig. Schreibzugriffe stoppen und Sicherheitskopie prüfen.'),
+        serialized:t('Unsupported serialized data. No database changes committed.','Nicht unterstützte Serialisierung. Datenbankänderungen wurden verworfen.'),
+        origin:t('Check the source archive, its version and the SHA-256 configured on this host.','Quellarchiv, Formatversion und den auf dem Zielserver hinterlegten SHA-256-Wert prüfen.'),
         vault:t('Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths.','In wp-config.php beide Pfade setzen. DUSK_BACKUP_DIR muss ein beschreibbarer privater Ordner außerhalb von DUSK_BACKUP_PUBLIC_ROOT sein.'),
         zip:t('Enable the PHP ZIP extension.','PHP-ZIP-Erweiterung aktivieren.'),
         space:t('Free more disk space.','Mehr Speicherplatz freigeben.'),
@@ -97,9 +105,50 @@ function form(planning) {
     <p>${data.encrypted?'AES-256':t('Local ZIP without encryption','Lokales ZIP ohne Verschlüsselung')}</p>
     <button class="primary">${planning?t('Save schedule','Zeitplan speichern'):l.create}</button></form>`;
 }
+function migration(rows) {
+    const imported=rows.filter(r=>r.kind==='imported');
+    return `<section class="migrate"><h2>${t('Move a site','Website umziehen')}</h2>
+    <ol><li><b>${t('Authorize the source','Quelle freigeben')}</b>
+    <p>${t('Set DUSK_BACKUP_IMPORT_SHA256 on this server to the digest from the trusted source dashboard. Never use a digest supplied by an unknown sender.','Setze DUSK_BACKUP_IMPORT_SHA256 auf diesem Server auf die Prüfsumme aus dem vertrauenswürdigen Quell-Dashboard. Keine Prüfsumme aus unbekannter Quelle verwenden.')}</p>
+    ${data.import?'<code>'+escape(data.import)+'</code>':''}</li>
+    <li><b>${t('Transfer and verify','Übertragen und prüfen')}</b>
+    ${data.import?`<label class="drop">${icon('migration')}${t('Drop a DUSK ZIP here or select a file','DUSK-ZIP hier ablegen oder Datei auswählen')}<input type="file" id="archive" accept=".zip,application/zip"></label>`:`<p>${t('Waiting for server authorization.','Wartet auf Freigabe am Server.')} ${button('reload',t('Check again','Erneut prüfen'))}</p>`}</li>
+    <li><b>${t('Review and restore','Kontrollieren und wiederherstellen')}</b>
+    <p>${t('Only restore trusted code. Use matching schemas. Keep the target configuration. Imported users will replace local users. Remove the authorization after transfer.','Nur vertrauenswürdigen Code mit passenden Tabellenschemata wiederherstellen. Die Zielkonfiguration bleibt erhalten. Importierte Konten ersetzen lokale Benutzer. Freigabe nach Übertragung entfernen.')}</p></li></ol></section>
+    ${imported.length?history(imported):''}`;
+}
+async function upload(file) {
+    if(active || !file || !data.import) return;
+    if(!file.size || !/\.zip$/i.test(file.name)){fault='invalid';render();return;}
+    active=true;
+    fault=notice='';
+    const status=app.querySelector('#job');
+    try {
+        let offset=0;
+        while(offset<file.size) {
+            status.innerHTML='<section>'+escape(file.name)+' · '+Math.floor(100*offset/file.size)+'%<progress max="'+file.size+'" value="'+offset+'"></progress></section>';
+            const chunk=file.slice(offset,offset+1048576);
+            const response=await fetch(config.transfer,{method:'POST',headers:{'X-WP-Nonce':config.nonce,'Content-Type':'application/octet-stream','X-Dusk-Offset':String(offset),'X-Dusk-Size':String(file.size)},body:chunk});
+            const result=await response.json();
+            if(!response.ok || result.offset!==offset+chunk.size) throw new Error(String(result.code).replace('dusk_backup_',''));
+            offset=result.offset;
+        }
+        data=await request();
+        filter='all';
+        notice=t('Verified. Select Restore below to continue.','Geprüft. Zum Fortfahren unten Wiederherstellen wählen.');
+    } catch(e) {fault=e.message||'error';}
+    finally {active=false;render();}
+}
+for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
+    const zone=e.target.closest('.drop');
+    if(!zone)return;
+    e.preventDefault();
+    zone.classList.toggle('over',type==='dragover');
+    if(type==='drop')upload(e.dataTransfer.files[0]);
+});
 function render() {
     const l=labels(), rows=data?.items||[], total=sum(rows);
-    app.classList.toggle('dark',dark);
+    applyTheme();
     const stat=(key,title,value)=>`<section class="stat"><small>${icon(key)}${title}</small><strong>${value}</strong></section>`;
     const storage=`<section><h2>${t('Local storage','Lokaler Speicher')}</h2>
     <strong class="big">${bytes(total)}</strong><small>${bytes(data?.free||0)} ${t('available','verfügbar')}</small>
@@ -111,15 +160,17 @@ function render() {
         ${stat('plan',t('Next backup','Nächstes Backup'),data.next?date(data.next):l.off)}</div>
         <div class="split">${chart(rows)}${storage}</div>${history(rows)}`;
         if(tab==='list') body=history(rows);
+        if(tab==='migration') body=migration(rows);
         if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t('No recorded jobs.','Noch keine Einträge.')+'</p>')+'</section>';
         if(tab==='plan') body=`<section><h2>${l.plan}</h2>${form(true)}</section>`;
         if(tab==='tools') body=`<div class="split">${storage}<section><h2>System</h2><p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t('Unencrypted','Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
-    <div class="actions">${button('lang',de?'EN':'DE')}${button('theme',t('Change theme','Design wechseln'),'square')}${data?button('create',l.create,'primary'):''}</div></header>
-    <nav>${['home','list','plan','log','tools'].map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
+    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t('Appearance','Darstellung')}">${options(['light','dark','system'],theme)}</select>${data?button('create',l.create,'primary'):''}</div></header>
+    <nav>${['home','list','migration','plan','log','tools'].map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
     <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t('Reload','Neu laden'))}</section>`:''}
     ${body}<dialog aria-labelledby="modal-heading"></dialog>`;
+    app.querySelector('nav .selected')?.setAttribute('aria-current','page');
     progress();
 }
 function progress() {
@@ -146,6 +197,8 @@ async function load(payload) {
     finally {active=false;render();}
 }
 app.addEventListener('change',e=>{
+    if(e.target.id==='theme'){theme=e.target.value;localStorage.duskTheme=theme;applyTheme();}
+    if(e.target.id==='archive')upload(e.target.files[0]);
     if(e.target.id==='filter'){filter=e.target.value;render();app.querySelector('#filter').focus();}
 });
 app.addEventListener('click',e=>{
@@ -159,17 +212,17 @@ app.addEventListener('click',e=>{
     if(['create','restore','delete'].includes(a)) {
         const modal=app.querySelector('dialog'), row=data.items.find(r=>r.id===id);
         modal.innerHTML=`<header><h2 id="modal-heading">${l[a]}</h2>${button('close',t('Close','Schließen'),'square')}</header>`+
-        (a==='create'?form(false):`<form data-task="${a}" data-id="${escape(id)}"><p>${date(row.time)} · ${l[row.mode]} · ${bytes(row.size)}</p>
+        (a==='create'?form(false):`<form data-task="${a}" data-id="${escape(id)}"><p>${row.origin?escape(row.origin.home)+' → '+escape(location.origin)+'<br>':''}${date(row.time)} · ${l[row.mode]} · ${bytes(row.size)}</p>
         ${a==='restore'?`<select aria-label="${l.restore}" name="mode">${options(row.mode==='full'?modes:[row.mode],row.mode)}</select><p>${t('Existing data will be overwritten after a safety backup. Additional files remain.','Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten.')}</p>`:`<p>${t('Permanently remove this archive?','Dieses Archiv endgültig löschen?')}</p>`}
         <label><input required type="checkbox" name="confirm" value="${escape(id)}"> ${t('I confirm this action','Ich bestätige diesen Vorgang')}</label>
         <button class="primary">${l[a]}</button></form>`);
         modal.showModal();
         return;
     }
-    if(a==='theme'){dark=!dark;localStorage.duskTheme=dark?'dark':'light';}
+    if(a==='migration')filter='all';
     if(a==='lang'){de=!de;localStorage.duskLang=de?'de':'en';}
     if(a==='days')days=days===14?30:14;
-    if(['home','list','plan','log','tools'].includes(a)){tab=a;notice='';}
+    if(['home','list','migration','plan','log','tools'].includes(a)){tab=a;notice='';}
     render();
 });
 app.addEventListener('submit',e=>{
@@ -179,7 +232,7 @@ app.addEventListener('submit',e=>{
     load({action:f.dataset.task,id:f.dataset.id,...Object.fromEntries(new FormData(f))});
 });
 setInterval(async()=>{
-    if(!data || document.hidden) return;
+    if(!data || document.hidden || (active && tab==='migration')) return;
     const before=data;
     try {
         const latest=await request();

@@ -9,7 +9,7 @@ if (!defined('WP_CLI') || getenv('DUSK_TEST_SITE') !== 'disposable' || !is_dir(g
 global $wpdb;
 wp_set_current_user(1);
 $work = getenv('DUSK_TEST_TRANSFER');
-$fixture = static fn()=> ['url'=>home_url('/Köln'),'json'=>wp_json_encode(site_url()),'path'=>ABSPATH.'wp-content','array'=>serialize([home_url()])];
+$fixture = static fn()=> ['url'=>home_url('/Köln'),'json'=>wp_json_encode(get_option('siteurl')),'path'=>ABSPATH.'wp-content','array'=>serialize([home_url()])];
 $vault = Plugin::vault();
 if ('source' === $args[0]) {
     update_option('dusk_transfer', $fixture());
@@ -48,6 +48,7 @@ while ($offset < $size) {
 }
 fclose($handle);
 $expected=$fixture();
+Vault::check('https://target.example/Köln' === $expected['url'] && 'https://target.example' === json_decode($expected['json']), 'canonical HTTPS');
 $vault->run('restore',['id'=>$result->get_data()['id']]);
 Vault::check($config===hash_file('sha256',ABSPATH.'wp-config.php'),'target config');
 Vault::check(file_get_contents($work.'/filehash')===hash_file('sha256',ABSPATH.'transfer.bin'),'file bytes');

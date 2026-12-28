@@ -24,6 +24,7 @@ final class Migration {
 			$to   = $target[ $key ] ?? '';
 			Vault::check( is_string( $from ) && strlen( $from ) > 1 && is_string( $to ) && strlen( $to ) > 1, 'origin' );
 			if ( $from !== $to ) {
+				Vault::check( ! isset( $this->map[ $from ] ) || $this->map[ $from ] === $to, 'origin' );
 				$this->map[ $from ] = $to;
 				$this->map[ str_replace( '/', '\/', $from ) ] = str_replace( '/', '\/', $to );
 				$this->map[ str_replace( '\\', '/', $from ) ] = str_replace( '\\', '/', $to );
