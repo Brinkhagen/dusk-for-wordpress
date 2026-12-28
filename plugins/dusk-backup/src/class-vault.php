@@ -535,17 +535,33 @@ final class Vault {
 	 */
 	private function build( string $mode, array $exclude, array $tables, string $kind, array $task = array() ): array {
 		self::check( in_array( $mode, array( 'full', 'files', 'database' ), true ), 'mode' );
-		$id    = $task['id'] ?? ( gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) ) );
-		$base  = $this->dir . $id;
-		$zip   = new ZipArchive();
-		$temp  = array();
-		$count = 0;
-		$bytes = 0;
-		$add   = function ( $path, $name ) use ( $zip, &$count, &$bytes ) {
+		$id            = $task['id'] ?? ( gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 6 ) ) );
+		$base          = $this->dir . $id;
+		$zip           = new ZipArchive();
+		$temp          = array();
+		$count         = 0;
+		$bytes         = 0;
+		$reused_tables = 0;
+		$allowed       = array();
+		if ( 'files' !== $mode ) {
+			self::check( null !== $this->db, 'database' );
+			$allowed = $this->db->tables();
+			self::check( $allowed && ! array_diff( $tables, $allowed ), 'schema' );
+		}
+		$selected = array_unique( $tables ? $tables : $allowed );
+		$add      = function ( $path, $name ) use ( $zip, &$count, &$bytes, &$reused_tables ) {
 			self::check( is_readable( $path ), 'path' );
 			$bytes += filesize( $path );
 			self::check( disk_free_space( $this->dir ) > $bytes + 1048576, 'space' );
 			$hash = hash_file( 'sha256', $path );
+			if ( str_starts_with( $name, 'rows/' ) && false !== $zip->locateName( $name ) ) {
+				if ( $hash && $hash === $zip->getCommentName( $name ) ) {
+					++$reused_tables;
+					++$count;
+					return;
+				}
+				self::check( $zip->deleteName( $name ), 'write' );
+			}
 			self::check( $hash && $zip->addFile( $path, $name ) && $zip->setCommentName( $name, $hash ), 'write' );
 			if ( '' !== $this->password ) {
 				self::check( $zip->setEncryptionName( $name, ZipArchive::EM_AES_256, $this->password ), 'key' );
@@ -569,10 +585,16 @@ final class Vault {
 				self::check( disk_free_space( $this->dir ) > 2 * filesize( $source ), 'space' );
 				self::check( $this->files->copy( $source, $base . '.part', true, 0600 ), 'write' );
 				self::check( true === $zip->open( $base . '.part' ), 'write' );
+				if ( $task['encrypted'] ) {
+					self::check( $zip->setPassword( $this->password ), 'key' );
+				}
 				$keep  = array_fill_keys( $task['paths'], true );
 				$count = count( $keep );
 				for ( $i = $zip->count() - 1; $i >= 0; --$i ) {
 					$name = $zip->getNameIndex( $i );
+					if ( 'full' === $mode && str_starts_with( $name, 'rows/' ) && in_array( substr( $name, 5 ), $selected, true ) ) {
+						continue;
+					}
 					if ( ! str_starts_with( $name, 'site/' ) || ! isset( $keep[ substr( $name, 5 ) ] ) ) {
 						self::check( $zip->deleteIndex( $i ), 'write' );
 					}
@@ -581,12 +603,9 @@ final class Vault {
 				self::check( true === $zip->open( $base . '.part', ZipArchive::CREATE | ZipArchive::EXCL ), 'write' );
 			}
 			if ( 'files' !== $mode ) {
-				self::check( null !== $this->db, 'database' );
-				$allowed = $this->db->tables();
-				self::check( $allowed && ! array_diff( $tables, $allowed ), 'schema' );
 				$this->db->snapshot(
-					function () use ( $tables, $allowed, &$temp, $base, $add ) {
-						foreach ( array_unique( $tables ? $tables : $allowed ) as $name ) {
+					function () use ( $selected, &$temp, $base, $add ) {
+						foreach ( $selected as $name ) {
 							$path   = $base . '.' . $name . '.rows';
 							$temp[] = $path;
 							$this->db->dump( $name, $path );
@@ -622,18 +641,19 @@ final class Vault {
 				)
 			);
 			$item = array(
-				'id'        => $id,
-				'mode'      => $mode,
-				'kind'      => $kind,
-				'network'   => defined( 'ABSPATH' ) && is_multisite(),
-				'parent'    => $task['parent'] ?? '',
-				'reused'    => $task['reused'] ?? 0,
-				'count'     => $count,
-				'format'    => 1,
-				'time'      => time(),
-				'encrypted' => '' !== $this->password,
-				'size'      => filesize( $base . '.zip' ),
-				'sha256'    => hash_file( 'sha256', $base . '.zip' ),
+				'id'            => $id,
+				'mode'          => $mode,
+				'kind'          => $kind,
+				'network'       => defined( 'ABSPATH' ) && is_multisite(),
+				'parent'        => $task['parent'] ?? '',
+				'reused'        => $task['reused'] ?? 0,
+				'reused_tables' => $reused_tables,
+				'count'         => $count,
+				'format'        => 1,
+				'time'          => time(),
+				'encrypted'     => '' !== $this->password,
+				'size'          => filesize( $base . '.zip' ),
+				'sha256'        => hash_file( 'sha256', $base . '.zip' ),
 			);
 			$this->open( $item )->close();
 			$this->save( $id . '.json', $item + array( 'mac' => hash_hmac( 'sha256', $this->encode( $item ), $this->key ) ) );

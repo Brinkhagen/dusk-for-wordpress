@@ -93,7 +93,7 @@ function history(rows) {
     return `<section><header><h2>${t(__('Recovery points','dusk-backup'),'Wiederherstellungspunkte')}</h2>
     <select aria-label="${l.all}" id="filter">${options(['all',...modes],filter)}</select></header>
     ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t(__('Manual','dusk-backup'),'Manuell'):l[r.kind]}</small></div>
-    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t(__('entries','dusk-backup'),'Einträge')}${r.parent?' · '+r.reused+' '+t(__('reused','dusk-backup'),'wiederverwendet'):''}</small></div>
+    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t(__('entries','dusk-backup'),'Einträge')}${r.parent?' · '+(r.reused+(r.reused_tables||0)).toLocaleString(app.lang)+' '+t(__('reused','dusk-backup'),'wiederverwendet'):''}</small></div>
     <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
     <div class="actions">${['download','verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t(__('No matching backups. Create a backup or change the filter.','dusk-backup'),'Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
 }
@@ -103,7 +103,7 @@ function form(planning) {
     return `<form data-task="${planning?'plan':'create'}">
     <label>${t(__('Scope','dusk-backup'),'Umfang')}<select name="mode">${options(modes,p.mode||'full')}</select></label>
     ${!planning?`<fieldset id="worker"><label><input type="checkbox" name="worker" checked> ${t(__('Run in the background with WP-Cron','dusk-backup'),'Im Hintergrund mit WP-Cron ausführen')}</label>
-    <label>${t(__('Incremental file backup','dusk-backup'),'Inkrementelle Dateisicherung')}<select name="parent"><option value="">${t(__('Start from scratch','dusk-backup'),'Ohne Ausgangssicherung')}</option>${data.items.filter(r=>!r.origin && r.mode!=='database' && r.encrypted===data.encrypted).map(r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${bytes(r.size)}</option>`).join('')}</select></label>
+    <label>${t(__('Incremental backup','dusk-backup'),'Inkrementelle Sicherung')}<select name="parent"><option value="">${t(__('Start from scratch','dusk-backup'),'Ohne Ausgangssicherung')}</option>${data.items.filter(r=>!r.origin && r.mode!=='database' && r.encrypted===data.encrypted).map(r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${bytes(r.size)}</option>`).join('')}</select></label>
     <small>${t(__('Reuses unchanged ZIP entries. Each result is independently restorable.','dusk-backup'),'Unveränderte ZIP-Einträge werden wiederverwendet. Jedes Ergebnis ist unabhängig wiederherstellbar.')}</small></fieldset>`:''}
     ${planning?`<label>${t(__('Frequency','dusk-backup'),'Häufigkeit')}<select name="interval">${options(['off','hourly','daily','weekly','monthly','custom'],p.interval||'off')}</select></label>
     <label>${t(__('Custom interval in hours','dusk-backup'),'Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>

@@ -347,8 +347,8 @@ msgid "Run in the background with WP-Cron"
 msgstr "Im Hintergrund mit WP-Cron ausführen"
 
 #: assets/admin.js:106
-msgid "Incremental file backup"
-msgstr "Inkrementelle Dateisicherung"
+msgid "Incremental backup"
+msgstr "Inkrementelle Sicherung"
 
 #: assets/admin.js:106
 msgid "Start from scratch"
