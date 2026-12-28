@@ -1,0 +1,418 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DUSK Builder\n"
+"Language: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A space for new ideas"
+msgstr ""
+
+msgid "Above 540 px"
+msgstr ""
+
+msgid "Accent"
+msgstr ""
+
+msgid "Add a copy above or below the theme. Apply again to refresh it."
+msgstr ""
+
+msgid "Alignment"
+msgstr ""
+
+msgid "Allowed declarations"
+msgstr ""
+
+msgid "Alternative text"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Apply layout"
+msgstr ""
+
+msgid "Apply the layout to a public page first."
+msgstr ""
+
+msgid "Archives"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "Category slug"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Choose an element or explore the studio template."
+msgstr ""
+
+msgid "Choose media"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Code sample"
+msgstr ""
+
+msgid ""
+"Compose responsive page layouts with a visual editor and local revisions."
+msgstr ""
+
+msgid "Contact form"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Could not load this page. Reload to retry."
+msgstr ""
+
+msgid "Could not send your message. Check the fields or try again later."
+msgstr ""
+
+msgid "Custom CSS"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Design"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Disclosure"
+msgstr ""
+
+msgid "Discover our latest projects and the people behind them."
+msgstr ""
+
+msgid "Divider"
+msgstr ""
+
+msgid "Draft saved"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Elements"
+msgstr ""
+
+msgid "Email address"
+msgstr ""
+
+msgid "End"
+msgstr ""
+
+msgid "Everywhere"
+msgstr ""
+
+msgid "Explore projects"
+msgstr ""
+
+msgid "Export JSON"
+msgstr ""
+
+msgid "Find an element"
+msgstr ""
+
+msgid "Font size"
+msgstr ""
+
+msgid "Footer"
+msgstr ""
+
+msgid "Formatted text"
+msgstr ""
+
+msgid "Formatting tags only (strong, em, u, s, br, mark)"
+msgstr ""
+
+msgid "Front page"
+msgstr ""
+
+msgid "Header"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Import JSON"
+msgstr ""
+
+msgid "Import rejected. Check file size, version and fields."
+msgstr ""
+
+msgid "Invalid layout or unavailable preview."
+msgstr ""
+
+msgid "Invalid request."
+msgstr ""
+
+msgid "Lavender"
+msgstr ""
+
+msgid "Layout accent"
+msgstr ""
+
+msgid "Layout applied"
+msgstr ""
+
+msgid "Leave this field empty"
+msgstr ""
+
+msgid "Library"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Link (HTTPS or /path)"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Midnight"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Nest"
+msgstr ""
+
+msgid "New page"
+msgstr ""
+
+msgid "New website message"
+msgstr ""
+
+msgid "Newer version found. Export your work and reload."
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Open builder"
+msgstr ""
+
+msgid "Optional questions, one per line (up to six)"
+msgstr ""
+
+msgid "Original content active"
+msgstr ""
+
+msgid "Our studio"
+msgstr ""
+
+msgid "Outline"
+msgstr ""
+
+msgid "Padding"
+msgstr ""
+
+msgid "Page date"
+msgstr ""
+
+msgid "Page navigation"
+msgstr ""
+
+msgid "Page title"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "Paragraph"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Popover"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Previous layouts"
+msgstr ""
+
+msgid "Products"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Public field"
+msgstr ""
+
+msgid "Public key allowed by the site"
+msgstr ""
+
+msgid "Quote"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Recent posts"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Replace the draft with this layout?"
+msgstr ""
+
+msgid "Replace this site section? The theme stays active."
+msgstr ""
+
+msgid "Restore original WordPress content?"
+msgstr ""
+
+msgid "Restore original content"
+msgstr ""
+
+msgid "Reuse the active public layout"
+msgstr ""
+
+msgid "Save draft"
+msgstr ""
+
+msgid "Save failed. Check the layout and retry."
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Send message"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Single posts"
+msgstr ""
+
+msgid "Site name"
+msgstr ""
+
+msgid "Site section updated."
+msgstr ""
+
+msgid "Site sections"
+msgstr ""
+
+msgid "Stack"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start with a layout"
+msgstr ""
+
+msgid "Studio layout"
+msgstr ""
+
+msgid "Surface"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Tablet"
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Thank you. Your message was accepted."
+msgstr ""
+
+msgid "The layout could not be processed."
+msgstr ""
+
+msgid "Transparent"
+msgstr ""
+
+msgid "Two columns"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unnest"
+msgstr ""
+
+msgid "Untitled"
+msgstr ""
+
+msgid "Up to 540 px"
+msgstr ""
+
+msgid "Update section"
+msgstr ""
+
+msgid "Use studio template"
+msgstr ""
+
+msgid ""
+"Use this layout instead of the original page content? The page status stays "
+"unchanged."
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "View page"
+msgstr ""
+
+msgid "Visibility"
+msgstr ""
+
+msgid "We bring design and technology together."
+msgstr ""
+
+msgid "Your answers will be emailed to the site administrator."
+msgstr ""

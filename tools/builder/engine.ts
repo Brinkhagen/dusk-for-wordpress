@@ -1,0 +1,179 @@
+export const kinds = [
+  "stack",
+  "grid",
+  "heading",
+  "text",
+  "quote",
+  "button",
+  "image",
+  "list",
+  "details",
+  "popup",
+  "rule",
+  "title",
+  "site",
+  "posts",
+  "products",
+  "search",
+  "video",
+  "audio",
+  "progress",
+  "code",
+  "date",
+  "nav",
+  "contact",
+  "field",
+  "rich",
+] as const;
+export type Kind = (typeof kinds)[number];
+export type Row = {
+  id: string;
+  type: Kind;
+  depth: number;
+  text: string;
+  css?: string;
+  extra: string;
+  size: number;
+  tablet: number;
+  phone: number;
+  space: number;
+  align: "start" | "center" | "end";
+  tone: "plain" | "ink" | "tint" | "accent";
+  show: "all" | "wide" | "small";
+};
+export type Layout = { version: 1; accent: string; rows: Row[] };
+export type Frame = { doc: Layout; selected: string };
+export type Action =
+  "up" | "down" | "in" | "out" | "duplicate" | "delete" | "drop";
+export const container = (r: Row) => r.type === "stack" || r.type === "grid";
+export function create(type: Kind, text: string, depth = 0): Row {
+  const large = type === "heading" || type === "title";
+  return {
+    id: crypto.randomUUID(),
+    type,
+    depth,
+    text,
+    extra:
+      type === "field"
+        ? "subtitle"
+        : type === "button"
+          ? "/"
+          : type === "progress"
+            ? "60"
+            : "",
+    size: large ? 48 : 18,
+    tablet: large ? 38 : 17,
+    phone: large ? 30 : 16,
+    space: container({ type } as Row) ? 24 : 12,
+    align: "start",
+    tone: "plain",
+    show: "all",
+  };
+}
+export function end(rows: Row[], i: number) {
+  let j = i + 1;
+  while (j < rows.length && rows[j].depth > rows[i].depth) j++;
+  return j;
+}
+export function command(
+  frame: Frame,
+  action: Action,
+  destination?: string,
+): Frame {
+  const { doc, selected } = frame,
+    rows = doc.rows.slice(),
+    i = rows.findIndex((r) => r.id === selected);
+  if (i < 0) return frame;
+  const j = end(rows, i),
+    d = rows[i].depth,
+    chunk = rows.slice(i, j);
+  let target = i,
+    change = 0;
+  if (action === "delete") {
+    rows.splice(i, j - i);
+    return {
+      doc: { ...doc, rows },
+      selected: rows[Math.min(i, rows.length - 1)]?.id ?? "",
+    };
+  }
+  if (action === "duplicate") {
+    if (rows.length + chunk.length > 3000) return frame;
+    const copied = chunk.map((r) => ({ ...r, id: crypto.randomUUID() }));
+    rows.splice(j, 0, ...copied);
+    return { doc: { ...doc, rows }, selected: copied[0].id };
+  }
+  if (action === "up" || action === "in") {
+    target = i - 1;
+    while (target >= 0 && rows[target].depth > d) target--;
+    if (target < 0 || rows[target].depth !== d) return frame;
+    if (action === "in") {
+      if (!container(rows[target])) return frame;
+      target = i;
+      change = 1;
+    }
+  } else if (action === "out") {
+    if (!d) return frame;
+    target = j;
+    while (target < rows.length && rows[target].depth >= d) target++;
+    change = -1;
+  } else if (action === "down") {
+    if (!rows[j] || rows[j].depth !== d) return frame;
+    target = end(rows, j);
+  } else {
+    target = rows.findIndex((r) => r.id === destination);
+    if (target < 0 || (target >= i && target < j)) return frame;
+    change = rows[target].depth - d;
+    if (container(rows[target])) {
+      target = end(rows, target);
+      change++;
+    }
+  }
+  if (chunk.some((r) => r.depth + change > 8)) return frame;
+  rows.splice(i, j - i);
+  rows.splice(
+    target > i ? target - chunk.length : target,
+    0,
+    ...chunk.map((r) => (change ? { ...r, depth: r.depth + change } : r)),
+  );
+  return { doc: { ...doc, rows }, selected };
+}
+export function insert(f: Frame, row: Row) {
+  const rows = f.doc.rows.slice(),
+    index = rows.findIndex((r) => r.id === f.selected);
+  if (rows.length >= 3000) return f;
+  const parent = rows[index];
+  const depth = parent
+    ? Math.min(8, parent.depth + Number(container(parent)))
+    : 0;
+  rows.splice(index < 0 ? rows.length : end(rows, index), 0, { ...row, depth });
+  return { doc: { ...f.doc, rows }, selected: row.id };
+}
+export class Timeline {
+  past: Frame[] = [];
+  future: Frame[] = [];
+  key = "";
+  stamp = 0;
+  current: Frame;
+  constructor(doc: Layout) {
+    this.current = { doc, selected: doc.rows[0]?.id ?? "" };
+  }
+  commit(next: Frame, key = "") {
+    if (next === this.current) return;
+    if (!key || key !== this.key || Date.now() - this.stamp > 700) {
+      this.past.push(this.current);
+      if (this.past.length > 80) this.past.shift();
+    }
+    this.key = key;
+    this.stamp = Date.now();
+    this.current = next;
+    this.future = [];
+  }
+  travel(redo = false) {
+    const next = (redo ? this.future : this.past).pop();
+    if (next) {
+      (redo ? this.past : this.future).push(this.current);
+      this.current = next;
+      this.key = "";
+    }
+  }
+}

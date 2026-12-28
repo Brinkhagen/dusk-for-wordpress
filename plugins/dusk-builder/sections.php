@@ -1,0 +1,137 @@
+<?php
+/**
+ * Site sections. Changes require a separate site-level grant.
+ *
+ * @package DuskBuilder
+ */
+
+namespace DuskBuilder;
+
+defined( 'ABSPATH' ) || exit;
+
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'dusk-builder/v1',
+			'/sections/(?P<slot>header|footer)',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => static function () {
+					return current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' );
+				},
+				'callback'            => __NAMESPACE__ . '\assign_section',
+			)
+		);
+	}
+);
+
+/**
+ * Pin a snapshot. Later page edits must not silently change every route.
+ *
+ * @param \WP_REST_Request $request Location, source page and rule.
+ */
+function assign_section( \WP_REST_Request $request ) {
+	$input = $request->get_json_params();
+	$key   = 'dusk_builder_section_' . $request->get_url_params()['slot'];
+	$scope = $input['scope'] ?? '';
+	if ( 'off' === $scope ) {
+		delete_option( $key );
+		return ! get_option( $key ) ? array( 'ok' => true ) : problem( 500 );
+	}
+	$page = $input['page'] ?? null;
+	if ( ! is_int( $page ) || ! editable( $page ) || ! public_source( $page ) || ! in_array( $scope, array( 'all', 'front', 'page', 'single', 'archive', 'search', 'error' ), true ) ) {
+		return problem( 400 );
+	}
+	$state = get_option( 'dusk_builder_' . $page );
+	if ( ! empty( $state['live']['rows'] ) && in_array( 'contact', array_column( $state['live']['rows'], 'type' ), true ) ) {
+		return problem( 400 );
+	}
+	if ( ! isset( $state['live'] ) || ( $input['rev'] ?? null ) !== $state['rev'] || $state['draft'] !== $state['live'] || ! valid( $state['live'] ) ) {
+		return problem( 409 );
+	}
+	$value = array(
+		'page'   => $page,
+		'scope'  => $scope,
+		'layout' => $state['live'],
+	);
+	update_option( $key, $value, false );
+	return get_option( $key ) === $value ? array( 'ok' => true ) : problem( 500 );
+}
+
+/**
+ * Only visible, unprotected pages may serve as reusable sources.
+ *
+ * @param int $page Source ID.
+ */
+function public_source( int $page ): bool {
+	return $page > 0 && 'page' === get_post_type( $page ) && 'publish' === get_post_status( $page ) && '' === get_post_field( 'post_password', $page );
+}
+
+/**
+ * Project only the rule and page ID to the theme editor.
+ *
+ * @param string $slot Location.
+ */
+function section_info( string $slot ): array {
+	$state = get_option( 'dusk_builder_section_' . $slot );
+	return array(
+		'page'  => $state['page'] ?? 0,
+		'scope' => $state['scope'] ?? 'off',
+	);
+}
+
+/**
+ * Use the theme's hooks without replacing its navigation or footer.
+ *
+ * @param string $slot Location.
+ */
+function section( string $slot ): void {
+	if ( is_admin() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	$state = get_option( 'dusk_builder_section_' . $slot );
+	if ( ! $state || ! public_source( $state['page'] ) || ! valid( $state['layout'] ) ) {
+		return;
+	}
+	$match = match ( $state['scope'] ) {
+		'front' => is_front_page(),
+		'page' => is_page(),
+		'single' => is_single(),
+		'archive' => is_archive() || is_home(),
+		'search' => is_search(),
+		'error' => is_404(),
+		'all' => true,
+		default => false,
+	};
+	if ( $match ) {
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contextual escaping inside the same validated page renderer.
+		echo render_layout( $state['layout'], $state['page'] );
+	}
+}
+
+add_action(
+	'wp_body_open',
+	static function () {
+		section( 'header' );
+	}
+);
+add_action(
+	'wp_footer',
+	static function () {
+		section( 'footer' );
+	},
+	5
+);
+
+add_shortcode(
+	'dusk_layout',
+	static function ( $attrs ) {
+		$id = absint( $attrs['id'] ?? 0 );
+		if ( ! public_source( $id ) ) {
+			return '';
+		}
+		$layout = get_option( 'dusk_builder_' . $id )['live'] ?? null;
+		return $layout && valid( $layout ) ? render_layout( $layout, $id ) : '';
+	}
+);

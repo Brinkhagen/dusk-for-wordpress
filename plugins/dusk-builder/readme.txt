@@ -1,0 +1,33 @@
+=== DUSK Builder ===
+Contributors: brinkhagen
+Tags: page builder, layout, design
+Requires at least: 6.8
+Tested up to: 7.2
+Requires PHP: 8.2
+Stable tag: 1.0.0-alpha.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Compose responsive page layouts with a visual editor and local revisions.
+
+== Description ==
+
+Development preview for isolated test sites. Open DUSK Builder, choose a page and insert elements or a studio layout. Save a private draft, preview it and apply it to the page. Applying a layout on a published page changes the public view immediately. WordPress page status and original content stay unchanged. Restore original content in Library.
+
+Layouts are local to the site. Deactivation restores theme output and retains layouts. Permanent page deletion removes its layouts while the plugin is active. Export JSON before removal. Media references use local attachment IDs. No telemetry or account required.
+
+For reuse, insert [dusk_layout id="123"] with a public source page ID. Theme editors can pin a published snapshot above or below the theme. Remove it separately in Library. Site sections exclude contact forms.
+
+Contact forms pass answers to the site administrator via WordPress mail. A site-keyed hash of the connection address limits requests for ten minutes. Configure privacy notices and mail handling before collecting information. No message archive is maintained by this plugin.
+
+[Website](https://duskcms.org/) | [Source and build tools](https://github.com/Brinkhagen/dusk-for-wordpress)
+
+== Installation ==
+
+1. Upload the dusk-builder ZIP through Plugins.
+2. Activate DUSK Builder and open its menu as a page editor.
+
+== Changelog ==
+
+= 1.0.0-alpha.1 =
+* First test build with a private editing workflow, responsive layouts and server rendering.

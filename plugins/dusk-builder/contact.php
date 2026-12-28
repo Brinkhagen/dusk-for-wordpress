@@ -1,0 +1,107 @@
+<?php
+/**
+ * Local contact forms. Deliver only to the configured site administrator.
+ *
+ * @package DuskBuilder
+ */
+
+namespace DuskBuilder;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Label-only schema. No user-defined field keys or destination.
+ *
+ * @param array $row Form element.
+ */
+function questions( array $row ): array {
+	return array_values( array_filter( array_map( 'trim', explode( "\n", $row['extra'] ) ), 'strlen' ) );
+}
+
+/**
+ * Accessible contact form with optional custom fields.
+ *
+ * @param array $row Validated form.
+ * @param int   $page Page ID.
+ */
+function contact( array $row, int $page ): string {
+	$id    = $row['id'];
+	$html  = '<form class="db-contact" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post"><fieldset><legend>' . esc_html( $row['text'] ) . '</legend>';
+	$html .= '<input type="hidden" name="action" value="dusk_builder_contact"><input type="hidden" name="source" value="' . $page . '"><input type="hidden" name="element" value="' . esc_attr( $id ) . '">';
+	$html .= '<input type="hidden" name="_dusk_token" value="' . esc_attr( wp_create_nonce( 'dusk_builder_contact_' . $page . '_' . $id ) ) . '">';
+	$html .= '<label hidden>' . esc_html__( 'Leave this field empty', 'dusk-builder' ) . '<input type="text" name="website_check" tabindex="-1" autocomplete="off"></label>';
+	$html .= '<label>' . esc_html__( 'Email address', 'dusk-builder' ) . '<input type="email" name="reply" maxlength="254" required autocomplete="email"></label>';
+	foreach ( questions( $row ) as $index => $question ) {
+		$html .= '<label>' . esc_html( $question ) . '<input type="text" maxlength="150" name="answer_' . $index . '"></label>';
+	}
+	$html .= '<label>' . esc_html__( 'Message', 'dusk-builder' ) . '<textarea name="message" maxlength="2000" required></textarea></label>';
+	return $html . '<p>' . esc_html__( 'Your answers will be emailed to the site administrator.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
+}
+
+/**
+ * Validate the public source again before handing a plain text body to WordPress.
+ *
+ * @param array  $input Unslashed request.
+ * @param string $address Direct client address.
+ */
+function deliver( array $input, string $address ): int {
+	foreach ( $input as $value ) {
+		if ( ! is_string( $value ) || strlen( $value ) > 8000 ) {
+			return 400;
+		}
+	}
+	$page = absint( $input['source'] ?? 0 );
+	$id   = $input['element'] ?? '';
+	if ( ! wp_verify_nonce( $input['_dusk_token'] ?? '', 'dusk_builder_contact_' . $page . '_' . $id ) || ! public_source( $page ) || ! empty( $input['website_check'] ) ) {
+		return 403;
+	}
+	$layout = get_option( 'dusk_builder_' . $page )['live'] ?? null;
+	if ( ! $layout || ! valid( $layout ) ) {
+		return 404;
+	}
+	foreach ( $layout['rows'] as $row ) {
+		if ( 'contact' !== $row['type'] || $id !== $row['id'] ) {
+			continue;
+		}
+		$reply   = $input['reply'] ?? '';
+		$message = sanitize_textarea_field( $input['message'] ?? '' );
+		if ( ! is_email( $reply ) || strlen( $reply ) > 254 || '' === $message ) {
+			return 400;
+		}
+		$body = get_permalink( $page ) . "\n" . sanitize_text_field( $row['text'] ) . "\n" . $reply . "\n";
+		foreach ( questions( $row ) as $index => $label ) {
+			$value = $input[ 'answer_' . $index ] ?? '';
+			if ( strlen( $value ) > 600 ) {
+				return 400;
+			}
+			$body .= sanitize_text_field( $label ) . ' - ' . sanitize_text_field( $value ) . "\n";
+		}
+		$bucket = 'dusk_builder_limit_' . wp_hash( $address );
+		$count  = (int) get_transient( $bucket );
+		if ( $count >= 3 ) {
+			return 429;
+		}
+		set_transient( $bucket, $count + 1, 10 * MINUTE_IN_SECONDS );
+		return wp_mail( get_option( 'admin_email' ), __( 'New website message', 'dusk-builder' ), $body . "\n" . $message ) ? 200 : 503;
+	}
+	return 404;
+}
+
+/** Front controller for signed, page-bound contact submissions. */
+function submit_contact(): void {
+	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || absint( wp_unslash( $_SERVER['CONTENT_LENGTH'] ?? 0 ) ) > 65536 ) {
+		wp_die( esc_html__( 'Invalid request.', 'dusk-builder' ), '', array( 'response' => 400 ) );
+	}
+ // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate the scoped nonce and each typed field in deliver().
+	$status = deliver( wp_unslash( $_POST ), sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ) );
+	wp_die(
+		200 === $status ? esc_html__( 'Thank you. Your message was accepted.', 'dusk-builder' ) : esc_html__( 'Could not send your message. Check the fields or try again later.', 'dusk-builder' ),
+		'',
+		array(
+			'response'  => absint( $status ),
+			'back_link' => true,
+		)
+	);
+}
+add_action( 'admin_post_nopriv_dusk_builder_contact', __NAMESPACE__ . '\submit_contact' );
+add_action( 'admin_post_dusk_builder_contact', __NAMESPACE__ . '\submit_contact' );

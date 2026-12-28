@@ -1,0 +1,428 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DUSK Builder\n"
+"Language: de_DE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A space for new ideas"
+msgstr "Raum für neue Ideen"
+
+msgid "Above 540 px"
+msgstr "Über 540 px"
+
+msgid "Accent"
+msgstr "Akzent"
+
+msgid "Add a copy above or below the theme. Apply again to refresh it."
+msgstr ""
+"Füge eine Kopie oberhalb oder unterhalb des Themes ein. Wende sie zum "
+"Aktualisieren erneut an."
+
+msgid "Alignment"
+msgstr "Ausrichtung"
+
+msgid "Allowed declarations"
+msgstr "Erlaubte Deklarationen"
+
+msgid "Alternative text"
+msgstr "Alternativtext"
+
+msgid "Always"
+msgstr "Immer"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Apply layout"
+msgstr "Layout anwenden"
+
+msgid "Apply the layout to a public page first."
+msgstr "Wende das Layout zuerst auf eine öffentliche Seite an."
+
+msgid "Archives"
+msgstr "Archive"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Button"
+msgstr "Schaltfläche"
+
+msgid "Category slug"
+msgstr "Kategorie-Slug"
+
+msgid "Center"
+msgstr "Mittig"
+
+msgid "Choose an element or explore the studio template."
+msgstr "Wähle ein Element oder erkunde die Studiovorlage."
+
+msgid "Choose media"
+msgstr "Medien auswählen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Code sample"
+msgstr "Codebeispiel"
+
+msgid ""
+"Compose responsive page layouts with a visual editor and local revisions."
+msgstr ""
+"Erstelle responsive Seitenlayouts mit einem visuellen Editor und lokalen "
+"Revisionen."
+
+msgid "Contact form"
+msgstr "Kontaktformular"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Could not load this page. Reload to retry."
+msgstr "Seite konnte nicht geladen werden. Lade sie erneut."
+
+msgid "Could not send your message. Check the fields or try again later."
+msgstr ""
+"Deine Nachricht konnte nicht gesendet werden. Prüfe die Felder oder versuche"
+" es später erneut."
+
+msgid "Custom CSS"
+msgstr "Eigenes CSS"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Design"
+msgstr "Design"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Disclosure"
+msgstr "Aufklappbereich"
+
+msgid "Discover our latest projects and the people behind them."
+msgstr "Entdecke unsere neuesten Projekte und die Menschen dahinter."
+
+msgid "Divider"
+msgstr "Trennlinie"
+
+msgid "Draft saved"
+msgstr "Entwurf gespeichert"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Elements"
+msgstr "Elemente"
+
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+msgid "End"
+msgstr "Ende"
+
+msgid "Everywhere"
+msgstr "Überall"
+
+msgid "Explore projects"
+msgstr "Projekte entdecken"
+
+msgid "Export JSON"
+msgstr "JSON exportieren"
+
+msgid "Find an element"
+msgstr "Element suchen"
+
+msgid "Font size"
+msgstr "Schriftgröße"
+
+msgid "Footer"
+msgstr "Fußbereich"
+
+msgid "Formatted text"
+msgstr "Formatierter Text"
+
+msgid "Formatting tags only (strong, em, u, s, br, mark)"
+msgstr "Nur Formatierungs-Tags (strong, em, u, s, br, mark)"
+
+msgid "Front page"
+msgstr "Startseite"
+
+msgid "Header"
+msgstr "Kopfbereich"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Import JSON"
+msgstr "JSON importieren"
+
+msgid "Import rejected. Check file size, version and fields."
+msgstr "Import abgelehnt. Prüfe Dateigröße, Version und Felder."
+
+msgid "Invalid layout or unavailable preview."
+msgstr "Ungültiges Layout oder Vorschau nicht verfügbar."
+
+msgid "Invalid request."
+msgstr "Ungültige Anfrage."
+
+msgid "Lavender"
+msgstr "Lavendel"
+
+msgid "Layout accent"
+msgstr "Akzentfarbe"
+
+msgid "Layout applied"
+msgstr "Layout angewendet"
+
+msgid "Leave this field empty"
+msgstr "Dieses Feld leer lassen"
+
+msgid "Library"
+msgstr "Bibliothek"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Link (HTTPS or /path)"
+msgstr "Link (HTTPS oder /Pfad)"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Midnight"
+msgstr "Mitternacht"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Nest"
+msgstr "Einrücken"
+
+msgid "New page"
+msgstr "Neue Seite"
+
+msgid "New website message"
+msgstr "Neue Nachricht von der Website"
+
+msgid "Newer version found. Export your work and reload."
+msgstr ""
+"Neuere Version gefunden. Exportiere deine Arbeit und lade die Seite neu."
+
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Open builder"
+msgstr "Builder öffnen"
+
+msgid "Optional questions, one per line (up to six)"
+msgstr "Optionale Fragen, eine pro Zeile (bis zu sechs)"
+
+msgid "Original content active"
+msgstr "Originalinhalt aktiv"
+
+msgid "Our studio"
+msgstr "Unser Studio"
+
+msgid "Outline"
+msgstr "Struktur"
+
+msgid "Padding"
+msgstr "Innenabstand"
+
+msgid "Page date"
+msgstr "Seitendatum"
+
+msgid "Page navigation"
+msgstr "Seitennavigation"
+
+msgid "Page title"
+msgstr "Seitentitel"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "Paragraph"
+msgstr "Absatz"
+
+msgid "Percentage"
+msgstr "Prozentsatz"
+
+msgid "Phone"
+msgstr "Smartphone"
+
+msgid "Popover"
+msgstr "Einblendung"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Previous layouts"
+msgstr "Vorherige Layouts"
+
+msgid "Products"
+msgstr "Produkte"
+
+msgid "Progress"
+msgstr "Fortschritt"
+
+msgid "Public field"
+msgstr "Öffentliches Feld"
+
+msgid "Public key allowed by the site"
+msgstr "Freigegebener Feldname der Website"
+
+msgid "Quote"
+msgstr "Zitat"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Recent posts"
+msgstr "Neueste Beiträge"
+
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgid "Replace the draft with this layout?"
+msgstr "Entwurf durch dieses Layout ersetzen?"
+
+msgid "Replace this site section? The theme stays active."
+msgstr "Diesen Website-Bereich ersetzen? Das Theme bleibt aktiv."
+
+msgid "Restore original WordPress content?"
+msgstr "Ursprünglichen WordPress-Inhalt wiederherstellen?"
+
+msgid "Restore original content"
+msgstr "Original wiederherstellen"
+
+msgid "Reuse the active public layout"
+msgstr "Aktives öffentliches Layout wiederverwenden"
+
+msgid "Save draft"
+msgstr "Entwurf speichern"
+
+msgid "Save failed. Check the layout and retry."
+msgstr "Speichern fehlgeschlagen. Prüfe das Layout und versuche es erneut."
+
+msgid "Saving…"
+msgstr "Speichere…"
+
+msgid "Search"
+msgstr "Suche"
+
+msgid "Send message"
+msgstr "Nachricht senden"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Single posts"
+msgstr "Einzelbeiträge"
+
+msgid "Site name"
+msgstr "Website-Titel"
+
+msgid "Site section updated."
+msgstr "Website-Bereich aktualisiert."
+
+msgid "Site sections"
+msgstr "Website-Bereiche"
+
+msgid "Stack"
+msgstr "Stapel"
+
+msgid "Start"
+msgstr "Anfang"
+
+msgid "Start with a layout"
+msgstr "Mit einem Layout beginnen"
+
+msgid "Studio layout"
+msgstr "Studiolayout"
+
+msgid "Surface"
+msgstr "Hintergrund"
+
+msgid "System"
+msgstr "System"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Templates"
+msgstr "Vorlagen"
+
+msgid "Thank you. Your message was accepted."
+msgstr "Vielen Dank. Deine Nachricht wurde angenommen."
+
+msgid "The layout could not be processed."
+msgstr "Das Layout konnte nicht verarbeitet werden."
+
+msgid "Transparent"
+msgstr "Transparent"
+
+msgid "Two columns"
+msgstr "Zwei Spalten"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Unnest"
+msgstr "Ausrücken"
+
+msgid "Untitled"
+msgstr "Ohne Titel"
+
+msgid "Up to 540 px"
+msgstr "Bis 540 px"
+
+msgid "Update section"
+msgstr "Bereich aktualisieren"
+
+msgid "Use studio template"
+msgstr "Studiovorlage verwenden"
+
+msgid ""
+"Use this layout instead of the original page content? The page status stays "
+"unchanged."
+msgstr ""
+"Dieses Layout anstelle des ursprünglichen Seiteninhalts verwenden? Der "
+"Seitenstatus bleibt unverändert."
+
+msgid "Video"
+msgstr "Video"
+
+msgid "View page"
+msgstr "Seite ansehen"
+
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+msgid "We bring design and technology together."
+msgstr "Wir verbinden Design und Technologie."
+
+msgid "Your answers will be emailed to the site administrator."
+msgstr ""
+"Deine Antworten werden per E-Mail an die Website-Administration gesendet."

@@ -1,0 +1,236 @@
+<?php
+/**
+ * Version one layout grammar and server renderer.
+ *
+ * @package DuskBuilder
+ */
+
+namespace DuskBuilder;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Constrained declarations only. No selectors, URLs, functions or positioning.
+ *
+ * @param mixed $css Optional inline declarations.
+ */
+function styles_allowed( $css ): bool {
+	if ( ! is_string( $css ) || strlen( $css ) > 256 ) {
+		return false;
+	}
+	foreach ( explode( ';', $css ) as $part ) {
+		$part = trim( $part );
+		if ( '' !== $part && ! preg_match( '/^(?:(?:background-color|color) *: *#[a-fA-F0-9]{6}|border-radius *: *[0-9]{1,2}px|font-weight *: *[1-9]00|letter-spacing *: *[0-9]px)$/D', $part ) ) {
+			return false;
+		}
+	}
+	return ! str_contains( $css, chr( 0 ) );
+}
+
+/**
+ * A closed, flat preorder stream. Only groups may introduce a new level.
+ *
+ * @param mixed $doc Layout document.
+ */
+function valid( $doc ): bool {
+	if ( ! is_array( $doc ) || 3 !== count( $doc ) || 1 !== ( $doc['version'] ?? null ) || ! is_string( $doc['accent'] ?? null ) || ! preg_match( '/^#[a-f0-9]{6}$/iD', $doc['accent'] ) || ! is_array( $doc['rows'] ?? null ) || ! array_is_list( $doc['rows'] ) || count( $doc['rows'] ) > 3000 ) {
+		return false;
+	}
+	$limit = 0;
+	$seen  = array();
+	$cost  = 0;
+	foreach ( $doc['rows'] as $row ) {
+		if ( ! is_array( $row ) || ( 12 + (int) array_key_exists( 'css', $row ) ) !== count( $row ) ) {
+			return false;
+		}
+		if ( array_key_exists( 'css', $row ) && ! styles_allowed( $row['css'] ) ) {
+			return false;
+		}
+		foreach ( array( 'id', 'type', 'text', 'extra', 'align', 'tone', 'show' ) as $key ) {
+			if ( ! is_string( $row[ $key ] ?? null ) || strlen( $row[ $key ] ) > 8192 ) {
+				return false;
+			}
+		}
+		foreach ( array( 'depth', 'size', 'tablet', 'phone', 'space' ) as $key ) {
+			if ( ! is_int( $row[ $key ] ?? null ) || $row[ $key ] < 0 || $row[ $key ] > 128 ) {
+				return false;
+			}
+		}
+		if ( ! preg_match( '/^[a-zA-Z0-9_-]{1,48}$/D', $row['id'] ) || isset( $seen[ $row['id'] ] ) || $row['depth'] > min( 8, $limit ) || min( $row['size'], $row['tablet'], $row['phone'] ) < 10 ) {
+			return false;
+		}
+		$seen[ $row['id'] ] = true;
+		$cost              += match ( $row['type'] ) {
+			'posts', 'products', 'nav', 'search', 'contact' => 10,
+			'image', 'video', 'audio' => 1,
+			default => 0,
+		};
+		if ( $cost > 200 ) {
+			return false;
+		}
+		if ( ! in_array( $row['type'], array( 'stack', 'grid', 'heading', 'text', 'quote', 'button', 'image', 'list', 'details', 'popup', 'rule', 'title', 'site', 'posts', 'products', 'search', 'video', 'audio', 'progress', 'code', 'date', 'nav', 'contact', 'field', 'rich' ), true ) || ! in_array( $row['align'], array( 'start', 'center', 'end' ), true ) || ! in_array( $row['tone'], array( 'plain', 'ink', 'tint', 'accent' ), true ) || ! in_array( $row['show'], array( 'all', 'wide', 'small' ), true ) ) {
+			return false;
+		}
+		if ( 'contact' === $row['type'] && ( count( questions( $row ) ) > 6 || strlen( $row['extra'] ) > 512 ) ) {
+			return false;
+		}
+		if ( 'field' === $row['type'] && ! preg_match( '/^[a-z][a-z0-9_]{0,62}$/D', $row['extra'] ) ) {
+			return false;
+		}
+		if ( 'button' === $row['type'] && ! preg_match( '~^(?:https://[^\s\\\\]+|/(?![/\\\\])[^\s\\\\]*|#[\w-]+)$~iD', $row['extra'] ) ) {
+			return false;
+		}
+		$limit = $row['depth'] + ( in_array( $row['type'], array( 'stack', 'grid' ), true ) ? 1 : 0 );
+	}
+	return true;
+}
+
+/**
+ * Bounded, public-only data sources.
+ *
+ * @param string $type Source type.
+ * @param string $filter Category slug.
+ */
+function listing( string $type, string $filter ): string {
+	$query = array(
+		'post_status'         => 'publish',
+		'has_password'        => false,
+		'posts_per_page'      => 6,
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	);
+	if ( 'products' === $type ) {
+		if ( ! function_exists( 'wc_get_products' ) ) {
+			return '';
+		}
+		$items = wc_get_products(
+			array(
+				'limit'      => 6,
+				'status'     => 'publish',
+				'visibility' => 'visible',
+				'category'   => $filter ? array( sanitize_title( $filter ) ) : array(),
+			)
+		);
+	} else {
+		$query['post_type'] = 'nav' === $type ? 'page' : 'post';
+		if ( 'posts' === $type && $filter ) {
+			$query['category_name'] = sanitize_title( $filter );
+		}
+		$items = get_posts( $query );
+	}
+	$html = '<ul>';
+	foreach ( $items as $item ) {
+		$id = 'products' === $type ? $item->get_id() : $item->ID;
+		if ( ! is_post_publicly_viewable( $id ) || get_post_field( 'post_password', $id ) ) {
+			continue;
+		}
+		$html .= '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></li>';
+	}
+	return $html . '</ul>';
+}
+
+/**
+ * Render a leaf. Never process shortcodes or user HTML.
+ *
+ * @param array $row Validated element.
+ * @param int   $page Page ID.
+ */
+function leaf( array $row, int $page ): string {
+	$label = esc_html( $row['text'] );
+	$extra = esc_html( $row['extra'] );
+	switch ( $row['type'] ) {
+		case 'rich':
+			return '<p>' . wp_kses(
+				$row['text'],
+				array(
+					'b'      => array(),
+					'strong' => array(),
+					'i'      => array(),
+					'em'     => array(),
+					'u'      => array(),
+					's'      => array(),
+					'br'     => array(),
+					'mark'   => array(),
+				)
+			) . '</p>';
+		case 'contact':
+			return contact( $row, $page );
+		case 'field':
+			$keys = apply_filters( 'dusk_builder_public_fields', array(), $page );
+			if ( ! is_array( $keys ) || ! in_array( $row['extra'], $keys, true ) || is_protected_meta( $row['extra'], 'post' ) ) {
+				return '';
+			}
+			$value = get_post_meta( $page, $row['extra'], true );
+			return is_scalar( $value ) ? esc_html( (string) $value ) : '';
+		case 'heading':
+			return '<h2>' . $label . '</h2>';
+		case 'title':
+			return '<h2>' . esc_html( get_the_title( $page ) ) . '</h2>';
+		case 'site':
+			return esc_html( get_bloginfo( 'name' ) );
+		case 'date':
+			return esc_html( get_the_date( '', $page ) );
+		case 'quote':
+			return '<blockquote>' . $label . '</blockquote>';
+		case 'button':
+			return '<a class="db-link" href="' . esc_url( $row['extra'], array( 'https' ) ) . '">' . $label . '</a>';
+		case 'details':
+			return '<details><summary>' . $label . '</summary><p>' . nl2br( $extra ) . '</p></details>';
+		case 'popup':
+			$target = wp_unique_id( 'db-pop-' );
+			return '<button type="button" popovertarget="' . esc_attr( $target ) . '">' . $label . '</button><div popover id="' . esc_attr( $target ) . '">' . nl2br( $extra ) . '</div>';
+		case 'rule':
+			return '<hr>';
+		case 'list':
+			return '<ul><li>' . str_replace( "\n", '</li><li>', $label ) . '</li></ul>';
+		case 'search':
+			return get_search_form( array( 'echo' => false ) );
+		case 'nav':
+			return '<nav aria-label="' . esc_attr( $row['text'] ) . '">' . listing( 'nav', '' ) . '</nav>';
+		case 'products':
+		case 'posts':
+			return listing( $row['type'], $row['extra'] );
+		case 'progress':
+			return '<label>' . $label . ' <progress max="100" value="' . min( 100, absint( $extra ) ) . '"></progress></label>';
+		case 'code':
+			return '<pre><code>' . $label . '</code></pre>';
+		case 'audio':
+		case 'video':
+		case 'image':
+			$id = absint( $row['extra'] );
+			if ( 'attachment' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || ! wp_attachment_is( $row['type'], $id ) || get_post_field( 'post_password', wp_get_post_parent_id( $id ) ) ) {
+				return '';
+			}
+			if ( 'image' === $row['type'] ) {
+				return wp_get_attachment_image( $id, 'large', false, array( 'alt' => $row['text'] ) );
+			}
+			$url = esc_url( wp_get_attachment_url( $id ) );
+			return 'audio' === $row['type'] ? '<audio controls preload="none" src="' . $url . '"></audio>' : '<video controls preload="metadata" src="' . $url . '"></video>';
+		default:
+			return '<p>' . nl2br( $label ) . '</p>';
+	}
+}
+
+/**
+ * Server preview and public pages use the same style and markup rules.
+ *
+ * @param array $doc Layout document.
+ * @param int   $page Page ID.
+ */
+function render_layout( array $doc, int $page ): string {
+	$html  = '<style>.db-contact :is(input,textarea){display:block;width:100%;margin-block:4px 12px;box-sizing:border-box}.db-contact fieldset{min-width:0}.db-page{container-type:inline-size;overflow-wrap:anywhere}.db-page .db-item{box-sizing:border-box;font-size:var(--db-size);min-width:0}.db-page :is(h2,p,blockquote){font-size:inherit;color:inherit;margin:0}.db-page h2{line-height:1.13}.db-page :is(img,video,audio){max-width:100%;height:auto}.db-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.db-ink{background:#171b29;color:#fff}.db-accent{background:var(--db-brand);color:white}.db-tint{background:#f1edff;color:#171b29}.db-page .db-link{display:inline-block;background:var(--db-brand);color:white;padding:.65em 1em;border-radius:.5em}.db-page .db-small{display:none}@container(max-width:900px){.db-page .db-item{font-size:var(--db-tablet)}}@container(max-width:540px){.db-page .db-item{font-size:var(--db-phone)}.db-grid{grid-template-columns:1fr}.db-page .db-wide{display:none}.db-page .db-small{display:block}.db-page .db-small.db-grid{display:grid}}@media(prefers-reduced-motion:no-preference){.db-link{transition:transform .2s}.db-link:hover{transform:translateY(-2px)}}</style>';
+	$html .= '<div class="db-page" style="--db-brand:' . esc_attr( $doc['accent'] ) . '">';
+	$open  = 0;
+	foreach ( $doc['rows'] as $row ) {
+		$html .= str_repeat( '</div>', $open - $row['depth'] );
+		$open  = $row['depth'];
+		$style = sprintf( 'padding:%dpx;text-align:%s;--db-size:%dpx;--db-tablet:%dpx;--db-phone:%dpx', $row['space'], $row['align'], $row['size'], $row['tablet'], $row['phone'] );
+		$html .= '<div class="db-item db-' . esc_attr( $row['type'] . ' db-' . $row['tone'] . ' db-' . $row['show'] ) . '" style="' . esc_attr( $style . ';' . ( $row['css'] ?? '' ) ) . '">';
+		if ( in_array( $row['type'], array( 'stack', 'grid' ), true ) ) {
+			++$open;
+		} else {
+			$html .= leaf( $row, $page ) . '</div>';
+		}
+	}
+	return $html . str_repeat( '</div>', $open + 1 );
+}
