@@ -22,7 +22,7 @@ function labels() {
 		'database'           => __( 'Database Monitor', 'dusk-doctor' ),
 		'performance'        => __( 'Performance', 'dusk-doctor' ),
 		'conflicts'          => __( 'Plugin and Theme Conflicts', 'dusk-doctor' ),
-		'updates'            => __( 'Safe Updates', 'dusk-doctor' ),
+		'updates'            => __( 'Update checks', 'dusk-doctor' ),
 		'activity'           => __( 'Activity Log', 'dusk-doctor' ),
 		'recovery'           => __( 'Recovery', 'dusk-doctor' ),
 		'notifications'      => __( 'Notifications', 'dusk-doctor' ),
@@ -107,7 +107,7 @@ function screen() {
 	$passed = count( array_filter( array_column( $checks, 0 ) ) );
 	?>
 	<div id="dd" class="wrap">
-	<header>
+	<div class="dd-header">
 		<button id="dd-menu" aria-controls="dd-nav" aria-expanded="false" aria-label="<?php esc_attr_e( 'Navigation', 'dusk-doctor' ); ?>" data-icon="menu"></button>
 		<img width="40" height="40" alt="" src="<?php echo esc_url( plugins_url( 'ui/logo.svg', ENTRY ) ); ?>">
 		<strong>DUSK <span>Doctor</span></strong>
@@ -124,7 +124,7 @@ function screen() {
 			<button data-icon="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( $title ); ?>" title="<?php echo esc_attr( $title ); ?>"></button>
 		<?php endforeach; ?>
 		</div>
-	</header>
+	</div>
 	<div class="dd-layout">
 	<nav id="dd-nav" aria-label="DUSK Doctor">
 	<?php
@@ -142,7 +142,7 @@ function screen() {
 		<a data-icon="<?php echo esc_attr( $id ); ?>" href="#<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $title ); ?></a>
 	<?php endforeach; ?>
 	</nav>
-	<main>
+	<div class="dd-content">
 	<div class="dd-row dd-title">
 		<h1 tabindex="-1"></h1>
 		<button id="dd-refresh" data-icon="refresh"><?php esc_html_e( 'Refresh', 'dusk-doctor' ); ?></button>
@@ -242,11 +242,11 @@ function screen() {
 	<button name="task" value="baseline"><?php esc_html_e( 'Capture baseline', 'dusk-doctor' ); ?></button>
 	<?php if ( get_option( 'dusk_doctor_before' ) ) : ?>
 	<button name="task" value="compare"><?php esc_html_e( 'Check again', 'dusk-doctor' ); ?></button>
-	<table><thead><tr><th></th><th><?php esc_html_e( 'Before', 'dusk-doctor' ); ?></th><th><?php esc_html_e( 'After', 'dusk-doctor' ); ?></th></tr></thead><tbody>
+	<table><thead><tr><td></td><th scope="col"><?php esc_html_e( 'Before', 'dusk-doctor' ); ?></th><th scope="col"><?php esc_html_e( 'After', 'dusk-doctor' ); ?></th></tr></thead><tbody>
 		<?php foreach ( get_option( 'dusk_doctor_before' ) as $field => $value ) : ?>
-	<tr><th><?php echo esc_html( $labels[ $field ] ); ?></th>
+	<tr><th scope="row"><?php echo esc_html( $labels[ $field ] ); ?></th>
 			<?php foreach ( array( $value, get_option( 'dusk_doctor_after' )[ $field ] ?? null ) as $item ) : ?>
-	<td><?php echo esc_html( null === $item ? '—' : ( 'time' === $field ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $item ) : ( is_bool( $item ) ? ( $item ? '✓' : '×' ) : $item ) ) ); ?></td>
+	<td><?php echo esc_html( null === $item ? '—' : ( 'time' === $field ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $item ) : ( is_bool( $item ) ? ( $item ? __( 'Passed', 'dusk-doctor' ) : __( 'Review', 'dusk-doctor' ) ) : $item ) ) ); ?></td>
 	<?php endforeach; ?></tr>
 	<?php endforeach; ?></tbody></table>
 	<?php endif; ?>
@@ -274,14 +274,15 @@ function screen() {
 	</form>
 	<section data-panel="overview activity errors database performance conflicts updates recovery notifications" class="dd-card">
 	<div class="dd-row dd-recent"><h2><?php esc_html_e( 'Recent events', 'dusk-doctor' ); ?></h2>
-	<div role="status" id="dd-state"></div>
+	<div role="status" aria-atomic="true" id="dd-state"></div>
 	<button id="dd-tools" data-icon="filter" aria-expanded="false" aria-controls="dd-search-tools"><?php esc_html_e( 'Filters', 'dusk-doctor' ); ?></button></div>
 	<div class="dd-row" id="dd-search-tools"><input type="search" id="dd-search" aria-label="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>" placeholder="<?php esc_attr_e( 'Search events', 'dusk-doctor' ); ?>">
 	<select id="dd-filter" aria-label="<?php esc_attr_e( 'Event type', 'dusk-doctor' ); ?>"></select>
 	<select id="dd-order" aria-label="<?php esc_attr_e( 'Order', 'dusk-doctor' ); ?>"><option><?php esc_html_e( 'Newest first', 'dusk-doctor' ); ?></option><option><?php esc_html_e( 'Oldest first', 'dusk-doctor' ); ?></option></select></div>
+	<div id="dd-match" class="screen-reader-text" role="status" aria-atomic="true"></div>
 	<div id="dd-stream"></div>
 	<a class="dd-all" data-panel="overview" href="#activity"><?php esc_html_e( 'View activity log', 'dusk-doctor' ); ?> <span aria-hidden="true"><?php echo is_rtl() ? '←' : '→'; ?></span></a>
 	</section>
-	</main></div></div>
+	</div></div></div>
 	<?php
 }

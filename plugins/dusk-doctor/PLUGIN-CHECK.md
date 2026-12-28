@@ -29,7 +29,7 @@ Reproduce on a clean synthetic site with wp plugin check dusk-doctor --format=js
 
 ## Final 1.0.0 review
 
-Plugin Check 2.2.0 returned identical findings for both installed packages. No rule was disabled. The original issue counts and decisions above remain traceable to their baseline lines. Current locations follow.
+Plugin Check 2.2.0 returned identical findings for both installed packages. The final CLI pass included the runtime bootstrap with wp plugin check dusk-doctor --require=./wp-content/plugins/plugin-check/cli.php --format=json from the test WordPress root. No rule was disabled. The original issue counts and decisions above remain traceable to their baseline lines. Current locations follow.
 
 |File|Lines|Count|Disposition|
 |---|---|---:|---|

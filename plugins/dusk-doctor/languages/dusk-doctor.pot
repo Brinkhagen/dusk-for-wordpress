@@ -197,7 +197,7 @@ msgid "Plugin and Theme Conflicts"
 msgstr ""
 
 #: lib/view.php:25
-msgid "Safe Updates"
+msgid "Update checks"
 msgstr ""
 
 #: lib/view.php:26
@@ -518,10 +518,12 @@ msgid "Database"
 msgstr ""
 
 #: lib/view.php:186
+#: lib/view.php:249
 msgid "Passed"
 msgstr ""
 
 #: lib/view.php:186
+#: lib/view.php:249
 msgid "Review"
 msgstr ""
 
@@ -649,7 +651,7 @@ msgstr ""
 msgid "Oldest first"
 msgstr ""
 
-#: lib/view.php:283
+#: lib/view.php:284
 msgid "View activity log"
 msgstr ""
 
@@ -710,30 +712,38 @@ msgstr ""
 msgid "Last 7 days"
 msgstr ""
 
-#: ui/doctor.js:136
+#: ui/doctor.js:121
+msgid "Events"
+msgstr ""
+
+#: ui/doctor.js:139
 msgid "All events"
 msgstr ""
 
-#: ui/doctor.js:162
+#: ui/doctor.js:166
+msgid "Matching events"
+msgstr ""
+
+#: ui/doctor.js:168
 msgid "No matching events."
 msgstr ""
 
-#: ui/doctor.js:206
+#: ui/doctor.js:218
 msgid "Latest events"
 msgstr ""
 
-#: ui/doctor.js:210
+#: ui/doctor.js:223
 msgid "Could not load events. Check your session and REST access."
 msgstr ""
 
-#: ui/doctor.js:230
+#: ui/doctor.js:243
 msgid "Control"
 msgstr ""
 
-#: ui/doctor.js:238
+#: ui/doctor.js:251
 msgid "Test failed. Check the helper and server logs."
 msgstr ""
 
-#: ui/doctor.js:245
+#: ui/doctor.js:264
 msgid "Permanently erase all recorded events?"
 msgstr ""

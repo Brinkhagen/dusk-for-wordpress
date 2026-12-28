@@ -106,6 +106,7 @@
 			svg( 'path', { d: curve, fill: 'none', stroke: 'var(--line)', 'stroke-width': 3, 'vector-effect': 'non-scaling-stroke' } ) );
 		for ( let i = 0; i <= 4; i++ ) {
 			const tick = el( 'small', fmt( top * ( 4 - i ) / 4 ) );
+			tick.setAttribute( 'aria-hidden', 'true' );
 			tick.style.top = ( i * 25 ) + '%';
 			chart.append( tick );
 		}
@@ -116,8 +117,10 @@
 			button.style.setProperty( '--x', ( i / 6 * 100 ) + '%' );
 			button.style.setProperty( '--y', ( y( i ) / 1.2 ) + '%' );
 			button.setAttribute( 'aria-pressed', String( day?.start === bin.start ) );
-			button.setAttribute( 'aria-label', bin.label + ' · ' + fmt( bin.count ) );
+			const date = new Date( bin.start + 'T12:00:00Z' ).toLocaleDateString( dates.resolvedOptions().locale, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' } );
+			button.setAttribute( 'aria-label', date + ' · ' + __( 'Events', 'dusk-doctor' ) + ' ' + fmt( bin.count ) );
 			button.append( el( 'span', fmt( bin.count ) ), el( 'i', '' ), el( 'small', bin.label ) );
+			for ( const child of button.children ) child.setAttribute( 'aria-hidden', 'true' );
 			button.onclick = () => {
 				day = day?.start === bin.start ? null : bin;
 				chart.querySelectorAll( 'button' ).forEach( b => b.setAttribute( 'aria-pressed', String( !!day && b === button ) ) );
@@ -159,6 +162,9 @@
 			line.append( badge, title, el( 'span', r.origin ), el( 'b', +r.metric || types.performance.includes( r.kind ) ? fmt( r.metric ) : '' ), el( 'time', dates.format( r.stamp * 1000 ) ) );
 			stream.append( line );
 		}
+		const match = $( '#dd-match' );
+		const message = needle || filter.value || day ? __( 'Matching events', 'dusk-doctor' ) + ' · ' + fmt( shown.length ) : '';
+		if ( message !== match.textContent ) match.textContent = message;
 		if ( !shown.length ) stream.append( el( 'p', __( 'No matching events.', 'dusk-doctor' ) ) );
 	}
 	const toggle = $( '#dd-menu' );
@@ -166,10 +172,16 @@
 	function menu( open ) {
 		toggle.setAttribute( 'aria-expanded', String( open ) );
 		$( 'nav' ).hidden = narrow.matches && !open;
+		if ( open ) $( 'nav a[aria-current=page]' )?.focus();
 	}
 	toggle.onclick = () => menu( toggle.getAttribute( 'aria-expanded' ) !== 'true' );
 	narrow.addEventListener( 'change', () => menu( false ) );
-	$( 'nav' ).onclick = e => { if ( e.target.closest( 'a' ) ) menu( false ); };
+	$( 'nav' ).onclick = e => {
+		const link = e.target.closest( 'a' );
+		if ( !link ) return;
+		menu( false );
+		if ( link.hash === location.hash ) $( 'h1' ).focus();
+	};
 	$( 'nav' ).onkeydown = e => {
 		if ( e.key === 'Escape' && narrow.matches ) { menu( false ); toggle.focus(); }
 	};
@@ -203,7 +215,8 @@
 			const report = await res.json();
 			rows = report.events.map( r => ( { ...r, day: calendar.format( r.stamp * 1000 ) } ) );
 			summary();
-			state.textContent = __( 'Latest events', 'dusk-doctor' ) + ' · ' + '\u2066' + fmt( rows.length ) + ' / ' + fmt( 300 ) + '\u2069';
+			const latest = __( 'Latest events', 'dusk-doctor' ) + ' · ' + '\u2066' + fmt( rows.length ) + ' / ' + fmt( 300 ) + '\u2069';
+			if ( state.textContent !== latest ) state.textContent = latest;
 			if ( !$( '#dd-bars' ).contains( document.activeElement ) ) bars();
 			render();
 		} catch {
@@ -240,9 +253,15 @@
 			button.disabled = false;
 		}
 	} );
+	$( 'form' ).onkeydown = event => {
+		if ( event.key === 'Enter' && event.target.matches( 'input[type=number]' ) ) {
+			event.preventDefault();
+			event.currentTarget.requestSubmit( $( 'button[value=settings]' ) );
+		}
+	};
 	$( 'form' ).onsubmit = event => {
 		const action = event.submitter?.value;
-		if ( !action || ( action === 'clear' && !window.confirm( __( 'Permanently erase all recorded events?', 'dusk-doctor' ) ) ) ) return false;
+		if ( !action || event.submitter.closest( '[hidden]' ) || ( action === 'clear' && !window.confirm( __( 'Permanently erase all recorded events?', 'dusk-doctor' ) ) ) ) return false;
 		$( '[name=confirm_clear]' ).value = action === 'clear' ? 'yes' : '';
 		$( 'progress' ).hidden = action === 'export';
 	};
@@ -251,7 +270,7 @@
 	window.addEventListener( 'hashchange', () => { route(); $( 'h1' ).focus(); } );
 	function setMode( value ) {
 		const selected = [ 'auto', 'light', 'dark' ].includes( value ) ? value : 'auto';
-		$( 'header' ).parentElement.dataset.mode = selected;
+		$( '.dd-header' ).parentElement.dataset.mode = selected;
 		for ( const b of mode.children ) b.setAttribute( 'aria-pressed', String( b.dataset.icon === selected ) );
 	}
 	let initial;

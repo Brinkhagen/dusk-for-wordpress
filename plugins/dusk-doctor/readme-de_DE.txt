@@ -15,14 +15,14 @@ Prüfe den Zustand deiner WordPress-Website, untersuche Fehler und Datenbankabfr
 DUSK Doctor zeigt dir, welche Prüfungen deine Website besteht und welche Probleme wiederholt auftreten. Wähle im Sieben-Tage-Verlauf einen Tag aus, um die zugehörigen Ereignisse zu untersuchen. Alle Funktionen sind kostenlos und quelloffen. Du brauchst kein Konto. Es gibt keine Telemetrie und keine kostenpflichtige Erweiterung.
 
 * 13 Prüfungen für WordPress, PHP, Datenbankverbindung, Speicher, Cron, Uploads und Konfiguration.
-* Wiederkehrende PHP- und Browserfehler gruppieren, Aktivitäten filtern und einen vertraulichen Diagnosebericht exportieren.
+* Wiederkehrende PHP-Fehler und Browserfehler aus dem Adminbereich gruppieren, Aktivitäten filtern und einen vertraulichen Diagnosebericht exportieren.
 * Laufzeiten, doppelte Datenbankabfragen und mögliche N+1-Muster anhand einer Stichprobe untersuchen. Doctor speichert keine SQL-Texte.
 * Startseite und REST-Antwort vor und nach einem Update vergleichen.
 * Auf einer isolierten Testinstallation einzelne Plugins ausschließen und für eine Admin-Anfrage ein anderes Theme laden. Dafür ist das optionale Must-Use-Plugin erforderlich.
-* Auf der Testinstallation per Kommandozeile ein fehlerhaftes Plugin pausieren oder eine geprüfte Plugin- oder Theme-Sicherung wiederherstellen. Das separate Linux-Werkzeug stellt WordPress-Core und die zugehörige Datenbank in neuen Zielen wieder her.
+* Auf der Testinstallation per Kommandozeile ein fehlerhaftes Plugin pausieren oder eine geprüfte Plugin- oder Theme-Sicherung wiederherstellen. Das separate Linux-Werkzeug stellt WordPress-Core und die zugehörige InnoDB-Datenbank aus einer zuvor erstellten Sicherung in neuen Zielen wieder her.
 * Helle, dunkle oder automatische Darstellung wählen. In Multisite wird Doctor pro Website aktiviert und von Super-Administratoren bedient.
 
-Mit DUSK Backup siehst du die Anzahl lokaler Sicherungen und ausstehende Aufträge. Auf Einzelinstallationen kannst du eine vollständige Sicherung anfordern. Bei installierter DUSK AI Bridge zeigt Doctor den lokalen Verbindungsstatus. Du entscheidest selbst, ob du eine Zusammenfassung weitergibst. Doctor sendet keine KI-Anfragen.
+Die optionalen Integrationen benötigen kompatible Zusatzplugins. Die Anbindung von DUSK Backup wurde mit einer Entwicklungsversion getestet. Sie zeigt die Anzahl lokaler Sicherungen und ausstehende Aufträge. Auf Einzelinstallationen kannst du eine vollständige Sicherung anfordern. Prüfe den Abschluss und teste die Wiederherstellung separat in Backup. DUSK AI Bridge 0.9.5 meldet nur den lokalen Status. Doctor erstellt eine Zusammenfassung zur eigenen Prüfung. Es erfolgt keine automatische KI-Analyse oder Übertragung.
 
 = Datenschutz und Netzwerk =
 

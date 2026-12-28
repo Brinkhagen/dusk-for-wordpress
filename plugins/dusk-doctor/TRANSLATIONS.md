@@ -2,8 +2,8 @@
 
 |Locale|Catalog coverage|Review|
 |---|---|---|
-|en_US|178 source messages|English admin smoke test, editorial review pending|
-|de_DE|178 populated of 178, including 10 JavaScript messages|German admin and script smoke tests, native maintainer review pending|
+|en_US|180 source messages|English admin smoke test, editorial review pending|
+|de_DE|180 populated of 180, including 12 JavaScript messages|German admin and script smoke tests, native maintainer review pending|
 |Other WordPress locales including RTL|0 bundled|English fallback. Tested with the Arabic core pack for direction only. No language approval claimed.|
 
 Coverage counts include plugin metadata. The German directory copy is in readme-de_DE.txt. The stable readme and plugin still require separate GlotPress approval. No plural placeholders in this extraction. Numeric counts are rendered separately. Date and number output uses WordPress and Intl. The chart groups by site time zone via Intl, with browser fallback for unsupported identifiers. Machine identifiers remain stable. Mail uses the site locale.

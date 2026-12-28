@@ -8,21 +8,21 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Diagnose WordPress errors, inspect database performance and compare site health before and after updates. Test conflicts safely on staging.
+Diagnose WordPress errors, inspect database performance and compare site health before and after updates. Test conflicts on staging.
 
 == Description ==
 
 DUSK Doctor brings site health, recent incidents and update checks into one WordPress dashboard. The seven-day chart lets you select a day and inspect its events. All features are free and open source. No account, telemetry or paid upgrade is required.
 
 * Run 13 checks for WordPress, PHP, database connectivity, memory, cron, uploads and configuration.
-* Group recurring PHP and browser incidents. Filter activity and export a private diagnostic report.
+* Group recurring PHP errors and browser errors reported in the admin area. Filter activity and export a private diagnostic report.
 * Inspect sampled query timings, repeated queries and possible N+1 patterns. Doctor does not save raw SQL.
 * Compare the homepage and REST response before and after updates.
 * On an isolated single-site staging copy, test plugin exclusions and a different theme for one administrator request. This requires the optional must-use helper.
-* Use the host CLI on staging to pause a faulty plugin or restore a verified plugin or theme checkpoint. The separate Linux recovery tool restores a matching WordPress core and dedicated database to fresh targets.
+* Use the host CLI on staging to pause a faulty plugin or restore a verified plugin or theme checkpoint. The separate Linux recovery tool restores a matching WordPress core and dedicated InnoDB database to fresh targets from an existing snapshot.
 * Choose a light, dark or system appearance. Multisite uses per-site activation and super administrator access.
 
-Optional DUSK Backup integration shows the local checkpoint count and pending state and can queue a full backup on single sites. DUSK AI Bridge can report local status. Review the incident summary locally before sharing anything. Doctor makes no AI calls.
+Optional integrations require compatible companion plugins. The DUSK Backup adapter was tested with development code. It shows the checkpoint count and pending state and can request a full backup on single sites. Confirm completion and test restoration separately in Backup. DUSK AI Bridge 0.9.5 reports local status only. Doctor prepares a local summary for manual review. There is no automated AI analysis or transfer.
 
 = Privacy and network activity =
 

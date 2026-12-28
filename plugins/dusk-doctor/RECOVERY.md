@@ -1,6 +1,6 @@
 # Offline core and database recovery
 
-The separate GPL host utility lives in [tools/recover.py](https://github.com/Brinkhagen/dusk-for-wordpress/tree/feature/dusk-doctor/plugins/dusk-doctor/tools). Keep a reviewed copy and the release checksum outside the web root before an incident. It operates independently of PHP and never executes the source site. No web endpoint or automatic cutover is provided.
+The separate GPL host utility lives in [tools/recover.py](https://github.com/Brinkhagen/dusk-for-wordpress/blob/4e486b53ac7563355f65002324bd388c66d5f183/plugins/dusk-doctor/tools/recover.py). Keep a reviewed copy and the release checksum outside the web root before an incident. It operates independently of PHP and never executes the source site. No web endpoint or automatic cutover is provided.
 
 ## Prepare a checkpoint
 
