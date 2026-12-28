@@ -6,26 +6,27 @@ let de = (localStorage.duskLang || config.lang) === 'de';
 let theme = localStorage.duskTheme || 'system';
 const system = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
-    app.lang=de?'de':'en';
+    app.lang=localStorage.duskLang || config.lang;
     app.classList.toggle('dark',theme==='dark'||(theme==='system'&&system.matches));
 }
 system.addEventListener('change',applyTheme);
 let tab = 'home', data, active = false, fault = '', notice = '', filter = 'all', days = 14;
-const t = (en, german) => de ? german : en;
+const __ = (source, domain) => [source, localStorage.duskLang ? source : wp.i18n.__(source,domain)];
+const t = ([source,value], german) => escape(de && source===value ? german : value);
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const labels = () => ({
-    queued:t('Queued','In Warteschlange'), cancelled:t('Cancelled','Abgebrochen'), queue:t('Background backup','Hintergrundsicherung'), step:t('Continue','Fortsetzen'), cancel:t('Cancel','Abbrechen'),
-    migration:'Migration', imported:t('Imported','Importiert'), system:'System', dark:t('Dark','Dunkel'), light:t('Light','Hell'), log:t('Activity','Aktivität'), home:t('Overview','Übersicht'), list:'Backups', plan:t('Schedule','Zeitplan'),
-    tools:t('Storage & system','Speicher & System'), create:t('Create backup','Backup erstellen'),
-    full:t('Entire site','Gesamte Website'), files:t('Files','Dateien'), database:t('Database','Datenbank'),
-    download:t('Download','Herunterladen'), verify:t('Verify','Prüfen'), restore:t('Restore','Wiederherstellen'), delete:t('Delete','Löschen'),
-    scheduled:t('Scheduled','Geplant'), safety:t('Safety copy','Sicherheitskopie'),
-    all:t('All types','Alle Typen'), off:t('Off','Aus'), hourly:t('Hourly','Stündlich'),
-    daily:t('Daily','Täglich'), weekly:t('Weekly','Wöchentlich'), monthly:t('Monthly','Monatlich'),
-    custom:t('Custom','Individuell'), building:t('Collecting files','Dateien erfassen'),
-    checking:t('Verifying integrity','Integrität prüfen'), starting:t('Starting','Starten'),
-    restoring:t('Restoring','Wiederherstellung läuft'), done:t('Completed','Abgeschlossen'),
-    error:t('Failed','Fehlgeschlagen')
+    queued:t(__('Queued','dusk-backup'),'In Warteschlange'), cancelled:t(__('Cancelled','dusk-backup'),'Abgebrochen'), queue:t(__('Background backup','dusk-backup'),'Hintergrundsicherung'), step:t(__('Continue','dusk-backup'),'Fortsetzen'), cancel:t(__('Cancel','dusk-backup'),'Abbrechen'),
+    migration:t(__('Migration','dusk-backup'),'Migration'), imported:t(__('Imported','dusk-backup'),'Importiert'), system:t(__('System','dusk-backup'),'System'), dark:t(__('Dark','dusk-backup'),'Dunkel'), light:t(__('Light','dusk-backup'),'Hell'), log:t(__('Activity','dusk-backup'),'Aktivität'), home:t(__('Overview','dusk-backup'),'Übersicht'), list:t(__('Backups','dusk-backup'),'Backups'), plan:t(__('Schedule','dusk-backup'),'Zeitplan'),
+    tools:t(__('Storage & system','dusk-backup'),'Speicher & System'), create:t(__('Create backup','dusk-backup'),'Backup erstellen'),
+    full:t(__('Entire site','dusk-backup'),'Gesamte Website'), files:t(__('Files','dusk-backup'),'Dateien'), database:t(__('Database','dusk-backup'),'Datenbank'),
+    download:t(__('Download','dusk-backup'),'Herunterladen'), verify:t(__('Verify','dusk-backup'),'Prüfen'), restore:t(__('Restore','dusk-backup'),'Wiederherstellen'), delete:t(__('Delete','dusk-backup'),'Löschen'),
+    scheduled:t(__('Scheduled','dusk-backup'),'Geplant'), safety:t(__('Safety copy','dusk-backup'),'Sicherheitskopie'),
+    all:t(__('All types','dusk-backup'),'Alle Typen'), off:t(__('Off','dusk-backup'),'Aus'), hourly:t(__('Hourly','dusk-backup'),'Stündlich'),
+    daily:t(__('Daily','dusk-backup'),'Täglich'), weekly:t(__('Weekly','dusk-backup'),'Wöchentlich'), monthly:t(__('Monthly','dusk-backup'),'Monatlich'),
+    custom:t(__('Custom','dusk-backup'),'Individuell'), building:t(__('Collecting files','dusk-backup'),'Dateien erfassen'),
+    checking:t(__('Verifying integrity','dusk-backup'),'Integrität prüfen'), starting:t(__('Starting','dusk-backup'),'Starten'),
+    restoring:t(__('Restoring','dusk-backup'),'Wiederherstellung läuft'), done:t(__('Completed','dusk-backup'),'Abgeschlossen'),
+    error:t(__('Failed','dusk-backup'),'Fehlgeschlagen')
 });
 const paths = {
     home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -40,32 +41,32 @@ const paths = {
 };
 const icon = name => paths[name] ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>` : '';
 const button = (action, text, cls='', id='') => `<button type="button" class="${cls}" data-action="${action}" data-id="${escape(id)}" aria-label="${text}" title="${text}">${icon(action)}${cls.includes('square')?'':text}</button>`;
-const date = stamp => stamp ? new Date(stamp*1000).toLocaleString(de?'de-DE':'en-GB',{day:'2-digit', month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+const date = stamp => stamp ? new Date(stamp*1000).toLocaleString(app.lang,{day:'2-digit', month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
 const bytes = n => {
     const i = Math.min(4, Math.floor(Math.log(Math.max(1,n))/Math.log(1024)));
-    return (n/1024**i).toLocaleString(de?'de':'en',{maximumFractionDigits:1})+' '+['B','KB','MB','GB','TB'][i];
+    return (n/1024**i).toLocaleString(app.lang,{maximumFractionDigits:1})+' '+['B','KB','MB','GB','TB'][i];
 };
 const options = (values, value) => values.map(v => `<option value="${v}" ${v===value?'selected':''}>${labels()[v]}</option>`).join('');
 const sum = rows => rows.reduce((a,b)=>a+b.size,0);
 const modes = ['full','database','files'];
 function message(code) {
     return ({
-        rollback:t('Rollback was incomplete. Stop writes and inspect the safety copy.','Rollback unvollständig. Schreibzugriffe stoppen und Sicherheitskopie prüfen.'),
-        serialized:t('Unsupported serialized data. No database changes committed.','Nicht unterstützte Serialisierung. Datenbankänderungen wurden verworfen.'),
-        origin:t('Check the source archive, its version and the SHA-256 configured on this host.','Quellarchiv, Formatversion und den auf dem Zielserver hinterlegten SHA-256-Wert prüfen.'),
-        vault:t('Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths.','In wp-config.php beide Pfade setzen. DUSK_BACKUP_DIR muss ein beschreibbarer privater Ordner außerhalb von DUSK_BACKUP_PUBLIC_ROOT sein.'),
-        network:t('Use the main site of a single network and a recovery point with the same scope.','Hauptwebsite eines einzelnen Netzwerks und Sicherung mit passendem Geltungsbereich verwenden.'),
-        sodium:t('Enable the PHP Sodium extension.','PHP-Sodium-Erweiterung aktivieren.'),
-        zip:t('Enable the PHP ZIP extension.','PHP-ZIP-Erweiterung aktivieren.'),
-        space:t('Free more disk space.','Mehr Speicherplatz freigeben.'),
-        key:t('Check the archive password and vault key.','Archivpasswort und Tresorschlüssel prüfen.'),
-        busy:t('Another job holds the lock.','Ein anderer Auftrag läuft.'),
-        invalid:t('Archive or checksum invalid. Verify your recovery point.','Archiv oder Prüfsumme ungültig. Wiederherstellungspunkt prüfen.'),
-        schema:t('Table selection or schema incompatible.','Tabellenauswahl oder Schema inkompatibel.'),
-        write:t('Check file permissions and disk capacity.','Schreibrechte und Speicherplatz prüfen.'),
-        path:t('Unsafe path or link detected.','Unsicherer Pfad oder Link erkannt.'),
-        database:t('Database operation failed. Check the database log.','Datenbankvorgang fehlgeschlagen. Datenbankprotokoll prüfen.')
-    })[code] || t('Request failed. Check access and job status before retrying.','Anfrage fehlgeschlagen. Vor einem neuen Versuch Zugriff und Auftragsstatus prüfen.');
+        rollback:t(__('Rollback was incomplete. Stop writes and inspect the safety copy.','dusk-backup'),'Rollback unvollständig. Schreibzugriffe stoppen und Sicherheitskopie prüfen.'),
+        serialized:t(__('Unsupported serialized data. No database changes committed.','dusk-backup'),'Nicht unterstützte Serialisierung. Datenbankänderungen wurden verworfen.'),
+        origin:t(__('Check the source archive, its version and the SHA-256 configured on this host.','dusk-backup'),'Quellarchiv, Formatversion und den auf dem Zielserver hinterlegten SHA-256-Wert prüfen.'),
+        vault:t(__('Set DUSK_BACKUP_DIR to a private writable directory outside DUSK_BACKUP_PUBLIC_ROOT in wp-config.php. Define both paths.','dusk-backup'),'In wp-config.php beide Pfade setzen. DUSK_BACKUP_DIR muss ein beschreibbarer privater Ordner außerhalb von DUSK_BACKUP_PUBLIC_ROOT sein.'),
+        network:t(__('Use the main site of a single network and a recovery point with the same scope.','dusk-backup'),'Hauptwebsite eines einzelnen Netzwerks und Sicherung mit passendem Geltungsbereich verwenden.'),
+        sodium:t(__('Enable the PHP Sodium extension.','dusk-backup'),'PHP-Sodium-Erweiterung aktivieren.'),
+        zip:t(__('Enable the PHP ZIP extension.','dusk-backup'),'PHP-ZIP-Erweiterung aktivieren.'),
+        space:t(__('Free more disk space.','dusk-backup'),'Mehr Speicherplatz freigeben.'),
+        key:t(__('Check the archive password and vault key.','dusk-backup'),'Archivpasswort und Tresorschlüssel prüfen.'),
+        busy:t(__('Another job holds the lock.','dusk-backup'),'Ein anderer Auftrag läuft.'),
+        invalid:t(__('Archive or checksum invalid. Verify your recovery point.','dusk-backup'),'Archiv oder Prüfsumme ungültig. Wiederherstellungspunkt prüfen.'),
+        schema:t(__('Table selection or schema incompatible.','dusk-backup'),'Tabellenauswahl oder Schema inkompatibel.'),
+        write:t(__('Check file permissions and disk capacity.','dusk-backup'),'Schreibrechte und Speicherplatz prüfen.'),
+        path:t(__('Unsafe path or link detected.','dusk-backup'),'Unsicherer Pfad oder Link erkannt.'),
+        database:t(__('Database operation failed. Check the database log.','dusk-backup'),'Datenbankvorgang fehlgeschlagen. Datenbankprotokoll prüfen.')
+    })[code] || t(__('Request failed. Check access and job status before retrying.','dusk-backup'),'Anfrage fehlgeschlagen. Vor einem neuen Versuch Zugriff und Auftragsstatus prüfen.');
 }
 function chart(rows) {
     const points = Array.from({length:days},(_,i)=>{
@@ -75,53 +76,54 @@ function chart(rows) {
         const end = new Date(start);
         end.setDate(end.getDate()+1);
         const items = rows.filter(r=>r.time*1000>=start && r.time*1000<end);
-        return {day:start.toLocaleDateString(de?'de':'en-GB',{day:'2-digit',month:'short'}),total:sum(items),count:items.length};
+        return {day:start.toLocaleDateString(app.lang,{day:'2-digit',month:'short'}),total:sum(items),count:items.length};
     });
     const peak = Math.max(1,...points.map(p=>p.total));
-    return `<section class="plot"><header><h2>${t('Backup history','Backup-Verlauf')}</h2>${button('days',days+' '+t('days','Tage')+' ↔')}</header>
+    return `<section class="plot"><header><h2>${t(__('Backup history','dusk-backup'),'Backup-Verlauf')}</h2>${button('days',days+' '+t(__('days','dusk-backup'),'Tage')+' ↔')}</header>
     <div class="bars">${points.map(p=>{
-        const info=p.day+' · '+p.count+' Backups · '+bytes(p.total);
+        const count = localStorage.duskLang ? (p.count===1?'Backup':'Backups') : wp.i18n._n('Backup','Backups',p.count,'dusk-backup');
+        const info=p.day+' · '+p.count.toLocaleString(app.lang)+' '+escape(count)+' · '+bytes(p.total);
         return `<button data-action="point" aria-label="${info}" title="${info}"><i style="height:${100*p.total/peak}%"></i></button>`;
     }).join('')}</div><footer><span>${points[0].day}</span><b id="detail" aria-live="polite">${bytes(points.reduce((a,b)=>a+b.total,0))}</b><span>${points.at(-1).day}</span></footer></section>`;
 }
 function history(rows) {
     const l=labels();
     const filtered=rows.filter(r=>filter==='all'||r.mode===filter);
-    return `<section><header><h2>${t('Recovery points','Wiederherstellungspunkte')}</h2>
+    return `<section><header><h2>${t(__('Recovery points','dusk-backup'),'Wiederherstellungspunkte')}</h2>
     <select aria-label="${l.all}" id="filter">${options(['all',...modes],filter)}</select></header>
-    ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t('Manual','Manuell'):l[r.kind]}</small></div>
-    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t('entries','Einträge')}${r.parent?' · '+r.reused+' '+t('reused','wiederverwendet'):''}</small></div>
+    ${filtered.map(r=>`<article><div><strong>${l[r.mode]}</strong><small>${date(r.time)} · ${r.kind==='create'?t(__('Manual','dusk-backup'),'Manuell'):l[r.kind]}</small></div>
+    <div>${bytes(r.size)}<small>${r.encrypted?'AES-256':'ZIP'} · ${r.count} ${t(__('entries','dusk-backup'),'Einträge')}${r.parent?' · '+r.reused+' '+t(__('reused','dusk-backup'),'wiederverwendet'):''}</small></div>
     <details><summary>SHA-256</summary><code>${escape(r.sha256)}</code></details>
-    <div class="actions">${['download','verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t('No matching backups. Create a backup or change the filter.','Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
+    <div class="actions">${['download','verify','restore','delete'].map(a=>button(a,l[a],a==='restore'?'tint':'square',r.id)).join('')}</div></article>`).join('') || `<p>${t(__('No matching backups. Create a backup or change the filter.','dusk-backup'),'Keine passenden Backups. Erstelle ein Backup oder ändere den Filter.')}</p>`}</section>`;
 }
 function form(planning) {
     const l=labels(), p=data.plan || {};
     const field=(name,title)=>`<label>${title}<textarea name="${name}" rows="3">${escape((p[name]||[]).join('\n'))}</textarea></label>`;
     return `<form data-task="${planning?'plan':'create'}">
-    <label>${t('Scope','Umfang')}<select name="mode">${options(modes,p.mode||'full')}</select></label>
-    ${!planning?`<fieldset id="worker"><label><input type="checkbox" name="worker" checked> ${t('Run in the background with WP-Cron','Im Hintergrund mit WP-Cron ausführen')}</label>
-    <label>${t('Incremental file backup','Inkrementelle Dateisicherung')}<select name="parent"><option value="">${t('Start from scratch','Ohne Ausgangssicherung')}</option>${data.items.filter(r=>!r.origin && r.mode!=='database' && r.encrypted===data.encrypted).map(r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${bytes(r.size)}</option>`).join('')}</select></label>
-    <small>${t('Reuses unchanged ZIP entries. Each result is independently restorable.','Unveränderte ZIP-Einträge werden wiederverwendet. Jedes Ergebnis ist unabhängig wiederherstellbar.')}</small></fieldset>`:''}
-    ${planning?`<label>${t('Frequency','Häufigkeit')}<select name="interval">${options(['off','hourly','daily','weekly','monthly','custom'],p.interval||'off')}</select></label>
-    <label>${t('Custom interval in hours','Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>
-    <label>${t('Keep scheduled copies (0 = all)','Geplante Kopien behalten (0 = alle)')}<input type="number" min="0" name="keep" value="${Number(p.keep||0)}"></label>
-    <label><input type="checkbox" name="mail" ${p.mail?'checked':''}> ${t('Email the administrator','Administrator per E-Mail informieren')}</label>`:''}
-    <details><summary>${t('File and table filters','Datei- und Tabellenfilter')}</summary>
-    ${field('exclude',t('Exclude exact relative paths, one per line','Relative Pfade ausschließen, einer pro Zeile'))}
-    ${field('tables',t('Include tables, one per line. Blank includes all site tables.','Tabellen einschließen, eine pro Zeile. Leer für alle Website-Tabellen.'))}</details>
-    <p>${data.encrypted?'AES-256':t('Local ZIP without encryption','Lokales ZIP ohne Verschlüsselung')}</p>
-    <button class="primary">${planning?t('Save schedule','Zeitplan speichern'):l.create}</button></form>`;
+    <label>${t(__('Scope','dusk-backup'),'Umfang')}<select name="mode">${options(modes,p.mode||'full')}</select></label>
+    ${!planning?`<fieldset id="worker"><label><input type="checkbox" name="worker" checked> ${t(__('Run in the background with WP-Cron','dusk-backup'),'Im Hintergrund mit WP-Cron ausführen')}</label>
+    <label>${t(__('Incremental file backup','dusk-backup'),'Inkrementelle Dateisicherung')}<select name="parent"><option value="">${t(__('Start from scratch','dusk-backup'),'Ohne Ausgangssicherung')}</option>${data.items.filter(r=>!r.origin && r.mode!=='database' && r.encrypted===data.encrypted).map(r=>`<option value="${escape(r.id)}">${date(r.time)} · ${l[r.mode]} · ${bytes(r.size)}</option>`).join('')}</select></label>
+    <small>${t(__('Reuses unchanged ZIP entries. Each result is independently restorable.','dusk-backup'),'Unveränderte ZIP-Einträge werden wiederverwendet. Jedes Ergebnis ist unabhängig wiederherstellbar.')}</small></fieldset>`:''}
+    ${planning?`<label>${t(__('Frequency','dusk-backup'),'Häufigkeit')}<select name="interval">${options(['off','hourly','daily','weekly','monthly','custom'],p.interval||'off')}</select></label>
+    <label>${t(__('Custom interval in hours','dusk-backup'),'Individuelles Intervall in Stunden')}<input type="number" min="1" name="hours" value="${Number(p.hours||12)}"></label>
+    <label>${t(__('Keep scheduled copies (0 = all)','dusk-backup'),'Geplante Kopien behalten (0 = alle)')}<input type="number" min="0" name="keep" value="${Number(p.keep||0)}"></label>
+    <label><input type="checkbox" name="mail" ${p.mail?'checked':''}> ${t(__('Email the administrator','dusk-backup'),'Administrator per E-Mail informieren')}</label>`:''}
+    <details><summary>${t(__('File and table filters','dusk-backup'),'Datei- und Tabellenfilter')}</summary>
+    ${field('exclude',t(__('Exclude exact relative paths, one per line','dusk-backup'),'Relative Pfade ausschließen, einer pro Zeile'))}
+    ${field('tables',t(__('Include tables, one per line. Blank includes all site tables.','dusk-backup'),'Tabellen einschließen, eine pro Zeile. Leer für alle Website-Tabellen.'))}</details>
+    <p>${data.encrypted?'AES-256':t(__('Local ZIP without encryption','dusk-backup'),'Lokales ZIP ohne Verschlüsselung')}</p>
+    <button class="primary">${planning?t(__('Save schedule','dusk-backup'),'Zeitplan speichern'):l.create}</button></form>`;
 }
 function migration(rows) {
     const imported=rows.filter(r=>r.kind==='imported');
-    return `<section class="migrate"><h2>${t('Move a site','Website umziehen')}</h2>
-    <ol><li><b>${t('Authorize the source','Quelle freigeben')}</b>
-    <p>${t('Set DUSK_BACKUP_IMPORT_SHA256 on this server to the digest from the trusted source dashboard. Never use a digest supplied by an unknown sender.','Setze DUSK_BACKUP_IMPORT_SHA256 auf diesem Server auf die Prüfsumme aus dem vertrauenswürdigen Quell-Dashboard. Keine Prüfsumme aus unbekannter Quelle verwenden.')}</p>
+    return `<section class="migrate"><h2>${t(__('Move a site','dusk-backup'),'Website umziehen')}</h2>
+    <ol><li><b>${t(__('Authorize the source','dusk-backup'),'Quelle freigeben')}</b>
+    <p>${t(__('Set DUSK_BACKUP_IMPORT_SHA256 on this server to the digest from the trusted source dashboard. Never use a digest supplied by an unknown sender.','dusk-backup'),'Setze DUSK_BACKUP_IMPORT_SHA256 auf diesem Server auf die Prüfsumme aus dem vertrauenswürdigen Quell-Dashboard. Keine Prüfsumme aus unbekannter Quelle verwenden.')}</p>
     ${data.import?'<code>'+escape(data.import)+'</code>':''}</li>
-    <li><b>${t('Transfer and verify','Übertragen und prüfen')}</b>
-    ${data.import?`<label class="drop">${icon('migration')}${t('Drop a DUSK ZIP here or select a file','DUSK-ZIP hier ablegen oder Datei auswählen')}<input type="file" id="archive" accept=".zip,application/zip"></label>`:`<p>${t('Waiting for server authorization.','Wartet auf Freigabe am Server.')} ${button('reload',t('Check again','Erneut prüfen'))}</p>`}</li>
-    <li><b>${t('Review and restore','Kontrollieren und wiederherstellen')}</b>
-    <p>${t('Only restore trusted code. Use matching schemas. Keep the target configuration. Imported users will replace local users. Remove the authorization after transfer.','Nur vertrauenswürdigen Code mit passenden Tabellenschemata wiederherstellen. Die Zielkonfiguration bleibt erhalten. Importierte Konten ersetzen lokale Benutzer. Freigabe nach Übertragung entfernen.')}</p></li></ol></section>
+    <li><b>${t(__('Transfer and verify','dusk-backup'),'Übertragen und prüfen')}</b>
+    ${data.import?`<label class="drop">${icon('migration')}${t(__('Drop a DUSK ZIP here or select a file','dusk-backup'),'DUSK-ZIP hier ablegen oder Datei auswählen')}<input type="file" id="archive" accept=".zip,application/zip"></label>`:`<p>${t(__('Waiting for server authorization.','dusk-backup'),'Wartet auf Freigabe am Server.')} ${button('reload',t(__('Check again','dusk-backup'),'Erneut prüfen'))}</p>`}</li>
+    <li><b>${t(__('Review and restore','dusk-backup'),'Kontrollieren und wiederherstellen')}</b>
+    <p>${t(__('Only restore trusted code. Use matching schemas. Keep the target configuration. Imported users will replace local users. Remove the authorization after transfer.','dusk-backup'),'Nur vertrauenswürdigen Code mit passenden Tabellenschemata wiederherstellen. Die Zielkonfiguration bleibt erhalten. Importierte Konten ersetzen lokale Benutzer. Freigabe nach Übertragung entfernen.')}</p></li></ol></section>
     ${imported.length?history(imported):''}`;
 }
 async function upload(file) {
@@ -133,7 +135,7 @@ async function upload(file) {
     try {
         let offset=0;
         while(offset<file.size) {
-            status.innerHTML='<section>'+escape(file.name)+' · '+Math.floor(100*offset/file.size)+'%<progress aria-label="'+t('Upload','Übertragung')+'" max="'+file.size+'" value="'+offset+'"></progress></section>';
+            status.innerHTML='<section>'+escape(file.name)+' · '+Math.floor(100*offset/file.size)+'%<progress aria-label="'+t(__('Upload','dusk-backup'),'Übertragung')+'" max="'+file.size+'" value="'+offset+'"></progress></section>';
             const chunk=file.slice(offset,offset+1048576);
             const response=await fetch(config.transfer,{method:'POST',headers:{'X-WP-Nonce':config.nonce,'Content-Type':'application/octet-stream','X-Dusk-Offset':String(offset),'X-Dusk-Size':String(file.size)},body:chunk});
             const result=await response.json();
@@ -142,7 +144,7 @@ async function upload(file) {
         }
         data=await request();
         filter='all';
-        notice=t('Verified. Select Restore below to continue.','Geprüft. Zum Fortfahren unten Wiederherstellen wählen.');
+        notice=t(__('Verified. Select Restore below to continue.','dusk-backup'),'Geprüft. Zum Fortfahren unten Wiederherstellen wählen.');
     } catch(e) {fault=e.message||'error';}
     finally {active=false;render();}
 }
@@ -157,27 +159,27 @@ function render() {
     const l=labels(), rows=data?.items||[], total=sum(rows);
     applyTheme();
     const stat=(key,title,value)=>`<section class="stat"><small>${icon(key)}${title}</small><strong>${value}</strong></section>`;
-    const storage=`<section><h2>${t('Local storage','Lokaler Speicher')}</h2>
-    <strong class="big">${bytes(total)}</strong><small>${bytes(data?.free||0)} ${t('available','verfügbar')}</small>
+    const storage=`<section><h2>${t(__('Local storage','dusk-backup'),'Lokaler Speicher')}</h2>
+    <strong class="big">${bytes(total)}</strong><small>${bytes(data?.free||0)} ${t(__('available','dusk-backup'),'verfügbar')}</small>
     ${modes.map(m=>`<footer><span>${l[m]}</span><b>${bytes(sum(rows.filter(r=>r.mode===m)))}</b></footer>`).join('')}</section>`;
     let body='';
     if(data) {
-        if(tab==='home') body=`<div class="stats">${stat('list',t('Recovery points','Wiederherstellungspunkte'),rows.length)}
-        ${stat('clock',t('Last backup','Letztes Backup'),date(rows[0]?.time))}
-        ${stat('plan',t('Next backup','Nächstes Backup'),data.next?date(data.next):l.off)}</div>
+        if(tab==='home') body=`<div class="stats">${stat('list',t(__('Recovery points','dusk-backup'),'Wiederherstellungspunkte'),rows.length)}
+        ${stat('clock',t(__('Last backup','dusk-backup'),'Letztes Backup'),date(rows[0]?.time))}
+        ${stat('plan',t(__('Next backup','dusk-backup'),'Nächstes Backup'),data.next?date(data.next):l.off)}</div>
         <div class="split">${chart(rows)}${storage}</div>${history(rows)}`;
         if(tab==='list') body=history(rows);
         if(tab==='migration') body=migration(rows);
-        if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t('No recorded jobs.','Noch keine Einträge.')+'</p>')+'</section>';
+        if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t(__('No recorded jobs.','dusk-backup'),'Noch keine Einträge.')+'</p>')+'</section>';
         if(tab==='plan') body=`<section><h2>${l.plan}</h2>${form(true)}</section>`;
-        if(tab==='tools') body=`<div class="split">${storage}<section><h2>System</h2><p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t('Unencrypted','Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
+        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2><p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${date(data.next)}</p></section></div>`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
-    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t('Appearance','Darstellung')}">${options(['light','dark','system'],theme)}</select>${data?button('create',l.create,'primary'):''}</div></header>
+    <div class="actions">${button('lang',de?'EN':'DE')}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data?button('create',l.create,'primary'):''}</div></header>
     <nav>${['home','list','migration','plan','log','tools'].filter(k=>!data?.network||k!=='migration').map(k=>button(k,l[k],tab===k?'selected':'')).join('')}</nav>
-    <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t('Reload','Neu laden'))}</section>`:''}
-    ${data?.stage?`<section class="stage">${t('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
-    ${data?.network?`<section>${t('Network administration · Backups and restores affect all sites in this network.','Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
+    <div role="status" id="job"></div>${fault?`<section role="alert">${message(fault)} ${button('reload',t(__('Reload','dusk-backup'),'Neu laden'))}</section>`:''}
+    ${data?.stage?`<section class="stage">${t(__('Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled','dusk-backup'),'Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert')}</section>`:''}
+    ${data?.network?`<section>${t(__('Network administration · Backups and restores affect all sites in this network.','dusk-backup'),'Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks.')}</section>`:''}
     ${body}<dialog aria-labelledby="modal-heading"></dialog>`;
     app.querySelector('nav .selected')?.setAttribute('aria-current','page');
     progress();
@@ -186,11 +188,11 @@ function progress() {
     const job=data?.job, l=labels();
     if(data?.pending && !active) {
         const part=job?.total ? Math.floor(100*job.count/job.total) : 0;
-        app.querySelector('#job').innerHTML=`<section><header><b>${data.attempts>=3?t('Paused after three attempts','Nach drei Versuchen pausiert'):l.queue} · ${part}%</b><div class="actions">${button('step',l.step)}${button('cancel',l.cancel)}</div></header><progress aria-label="${l.queue}" value="${part}" max="100"></progress><small>${job?.count||0} / ${job?.total||'—'} · ${job?.reused||0} ${t('reused','wiederverwendet')}</small></section>`;
+        app.querySelector('#job').innerHTML=`<section><header><b>${data.attempts>=3?t(__('Paused after three attempts','dusk-backup'),'Nach drei Versuchen pausiert'):l.queue} · ${part}%</b><div class="actions">${button('step',l.step)}${button('cancel',l.cancel)}</div></header><progress aria-label="${l.queue}" value="${part}" max="100"></progress><small>${job?.count||0} / ${job?.total||'—'} · ${job?.reused||0} ${t(__('reused','dusk-backup'),'wiederverwendet')}</small></section>`;
         return;
     }
     const running=job && !['done','error','cancelled'].includes(job.state);
-    app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t('Processing…','In Bearbeitung…')}<progress aria-label="${t('Processing','In Bearbeitung')}"></progress></section>`:
+    app.querySelector('#job').innerHTML=active||running?`<section>${running?l[job.state]+' · '+(job.count||0)+' · '+bytes(job.bytes||0):t(__('Processing…','dusk-backup'),'In Bearbeitung…')}<progress aria-label="${t(__('Processing','dusk-backup'),'In Bearbeitung')}"></progress></section>`:
         notice? `<section>${notice}</section>`:job?`<p>${l[job.action]||''} · ${l[job.state]} · ${date(job.time)}</p>`:'';
 }
 async function request(payload) {
@@ -226,7 +228,7 @@ app.addEventListener('click',e=>{
     if(a==='close'){app.querySelector('dialog').close();return;}
     if(a==='reload') return load();
     if(a==='step')return load({action:a});
-    if(a==='cancel'){if(confirm(t('Discard this unfinished backup?','Unfertige Sicherung verwerfen?')))return load({action:a});return;}
+    if(a==='cancel'){if(confirm(t(__('Discard this unfinished backup?','dusk-backup'),'Unfertige Sicherung verwerfen?')))return load({action:a});return;}
     if(a==='download'){
         active=true;
         request({action:a,id}).then(result=>{
@@ -239,10 +241,10 @@ app.addEventListener('click',e=>{
     if(a==='verify') return load({action:a,id});
     if(['create','restore','delete'].includes(a)) {
         const modal=app.querySelector('dialog'), row=data.items.find(r=>r.id===id);
-        modal.innerHTML=`<header><h2 id="modal-heading">${l[a]}</h2>${button('close',t('Close','Schließen'),'square')}</header>`+
+        modal.innerHTML=`<header><h2 id="modal-heading">${l[a]}</h2>${button('close',t(__('Close','dusk-backup'),'Schließen'),'square')}</header>`+
         (a==='create'?form(false):`<form data-task="${a}" data-id="${escape(id)}"><p>${row.origin?escape(row.origin.home)+' → '+escape(location.origin)+'<br>':''}${date(row.time)} · ${l[row.mode]} · ${bytes(row.size)}</p>
-        ${a==='restore'?`<select aria-label="${l.restore}" name="mode">${options(row.mode==='full'?modes:[row.mode],row.mode)}</select><p>${t('Existing data will be overwritten after a safety backup. Additional files remain.','Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten.')}</p>`:`<p>${t('Permanently remove this archive?','Dieses Archiv endgültig löschen?')}</p>`}
-        <label><input required type="checkbox" name="confirm" value="${escape(id)}"> ${t('I confirm this action','Ich bestätige diesen Vorgang')}</label>
+        ${a==='restore'?`<select aria-label="${l.restore}" name="mode">${options(row.mode==='full'?modes:[row.mode],row.mode)}</select><p>${t(__('Existing data will be overwritten after a safety backup. Additional files remain.','dusk-backup'),'Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten.')}</p>`:`<p>${t(__('Permanently remove this archive?','dusk-backup'),'Dieses Archiv endgültig löschen?')}</p>`}
+        <label><input required type="checkbox" name="confirm" value="${escape(id)}"> ${t(__('I confirm this action','dusk-backup'),'Ich bestätige diesen Vorgang')}</label>
         <button class="primary">${l[a]}</button></form>`);
         if(a==='create')modal.querySelector('#worker').hidden=modal.querySelector('[name=mode]').value==='database';
         modal.showModal();

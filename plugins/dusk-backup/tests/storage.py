@@ -27,7 +27,7 @@ $v=new Dusk\\Backup\\Vault($argv[1],$argv[2],null,bin2hex(random_bytes(24)));
 echo json_encode($v->run('create',['mode'=>'files']));
 """, str(base/'site'), str(base/'vault')],cwd=root)
     archive = json.loads(result)['id']
-    for protocol in ['sftp','ftp','webdav','s3']:
+    for protocol in ['sftp','ftp','webdav','s3','ftps']:
         folder = base / protocol
         folder.mkdir()
         (folder / 'backups').mkdir()
@@ -43,11 +43,20 @@ echo json_encode($v->run('create',['mode'=>'files']));
             known=base/'known_hosts'
             known.write_text('[127.0.0.1]:'+address.split(':')[1]+' '+hostkey.with_suffix('.pub').read_text())
             os.environ['RCLONE_CONFIG_TEST_KNOWN_HOSTS_FILE']=str(known)
-        server=subprocess.Popen(['rclone','serve',protocol,str(folder),'--addr',address]+options,
+        if protocol=='ftps':
+            cert, key = base/'cert.pem',base/'priv.pem'
+            subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
+                            '-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1',
+                            '-keyout',str(key),'-out',str(cert)],check=True,stderr=subprocess.PIPE)
+            options.extend(['--cert',str(cert),'--key',str(key)])
+        backend='ftp' if protocol=='ftps' else protocol
+        server=subprocess.Popen(['rclone','serve',backend,str(folder),'--addr',address]+options,
                                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         try:
             time.sleep(1)
-            os.environ['RCLONE_CONFIG_TEST_TYPE']=protocol
+            os.environ['RCLONE_CONFIG_TEST_TYPE']=backend
+            if protocol=='ftps':
+                os.environ.update(RCLONE_CONFIG_TEST_EXPLICIT_TLS='true',RCLONE_CA_CERT=str(cert))
             if protocol=='s3':
                 os.environ.update(RCLONE_CONFIG_TEST_PROVIDER='Other',RCLONE_CONFIG_TEST_ENDPOINT='http://'+address,
                                   RCLONE_CONFIG_TEST_ACCESS_KEY_ID='tester',RCLONE_CONFIG_TEST_SECRET_ACCESS_KEY=secret)

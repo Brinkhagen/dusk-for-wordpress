@@ -73,9 +73,9 @@ final class Plugin {
 		try {
 			self::schedule( $plan );
 			$result  = self::vault()->run( 'scheduled', $plan );
-			$message = 'Verified ZIP • SHA-256 ' . $result['sha256'];
+			$message = __( 'Verified ZIP', 'dusk-backup' ) . ' • SHA-256 ' . $result['sha256'];
 		} catch ( \Throwable $e ) {
-			$message = 'Backup failed. Check DUSK Backup in WordPress.';
+			$message = __( 'Backup failed. Check DUSK Backup in WordPress.', 'dusk-backup' );
 		}
 		if ( ! empty( $plan['mail'] ) ) {
 			wp_mail( get_option( 'admin_email' ), 'DUSK Backup', $message );
@@ -292,6 +292,31 @@ final class Plugin {
 	 * @return void
 	 */
 	public static function boot( string $file ): void {
+		// Local development builds can run before a community language pack exists.
+		add_filter(
+			'gettext_dusk-backup',
+			static function ( $translated, $source ) {
+				if ( $source !== $translated || ! str_starts_with( determine_locale(), 'de' ) ) {
+					return $translated;
+				}
+				$messages = array(
+					'Local backup and recovery for WordPress.' => 'Lokale Sicherung und Wiederherstellung für WordPress.',
+					'Settings'                         => 'Einstellungen',
+					'Verified ZIP'                     => 'Geprüfte ZIP-Datei',
+					'Backup failed. Check DUSK Backup in WordPress.' => 'Sicherung fehlgeschlagen. Prüfe DUSK Backup in WordPress.',
+					'DUSK Backup failed'               => 'DUSK Backup fehlgeschlagen',
+					'Download expired or unavailable.' => 'Download abgelaufen oder nicht verfügbar.',
+					'Archive verification failed.'     => 'Archivprüfung fehlgeschlagen.',
+					'Sign in through the staging server over HTTPS.' => 'Melde dich über HTTPS am Staging-Server an.',
+					'DUSK Backup status'               => 'Status von DUSK Backup',
+					'Read the recovery point count and pending job flag.' => 'Anzahl der Wiederherstellungspunkte und Status ausstehender Aufträge lesen.',
+					'Recovery storage unavailable.'    => 'Sicherungsspeicher nicht verfügbar.',
+				);
+				return $messages[ $source ] ?? $translated;
+			},
+			10,
+			2
+		);
 		self::protect_stage();
 		add_action(
 			'wp_abilities_api_init',
@@ -341,7 +366,7 @@ final class Plugin {
 			( is_multisite() ? 'network_admin_plugin_action_links_' : 'plugin_action_links_' ) . $basename,
 			static function ( array $links ): array {
 				if ( self::allowed() ) {
-					array_unshift( $links, '<a href="' . esc_url( is_multisite() ? network_admin_url( 'admin.php?page=dusk-backup' ) : admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . ( str_starts_with( determine_locale(), 'de' ) ? esc_html__( 'Einstellungen', 'dusk-backup' ) : esc_html__( 'Settings', 'dusk-backup' ) ) . '</a>' );
+					array_unshift( $links, '<a href="' . esc_url( is_multisite() ? network_admin_url( 'admin.php?page=dusk-backup' ) : admin_url( 'admin.php?page=dusk-backup' ) ) . '">' . esc_html__( 'Settings', 'dusk-backup' ) . '</a>' );
 				}
 				return $links;
 			}
@@ -409,7 +434,8 @@ final class Plugin {
 					static function () use ( $file ) {
 						$url = plugin_dir_url( $file ) . 'assets/';
 						wp_enqueue_style( 'dusk-backup', $url . 'admin.css', array(), '0.2.0' );
-						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array(), '0.2.0', true );
+						wp_enqueue_script( 'dusk-backup', $url . 'admin.js', array( 'wp-i18n' ), '0.2.0', true );
+						wp_set_script_translations( 'dusk-backup', 'dusk-backup' );
 						wp_localize_script(
 							'dusk-backup',
 							'duskBackup',
@@ -453,7 +479,7 @@ final class Plugin {
 						};
 						\WP_CLI::line( wp_json_encode( $result ) );
 					} catch ( \Throwable $error ) {
-						\WP_CLI::error( 'DUSK Backup failed: ' . $error->getMessage() );
+						\WP_CLI::error( __( 'DUSK Backup failed', 'dusk-backup' ) . ': ' . $error->getMessage() );
 					}
 				}
 			);
