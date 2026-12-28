@@ -82,12 +82,12 @@ class Grant:
             self.record=json.loads(path.read_bytes())
             require((self.record['provider'],self.record['client_id'])==(provider,self.client),'wrong grant')
 
-    def begin(self):
+    def begin(self,redirect=REDIRECT):
         self.state=secrets.token_urlsafe(32)
         self.verifier=secrets.token_urlsafe(64)
         challenge=base64.urlsafe_b64encode(hashlib.sha256(self.verifier.encode()).digest()).decode().rstrip('=')
         auth,_,scope=AUTH[self.provider]
-        query=dict(client_id=self.client,redirect_uri=REDIRECT,response_type='code',scope=scope,
+        query=dict(client_id=self.client,redirect_uri=redirect,response_type='code',scope=scope,
                    code_challenge_method='S256',code_challenge=challenge,state=self.state)
         if self.provider=='drive':
             query.update(access_type='offline',prompt='consent')

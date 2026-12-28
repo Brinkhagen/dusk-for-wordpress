@@ -253,6 +253,32 @@ $v->dispatch('archive',$argv[3],$argv[4]);
             configure.save(base,profile)
             reject(lambda:configure.save(base,profile))
             configure.dispatch(base,provider,vault)
+        (vault/('remote-'+provider+'.status')).unlink()
+        import accounts
+        folder=base/('accounts-'+provider)
+        folder.mkdir(mode=0o700)
+        cloud.private_file(folder/(provider+'.json'),profile)
+        def supervise():
+            with patch.object(accounts,'Grant',lambda kind,path:cloud.Grant(kind,path,local)),patch.object(configure,'Grant',lambda kind,path:cloud.Grant(kind,path,local)):
+                accounts.supervise(folder,provider,vault,'https://wp.example/wp-admin/admin.php?page=dusk-backup')
+        key=(vault/'auth.key').read_bytes()
+        def account(operation,**extra):
+            status=worker.read_signed(vault/('account-'+provider+'.status'),key,'destination')
+            import time
+            data=json.dumps(dict(alias=provider,nonce=status['nonce'],time=int(time.time()),operation=operation,**extra))
+            (vault/('account-'+provider+'.request')).write_text(json.dumps(dict(data=data,mac=worker.sign(key,'account',data))))
+            supervise()
+        supervise()
+        url=worker.read_signed(vault/('account-'+provider+'.status'),key,'destination')['url']
+        state=parse_qs(urlsplit(url).query)['state'][0]
+        account('connect',state=state,code='approved')
+        account('pause')
+        assert not (vault/('remote-'+provider+'.status')).exists()
+        account('enable')
+        assert (vault/('remote-'+provider+'.status')).exists()
+        account('disconnect')
+        assert not (folder/(provider+'.grant')).exists()
+        print(provider,'supervised consent, pause, enable and disconnect passed')
         print(provider,'private profile validation and dispatch passed')
         (vault/'remote-archive.status').unlink()
         print(provider,'PHP dispatch, tampered job, replay rejection and worker transfers passed')

@@ -256,6 +256,39 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
     if(type==='drop')upload(e.dataTransfer.files[0]);
 });
 const providers={drive:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',aws:'Amazon S3',r2:'Cloudflare R2',spaces:'DigitalOcean Spaces',dreamobjects:'DreamObjects',gcs:'Google Cloud Storage',wasabi:'Wasabi',b2:'Backblaze B2',vultr:'Vultr',s3:'S3'};
+function accounts(){
+    if(!data.accounts?.length)return '';
+    const actions={
+        authorize:t(__('Authorize account','dusk-backup'),'Konto autorisieren'),
+        pause:t(__('Pause transfers','dusk-backup'),'Übertragungen pausieren'),
+        enable:t(__('Enable transfers','dusk-backup'),'Übertragungen aktivieren'),
+        disconnect:t(__('Disconnect locally','dusk-backup'),'Lokal trennen')
+    };
+    return `<section><h2>${t(__('Storage accounts','dusk-backup'),'Speicherkonten')}</h2>${data.accounts.map(account=>{
+        const state=account.mode==='active'?labels().ready:account.mode==='paused'?t(__('Paused','dusk-backup'),'Pausiert'):t(__('Authorization required','dusk-backup'),'Autorisierung erforderlich');
+        const operations=account.mode==='detached'?['authorize']:[account.mode==='active'?'pause':'enable',...(account.oauth?['disconnect']:[])];
+        return `<div class="account-row"><div><strong>${escape(account.alias)}</strong><small>${escape(providers[account.provider])} · ${account.queued?labels().queued:state}</small></div>
+        ${account.error?`<p role="alert">${message('remote')}</p>`:''}
+        <div class="actions">${!account.queued&&!data.stage&&location.protocol==='https:'?operations.map(op=>button(op,actions[op],'tint',account.alias)).join(''):''}</div></div>`;
+    }).join('')}</section>`;
+}
+async function accountAction(operation,alias,values={}){
+    active=true;
+    try{
+        const result=await request({action:'account',operation,alias,confirm:alias,...values});
+        if(operation==='authorize'){
+            const url=new URL(result.url);
+            if(url.protocol!=='https:'||!['accounts.google.com','www.dropbox.com','login.microsoftonline.com'].includes(url.hostname))throw new Error('remote');
+            sessionStorage.duskAccount=alias;
+            location.assign(url.href);
+            return;
+        }
+        notice=labels().queued;
+        fault='';
+        data=await request();
+    }catch{fault='remote';}
+    finally{active=false;render();}
+}
 function connection(){
     return `<section class="connector"><h2>${t(__('Connect cloud storage','dusk-backup'),'Cloud-Speicher verbinden')}</h2>
     <label>${t(__('Provider','dusk-backup'),'Anbieter')} <select id="provider">${Object.entries(providers).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
@@ -327,7 +360,7 @@ function render() {
         if(tab==='migration') body=migration(rows);
         if(tab==='log') body='<section><h2>'+l.log+'</h2>'+ (data.events.map(event=>'<article><b>'+escape(l[event.action])+'</b><span>'+date(event.time)+'</span><span>'+escape(l[event.state])+'</span><code>'+escape(event.id)+'</code></article>').join('') || '<p>'+t(__('No recorded jobs.','dusk-backup'),'Noch keine Einträge.')+'</p>')+'</section>';
         if(tab==='plan') body=planner();
-        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${siteTime(data.next)}</p></section></div>${destinations()}${connection()}`;
+        if(tab==='tools') body=`<div class="split">${storage}<section><h2>${l.system}</h2>${data.managed?`<p><code>${escape(data.managed)}</code></p><p>${t(__('Store archive.secret and auth.key separately from your backups.','dusk-backup'),'Bewahre archive.secret und auth.key getrennt von deinen Backups auf.')}</p>`:''}<p>PHP ${escape(data.php)} · WordPress ${escape(data.wp)}</p><p>ZIP · SHA-256 · ${data.encrypted?'AES-256':t(__('Unencrypted','dusk-backup'),'Unverschlüsselt')}</p><p>WP-Cron · ${siteTime(data.next)}</p></section></div>${accounts()}${destinations()}${connection()}`;
     }
     app.innerHTML=`<header><div class="brand"><img width="44" height="44" alt="" src="${escape(config.logo)}"><div><h1>DUSK Backup</h1><small>BRINKHAGEN</small></div></div>
     <div class="actions">${button('lang',de?'EN':'DE')}${localStorage.duskLang?button('locale',t(__('Use WordPress language','dusk-backup'),'WordPress-Sprache verwenden'),'square'):''}<select id="theme" aria-label="${t(__('Appearance','dusk-backup'),'Darstellung')}">${options(['light','dark','system'],theme)}</select>${data&&!data.setup&&!data.recovery?button('create',l.create,'primary'):''}</div></header>
@@ -387,6 +420,10 @@ app.addEventListener('click',e=>{
     const b=e.target.closest('button[data-action]');
     if(!b || active) return;
     const {action:a,id}=b.dataset, l=labels();
+    if(['authorize','disconnect','pause','enable'].includes(a)){
+        if(a==='disconnect'&&!confirm(t(__('Remove the local grant? Revoke access separately with the provider.','dusk-backup'),'Lokale Freigabe entfernen? Widerrufe den Zugriff zusätzlich beim Anbieter.')))return;
+        return accountAction(a,id);
+    }
     if(['inspect','backpage','nextpage'].includes(a))return;
     if(a==='compare')return comparePoints(data.items);
     if(a==='addplan'||a==='pickplan'){
@@ -459,12 +496,22 @@ setInterval(async()=>{
         const latest=await request();
         if(before!==data) return;
         if(active || !app.querySelector('dialog').open){
-            const changed=(tab==='tools' && JSON.stringify(latest.remotes)!==JSON.stringify(data.remotes)) || !!latest.recovery!==!!data.recovery || latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
+            const changed=(tab==='tools' && JSON.stringify([latest.remotes,latest.accounts])!==JSON.stringify([data.remotes,data.accounts])) || !!latest.recovery!==!!data.recovery || latest.pending!==data.pending || latest.attempts!==data.attempts || JSON.stringify(latest.job)!==JSON.stringify(data.job);
             data=latest;
             if(changed){notice='';if(!active && ['home','list','log','tools'].includes(tab))render();else progress();}
         }
     } catch { /* The next explicit request reports access failures. */ }
 },3000);
-render();
-load();
+const params=new URLSearchParams(location.search);
+if(sessionStorage.duskAccount&&params.has('state')&&(params.has('code')||params.has('error'))){
+    const alias=sessionStorage.duskAccount;
+    delete sessionStorage.duskAccount;
+    historyCleanup();
+    tab='tools';
+    if(params.get('code'))accountAction('connect',alias,{code:params.get('code'),state:params.get('state')});
+    else{fault='remote';render();load();}
+}else{render();load();}
+function historyCleanup(){
+    window.history.replaceState(null,'',location.pathname+'?page=dusk-backup');
+}
 })();

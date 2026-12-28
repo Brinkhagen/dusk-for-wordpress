@@ -162,3 +162,6 @@
  #dusk-backup nav[hidden] {display:none}
  #dusk-backup .heading {padding:4px}
 }
+
+#dusk-backup .account-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:16px;border-block-end:1px solid var(--line)}
+#dusk-backup .account-row:last-child {border:0;padding-block-end:0}

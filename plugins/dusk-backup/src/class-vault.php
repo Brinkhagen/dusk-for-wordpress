@@ -133,6 +133,7 @@ final class Vault {
 			'items'     => $this->catalog(),
 			'recovery'  => $this->intent(),
 			'remotes'   => $this->destinations(),
+			'accounts'  => $this->accounts(),
 			'pending'   => is_file( $this->dir . 'queue' ),
 			'events'    => $this->events(),
 			'job'       => is_file( $path ) ? json_decode( $this->files->get_contents( $path ), true ) : null,
@@ -140,6 +141,77 @@ final class Vault {
 			'encrypted' => '' !== $this->password,
 			'import'    => self::digest(),
 		);
+	}
+
+	/**
+	 * List supervised accounts without exposing the pending OAuth challenge.
+	 *
+	 * @param bool $internal Include host capability data.
+	 * @return array
+	 */
+	private function accounts( bool $internal = false ): array {
+		$result = array();
+		foreach ( glob( $this->dir . 'account-*.status' ) as $path ) {
+			if ( is_link( $path ) || ! preg_match( '/^account-([a-z][a-z0-9_-]{0,47})\.status$/D', basename( $path ), $matches ) ) {
+				continue;
+			}
+			$record = json_decode( $this->files->get_contents( $path ), true );
+			self::check( isset( $record['data'], $record['mac'] ) && hash_equals( hash_hmac( 'sha256', 'destination:' . $record['data'], $this->key ), $record['mac'] ), 'remote' );
+			$state = json_decode( $record['data'], true );
+			self::check( $matches[1] === $state['alias'] && isset( $state['mode'], $state['provider'] ), 'remote' );
+			if ( ! $internal ) {
+				unset( $state['url'], $state['nonce'] );
+			}
+			$state['queued'] = is_file( $this->dir . 'account-' . $matches[1] . '.request' );
+			$result[]        = $state;
+		}
+		return $result;
+	}
+
+	/**
+	 * Bind consent to the initiating operator and hand the code to a trusted worker.
+	 *
+	 * @param array $args Authenticated request fields.
+	 * @return array
+	 */
+	public function account( array $args ): array {
+		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
+		self::check( $lock->flock( LOCK_EX | LOCK_NB ) && ! $this->intent(), 'busy' );
+		$alias     = (string) ( $args['alias'] ?? '' );
+		$operation = (string) ( $args['operation'] ?? '' );
+		$state     = array_column( $this->accounts( true ), null, 'alias' )[ $alias ] ?? null;
+		self::check( $state && ! $state['queued'] && ! file_exists( $this->dir . 'remote-' . $alias . '.request' ), 'remote' );
+		$job = array(
+			'alias'     => $alias,
+			'operation' => $operation,
+			'time'      => time(),
+			'nonce'     => $state['nonce'],
+		);
+		if ( in_array( $operation, array( 'authorize', 'connect' ), true ) ) {
+			$url = wp_parse_url( $state['url'] );
+			self::check( 'detached' === $state['mode'] && 'https' === $url['scheme'] && in_array( $url['host'], array( 'accounts.google.com', 'www.dropbox.com', 'login.microsoftonline.com' ), true ), 'remote' );
+			parse_str( $url['query'], $query );
+			$key = 'dusk_oauth_' . hash( 'sha256', get_current_user_id() . ':' . wp_get_session_token() . ':' . $alias );
+			if ( 'authorize' === $operation ) {
+				self::check( set_transient( $key, $query['state'], 600 ) || get_transient( $key ) === $query['state'], 'write' );
+				return array( 'url' => $state['url'] );
+			}
+			self::check( ! empty( $args['code'] ) && strlen( $args['code'] ) <= 8192 && hash_equals( $query['state'], (string) ( $args['state'] ?? '' ) ) && hash_equals( $query['state'], (string) get_transient( $key ) ), 'remote' );
+			delete_transient( $key );
+			$job['code']  = $args['code'];
+			$job['state'] = $args['state'];
+		} else {
+			self::check( in_array( $operation, array( 'pause', 'enable', 'disconnect' ), true ) && hash_equals( $alias, (string) ( $args['confirm'] ?? '' ) ), 'invalid' );
+		}
+		$data = $this->encode( $job );
+		$this->save(
+			'account-' . $alias . '.request',
+			array(
+				'data' => $data,
+				'mac'  => hash_hmac( 'sha256', 'account:' . $data, $this->key ),
+			)
+		);
+		return array( 'queued' => true );
 	}
 
 	/**
@@ -185,7 +257,7 @@ final class Vault {
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
 		self::check( ! $this->intent() && ! is_file( $this->dir . 'queue' ), 'busy' );
 		$state = array_column( $this->destinations( true ), null, 'alias' )[ $alias ] ?? null;
-		self::check( $state && ! $state['queued'] && abs( time() - $state['time'] ) < 3600, 'remote' );
+		self::check( $state && ! $state['queued'] && ! file_exists( $this->dir . 'account-' . $alias . '.request' ) && abs( time() - $state['time'] ) < 3600, 'remote' );
 		self::check( preg_match( '/^[0-9]{14}-[a-f0-9]{12}$/D', $id ) && in_array( $operation, array( 'push', 'fetch', 'verify' ), true ), 'invalid' );
 		$local = array_column( $this->catalog(), null, 'id' )[ $id ] ?? null;
 		if ( 'push' === $operation ) {

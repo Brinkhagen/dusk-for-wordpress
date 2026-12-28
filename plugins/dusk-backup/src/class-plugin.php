@@ -151,6 +151,10 @@ final class Plugin {
 			$vault = self::vault();
 			if ( ! $setup && $request->get_method() === 'POST' ) {
 				$action = $request['action'];
+				if ( 'account' === $action ) {
+					Vault::check( is_ssl() && ! self::staging(), 'remote' );
+					return $vault->account( $request->get_params() );
+				}
 				if ( 'uploaded' === $action ) {
 					return array( 'offset' => $vault->uploaded( get_current_user_id(), (int) $request['size'] ) );
 				}

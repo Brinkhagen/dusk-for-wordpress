@@ -45,39 +45,39 @@ msgstr ""
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr ""
 
-#: src/class-plugin.php:256
+#: src/class-plugin.php:260
 msgid "Download expired or unavailable."
 msgstr ""
 
-#: src/class-plugin.php:270
+#: src/class-plugin.php:274
 msgid "Archive verification failed."
 msgstr ""
 
-#: src/class-plugin.php:293
+#: src/class-plugin.php:297
 msgid "Sign in through the staging server over HTTPS."
 msgstr ""
 
-#: src/class-plugin.php:404
+#: src/class-plugin.php:408
 msgid "DUSK Backup status"
 msgstr ""
 
-#: src/class-plugin.php:405
+#: src/class-plugin.php:409
 msgid "Read the recovery point count and pending job flag."
 msgstr ""
 
-#: src/class-plugin.php:416
+#: src/class-plugin.php:420
 msgid "Recovery storage unavailable."
 msgstr ""
 
-#: src/class-plugin.php:443
+#: src/class-plugin.php:447
 msgid "Settings"
 msgstr ""
 
-#: src/class-plugin.php:552
+#: src/class-plugin.php:556
 msgid "Confirm this operation on the local site"
 msgstr ""
 
-#: src/class-plugin.php:572
+#: src/class-plugin.php:576
 msgid "DUSK Backup failed"
 msgstr ""
 
@@ -352,7 +352,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/admin.js:118
-#: assets/admin.js:430
+#: assets/admin.js:467
 msgid "Close"
 msgstr ""
 
@@ -397,7 +397,7 @@ msgid "Next"
 msgstr ""
 
 #: assets/admin.js:164
-#: assets/admin.js:322
+#: assets/admin.js:355
 msgid "Recovery points"
 msgstr ""
 
@@ -410,7 +410,7 @@ msgid "entries"
 msgstr ""
 
 #: assets/admin.js:168
-#: assets/admin.js:350
+#: assets/admin.js:383
 msgid "reused"
 msgstr ""
 
@@ -546,175 +546,207 @@ msgstr ""
 msgid "Verified. Select Restore below to continue."
 msgstr ""
 
-#: assets/admin.js:260
-msgid "Connect cloud storage"
-msgstr ""
-
-#: assets/admin.js:261
-msgid "Provider"
-msgstr ""
-
 #: assets/admin.js:262
-msgid "Open the connection editor from the recovery kit on your computer. Replace the example path with a private folder outside WordPress."
+msgid "Authorize account"
+msgstr ""
+
+#: assets/admin.js:263
+msgid "Pause transfers"
 msgstr ""
 
 #: assets/admin.js:264
-msgid "Transfer the private profile to the worker host securely. Run the worker regularly with the chosen name."
+msgid "Enable transfers"
 msgstr ""
 
-#: assets/admin.js:266
-msgid "Check connection"
+#: assets/admin.js:265
+msgid "Disconnect locally"
 msgstr ""
 
-#: assets/admin.js:273
-msgid "Enter your client ID and authorize access in the browser. Register this redirect URL"
+#: assets/admin.js:267
+msgid "Storage accounts"
 msgstr ""
 
-#: assets/admin.js:274
-msgid "Provide the bucket, region, HTTPS endpoint and access keys. Install rclone on both hosts."
+#: assets/admin.js:268
+msgid "Paused"
 msgstr ""
 
-#: assets/admin.js:290
-msgid "Last contact"
+#: assets/admin.js:268
+msgid "Authorization required"
+msgstr ""
+
+#: assets/admin.js:293
+msgid "Connect cloud storage"
 msgstr ""
 
 #: assets/admin.js:294
-msgid "Local encrypted archive"
-msgstr ""
-
-#: assets/admin.js:294
-msgid "Only encrypted archives can be sent."
+msgid "Provider"
 msgstr ""
 
 #: assets/admin.js:295
-msgid "Remote recovery points"
+msgid "Open the connection editor from the recovery kit on your computer. Replace the example path with a private folder outside WordPress."
 msgstr ""
 
-#: assets/admin.js:296
-msgid "No remote snapshots listed."
-msgstr ""
-
-#: assets/admin.js:299
-msgid "External storage"
+#: assets/admin.js:297
+msgid "Transfer the private profile to the worker host securely. Run the worker regularly with the chosen name."
 msgstr ""
 
 #: assets/admin.js:299
-msgid "Fetching an archive adds it to local storage without restoring the site."
+msgid "Check connection"
 msgstr ""
 
-#: assets/admin.js:299
-msgid "No worker connected. Run the storage worker from the recovery kit on this host. Keep provider credentials outside WordPress."
+#: assets/admin.js:306
+msgid "Enter your client ID and authorize access in the browser. Register this redirect URL"
 msgstr ""
 
-#: assets/admin.js:304
-msgid "Already stored locally"
-msgstr ""
-
-#: assets/admin.js:311
-msgid "Local storage"
-msgstr ""
-
-#: assets/admin.js:312
-msgid "available"
-msgstr ""
-
-#: assets/admin.js:316
-msgid "Set up encrypted backups"
-msgstr ""
-
-#: assets/admin.js:317
-msgid "Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path."
-msgstr ""
-
-#: assets/admin.js:319
-msgid "Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery."
-msgstr ""
-
-#: assets/admin.js:320
-msgid "Confirm private location and set up"
+#: assets/admin.js:307
+msgid "Provide the bucket, region, HTTPS endpoint and access keys. Install rclone on both hosts."
 msgstr ""
 
 #: assets/admin.js:323
-msgid "Last backup"
+msgid "Last contact"
 msgstr ""
 
-#: assets/admin.js:324
-msgid "Next backup"
+#: assets/admin.js:327
+msgid "Local encrypted archive"
+msgstr ""
+
+#: assets/admin.js:327
+msgid "Only encrypted archives can be sent."
 msgstr ""
 
 #: assets/admin.js:328
-msgid "No recorded jobs."
+msgid "Remote recovery points"
 msgstr ""
 
-#: assets/admin.js:330
-msgid "Store archive.secret and auth.key separately from your backups."
+#: assets/admin.js:329
+msgid "No remote snapshots listed."
 msgstr ""
 
-#: assets/admin.js:330
-#: assets/admin.js:335
-msgid "Unencrypted"
+#: assets/admin.js:332
+msgid "External storage"
 msgstr ""
 
-#: assets/admin.js:333
-msgid "Use WordPress language"
+#: assets/admin.js:332
+msgid "Fetching an archive adds it to local storage without restoring the site."
 msgstr ""
 
-#: assets/admin.js:333
-msgid "Appearance"
-msgstr ""
-
-#: assets/admin.js:336
-msgid "Reload"
+#: assets/admin.js:332
+msgid "No worker connected. Run the storage worker from the recovery kit on this host. Keep provider credentials outside WordPress."
 msgstr ""
 
 #: assets/admin.js:337
-msgid "Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled"
+msgid "Already stored locally"
 msgstr ""
 
-#: assets/admin.js:338
-msgid "Network administration · Backups and restores affect all sites in this network."
+#: assets/admin.js:344
+msgid "Local storage"
 msgstr ""
 
-#: assets/admin.js:339
-msgid "Resume the approved asset transfer with WP-CLI."
+#: assets/admin.js:345
+msgid "available"
 msgstr ""
 
-#: assets/admin.js:339
-msgid "Restart verified restore"
+#: assets/admin.js:349
+msgid "Set up encrypted backups"
 msgstr ""
 
 #: assets/admin.js:350
+msgid "Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path."
+msgstr ""
+
+#: assets/admin.js:352
+msgid "Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery."
+msgstr ""
+
+#: assets/admin.js:353
+msgid "Confirm private location and set up"
+msgstr ""
+
+#: assets/admin.js:356
+msgid "Last backup"
+msgstr ""
+
+#: assets/admin.js:357
+msgid "Next backup"
+msgstr ""
+
+#: assets/admin.js:361
+msgid "No recorded jobs."
+msgstr ""
+
+#: assets/admin.js:363
+msgid "Store archive.secret and auth.key separately from your backups."
+msgstr ""
+
+#: assets/admin.js:363
+#: assets/admin.js:368
+msgid "Unencrypted"
+msgstr ""
+
+#: assets/admin.js:366
+msgid "Use WordPress language"
+msgstr ""
+
+#: assets/admin.js:366
+msgid "Appearance"
+msgstr ""
+
+#: assets/admin.js:369
+msgid "Reload"
+msgstr ""
+
+#: assets/admin.js:370
+msgid "Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled"
+msgstr ""
+
+#: assets/admin.js:371
+msgid "Network administration · Backups and restores affect all sites in this network."
+msgstr ""
+
+#: assets/admin.js:372
+msgid "Resume the approved asset transfer with WP-CLI."
+msgstr ""
+
+#: assets/admin.js:372
+msgid "Restart verified restore"
+msgstr ""
+
+#: assets/admin.js:383
 msgid "Paused after three attempts"
 msgstr ""
 
-#: assets/admin.js:354
+#: assets/admin.js:387
 msgid "Processing…"
 msgstr ""
 
-#: assets/admin.js:354
+#: assets/admin.js:387
 msgid "Processing"
 msgstr ""
 
-#: assets/admin.js:397
+#: assets/admin.js:424
+msgid "Remove the local grant? Revoke access separately with the provider."
+msgstr ""
+
+#: assets/admin.js:434
 msgid "Delete this schedule and keep its existing backups?"
 msgstr ""
 
-#: assets/admin.js:413
+#: assets/admin.js:450
 msgid "Overwrite this site again using the original restore point?"
 msgstr ""
 
-#: assets/admin.js:417
+#: assets/admin.js:454
 msgid "Discard this unfinished backup?"
 msgstr ""
 
-#: assets/admin.js:432
+#: assets/admin.js:469
 msgid "Existing data will be overwritten after a safety backup. Additional files remain."
 msgstr ""
 
-#: assets/admin.js:432
+#: assets/admin.js:469
 msgid "Permanently remove this archive?"
 msgstr ""
 
-#: assets/admin.js:433
+#: assets/admin.js:470
 msgid "I confirm this action"
 msgstr ""
