@@ -123,11 +123,12 @@ final class Database {
 	/**
 	 * Write binary-safe rows in bounded pages.
 	 *
-	 * @param string $name Entry name.
-	 * @param string $path Destination file.
+	 * @param string        $name Entry name.
+	 * @param string        $path Destination file.
+	 * @param callable|null $cache Private page store for queued exports.
 	 * @return void
 	 */
-	public function dump( string $name, string $path ): void {
+	public function dump( string $name, string $path, ?callable $cache = null ): void {
 		$file = new \SplFileObject( $path, 'xb' );
 		Vault::check( (bool) $file, 'write' );
 		$write = static function ( $value ) use ( $file ) {
@@ -136,7 +137,17 @@ final class Database {
 		};
 		try {
 			$header = $this->schema( $name );
+			$order  = '';
+			$proof  = '';
+			$quote  = static fn( $field ) => '`' . str_replace( '`', '``', $field ) . '`';
 			if ( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
+				$keys = $this->db->get_results( "SHOW INDEX FROM `{$name}` WHERE Key_name = 'PRIMARY'", ARRAY_A );
+				Vault::check( is_array( $keys ) && ! $this->db->last_error, 'schema' );
+				if ( $keys ) {
+					$order = ' ORDER BY ' . implode( ',', array_map( $quote, array_column( $keys, 'Column_name' ) ) );
+					$parts = array_map( static fn( $field ) => 'COALESCE(SHA2(CAST(' . $quote( $field ) . " AS BINARY),256),'-')", array_keys( $header ) );
+					$proof = 'SHA2(CONCAT(' . implode( ',', $parts ) . '),256)';
+				}
 				$definition = $this->db->get_var( "SHOW CREATE TABLE `{$name}`", 1 );
 				Vault::check( is_string( $definition ), 'schema' );
 				$header = array(
@@ -146,10 +157,46 @@ final class Database {
 			}
 			$write( $header );
 			for ( $offset = 0; ; $offset += 250 ) {
-				$rows = $this->db->get_results( "SELECT * FROM `{$name}` LIMIT 250 OFFSET {$offset}", ARRAY_A );
+				$source = " FROM `{$name}`{$order} LIMIT 250 OFFSET {$offset}";
+				$slot   = $cache && $proof ? hash( 'sha256', wp_json_encode( array( $header, $source ), JSON_THROW_ON_ERROR ) ) : '';
+				$page   = $slot ? $cache( $slot ) : null;
+				if ( $page ) {
+					// Never splice data from an older transaction into a changed snapshot.
+					$actual = $this->db->get_col( 'SELECT ' . $proof . $source );
+					Vault::check( ! $this->db->last_error, 'database' );
+					if ( $actual === $page['proof'] ) {
+						Vault::check( $file->fwrite( $page['data'] ) === strlen( $page['data'] ), 'write' );
+						if ( count( $actual ) < 250 ) {
+							break;
+						}
+						continue;
+					}
+				}
+				$rows = $this->db->get_results( 'SELECT *' . $source, ARRAY_A );
 				Vault::check( is_array( $rows ) && ! $this->db->last_error, 'database' );
+				$block  = '';
+				$hashes = array();
 				foreach ( $rows as $row ) {
-					$write( array_map( static fn( $v ) => null === $v ? null : sodium_bin2base64( $v, SODIUM_BASE64_VARIANT_ORIGINAL ), $row ) );
+					$encoded = array_map( static fn( $v ) => null === $v ? null : sodium_bin2base64( $v, SODIUM_BASE64_VARIANT_ORIGINAL ), $row );
+					$write( $encoded );
+					if ( $slot ) {
+						$block .= wp_json_encode( $encoded, JSON_THROW_ON_ERROR ) . "\n";
+						if ( strlen( $block ) > 4194304 ) {
+							$slot  = '';
+							$block = '';
+							continue;
+						}
+						$hashes[] = hash( 'sha256', implode( '', array_map( static fn( $v ) => null === $v ? '-' : hash( 'sha256', $v ), $row ) ) );
+					}
+				}
+				if ( $slot && $rows ) {
+					$cache(
+						$slot,
+						array(
+							'data'  => $block,
+							'proof' => $hashes,
+						)
+					);
 				}
 				if ( count( $rows ) < 250 ) {
 					break;

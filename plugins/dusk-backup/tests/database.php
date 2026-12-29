@@ -39,6 +39,59 @@ try {
         echo "Real limited filesystem write failure, cleanup and prior archive verification passed.\n";
     }
     $vault=Plugin::vault();
+    $jobRoot=dirname(DUSK_BACKUP_DIR).'/queue-root';
+    $jobDir=dirname(DUSK_BACKUP_DIR).'/queue-private';
+    mkdir($jobRoot,0700);
+    mkdir($jobDir,0700);
+    file_put_contents($jobRoot.'/seed','test');
+    $queue=new Vault($jobRoot,$jobDir,$db);
+    $queue->worker('queue',['mode'=>'full','tables'=>[$name]]);
+    $interrupt=static function($sql) use ($name) {
+        if (str_starts_with($sql,"SELECT * FROM `$name`") && str_ends_with($sql,'OFFSET 500')) {
+            throw new RuntimeException('worker interrupted');
+        }
+        return $sql;
+    };
+    add_filter('query',$interrupt);
+    try {
+        $queue->worker('step');
+        throw new RuntimeException('expected interruption');
+    } catch (RuntimeException $error) {
+        Vault::check('worker interrupted'===$error->getMessage(),$error->getMessage());
+    } finally {
+        remove_filter('query',$interrupt);
+    }
+    $pages=glob($jobDir.'/page-*.cache');
+    Vault::check(count($pages)===2 && !glob($jobDir.'/*.rows'),'page checkpoint');
+    $original=file_get_contents($pages[0]);
+    file_put_contents($pages[0],$original.'x');
+    try {
+        $queue->worker('step');
+        throw new RuntimeException('accepted invalid checkpoint');
+    } catch (RuntimeException $error) {
+        Vault::check('invalid'===$error->getMessage(),$error->getMessage());
+    }
+    file_put_contents($pages[0],$original);
+    $wpdb->query("UPDATE $name SET payload='changed between snapshots' WHERE id=0");
+    $check=static function($sql) use ($name) {
+        if (str_starts_with($sql,"SELECT * FROM `$name`") && str_ends_with($sql,'OFFSET 250')) {
+            throw new RuntimeException('unchanged page re-exported');
+        }
+        return $sql;
+    };
+    add_filter('query',$check);
+    $queue=new Vault($jobRoot,$jobDir,$db);
+    $result=$queue->worker('step');
+    remove_filter('query',$check);
+    Vault::check(!glob($jobDir.'/page-*.cache*') && !$queue->status()['pending'],'cleanup');
+    $checkZip=new ZipArchive();
+    $checkZip->open($jobDir.'/'.$result['id'].'.zip');
+    $rows=$checkZip->getStream('rows/'.$name);
+    fgets($rows);
+    Vault::check(base64_decode(json_decode(fgets($rows),true)['payload'])==='changed between snapshots','stale row');
+    fclose($rows);
+    $checkZip->close();
+    echo "Queued SQL page resume, tamper rejection and snapshot drift checks passed.\n";
     $item=$vault->run('create',['mode'=>'database','tables'=>[$name]]);
     $wpdb->query("DELETE FROM $name WHERE id>0");
     $vault->run('restore',$item);

@@ -675,6 +675,11 @@ final class Vault {
 	 * @return void
 	 */
 	private function clear_queue(): void {
+		foreach ( glob( $this->dir . 'page-*.cache*' ) as $page ) {
+			if ( preg_match( '/^page-[a-f0-9]{64}\.cache(\.tmp)?$/D', basename( $page ) ) ) {
+				self::check( ! is_link( $page ) && $this->files->delete( $page ), 'write' );
+			}
+		}
 		foreach ( array( 'queue', 'working.zip' ) as $name ) {
 			$path = $this->dir . $name;
 			if ( is_file( $path ) ) {
@@ -765,11 +770,35 @@ final class Vault {
 			}
 			if ( 'files' !== $mode ) {
 				$this->db->snapshot(
-					function () use ( $selected, &$temp, $base, $add ) {
+					function () use ( $selected, &$temp, $base, $add, $task ) {
+						$cache = function ( string $slot, ?array $value = null ) use ( $base ) {
+							$path = $this->dir . 'page-' . $slot . '.cache';
+							$key  = hash_hmac( 'sha256', 'export:' . $base . ':' . $slot, $this->key, true );
+							self::check( ! is_link( $path ) && ! is_link( $path . '.tmp' ), 'path' );
+							if ( null === $value ) {
+								if ( ! is_file( $path ) ) {
+									return null;
+								}
+								self::check( filesize( $path ) <= 10485760, 'invalid' );
+								$data = $this->files->get_contents( $path );
+								$size = SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
+								self::check( strlen( $data ) > $size + SODIUM_CRYPTO_SECRETBOX_MACBYTES, 'invalid' );
+								$plain = sodium_crypto_secretbox_open( substr( $data, $size ), substr( $data, 0, $size ), $key );
+								self::check( false !== $plain, 'invalid' );
+								return json_decode( $plain, true, 512, JSON_THROW_ON_ERROR );
+							}
+							$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+							$data  = $nonce . sodium_crypto_secretbox( $this->encode( $value ), $nonce, $key );
+							self::check( $this->files->put_contents( $path . '.tmp', $data, 0600 ) && $this->files->move( $path . '.tmp', $path, true ), 'write' );
+							return null;
+						};
 						foreach ( $selected as $name ) {
 							$path   = $base . '.' . $name . '.rows';
 							$temp[] = $path;
-							$this->db->dump( $name, $path );
+							if ( $task && is_file( $path ) ) {
+								self::check( ! is_link( $path ) && $this->files->delete( $path ), 'write' );
+							}
+							$this->db->dump( $name, $path, $task ? $cache : null );
 							$add( $path, 'rows/' . $name );
 						}
 					}
