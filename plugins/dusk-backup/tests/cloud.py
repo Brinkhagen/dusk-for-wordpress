@@ -228,6 +228,10 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
         item.delete()
 
         assert not server.objects
+        generation=grant.record['generation']
+        assert generation==cloud.Grant(provider,base/provider,local).record['generation']
+        grant.exchange(grant_type='authorization_code',code='approved',redirect_uri=cloud.REDIRECT,code_verifier='a'*64)
+        assert generation!=grant.record['generation']
         alias='archive'
         def dispatch(action,expected=True):
             result=subprocess.run(['php','-r',r'''

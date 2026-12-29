@@ -49,7 +49,9 @@ class Native:
                 require(checksum.isdecimal(),'no checksum')
                 structure.append(checksum)
             tables[name]=[kind,hashlib.sha256(json.dumps(structure).encode()).hexdigest()]
+        definitions=self.query("SELECT TRIGGER_NAME, EVENT_MANIPULATION, EVENT_OBJECT_TABLE, ACTION_TIMING, ACTION_STATEMENT, DEFINER, SQL_MODE FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE() ORDER BY TRIGGER_NAME")
         return dict(database=self.name,engine=self.engine,tables=tables,
+                    definitions=hashlib.sha256(json.dumps(definitions).encode()).hexdigest(),
                     triggers=hashlib.sha256(json.dumps(self.query('SHOW TRIGGERS')).encode()).hexdigest())
 
     def export(self,folder,limit=0):
@@ -98,7 +100,10 @@ class Native:
         record=json.loads(manifest.read_bytes())
         source=record['source']
         require(source['engine']==self.engine and source['database']==self.name and record['files'],'wrong target')
-        require(not self.query('SHOW FULL TABLES'),'empty isolated database required')
+        require(not self.query('SHOW FULL TABLES') and
+                not self.query('SELECT 1 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE() LIMIT 1') and
+                not self.query('SELECT 1 FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE() LIMIT 1'),
+                'empty isolated database required')
         for i,(name,sha) in enumerate(sorted(record['files'].items())):
             path=folder/name
             require(name==f'{i:08d}.sql' and not path.is_symlink() and digest(path)==sha,'damaged dump')
@@ -107,8 +112,9 @@ class Native:
                 subprocess.run(self.client,stdin=f,check=True)
         result=self.inventory()
         require(result['tables'].keys()==source['tables'].keys(),'object inventory mismatch')
-        for name,(kind,_) in source['tables'].items():
-            require(result['tables'][name][0]==kind,'object type mismatch')
+        require(result['tables']==source['tables'],'restored structure or checksum mismatch')
+        if 'definitions' in source:
+            require(result['definitions']==source['definitions'],'restored trigger mismatch')
         print('Native restore completed. Verify data, definers and privileges before enabling traffic.')
 
 if __name__=='__main__':

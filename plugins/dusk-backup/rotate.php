@@ -21,7 +21,8 @@ Vault::check($site && $source && $parent && $parent.DIRECTORY_SEPARATOR.basename
     && strlen($new)>=24 && !hash_equals($new,$old),'path');
 $vault=new Vault($site,$source,null,$old);
 $lock=new SplFileObject($source.'/lock','c');
-Vault::check($lock->flock(LOCK_EX|LOCK_NB) && !glob($source.'/remote-*.request') &&
+Vault::check($lock->flock(LOCK_EX|LOCK_NB) && !glob($source.'/*.request') && !glob($source.'/transfer-*.part') &&
+    !file_exists($source.'/stage.owner') &&
     !file_exists($source.'/queue') && !file_exists($source.'/restore.intent'),'busy');
 $items=$vault->status()['items'];
 Vault::check((bool)$items,'invalid');

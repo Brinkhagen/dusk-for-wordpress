@@ -61,6 +61,10 @@ with tempfile.TemporaryDirectory() as work:
     import os
     env=dict(os.environ,DUSK_BACKUP_PASSWORD='fixture-only-password',DUSK_NEW_PASSWORD='a-new-synthetic-secret-for-rotation')
     rotate=['php','rotate.php',str(site),str(store),str(rotated)]
+    for marker in ('stage.owner','account-demo.request','transfer-demo.part'):
+        (store/marker).touch()
+        assert subprocess.run(rotate,cwd=root,env=env,capture_output=True).returncode and not rotated.exists()
+        (store/marker).unlink()
     subprocess.run(rotate,cwd=root,env=env,check=True)
     assert (store/'auth.key').read_bytes()!=(rotated/'auth.key').read_bytes()
     assert subprocess.run(rotate,cwd=root,env=env,capture_output=True).returncode

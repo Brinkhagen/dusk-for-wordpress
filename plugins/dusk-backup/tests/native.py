@@ -41,6 +41,15 @@ with tempfile.TemporaryDirectory() as temp:
     except ValueError:
         pass
     admin('DROP DATABASE dusk_native_fixture; CREATE DATABASE dusk_native_fixture')
+    part=folder/'00000000.sql'
+    original=part.read_bytes()
+    part.write_bytes(original+b'-- modified')
+    try:
+        db.restore(folder,pin,db.name)
+        raise AssertionError('tamper')
+    except ValueError:
+        assert not db.query('SHOW FULL TABLES')
+    part.write_bytes(original)
     db.restore(folder,pin,db.name)
     assert db.query('SELECT doubled FROM totals')==['14']
     db.query('INSERT INTO children(id,parent_id,n) VALUES (11,1,-4)')

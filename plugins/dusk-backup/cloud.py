@@ -144,10 +144,12 @@ class Grant:
                             urlencode(params).encode()) as response:
             require(response.status==200,'token exchange failed')
             payload=read(response)
-        refresh=payload.get('refresh_token') or self.record.get('refresh_token')
+        previous=self.record if params['grant_type']=='refresh_token' else {}
+        refresh=payload.get('refresh_token') or previous.get('refresh_token')
         require(refresh and payload.get('access_token') and payload.get('token_type','bearer').lower()=='bearer',
                 'incomplete grant')
         self.record=dict(client_id=self.client,provider=self.provider,refresh_token=refresh,
+                         generation=previous.get('generation') or secrets.token_hex(16),
                          access=payload['access_token'],expires=time.time()+int(payload['expires_in']))
         private_file(self.path,self.record)
 
@@ -237,7 +239,12 @@ class Cloud:
         size=path.stat().st_size
         require(size>0,'empty object')
         key=self.prefix+name
-        identity=hashlib.sha256((self.grant.provider+'|'+self.grant.path.name+'|'+key).encode()).hexdigest()
+        require(self.grant.record,'connect the account first')
+        if 'generation' not in self.grant.record:
+            self.grant.record['generation']=secrets.token_hex(16)
+            private_file(self.grant.path,self.grant.record)
+        binding=[self.grant.provider,self.grant.path.name,self.grant.record['generation'],key]
+        identity=hashlib.sha256(json.dumps(binding).encode()).hexdigest()
         checkpoint=self.grant.path.parent/('.upload-'+identity)
         require(not checkpoint.is_symlink(),'invalid checkpoint')
         if name in self.objects():
