@@ -40,7 +40,14 @@ Vault::check(false===$zip->locateName('site/1') && 'changed'===$zip->getFromName
 $zip->close();
 $vault->run('verify',$result);
 $vault->worker('queue',['mode'=>'files']);
+$task=json_decode(file_get_contents($store.'/queue'),true);
+$partial=$store.'/'.$task['id'];
+file_put_contents($partial.'.wp_options.rows','partial');
+file_put_contents($partial.'.part','partial');
+file_put_contents($store.'/unrelated.rows','retain');
 $vault->worker('cancel');
+Vault::check(!file_exists($partial.'.wp_options.rows') && !file_exists($partial.'.part') && file_exists($store.'/unrelated.rows'),'scoped cleanup');
+$vault->run('verify',$result);
 Vault::check(!$vault->status()['pending'],'cancel');
 foreach ([$root,$store] as $path) {
     foreach(glob($path.'/*') as $file) unlink($file);

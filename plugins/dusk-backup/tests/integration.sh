@@ -350,6 +350,18 @@ echo modified >> "$image"
 if wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/rich.json"; then exit 1; fi
 cp "$work/clean.png" "$image"
 wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/rich.json"
+mkdir -p wp-content/mu-plugins
+cat > wp-content/mu-plugins/dusk-test-rollback.php <<'PHP'
+<?php
+if (getenv('DUSK_INJECT_COMMENT_FAILURE')==='disposable') {
+    add_action('wp_insert_comment',static function(){ throw new RuntimeException('fixture rollback'); });
+}
+PHP
+if DUSK_INJECT_COMMENT_FAILURE=disposable DUSK_CONFIRM_SITE=http://child.newnet.example wp --user=operator eval-file "$kit/sites.php" merge 2 "$work/rich.json" >"$work/refused" 2>&1; then exit 1; fi
+grep -q 'fixture rollback' "$work/refused"
+test -z "$(find wp-content/uploads -name 'dusk-*.png' -print -quit)"
+wp --url=http://child.newnet.example eval 'if (get_posts(["name"=>"illustrated","post_status"=>"draft"]) || get_posts(["post_type"=>"attachment","post_status"=>"inherit"])) exit(1);'
+echo "Injected mid-import failure rolled back draft, attachment and file"
 DUSK_CONFIRM_SITE=http://child.newnet.example wp --user=operator eval-file "$kit/sites.php" merge 2 "$work/rich.json"
 wp --url=http://child.newnet.example eval '
 $post=get_posts(["name"=>"illustrated","post_status"=>"draft"])[0];

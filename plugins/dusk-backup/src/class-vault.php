@@ -675,6 +675,21 @@ final class Vault {
 	 * @return void
 	 */
 	private function clear_queue(): void {
+		$queue = $this->dir . 'queue';
+		if ( is_file( $queue ) ) {
+			self::check( ! is_link( $queue ), 'path' );
+			$task = json_decode( $this->files->get_contents( $queue ), true, 512, JSON_THROW_ON_ERROR );
+			$mac  = $task['mac'] ?? '';
+			unset( $task['mac'] );
+			self::check( is_string( $mac ) && hash_equals( $mac, hash_hmac( 'sha256', $this->encode( $task ), $this->key ) ), 'invalid' );
+			$id = $task['id'];
+			self::check( preg_match( '/^[0-9]{14}-[a-f0-9]{12}$/D', $id ), 'invalid' );
+			foreach ( glob( $this->dir . $id . '.*' ) as $path ) {
+				if ( preg_match( '/^\.(?:part|[a-zA-Z0-9_]+\.rows)$/D', substr( basename( $path ), strlen( $id ) ) ) ) {
+					self::check( ! is_link( $path ) && $this->files->delete( $path ), 'write' );
+				}
+			}
+		}
 		foreach ( glob( $this->dir . 'page-*.cache*' ) as $page ) {
 			if ( preg_match( '/^page-[a-f0-9]{64}\.cache(\.tmp)?$/D', basename( $page ) ) ) {
 				self::check( ! is_link( $page ) && $this->files->delete( $page ), 'write' );
