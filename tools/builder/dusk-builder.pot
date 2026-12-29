@@ -517,6 +517,9 @@ msgstr ""
 msgid "Next slide"
 msgstr ""
 
+msgid "Next step"
+msgstr ""
+
 msgid "No builder access"
 msgstr ""
 
@@ -542,6 +545,9 @@ msgid "On click"
 msgstr ""
 
 msgid "One pair per line, separated by |"
+msgstr ""
+
+msgid "One question per step"
 msgstr ""
 
 msgid "Open builder"
@@ -611,6 +617,9 @@ msgid "Previous layouts"
 msgstr ""
 
 msgid "Previous slide"
+msgstr ""
+
+msgid "Previous step"
 msgstr ""
 
 msgid "Price list"

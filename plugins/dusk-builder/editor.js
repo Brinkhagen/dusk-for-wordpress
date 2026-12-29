@@ -424,7 +424,14 @@
     )), ["checkout", "cart", "myaccount"].includes(row.type) && /* @__PURE__ */ React.createElement("p", null, __(
       "Use one top-level slot on its assigned WooCommerce page. Keep the original store content.",
       "dusk-builder"
-    )), row.type === "contact" && /* @__PURE__ */ React.createElement("section", { className: "db-options" }, /* @__PURE__ */ React.createElement("h3", null, __("Form fields", "dusk-builder")), fields.map((field, i) => /* @__PURE__ */ React.createElement("fieldset", { key: i }, /* @__PURE__ */ React.createElement("legend", null, i + 1), /* @__PURE__ */ React.createElement("label", null, __("Label", "dusk-builder"), /* @__PURE__ */ React.createElement(
+    )), row.type === "contact" && /* @__PURE__ */ React.createElement("section", { className: "db-options" }, /* @__PURE__ */ React.createElement("h3", null, __("Form fields", "dusk-builder")), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: !!opt.steps,
+        onChange: (e) => change({ steps: e.target.checked })
+      }
+    ), __("One question per step", "dusk-builder")), fields.map((field, i) => /* @__PURE__ */ React.createElement("fieldset", { key: i }, /* @__PURE__ */ React.createElement("legend", null, i + 1), /* @__PURE__ */ React.createElement("label", null, __("Label", "dusk-builder"), /* @__PURE__ */ React.createElement(
       "input",
       {
         value: field.label,
@@ -1185,7 +1192,7 @@
   function Sample({ r, label }) {
     if (r.type === "contact") {
       const fields = r.opts?.fields ?? r.extra.split("\n").filter(Boolean).map((label2) => ({ label: label2, kind: "text", required: false }));
-      return /* @__PURE__ */ React2.createElement("span", { className: "db-field-preview" }, /* @__PURE__ */ React2.createElement("strong", null, label), /* @__PURE__ */ React2.createElement("span", null, __2("Email address", "dusk-builder"), " *"), /* @__PURE__ */ React2.createElement("span", { className: "db-input" }), fields.map((field, i) => /* @__PURE__ */ React2.createElement("span", { key: i }, field.label, field.required && " *", /* @__PURE__ */ React2.createElement("span", { className: "db-input db-input-" + field.kind }, field.kind === "select" && "\u2304"))), /* @__PURE__ */ React2.createElement("span", null, __2("Message", "dusk-builder"), " *"), /* @__PURE__ */ React2.createElement("span", { className: "db-input db-input-textarea" }), /* @__PURE__ */ React2.createElement("span", { className: "db-send" }, __2("Send message", "dusk-builder")));
+      return /* @__PURE__ */ React2.createElement("span", { className: "db-field-preview" }, r.opts?.steps && /* @__PURE__ */ React2.createElement("small", null, __2("One question per step", "dusk-builder")), /* @__PURE__ */ React2.createElement("strong", null, label), /* @__PURE__ */ React2.createElement("span", null, __2("Email address", "dusk-builder"), " *"), /* @__PURE__ */ React2.createElement("span", { className: "db-input" }), fields.map((field, i) => /* @__PURE__ */ React2.createElement("span", { key: i }, field.label, field.required && " *", /* @__PURE__ */ React2.createElement("span", { className: "db-input db-input-" + field.kind }, field.kind === "select" && "\u2304"))), /* @__PURE__ */ React2.createElement("span", null, __2("Message", "dusk-builder"), " *"), /* @__PURE__ */ React2.createElement("span", { className: "db-input db-input-textarea" }), /* @__PURE__ */ React2.createElement("span", { className: "db-send" }, __2("Send message", "dusk-builder")));
     }
     if (r.type === "table" || r.type === "accordion")
       return /* @__PURE__ */ React2.createElement("span", { className: "db-field-preview" }, /* @__PURE__ */ React2.createElement("strong", null, label), r.extra.split("\n").slice(0, 30).map((line, i) => {

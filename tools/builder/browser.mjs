@@ -517,6 +517,7 @@ try {
           opts:
             i === 1
               ? {
+                  steps: true,
                   fields: [
                     {
                       label: "Projektart",
@@ -583,16 +584,44 @@ try {
     await check.reload();
     await check.waitForTimeout(3300);
     assert.equal(await check.locator("dialog[open]").count(), 0);
-    const form = check.locator(".db-contact");
+    const form = check.locator("form.db-contact");
     const number = form.locator("[name=answer_1]"),
       brand = form.locator("[name=answer_2]");
+    const [back, next] = await form.locator("[data-db-steps] button").all();
+    await next.click();
+    assert.equal(
+      await form.locator("[name=reply]").getAttribute("aria-invalid"),
+      "true",
+    );
+    await form.locator("[name=reply]").fill("a@example.invalid");
+    await form.locator("[name=reply]").press("Enter");
     assert.ok(await number.isDisabled());
     await form.locator("select").selectOption("Shop");
     assert.ok(await number.isEnabled());
     assert.ok(await brand.isDisabled());
+    await next.click();
     await number.fill("14");
     assert.ok(await brand.isEnabled());
+    await next.click();
+    await brand.fill("Dusk");
+    await next.click();
+    assert.ok(await form.locator("[name=message]").isVisible());
+    await back.click();
+    await back.click();
+    await back.click();
     await form.locator("select").selectOption("Website");
+    await next.click();
+    assert.ok(await form.locator("[name=message]").isVisible());
+    await form.locator("[type=submit]").click();
+    assert.ok(await form.locator("[role=alert]").innerText());
+    await form.screenshot({ path: OUT + "/steps.png" });
+    const plain = await browser.newPage({ javaScriptEnabled: false });
+    await plain.goto(publicUrl);
+    assert.equal(await plain.locator(".db-contact label:visible").count(), 5);
+    await plain.close();
+    console.log(
+      "steps, enter, inline validation, branching, back, disabled controls and no-script markup passed",
+    );
     assert.ok((await number.isDisabled()) && (await brand.isDisabled()));
     await check.locator(".db-tabs [role=tab]").first().press("ArrowRight");
     assert.ok(

@@ -67,9 +67,83 @@
             differs: value !== rule.value.trim(),
           }[rule.op];
         input.disabled = !active;
-        input.closest("label").hidden = !active;
+        if (input.hasAttribute("data-db-required")) input.required = active;
+        if (!nav) input.closest("label").hidden = !active;
       }
     };
+    const nav = form.querySelector("[data-db-steps]");
+    if (nav) {
+      const fields = [
+        ...form.querySelectorAll(
+          "label:not([hidden]) > :is(input,textarea,select)",
+        ),
+      ];
+      const [back, next] = nav.querySelectorAll("button");
+      const send = form.querySelector("[type=submit]");
+      const status = nav.querySelector("output");
+      const error = document.createElement("p");
+      error.id = "db-error-" + Array.from(document.forms).indexOf(form);
+      error.role = "alert";
+      nav.before(error);
+      let current = fields[0];
+      function clear() {
+        error.textContent = "";
+        current.removeAttribute("aria-invalid");
+        current.removeAttribute("aria-describedby");
+      }
+      function show(field, focus = true) {
+        clear();
+        current = field;
+        for (const item of fields)
+          item.closest("label").hidden = item !== current;
+        back.disabled = current === fields[0];
+        send.hidden = current !== fields.at(-1);
+        next.hidden = !send.hidden;
+        const path = fields.filter(item => !item.disabled);
+        status.textContent = path.indexOf(current) + 1 + " / " + path.length;
+        if (focus) current.focus();
+      }
+      function advance(event) {
+        sync();
+        const invalid = fields.find(
+          (item) =>
+            !item.disabled &&
+            !item.validity.valid &&
+            fields.indexOf(item) <= fields.indexOf(current),
+        );
+        if (invalid) {
+          event.preventDefault();
+          show(invalid);
+          current.setAttribute("aria-invalid", "true");
+          current.setAttribute("aria-describedby", error.id);
+          error.textContent = current.validationMessage;
+        } else if (current !== fields.at(-1)) {
+          event.preventDefault();
+          show(
+            fields
+              .slice(fields.indexOf(current) + 1)
+              .find((item) => !item.disabled),
+          );
+        }
+      }
+      back.onclick = () =>
+        show(
+          fields
+            .slice(0, fields.indexOf(current))
+            .reverse()
+            .find((item) => !item.disabled),
+        );
+      next.onclick = advance;
+      form.addEventListener("submit", advance);
+      form.addEventListener("input", clear);
+      form.addEventListener("reset", () =>
+        setTimeout(() => show(fields[0]), 0),
+      );
+      form.noValidate = true;
+      nav.hidden = false;
+      sync();
+      show(current, false);
+    }
     form.addEventListener("input", sync);
     form.addEventListener("change", sync);
     form.addEventListener("reset", () => setTimeout(sync, 0));

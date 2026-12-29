@@ -272,6 +272,7 @@ export type Options = {
   trigger?: "click" | "delay" | "scroll";
   once?: boolean;
   global?: boolean;
+  steps?: boolean;
   fields?: Field[];
   name?: string;
 };

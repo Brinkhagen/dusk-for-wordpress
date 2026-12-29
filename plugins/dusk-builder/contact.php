@@ -41,6 +41,10 @@ function contact( array $row, int $page ): string {
 		}
 	}
 	$html .= '<label>' . esc_html__( 'Message', 'dusk-builder' ) . '<textarea name="message" maxlength="2000" required></textarea></label>';
+	if ( ! empty( $row['opts']['steps'] ) ) {
+		interactions();
+		$html .= '<div hidden data-db-steps><output aria-live="polite"></output> <button type="button">' . esc_html__( 'Previous step', 'dusk-builder' ) . '</button> <button type="button">' . esc_html__( 'Next step', 'dusk-builder' ) . '</button></div>';
+	}
 	return $html . '<p>' . esc_html__( 'Your answers are sent to the site operator for processing.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
 }
 

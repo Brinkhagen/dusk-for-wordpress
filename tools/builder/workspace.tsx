@@ -351,6 +351,14 @@ export function Inspector({
       {row.type === "contact" && (
         <section className="db-options">
           <h3>{__("Form fields", "dusk-builder")}</h3>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!opt.steps}
+              onChange={(e) => change({ steps: e.target.checked })}
+            />
+            {__("One question per step", "dusk-builder")}
+          </label>
           {fields.map((field, i) => (
             <fieldset key={i}>
               <legend>{i + 1}</legend>

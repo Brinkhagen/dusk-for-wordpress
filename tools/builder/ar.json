@@ -317,5 +317,8 @@
   "We bring design and technology together.": "نجمع بين التصميم والتقنية.",
   "WordPress permissions": "صلاحيات ووردبريس",
   "Your answers are sent to the site operator for processing.": "تُرسَل إجاباتك إلى مشغّل الموقع لمعالجتها.",
-  "Zoom in": "تكبير"
+  "Zoom in": "تكبير",
+  "One question per step": "سؤال واحد في كل خطوة",
+  "Previous step": "الخطوة السابقة",
+  "Next step": "الخطوة التالية"
 }

@@ -386,6 +386,7 @@ function Sample({ r, label }: { r: Row; label: string }) {
         .map((label) => ({ label, kind: "text", required: false }));
     return (
       <span className="db-field-preview">
+        {r.opts?.steps && <small>{__("One question per step", "dusk-builder")}</small>}
         <strong>{label}</strong>
         <span>{__("Email address", "dusk-builder")} *</span>
         <span className="db-input" />

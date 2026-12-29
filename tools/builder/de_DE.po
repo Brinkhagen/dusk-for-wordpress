@@ -524,6 +524,9 @@ msgstr "Weiter"
 msgid "Next slide"
 msgstr "Nächste Folie"
 
+msgid "Next step"
+msgstr "Nächster Schritt"
+
 msgid "No builder access"
 msgstr "Kein Builder-Zugriff"
 
@@ -550,6 +553,9 @@ msgstr "Bei Klick"
 
 msgid "One pair per line, separated by |"
 msgstr "Ein Paar pro Zeile, getrennt durch |"
+
+msgid "One question per step"
+msgstr "Eine Frage pro Schritt"
 
 msgid "Open builder"
 msgstr "Builder öffnen"
@@ -619,6 +625,9 @@ msgstr "Vorherige Layouts"
 
 msgid "Previous slide"
 msgstr "Vorherige Folie"
+
+msgid "Previous step"
+msgstr "Vorheriger Schritt"
 
 msgid "Price list"
 msgstr "Preisliste"

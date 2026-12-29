@@ -519,6 +519,9 @@ msgstr "التالي"
 msgid "Next slide"
 msgstr "الشريحة التالية"
 
+msgid "Next step"
+msgstr "الخطوة التالية"
+
 msgid "No builder access"
 msgstr "منع الوصول إلى المنشئ"
 
@@ -545,6 +548,9 @@ msgstr "عند النقر"
 
 msgid "One pair per line, separated by |"
 msgstr "زوج واحد في كل سطر يفصل بينهما |"
+
+msgid "One question per step"
+msgstr "سؤال واحد في كل خطوة"
 
 msgid "Open builder"
 msgstr "فتح المنشئ"
@@ -614,6 +620,9 @@ msgstr "تخطيطات سابقة"
 
 msgid "Previous slide"
 msgstr "الشريحة السابقة"
+
+msgid "Previous step"
+msgstr "الخطوة السابقة"
 
 msgid "Price list"
 msgstr "قائمة الأسعار"

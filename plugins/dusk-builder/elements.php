@@ -23,7 +23,7 @@ function options_valid( $opts ): bool {
 			'tabletSpace', 'phoneSpace'=>is_int( $v ) && $v >= 0 && $v <= 128,
 			'duration'=>is_int( $v ) && $v >= 100 && $v <= 2000, 'delay'=>is_int( $v ) && $v >= 0 && $v <= 3000, 'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift', 'zoom', 'reveal' ), true ),
 			'trigger'=>in_array( $v, array( 'click', 'delay', 'scroll' ), true ),
-			'once', 'global'=>is_bool( $v ),
+			'steps', 'once', 'global'=>is_bool( $v ),
 			'columns', 'tabletColumns', 'phoneColumns'=>is_int( $v ) && $v >= 1 && $v <= 6,
 			'sort'=>in_array( $v, array( 'newest', 'oldest', 'title' ), true ),
 			'limit'=>is_int( $v ) && $v >= 1 && $v <= 24,
@@ -72,7 +72,7 @@ function fields_valid( $fields ): bool {
  * @param int   $index Position.
  */
 function field_markup( array $field, int $index ): string {
-	$attr  = ' name="answer_' . $index . '"' . ( $field['required'] ? ' required' : '' );
+	$attr  = ' name="answer_' . $index . '"' . ( $field['required'] ? ( isset( $field['when'] ) ? ' data-db-required' : ' required' ) : '' );
 	$kind  = $field['kind'];
 	$attrs = '';
 	if ( isset( $field['when'] ) ) {
