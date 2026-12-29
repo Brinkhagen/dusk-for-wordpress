@@ -1,0 +1,982 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DUSK Builder\n"
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "A space for new ideas"
+msgstr "مساحة لأفكار جديدة"
+
+msgid "Above 540 px"
+msgstr "أكبر من 540 بكسل"
+
+msgid "Accent"
+msgstr "لون التمييز"
+
+msgid "Accordion"
+msgstr "أقسام قابلة للطي"
+
+msgid "Add field"
+msgstr "إضافة حقل"
+
+msgid "After three seconds"
+msgstr "بعد ثلاث ثوانٍ"
+
+msgid "Alignment"
+msgstr "المحاذاة"
+
+msgid "Allowed declarations"
+msgstr "التصريحات المسموح بها"
+
+msgid "Alternative text"
+msgstr "النص البديل"
+
+msgid "Always"
+msgstr "دائمًا"
+
+msgid "Anchor suffix for #db-anchor-"
+msgstr "لاحقة الرابط الداخلي ‎#db-anchor-"
+
+msgid "Animation"
+msgstr "الحركة"
+
+msgid "Appearance"
+msgstr "المظهر"
+
+msgid "Apply layout"
+msgstr "تطبيق التخطيط"
+
+msgid "Apply site styles and role limits across this site?"
+msgstr "هل تريد تطبيق الأنماط وقيود الأدوار على الموقع كله؟"
+
+msgid "Apply the layout to a public page first."
+msgstr "طبّق التخطيط على صفحة عامة أولًا."
+
+msgid "Archive description"
+msgstr "وصف الأرشيف"
+
+msgid "Archive title"
+msgstr "عنوان الأرشيف"
+
+msgid "Archives"
+msgstr "الأرشيفات"
+
+msgid "Article layout"
+msgstr "تخطيط المقالة"
+
+msgid "Audio"
+msgstr "صوت"
+
+msgid "Aurora"
+msgstr "الشفق"
+
+msgid "Author"
+msgstr "الكاتب"
+
+msgid "Auto-open once per tab"
+msgstr "فتح تلقائي مرة واحدة لكل علامة تبويب"
+
+msgid "Availability"
+msgstr "التوفر"
+
+msgid "Below billing details"
+msgstr "أسفل تفاصيل الفاتورة"
+
+msgid "Beside billing details"
+msgstr "بجانب تفاصيل الفاتورة"
+
+msgid "Breadcrumbs"
+msgstr "مسار التنقل"
+
+msgid "Button"
+msgstr "زر"
+
+msgid ""
+"Cannot copy this component. Check source permissions and layout limits."
+msgstr "تعذر نسخ المكوّن. تحقق من صلاحيات المصدر وحدود التخطيط."
+
+msgid "Cannot save. Check your permissions and reload."
+msgstr "تعذر الحفظ. تحقق من صلاحياتك وأعد التحميل."
+
+msgid "Cart link"
+msgstr "رابط السلة"
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "Category IDs"
+msgstr "معرّفات التصنيفات"
+
+msgid "Category slug"
+msgstr "الاسم اللطيف للتصنيف"
+
+msgid "Center"
+msgstr "وسط"
+
+msgid "Change the site template for this route?"
+msgstr "هل تريد تغيير قالب الموقع لهذا المسار؟"
+
+msgid "Checkbox"
+msgstr "مربع اختيار"
+
+msgid "Checkout"
+msgstr "إتمام الطلب"
+
+msgid "Checkout layout"
+msgstr "تخطيط إتمام الطلب"
+
+msgid "Choices separated by commas"
+msgstr "خيارات مفصولة بفواصل إنجليزية"
+
+msgid "Choose an element or explore the studio template."
+msgstr "اختر عنصرًا أو استكشف قالب الاستوديو."
+
+msgid "Choose media"
+msgstr "اختيار الوسائط"
+
+msgid "Cities"
+msgstr "مدن"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Code sample"
+msgstr "مثال برمجي"
+
+msgid "Collapse panel"
+msgstr "طي اللوحة"
+
+msgid "Columns"
+msgstr "الأعمدة"
+
+msgid "Commerce"
+msgstr "التجارة"
+
+msgid "Comparison"
+msgstr "المقارنة"
+
+msgid ""
+"Compose responsive page layouts with a visual editor and local revisions."
+msgstr "صمّم صفحات متجاوبة باستخدام محرر مرئي ومراجعات محلية."
+
+msgid "Consultation | 60 min"
+msgstr "استشارة | 60 دقيقة"
+
+msgid "Contact buttons"
+msgstr "أزرار الاتصال"
+
+msgid "Contact form"
+msgstr "نموذج اتصال"
+
+msgid "Contact layout"
+msgstr "تخطيط التواصل"
+
+msgid "Contact links also accept tel: and mailto:"
+msgstr "تقبل روابط الاتصال أيضًا ‎tel: و‎mailto:"
+
+msgid "Content"
+msgstr "المحتوى"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Corner radius"
+msgstr "نصف قطر الزوايا"
+
+msgid "Could not load this page. Reload to retry."
+msgstr "تعذر تحميل الصفحة. أعد التحميل للمحاولة مجددًا."
+
+msgid "Could not send your message. Check the fields or try again later."
+msgstr "تعذر إرسال الرسالة. تحقق من الحقول أو حاول لاحقًا."
+
+msgid "Countdown"
+msgstr "عد تنازلي"
+
+msgid "Counter"
+msgstr "عدّاد"
+
+msgid "Custom CSS"
+msgstr "CSS مخصص"
+
+msgid "Customer account"
+msgstr "حساب العميل"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Delay in milliseconds"
+msgstr "التأخير بالمللي ثانية"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete this private template?"
+msgstr "هل تريد حذف هذا القالب الخاص؟"
+
+msgid "Design"
+msgstr "التصميم"
+
+msgid "Design and motion"
+msgstr "التصميم والحركة"
+
+msgid "Desktop"
+msgstr "سطح المكتب"
+
+msgid "Detach as editable copy"
+msgstr "فصل كنسخة قابلة للتحرير"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Disclosure"
+msgstr "قسم قابل للتوسيع"
+
+msgid "Discover our latest projects and the people behind them."
+msgstr "اكتشف أحدث مشاريعنا وتعرّف على فريق العمل."
+
+msgid "Display conditions"
+msgstr "شروط العرض"
+
+msgid "Divider"
+msgstr "فاصل"
+
+msgid "Dock panel"
+msgstr "تثبيت اللوحة"
+
+msgid "Does not equal"
+msgstr "لا يساوي"
+
+msgid "Draft only"
+msgstr "مسودة فقط"
+
+msgid "Draft saved"
+msgstr "تم حفظ المسودة"
+
+msgid "Drag to adjust padding"
+msgstr "اسحب لضبط الحشو"
+
+msgid "Dropdown"
+msgstr "قائمة منسدلة"
+
+msgid "Duplicate"
+msgstr "تكرار"
+
+msgid "Duration in milliseconds"
+msgstr "المدة بالمللي ثانية"
+
+msgid "Dynamic"
+msgstr "ديناميكي"
+
+msgid "Edit on canvas"
+msgstr "تحرير على اللوحة"
+
+msgid "Element actions"
+msgstr "إجراءات العنصر"
+
+msgid "Elements"
+msgstr "العناصر"
+
+msgid "Email address"
+msgstr "البريد الإلكتروني"
+
+msgid "End"
+msgstr "النهاية"
+
+msgid "Equals"
+msgstr "يساوي"
+
+msgid "Everywhere"
+msgstr "في كل مكان"
+
+msgid "Excerpt"
+msgstr "المقتطف"
+
+msgid "Exclude post or page IDs"
+msgstr "استبعاد معرّفات المقالات أو الصفحات"
+
+msgid "Explore projects"
+msgstr "استكشف المشاريع"
+
+msgid "Export JSON"
+msgstr "تصدير JSON"
+
+msgid "Fade in"
+msgstr "ظهور تدريجي"
+
+msgid "Featured image"
+msgstr "الصورة البارزة"
+
+msgid "Field type"
+msgstr "نوع الحقل"
+
+msgid "Find an element"
+msgstr "البحث عن عنصر"
+
+msgid "Float panel"
+msgstr "تعويم اللوحة"
+
+msgid "Focus mode"
+msgstr "وضع التركيز"
+
+msgid "Font size"
+msgstr "حجم الخط"
+
+msgid "Footer"
+msgstr "التذييل"
+
+msgid "Form fields"
+msgstr "حقول النموذج"
+
+msgid "Formatted text"
+msgstr "نص منسق"
+
+msgid "Formatting tags only (strong, em, u, s, br, mark)"
+msgstr "وسوم التنسيق فقط (strong, em, u, s, br, mark)"
+
+msgid "Front page"
+msgstr "الصفحة الرئيسية"
+
+msgid "Gallery"
+msgstr "المعرض"
+
+msgid "Global accent"
+msgstr "لون التمييز العام"
+
+msgid "Grid gap"
+msgstr "فجوة الشبكة"
+
+msgid "Halfway down the page"
+msgstr "عند الوصول إلى منتصف الصفحة"
+
+msgid "Has a value"
+msgstr "له قيمة"
+
+msgid "Header"
+msgstr "الترويسة"
+
+msgid ""
+"Header and footer add sections. Other routes replace the theme layout. Apply"
+" again to refresh a copy."
+msgstr ""
+"تضيف الترويسة والتذييل أقسامًا. تحل المسارات الأخرى محل تخطيط القالب. أعد "
+"التطبيق لتحديث النسخة."
+
+msgid "Heading"
+msgstr "عنوان"
+
+msgid "Height in pixels (0–500)"
+msgstr "الارتفاع بالبكسل (0–500)"
+
+msgid "Icon box"
+msgstr "صندوق أيقونة"
+
+msgid "Image"
+msgstr "صورة"
+
+msgid "Image ID | caption, one per line"
+msgstr "معرّف الصورة | التسمية، إدخال واحد في كل سطر"
+
+msgid "Image IDs separated by commas"
+msgstr "معرّفات الصور مفصولة بفواصل إنجليزية"
+
+msgid "Image carousel"
+msgstr "معرض صور متحرك"
+
+msgid "Import JSON"
+msgstr "استيراد JSON"
+
+msgid "Import rejected. Check file size, version and fields."
+msgstr "رُفض الاستيراد. تحقق من حجم الملف والإصدار والحقول."
+
+msgid "Include post or page IDs"
+msgstr "تضمين معرّفات المقالات أو الصفحات"
+
+msgid "Independent design studio"
+msgstr "استوديو تصميم مستقل"
+
+msgid "Insert copy"
+msgstr "إدراج نسخة"
+
+msgid "Interactive"
+msgstr "تفاعلي"
+
+msgid "Invalid layout or unavailable preview."
+msgstr "تخطيط غير صالح أو معاينة غير متاحة."
+
+msgid "Invalid request."
+msgstr "طلب غير صالح."
+
+msgid "Is empty"
+msgstr "فارغ"
+
+msgid "Item limit"
+msgstr "الحد الأقصى للعناصر"
+
+msgid "Label"
+msgstr "التسمية"
+
+msgid "Label | destination, one per line (up to 12)"
+msgstr "التسمية | الوجهة، إدخال في كل سطر (حتى 12)"
+
+msgid "Lavender"
+msgstr "خزامى"
+
+msgid "Layer name"
+msgstr "اسم الطبقة"
+
+msgid "Layout"
+msgstr "التخطيط"
+
+msgid "Layout accent"
+msgstr "لون تمييز التخطيط"
+
+msgid "Layout applied"
+msgstr "تم تطبيق التخطيط"
+
+msgid "Leave this field empty"
+msgstr "اترك هذا الحقل فارغًا"
+
+msgid "Library"
+msgstr "المكتبة"
+
+msgid "Library operation failed. Check layout limits and access."
+msgstr "تعذرت عملية المكتبة. تحقق من حدود التخطيط والصلاحيات."
+
+msgid "Lift on hover"
+msgstr "ارتفاع عند التمرير بالمؤشر"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Link (HTTPS or /path)"
+msgstr "رابط (HTTPS أو ‎/path)"
+
+msgid "Linked layout"
+msgstr "تخطيط مرتبط"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "Long text"
+msgstr "نص طويل"
+
+msgid "Menu anchor"
+msgstr "مرساة القائمة"
+
+msgid "Message"
+msgstr "الرسالة"
+
+msgid "Midnight"
+msgstr "منتصف الليل"
+
+msgid "Modal dialog"
+msgstr "مربع حوار مشروط"
+
+msgid "Monospace"
+msgstr "خط ثابت العرض"
+
+msgid "Move down"
+msgstr "تحريك لأسفل"
+
+msgid "Move field up"
+msgstr "تحريك الحقل لأعلى"
+
+msgid "Move panel"
+msgstr "تحريك اللوحة"
+
+msgid "Move up"
+msgstr "تحريك لأعلى"
+
+msgid "My templates"
+msgstr "قوالبي"
+
+msgid "Native WooCommerce content appears on the assigned store page."
+msgstr "يظهر محتوى WooCommerce الأصلي في صفحة المتجر المخصصة."
+
+msgid "Nest"
+msgstr "إدراج داخل عنصر"
+
+msgid "New page"
+msgstr "صفحة جديدة"
+
+msgid "New website message"
+msgstr "رسالة جديدة من الموقع"
+
+msgid "Newer version found. Export your work and reload."
+msgstr "يوجد إصدار أحدث. صدّر عملك وأعد التحميل."
+
+msgid "Newest first"
+msgstr "الأحدث أولًا"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Next slide"
+msgstr "الشريحة التالية"
+
+msgid "No builder access"
+msgstr "منع الوصول إلى المنشئ"
+
+msgid "Not found"
+msgstr "غير موجود"
+
+msgid "Notice"
+msgstr "إشعار"
+
+msgid "Number"
+msgstr "رقم"
+
+msgid "Objects in light"
+msgstr "أشكال في الضوء"
+
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "Oldest first"
+msgstr "الأقدم أولًا"
+
+msgid "On click"
+msgstr "عند النقر"
+
+msgid "One pair per line, separated by |"
+msgstr "زوج واحد في كل سطر يفصل بينهما |"
+
+msgid "Open builder"
+msgstr "فتح المنشئ"
+
+msgid "Open dialog"
+msgstr "فتح مربع الحوار"
+
+msgid "Optional questions, one per line (up to six)"
+msgstr "أسئلة اختيارية، سؤال في كل سطر (ستة على الأكثر)"
+
+msgid "Order summary"
+msgstr "ملخص الطلب"
+
+msgid "Original content active"
+msgstr "المحتوى الأصلي نشط"
+
+msgid "Our studio"
+msgstr "استوديونا"
+
+msgid "Outline"
+msgstr "البنية"
+
+msgid "Padding"
+msgstr "الحشو"
+
+msgid "Page date"
+msgstr "تاريخ الصفحة"
+
+msgid "Page navigation"
+msgstr "التنقل بين الصفحات"
+
+msgid "Page title"
+msgstr "عنوان الصفحة"
+
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Paragraph"
+msgstr "فقرة"
+
+msgid "Paste"
+msgstr "لصق"
+
+msgid "Percentage"
+msgstr "النسبة المئوية"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Popover"
+msgstr "نافذة منبثقة"
+
+msgid "Post navigation"
+msgstr "التنقل بين المقالات"
+
+msgid "Post text"
+msgstr "نص المقالة"
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Previous layouts"
+msgstr "تخطيطات سابقة"
+
+msgid "Previous slide"
+msgstr "الشريحة السابقة"
+
+msgid "Price list"
+msgstr "قائمة الأسعار"
+
+msgid "Product"
+msgstr "المنتج"
+
+msgid "Product ID (empty for current product)"
+msgstr "معرّف المنتج (فارغ للمنتج الحالي)"
+
+msgid "Product attributes"
+msgstr "سمات المنتج"
+
+msgid "Product details and reviews"
+msgstr "تفاصيل المنتج والمراجعات"
+
+msgid "Product image"
+msgstr "صورة المنتج"
+
+msgid "Product layout"
+msgstr "تخطيط المنتج"
+
+msgid "Product price"
+msgstr "سعر المنتج"
+
+msgid "Product rating"
+msgstr "تقييم المنتج"
+
+msgid "Products"
+msgstr "المنتجات"
+
+msgid "Profile links"
+msgstr "روابط الملف الشخصي"
+
+msgid "Progress"
+msgstr "التقدم"
+
+msgid "Projects"
+msgstr "المشاريع"
+
+msgid "Public field"
+msgstr "حقل عام"
+
+msgid "Public key allowed by the site"
+msgstr "مفتاح عام يسمح به الموقع"
+
+msgid ""
+"Public source page ID (up to 150 elements, no nested layouts, results or "
+"forms)"
+msgstr ""
+"معرّف صفحة المصدر العامة (حتى 150 عنصرًا، دون تخطيطات متداخلة أو نتائج أو "
+"نماذج)"
+
+msgid "Purchase button"
+msgstr "زر الشراء"
+
+msgid "Query results"
+msgstr "نتائج الاستعلام"
+
+msgid "Question"
+msgstr "سؤال"
+
+msgid "Quote"
+msgstr "اقتباس"
+
+msgid "Reading progress"
+msgstr "تقدم القراءة"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Recent posts"
+msgstr "أحدث المقالات"
+
+msgid "Redo"
+msgstr "إعادة"
+
+msgid "Related products"
+msgstr "منتجات ذات صلة"
+
+msgid "Remove field"
+msgstr "إزالة الحقل"
+
+msgid "Replace the draft with this layout?"
+msgstr "هل تريد استبدال المسودة بهذا التخطيط؟"
+
+msgid "Required"
+msgstr "مطلوب"
+
+msgid "Restore original WordPress content?"
+msgstr "هل تريد استعادة محتوى ووردبريس الأصلي؟"
+
+msgid "Restore original content"
+msgstr "استعادة المحتوى الأصلي"
+
+msgid "Restrictions only. Site administrators retain access."
+msgstr "قيود فقط. يحتفظ مديرو الموقع بحق الوصول."
+
+msgid "Reuse the active public layout"
+msgstr "إعادة استخدام التخطيط العام النشط"
+
+msgid "Reveal on scroll"
+msgstr "ظهور عند التمرير"
+
+msgid "Review your order"
+msgstr "راجع طلبك"
+
+msgid "Rise"
+msgstr "صعود"
+
+msgid "SKU"
+msgstr "رمز المنتج"
+
+msgid "Save draft"
+msgstr "حفظ المسودة"
+
+msgid "Save failed. Check the layout and retry."
+msgstr "تعذر الحفظ. تحقق من التخطيط وحاول مجددًا."
+
+msgid "Save layout"
+msgstr "حفظ التخطيط"
+
+msgid "Save selection"
+msgstr "حفظ التحديد"
+
+msgid "Save site settings"
+msgstr "حفظ إعدادات الموقع"
+
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search layers"
+msgstr "البحث في الطبقات"
+
+msgid "Seasonal collection"
+msgstr "المجموعة الموسمية"
+
+msgid "Send message"
+msgstr "إرسال الرسالة"
+
+msgid "Serif"
+msgstr "خط مذيّل"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Shopping cart"
+msgstr "سلة التسوق"
+
+msgid "Short description"
+msgstr "وصف قصير"
+
+msgid "Shorten the image captions."
+msgstr "اختصر تسميات الصور."
+
+msgid "Show when"
+msgstr "إظهار عندما"
+
+msgid "Side navigation"
+msgstr "تنقل جانبي"
+
+msgid "Single posts"
+msgstr "مقالات منفردة"
+
+msgid "Site design and roles"
+msgstr "تصميم الموقع والأدوار"
+
+msgid "Site logo"
+msgstr "شعار الموقع"
+
+msgid "Site name"
+msgstr "اسم الموقع"
+
+msgid "Site section updated."
+msgstr "تم تحديث قسم الموقع."
+
+msgid "Site sections"
+msgstr "أقسام الموقع"
+
+msgid "Site settings saved"
+msgstr "تم حفظ إعدادات الموقع"
+
+msgid "Site time (YYYY-MM-DD HH:mm)"
+msgstr "توقيت الموقع (YYYY-MM-DD HH:mm)"
+
+msgid "Site typeface"
+msgstr "خط الموقع"
+
+msgid "Sitemap"
+msgstr "خريطة الموقع"
+
+msgid "Social links"
+msgstr "روابط التواصل"
+
+msgid "Sort by"
+msgstr "ترتيب حسب"
+
+msgid "Spacer"
+msgstr "مسافة فارغة"
+
+msgid "Stack"
+msgstr "تكديس"
+
+msgid "Star rating"
+msgstr "تقييم بالنجوم"
+
+msgid "Stars (0–5)"
+msgstr "النجوم (0–5)"
+
+msgid "Start"
+msgstr "البداية"
+
+msgid "Start with a layout"
+msgstr "ابدأ بتخطيط"
+
+msgid "Sticky announcement"
+msgstr "إعلان مثبت"
+
+msgid "Studio layout"
+msgstr "تخطيط الاستوديو"
+
+msgid "Studio portfolio"
+msgstr "أعمال الاستوديو"
+
+msgid "Surface"
+msgstr "السطح"
+
+msgid "Symbol"
+msgstr "رمز"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "System font"
+msgstr "خط النظام"
+
+msgid "Table"
+msgstr "جدول"
+
+msgid "Table of contents"
+msgstr "جدول المحتويات"
+
+msgid "Tablet"
+msgstr "جهاز لوحي"
+
+msgid "Tabs"
+msgstr "علامات تبويب"
+
+msgid "Tag IDs"
+msgstr "معرّفات الوسوم"
+
+msgid "Tags"
+msgstr "الوسوم"
+
+msgid "Target number"
+msgstr "القيمة المستهدفة"
+
+msgid "Telephone"
+msgstr "رقم الهاتف"
+
+msgid "Template name"
+msgstr "اسم القالب"
+
+msgid "Templates"
+msgstr "القوالب"
+
+msgid "Testimonial"
+msgstr "رأي عميل"
+
+msgid "Text"
+msgstr "نص"
+
+msgid "Text slides"
+msgstr "شرائح نصية"
+
+msgid "Thank you. Your message was accepted."
+msgstr "شكرًا لك. تم قبول رسالتك."
+
+msgid "The layout could not be processed."
+msgstr "تعذرت معالجة التخطيط."
+
+msgid "The seasonal edit"
+msgstr "مختارات الموسم"
+
+msgid "Theme default"
+msgstr "الإعداد الافتراضي للقالب"
+
+msgid "Toggle group"
+msgstr "تبديل حالة المجموعة"
+
+msgid "Too many images. Select up to 10 for galleries or 20 for carousels."
+msgstr "صور كثيرة. اختر 10 صور للمعرض أو 20 للعرض المتحرك كحد أقصى."
+
+msgid "Transparent"
+msgstr "شفاف"
+
+msgid "Two columns"
+msgstr "عمودان"
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Unnest"
+msgstr "إخراج من التداخل"
+
+msgid "Untitled"
+msgstr "بلا عنوان"
+
+msgid "Up to 540 px"
+msgstr "حتى 540 بكسل"
+
+msgid "Update section"
+msgstr "تحديث القسم"
+
+msgid "Upsells"
+msgstr "منتجات بديلة أعلى قيمة"
+
+msgid ""
+"Use one top-level slot on its assigned WooCommerce page. Keep the original "
+"store content."
+msgstr ""
+"استخدم عنصرًا واحدًا في المستوى الأعلى بصفحة WooCommerce المخصصة. احتفظ "
+"بمحتوى المتجر الأصلي."
+
+msgid "Use site design"
+msgstr "استخدام تصميم الموقع"
+
+msgid "Use studio template"
+msgstr "استخدام قالب الاستوديو"
+
+msgid ""
+"Use this layout instead of the original page content? The page status stays "
+"unchanged."
+msgstr ""
+"هل تريد استخدام هذا التخطيط بدلًا من المحتوى الأصلي للصفحة؟ تبقى حالة الصفحة"
+" كما هي."
+
+msgid "Value"
+msgstr "قيمة"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "View cart"
+msgstr "عرض السلة"
+
+msgid "View page"
+msgstr "عرض الصفحة"
+
+msgid "Visibility"
+msgstr "الظهور"
+
+msgid "We bring design and technology together."
+msgstr "نجمع بين التصميم والتقنية."
+
+msgid "WordPress permissions"
+msgstr "صلاحيات ووردبريس"
+
+msgid "Your answers are sent to the site operator for processing."
+msgstr "تُرسَل إجاباتك إلى مشغّل الموقع لمعالجتها."
+
+msgid "Zoom in"
+msgstr "تكبير"

@@ -189,6 +189,20 @@ wp_set_current_user( $editor_id );
 $verify( rest_do_request( '/dusk-builder/v1/pages/' . $fixture_id )->get_status(), 403, 'role blocked' );
 wp_set_current_user( $admin_id );
 update_option( 'dusk_builder_policy', $old_policy, false );
+$verify( rest_do_request( '/dusk-builder/v1/components/' . $fixture_id )->get_status(), 200, 'component snapshot' );
+$verify(
+	$call(
+		'sections/header',
+		array(
+			'scope'   => 'all',
+			'page'    => $fixture_id,
+			'rev'     => 1,
+			'filters' => array( 'include' => '1, BAD' ),
+		)
+	)->get_status(),
+	400,
+	'malformed conditions'
+);
 wp_update_post(
 	array(
 		'ID'          => $fixture_id,
@@ -207,6 +221,7 @@ $verify(
 	'',
 	'private component hidden'
 );
+$verify( rest_do_request( '/dusk-builder/v1/components/' . $fixture_id )->get_status(), 404, 'private snapshot blocked' );
 wp_delete_post( $fixture_id, true );
 if ( class_exists( 'WC_Product_Simple' ) ) {
 	$fixture_product = new WC_Product_Simple();

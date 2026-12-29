@@ -27,6 +27,7 @@ export type Policy = {
   rev: number;
   color: string;
   radius: number;
+  font?: "inherit" | "serif" | "system-ui" | "monospace";
   gap: number;
   roles: Record<string, string>;
 };
@@ -78,6 +79,20 @@ export function Design({
           value={state.color}
           onChange={(e) => set({ ...state, color: e.target.value })}
         />
+      </label>
+      <label>
+        {__("Site typeface", "dusk-builder")}
+        <select
+          value={state.font ?? "inherit"}
+          onChange={(e) =>
+            set({ ...state, font: e.target.value as Policy["font"] })
+          }
+        >
+          <option value="inherit">{__("Theme default", "dusk-builder")}</option>
+          <option value="serif">{__("Serif", "dusk-builder")}</option>
+          <option value="system-ui">{__("System font", "dusk-builder")}</option>
+          <option value="monospace">{__("Monospace", "dusk-builder")}</option>
+        </select>
       </label>
       {(["radius", "gap"] as const).map((key) => (
         <label key={key}>
@@ -230,7 +245,7 @@ export function Inspector({
   change: (p: Options) => void;
 }) {
   const opt = row.opts ?? {};
-  const fields =
+  const fields: Field[] =
     opt.fields ??
     row.extra
       .split("\n")
@@ -249,6 +264,90 @@ export function Inspector({
   }
   return (
     <>
+      {row.type === "grid" &&
+        (["columns", "tabletColumns", "phoneColumns"] as const).map((key) => (
+          <label key={key}>
+            {__("Columns", "dusk-builder")} ·{" "}
+            {key === "columns"
+              ? __("Desktop", "dusk-builder")
+              : key === "tabletColumns"
+                ? __("Tablet", "dusk-builder")
+                : __("Phone", "dusk-builder")}{" "}
+            · {opt[key] ?? (key === "phoneColumns" ? 1 : 2)}
+            <input
+              type="range"
+              min="1"
+              max="6"
+              value={opt[key] ?? (key === "phoneColumns" ? 1 : 2)}
+              onChange={(e) =>
+                change({
+                  columns: opt.columns ?? 2,
+                  [key]: Number(e.target.value),
+                })
+              }
+            />
+          </label>
+        ))}
+      {["products", "posts", "nav"].includes(row.type) && (
+        <>
+          <label>
+            {__("Item limit", "dusk-builder")} · {opt.limit ?? 6}
+            <input
+              type="range"
+              min="1"
+              max="24"
+              value={opt.limit ?? 6}
+              onChange={(e) => change({ limit: Number(e.target.value) })}
+            />
+          </label>
+          <label>
+            {__("Sort by", "dusk-builder")}
+            <select
+              value={opt.sort ?? "newest"}
+              onChange={(e) =>
+                change({ sort: e.target.value as Options["sort"] })
+              }
+            >
+              <option value="newest">
+                {__("Newest first", "dusk-builder")}
+              </option>
+              <option value="oldest">
+                {__("Oldest first", "dusk-builder")}
+              </option>
+              <option value="title">{__("Page title", "dusk-builder")}</option>
+            </select>
+          </label>
+        </>
+      )}
+      {row.type === "checkout" && (
+        <label>
+          {__("Order summary", "dusk-builder")}
+          <select
+            value={opt.checkout ?? "default"}
+            onChange={(e) =>
+              change({ checkout: e.target.value as Options["checkout"] })
+            }
+          >
+            <option value="default">
+              {__("Theme default", "dusk-builder")}
+            </option>
+            <option value="split">
+              {__("Beside billing details", "dusk-builder")}
+            </option>
+            <option value="stack">
+              {__("Below billing details", "dusk-builder")}
+            </option>
+          </select>
+        </label>
+      )}
+      {["checkout", "cart", "myaccount"].includes(row.type) && (
+        <p>
+          {__(
+            "Use one top-level slot on its assigned WooCommerce page. Keep the original store content.",
+            "dusk-builder",
+          )}
+        </p>
+      )}
       {row.type === "contact" && (
         <section className="db-options">
           <h3>{__("Form fields", "dusk-builder")}</h3>
@@ -303,17 +402,121 @@ export function Inspector({
                 />
                 {__("Required", "dusk-builder")}
               </label>
+              {i > 0 && (
+                <>
+                  <label>
+                    {__("Show when", "dusk-builder")}
+                    <select
+                      value={field.when?.source ?? -1}
+                      onChange={(e) =>
+                        update(i, {
+                          when:
+                            e.target.value === "-1"
+                              ? undefined
+                              : {
+                                  source: Number(e.target.value),
+                                  op: "filled",
+                                  value: "",
+                                },
+                        })
+                      }
+                    >
+                      <option value={-1}>{__("Always", "dusk-builder")}</option>
+                      {fields.slice(0, i).map((prior, j) => (
+                        <option key={j} value={j}>
+                          {j + 1} · {prior.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {field.when && (
+                    <>
+                      <label>
+                        {__("Comparison", "dusk-builder")}
+                        <select
+                          value={field.when.op}
+                          onChange={(e) =>
+                            update(i, {
+                              when: {
+                                ...field.when!,
+                                op: e.target.value as NonNullable<
+                                  Field["when"]
+                                >["op"],
+                              },
+                            })
+                          }
+                        >
+                          <option value="filled">
+                            {__("Has a value", "dusk-builder")}
+                          </option>
+                          <option value="empty">
+                            {__("Is empty", "dusk-builder")}
+                          </option>
+                          <option value="equals">
+                            {__("Equals", "dusk-builder")}
+                          </option>
+                          <option value="differs">
+                            {__("Does not equal", "dusk-builder")}
+                          </option>
+                        </select>
+                      </label>
+                      {["equals", "differs"].includes(field.when.op) && (
+                        <label>
+                          {__("Value", "dusk-builder")}
+                          <input
+                            value={field.when.value}
+                            maxLength={150}
+                            onChange={(e) =>
+                              update(i, {
+                                when: { ...field.when!, value: e.target.value },
+                              })
+                            }
+                          />
+                        </label>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
               <button
+                disabled={fields.some((f) => f.when?.source === i)}
                 onClick={() =>
-                  change({ fields: fields.filter((_, j) => i !== j) })
+                  change({
+                    fields: fields
+                      .filter((_, j) => i !== j)
+                      .map((f) =>
+                        f.when && f.when.source > i
+                          ? {
+                              ...f,
+                              when: { ...f.when, source: f.when.source - 1 },
+                            }
+                          : f,
+                      ),
+                  })
                 }
               >
                 {__("Remove field", "dusk-builder")}
               </button>
               {i > 0 && (
                 <button
+                  disabled={field.when?.source === i - 1}
                   onClick={() => {
-                    const copy = fields.slice();
+                    const copy = fields.map((f) =>
+                      f.when
+                        ? {
+                            ...f,
+                            when: {
+                              ...f.when,
+                              source:
+                                f.when.source === i
+                                  ? i - 1
+                                  : f.when.source === i - 1
+                                    ? i
+                                    : f.when.source,
+                            },
+                          }
+                        : f,
+                    );
                     copy.splice(i - 1, 0, ...copy.splice(i, 1));
                     change({ fields: copy });
                   }}
@@ -393,8 +596,36 @@ export function Inspector({
             <option value="none">{__("Off", "dusk-builder")}</option>
             <option value="fade">{__("Fade in", "dusk-builder")}</option>
             <option value="rise">{__("Rise", "dusk-builder")}</option>
+            <option value="zoom">{__("Zoom in", "dusk-builder")}</option>
+            <option value="reveal">
+              {__("Reveal on scroll", "dusk-builder")}
+            </option>
             <option value="lift">{__("Lift on hover", "dusk-builder")}</option>
           </select>
+        </label>
+        <label>
+          {__("Duration in milliseconds", "dusk-builder")}
+          <input
+            type="range"
+            min="100"
+            max="2000"
+            step="50"
+            value={opt.duration ?? 450}
+            onChange={(e) => change({ duration: Number(e.target.value) })}
+          />
+          {opt.duration ?? 450}
+        </label>
+        <label>
+          {__("Delay in milliseconds", "dusk-builder")}
+          <input
+            type="range"
+            min="0"
+            max="3000"
+            step="50"
+            value={opt.delay ?? 0}
+            onChange={(e) => change({ delay: Number(e.target.value) })}
+          />
+          {opt.delay ?? 0}
         </label>
         <label>
           {__("Layer name", "dusk-builder")}
@@ -504,9 +735,64 @@ export function Dock({
   panel: string;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const [floating, float] = useState(false),
-    [folded, fold] = useState(false);
-  const [box, set] = useState({ x: 0, y: 0, w: 280, h: 560 });
+  const storageKey = "dusk-panel-1-" + side;
+  const [saved] = useState(() => {
+    try {
+      if (innerWidth >= 1131) {
+        const value = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        if (
+          value &&
+          [value.x, value.y, value.w, value.h].every(Number.isFinite)
+        ) {
+          return {
+            ...clamp(
+              value.x,
+              value.y,
+              Math.min(innerWidth, Math.max(260, value.w)),
+              Math.min(innerHeight - 80, Math.max(160, value.h)),
+            ),
+            floating: value.floating === true,
+            folded: value.folded === true,
+          };
+        }
+      }
+    } catch {
+      /* Storage can be disabled. */
+    }
+    return { x: 0, y: 0, w: 280, h: 560, floating: false, folded: false };
+  });
+  const [floating, float] = useState(saved.floating),
+    [folded, fold] = useState(saved.folded);
+  const [box, set] = useState({
+    x: saved.x,
+    y: saved.y,
+    w: saved.w,
+    h: saved.h,
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || innerWidth < 1131) return;
+    function remember() {
+      try {
+        const rect = el!.getBoundingClientRect();
+        const dims =
+          floating && !folded ? { w: rect.width, h: rect.height } : {};
+        sessionStorage.setItem(
+          storageKey,
+          JSON.stringify({ ...box, ...dims, floating, folded }),
+        );
+      } catch {
+        /* Panel state remains in memory. */
+      }
+    }
+    const timer = setTimeout(remember, 150);
+    const watcher = new ResizeObserver(remember);
+    if (floating && !folded) watcher.observe(el);
+    return () => {
+      clearTimeout(timer);
+      watcher.disconnect();
+    };
+  }, [floating, folded, box]);
   const start = useRef<{ x: number; y: number; rect: DOMRect } | null>(null);
   function clamp(x: number, y: number, w: number, h: number) {
     return {

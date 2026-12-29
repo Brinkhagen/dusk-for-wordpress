@@ -18,6 +18,18 @@ Library can save a selected subtree as a personal copy. Insertions receive fresh
 
 Administrators can restrict existing roles and change shared design values. Draft-only roles cannot apply layouts. A disabled role takes precedence among multiple roles. Administrators retain access. Shared design changes affect opted-in public elements immediately.
 
+## Building a store page
+
+Use the native WooCommerce cart, checkout and account pages configured by the shop. Retain the original shortcode or block and add the matching DUSK slot once at depth zero with visibility set to all devices. The content filter surrounds the already rendered native content. A conflicting slot assignment rejects publication. If the assignment changes later, the original output takes precedence. Summary layout controls apply to classic checkout markup. The product route can use the current product's native purchase form and detail tabs. WooCommerce remains responsible for product selection, totals, accounts, payment and order creation.
+
+## Conditions and interactions
+
+Form fields can depend on one earlier answer. Conditions can be chained. A disabled ancestor removes its descendants from validation and delivery. A referenced field must be unlinked before removal. On the site, native inputs stay available without JavaScript and the server applies the same routing rules. A trusted local plugin can filter `dusk_builder_forms_manifest` with the previous descriptor, page ID, element ID and API version 1. Return null for WordPress mail or a descriptor with integer api 1, boolean enabled true and a submit Closure. The closure receives page, element, reply, message and visible answers by original index. Only strict true acknowledges receipt. A failed or incompatible provider returns 503 without duplicate delivery. Configure privacy notices, consent and retention in the site integration.
+
+Section filters accept comma-separated positive IDs. Include and exclude refer to singular objects. Category and tag lists apply to singular posts and corresponding taxonomy archives. Each configured list must match. Within each list one matching value is sufficient. Exclusions win. There is one assignment per slot.
+
+Use the image picker or local attachment IDs. Carousel rows use image ID, a vertical bar and caption. Text slides, tabs, accordions and prices accept a label and detail separated by a vertical bar. The table of contents links to nonempty DUSK headings in the same document. Profile, social, drawer and announcement entries accept up to twelve label and destination pairs. Use HTTPS, site-relative paths or fragments. Contact entries can additionally use tel and mailto. Panel coordinates and collapse state are stored in the browser tab when available. Linked components can become editable local copies if the source is public and the editor has permission to edit it.
+
 ## Build from a clean checkout
 
 Use Node 24.18.0, npm with the committed lock, Python 3.14 and polib 1.2.0. From tools/builder run the following. Build commands write compiled assets to plugins/dusk-builder. The ZIP uses fixed entry metadata, sorted paths, LF-normalized text and stored entries. It excludes development dependencies, tests, reports and the reference inventory.

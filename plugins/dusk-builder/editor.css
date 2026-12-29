@@ -986,7 +986,7 @@ body:has(.db-app) #wpcontent {
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  right: 4%;
+  inset-inline-end: 4%;
   top: 50%;
   width: 35%;
   aspect-ratio: 1;
@@ -1013,7 +1013,7 @@ body:has(.db-app) #wpcontent {
   position: absolute;
   pointer-events: none;
   z-index: -1;
-  right: 1%;
+  inset-inline-end: 1%;
   width: 41%;
   top: 49%;
   aspect-ratio: 2.9;
@@ -1110,6 +1110,7 @@ body:has(.db-app) #wpcontent {
   font-size: 12px;
 }
 .db-paper [data-site] {
+  font-family: var(--db-font, inherit);
   --accent: var(--site);
   border-radius: var(--radius);
 }

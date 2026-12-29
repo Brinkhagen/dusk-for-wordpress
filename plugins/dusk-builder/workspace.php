@@ -56,6 +56,9 @@ function configure( \WP_REST_Request $request ) {
 	if ( ! is_string( $value['color'] ?? null ) || ! preg_match( '/^#[a-f0-9]{6}$/iD', $value['color'] ) || ! is_array( $value['roles'] ?? null ) ) {
 		return problem( 400 );
 	}
+	if ( ! in_array( $value['font'] ?? 'inherit', array( 'inherit', 'serif', 'system-ui', 'monospace' ), true ) ) {
+		return problem( 400 );
+	}
 	foreach ( array( 'radius', 'gap' ) as $field ) {
 		if ( ! is_int( $value[ $field ] ?? null ) || $value[ $field ] < 0 || $value[ $field ] > 64 ) {
 			return problem( 400 );
@@ -69,6 +72,7 @@ function configure( \WP_REST_Request $request ) {
 	$next = array(
 		'rev'    => $old['rev'] + 1,
 		'color'  => $value['color'],
+		'font'   => $value['font'] ?? 'inherit',
 		'gap'    => $value['gap'],
 		'radius' => $value['radius'],
 		'roles'  => $value['roles'],
@@ -153,7 +157,8 @@ add_action(
 				'methods'             => 'GET, POST',
 				'callback'            => __NAMESPACE__ . '\library',
 				'permission_callback' => static function () {
-					return current_user_can( 'edit_pages' ) && allowed( 'edit' );},
+					return current_user_can( 'edit_pages' ) && allowed( 'edit' );
+				},
 			)
 		);
 		register_rest_route(
@@ -163,7 +168,44 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => __NAMESPACE__ . '\configure',
 				'permission_callback' => static function () {
-					return current_user_can( 'manage_options' );},
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+	}
+);
+
+/**
+ * Return only a reusable public snapshot.
+ *
+ * @param int $source Page ID.
+ */
+function component_layout( int $source ): ?array {
+	if ( ! public_source( $source ) ) {
+		return null;
+	}
+	$layout = get_option( 'dusk_builder_' . $source )['live'] ?? null;
+	if ( ! $layout || ! valid( $layout ) || empty( $layout['rows'] ) || count( $layout['rows'] ) > 150 || array_intersect( array_column( $layout['rows'], 'type' ), array_merge( NATIVE_SLOTS, array( 'component', 'contact', 'results' ) ) ) ) {
+		return null;
+	}
+	return $layout;
+}
+
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'dusk-builder/v1',
+			'/components/(?P<source>[1-9][0-9]*)',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => static function ( $request ) {
+					return editable( (int) $request->get_url_params()['source'] );
+				},
+				'callback'            => static function ( $request ) {
+					$layout = component_layout( (int) $request->get_url_params()['source'] );
+					return $layout ? new \WP_REST_Response( $layout, 200, array( 'Cache-Control' => 'private, no-store' ) ) : problem( 404 );
+				},
 			)
 		);
 	}

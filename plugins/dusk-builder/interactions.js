@@ -8,20 +8,33 @@
       if (dialog.open || (!manual && handled)) return;
       handled = true;
       if (!manual && dialog.dataset.once) {
-        try { if (sessionStorage.getItem(key)) return; } catch { return; }
+        try {
+          if (sessionStorage.getItem(key)) return;
+        } catch {
+          return;
+        }
       }
       if (!manual && document.querySelector("dialog[open]")) return;
       dialog.showModal();
       if (dialog.dataset.once) {
-        try { sessionStorage.setItem(key, "1"); } catch { /* Optional frequency storage. */ }
+        try {
+          sessionStorage.setItem(key, "1");
+        } catch {
+          /* Optional frequency storage. */
+        }
       }
     }
     trigger.addEventListener("click", () => open(true));
-    dialog.addEventListener("close", () => trigger.focus({ preventScroll: true }));
+    dialog.addEventListener("close", () =>
+      trigger.focus({ preventScroll: true }),
+    );
     if (dialog.dataset.trigger === "delay") setTimeout(() => open(false), 3000);
     if (dialog.dataset.trigger === "scroll") {
       const check = () => {
-        if (scrollY > 0 && scrollY >= (document.documentElement.scrollHeight - innerHeight) / 2) {
+        if (
+          scrollY > 0 &&
+          scrollY >= (document.documentElement.scrollHeight - innerHeight) / 2
+        ) {
           window.removeEventListener("scroll", check);
           open(false);
         }
@@ -29,4 +42,150 @@
       window.addEventListener("scroll", check, { passive: true });
     }
   }
+})();
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const form of document.querySelectorAll("form.db-contact")) {
+    const rules = [...form.querySelectorAll("[data-db-when]")].map((el) => [
+      el.querySelector("input,textarea,select"),
+      JSON.parse(el.dataset.dbWhen),
+    ]);
+    const sync = () => {
+      for (const [input, rule] of rules) {
+        const source = form.elements.namedItem("answer_" + rule.source);
+        const value =
+          source?.type === "checkbox" && !source.checked
+            ? ""
+            : source?.value.trim();
+        const active =
+          !!source &&
+          !source.disabled &&
+          {
+            filled: !!value,
+            empty: !value,
+            equals: value === rule.value.trim(),
+            differs: value !== rule.value.trim(),
+          }[rule.op];
+        input.disabled = !active;
+        input.closest("label").hidden = !active;
+      }
+    };
+    form.addEventListener("input", sync);
+    form.addEventListener("change", sync);
+    form.addEventListener("reset", () => setTimeout(sync, 0));
+    sync();
+  }
+  for (const bar of document.querySelectorAll(
+    "[data-db-tabs],[data-db-slides]",
+  )) {
+    const panels = [...bar.nextElementSibling.children],
+      buttons = [...bar.querySelectorAll("button")];
+    const tabs = bar.hasAttribute("data-db-tabs");
+    let active = 0;
+    function show(n) {
+      active = (n + panels.length) % panels.length;
+      panels.forEach((p, i) => {
+        p.hidden = i !== active;
+        if (tabs) {
+          buttons[i].setAttribute("aria-selected", String(!p.hidden));
+          buttons[i].tabIndex = p.hidden ? -1 : 0;
+        }
+      });
+      if (!tabs)
+        bar.querySelector("output").textContent =
+          active + 1 + " / " + panels.length;
+    }
+    if (tabs) bar.setAttribute("role", "tablist");
+    buttons.forEach((button, i) => {
+      if (tabs) {
+        button.setAttribute("role", "tab");
+        panels[i].setAttribute("role", "tabpanel");
+        panels[i].setAttribute("aria-labelledby", button.id);
+        panels[i].tabIndex = 0;
+        button.addEventListener("keydown", (event) => {
+          const dir = getComputedStyle(bar).direction === "rtl" ? -1 : 1;
+          const target = {
+            Home: 0,
+            End: panels.length - 1,
+            ArrowRight: i + dir,
+            ArrowLeft: i - dir,
+          }[event.key];
+          if (target !== undefined) {
+            event.preventDefault();
+            show(target);
+            buttons[active].focus();
+          }
+        });
+      }
+      button.addEventListener("click", () =>
+        show(tabs ? i : active + (i ? 1 : -1)),
+      );
+    });
+    show(0);
+    bar.hidden = false;
+  }
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (reduced.matches) continue;
+        if (target.hasAttribute("data-db-count")) {
+          const end = Number(target.textContent),
+            start = performance.now();
+          function tick(now) {
+            const t = Math.max(0, Math.min(1, (now - start) / 900));
+            target.textContent = String(Math.round(end * (1 - (1 - t) ** 3)));
+            if (t < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        } else target.classList.add("db-seen");
+      }
+    });
+    document
+      .querySelectorAll(".db-reveal,[data-db-count]")
+      .forEach((el) => observer.observe(el));
+  }
+  const timers = new Set(document.querySelectorAll("[data-db-until]"));
+  function refresh() {
+    for (const time of timers) {
+      const seconds = Math.max(
+        0,
+        Number(time.dataset.dbUntil) - Math.floor(Date.now() / 1000),
+      );
+      time.textContent = [
+        Math.floor(seconds / 3600),
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+      ]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":");
+      if (!seconds) timers.delete(time);
+    }
+    if (timers.size) setTimeout(refresh, 1000);
+  }
+  refresh();
+})();
+(() => {
+  const meters = document.querySelectorAll("[data-db-reading]");
+  if (!meters.length) return;
+  let pending = false;
+  const update = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const value =
+        max <= 0
+          ? 100
+          : Math.max(0, Math.min(100, Math.round((scrollY / max) * 100)));
+      for (const meter of meters) meter.value = value;
+      pending = false;
+    });
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  if ("ResizeObserver" in window)
+    new ResizeObserver(update).observe(document.body);
+  update();
 })();

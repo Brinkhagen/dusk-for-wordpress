@@ -21,10 +21,13 @@ function options_valid( $opts ): bool {
 	foreach ( $opts as $key => $v ) {
 		$ok = match ( $key ) {
 			'tabletSpace', 'phoneSpace'=>is_int( $v ) && $v >= 0 && $v <= 128,
-			'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift' ), true ),
+			'duration'=>is_int( $v ) && $v >= 100 && $v <= 2000, 'delay'=>is_int( $v ) && $v >= 0 && $v <= 3000, 'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift', 'zoom', 'reveal' ), true ),
 			'trigger'=>in_array( $v, array( 'click', 'delay', 'scroll' ), true ),
 			'once', 'global'=>is_bool( $v ),
-			'fields'=>fields_valid( $v ),
+			'columns', 'tabletColumns', 'phoneColumns'=>is_int( $v ) && $v >= 1 && $v <= 6,
+			'sort'=>in_array( $v, array( 'newest', 'oldest', 'title' ), true ),
+			'limit'=>is_int( $v ) && $v >= 1 && $v <= 24,
+			'checkout'=>in_array( $v, array( 'default', 'split', 'stack' ), true ), 'fields'=>fields_valid( $v ),
 			'name'=>is_string( $v ) && strlen( $v ) <= 128,
 			default=>false,
 		};
@@ -44,7 +47,14 @@ function fields_valid( $fields ): bool {
 	if ( ! is_array( $fields ) || ! array_is_list( $fields ) || count( $fields ) > 12 ) {
 		return false;
 	}
-	foreach ( $fields as $field ) {
+	foreach ( $fields as $index => $field ) {
+		if ( is_array( $field ) && array_key_exists( 'when', $field ) ) {
+			$rule = $field['when'];
+			if ( ! is_array( $rule ) || 3 !== count( $rule ) || ! is_int( $rule['source'] ?? null ) || $rule['source'] < 0 || $rule['source'] >= $index || ! in_array( $rule['op'] ?? null, array( 'filled', 'empty', 'equals', 'differs' ), true ) || ! is_string( $rule['value'] ?? null ) || strlen( $rule['value'] ) > 600 ) {
+				return false;
+			}
+			unset( $field['when'] );
+		}
 		if ( ! is_array( $field ) || count( $field ) !== 4 || ! is_bool( $field['required'] ?? null ) || ! is_string( $field['label'] ?? null ) || ! trim( $field['label'] ) || strlen( $field['label'] ) > 150 || ! is_string( $field['choices'] ?? null ) || strlen( $field['choices'] ) > 512 || ! in_array( $field['kind'] ?? null, array( 'text', 'number', 'date', 'tel', 'email', 'checkbox', 'select', 'textarea' ), true ) ) {
 			return false;
 		}
@@ -62,9 +72,14 @@ function fields_valid( $fields ): bool {
  * @param int   $index Position.
  */
 function field_markup( array $field, int $index ): string {
-	$attr = ' name="answer_' . $index . '"' . ( $field['required'] ? ' required' : '' );
-	$kind = $field['kind'];
-	$html = '<label>' . esc_html( $field['label'] ) . ( $field['required'] ? ' *' : '' );
+	$attr  = ' name="answer_' . $index . '"' . ( $field['required'] ? ' required' : '' );
+	$kind  = $field['kind'];
+	$attrs = '';
+	if ( isset( $field['when'] ) ) {
+		interactions();
+		$attrs = ' data-db-when="' . esc_attr( wp_json_encode( $field['when'] ) ) . '"';
+	}
+	$html = '<label' . $attrs . '>' . esc_html( $field['label'] ) . ( $field['required'] ? ' *' : '' );
 	if ( 'select' === $kind ) {
 		$html .= '<select' . $attr . '><option value=""></option>';
 		foreach ( explode( ',', $field['choices'] ) as $choice ) {
@@ -122,7 +137,31 @@ function commerce( string $kind, int $id ): string {
 	if ( ! $item || ! $item->is_visible() ) {
 		return '';
 	}
+	if ( in_array( $kind, array( 'buy', 'producttabs' ), true ) && is_singular( 'product' ) && get_queried_object_id() === $id && isset( $GLOBALS['product'] ) && $GLOBALS['product'] instanceof \WC_Product && $id === $GLOBALS['product']->get_id() ) {
+		return native_product( $kind );
+	}
+	if ( in_array( $kind, array( 'related', 'upsells' ), true ) ) {
+		$ids  = 'related' === $kind ? wc_get_related_products( $id, 6 ) : array_slice( $item->get_upsell_ids(), 0, 6 );
+		$html = '';
+		foreach ( $ids as $other ) {
+			$product = wc_get_product( $other );
+			if ( $product && $product->is_visible() && 'publish' === get_post_status( $other ) && '' === get_post_field( 'post_password', $other ) ) {
+				$html .= '<li><a href="' . esc_url( get_permalink( $other ) ) . '">' . esc_html( $product->get_name() ) . '</a> ' . wp_kses_post( $product->get_price_html() ) . '</li>';
+			}
+		}
+		return $html ? '<ul>' . $html . '</ul>' : '';
+	}
+	if ( 'attributes' === $kind ) {
+		$html = '';
+		foreach ( $item->get_attributes() as $attribute ) {
+			if ( $attribute instanceof \WC_Product_Attribute && $attribute->get_visible() ) {
+				$html .= '<dt>' . esc_html( wc_attribute_label( $attribute->get_name() ) ) . '</dt><dd>' . esc_html( $item->get_attribute( $attribute->get_name() ) ) . '</dd>';
+			}
+		}
+		return $html ? '<dl>' . $html . '</dl>' : '';
+	}
 	return match ( $kind ) {
+		'productexcerpt'=>wp_kses_post( $item->get_short_description() ),
 		'price'=>wp_kses_post( $item->get_price_html() ),
 		'stock'=>wp_kses_post( wc_get_stock_html( $item ) ),
 		'productimage'=>wp_kses_post( $item->get_image() ),
@@ -155,7 +194,7 @@ function results(): string {
 function modal_markup( array $row ): string {
 	$id   = wp_unique_id( 'db-dialog-' );
 	$opts = $row['opts'] ?? array();
-	wp_enqueue_script( 'dusk-builder-interactions', plugins_url( 'interactions.js', __FILE__ ), array(), VERSION, true );
+	interactions();
 	return '<button type="button" class="db-link" data-dusk-open="' . esc_attr( $id ) . '">' . esc_html( $row['text'] ) . '</button><dialog class="db-modal" id="' . esc_attr( $id ) . '" data-trigger="' . esc_attr( $opts['trigger'] ?? 'click' ) . '" data-once="' . esc_attr( ! empty( $opts['once'] ) ? $row['id'] : '' ) . '" aria-label="' . esc_attr( $row['text'] ) . '"><form method="dialog"><button autofocus>' . esc_html__( 'Close', 'dusk-builder' ) . '</button></form><h2>' . esc_html( $row['text'] ) . '</h2><p>' . nl2br( esc_html( $row['extra'] ) ) . '</p></dialog>';
 }
 
@@ -182,5 +221,32 @@ function field_keys( int $page ): array {
 		return array_keys( $valid );
 	} catch ( \Throwable $error ) {
 		return array();
+	}
+}
+
+/**
+ * Let WooCommerce render its own variable, grouped or simple purchase form.
+ *
+ * @param string $kind Validated widget name.
+ */
+function native_product( string $kind ): string {
+	static $active = false;
+	if ( $active ) {
+		return '';
+	}
+	$active = true;
+	ob_start();
+	try {
+		if ( 'producttabs' === $kind ) {
+			// Block themes can omit this dependency when a standalone product route replaces the block template.
+			wp_enqueue_script( 'wc-single-product' );
+			woocommerce_output_product_data_tabs();
+		} else {
+			woocommerce_template_single_add_to_cart();
+		}
+			return (string) ob_get_contents();
+	} finally {
+		ob_end_clean();
+		$active = false;
 	}
 }

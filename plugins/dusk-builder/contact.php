@@ -41,7 +41,7 @@ function contact( array $row, int $page ): string {
 		}
 	}
 	$html .= '<label>' . esc_html__( 'Message', 'dusk-builder' ) . '<textarea name="message" maxlength="2000" required></textarea></label>';
-	return $html . '<p>' . esc_html__( 'Your answers will be emailed to the site administrator.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
+	return $html . '<p>' . esc_html__( 'Your answers are sent to the site operator for processing.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
 }
 
 /**
@@ -74,8 +74,8 @@ function deliver( array $input, string $address ): int {
 		if ( ! is_email( $reply ) || strlen( $reply ) > 254 || '' === $message ) {
 			return 400;
 		}
-		$body   = get_permalink( $page ) . "\n" . sanitize_text_field( $row['text'] ) . "\n" . $reply . "\n";
-		$fields = $row['opts']['fields'] ?? array_map(
+		$body    = get_permalink( $page ) . "\n" . sanitize_text_field( $row['text'] ) . "\n" . $reply . "\n";
+		$fields  = $row['opts']['fields'] ?? array_map(
 			static fn( $label )=>array(
 				'label'    => $label,
 				'kind'     => 'text',
@@ -83,9 +83,14 @@ function deliver( array $input, string $address ): int {
 			),
 			questions( $row )
 		);
+		$visible = array();
 		foreach ( $fields as $index => $field ) {
-			$label = $field['label'];
-			$value = $input[ 'answer_' . $index ] ?? '';
+			if ( isset( $field['when'] ) && ! condition_met( $field['when'], $visible ) ) {
+				continue;
+			}
+			$label             = $field['label'];
+			$value             = $input[ 'answer_' . $index ] ?? '';
+			$visible[ $index ] = $value;
 			if ( ! answer_valid( $field, $value ) ) {
 				return 400;
 			}
@@ -97,6 +102,26 @@ function deliver( array $input, string $address ): int {
 			return 429;
 		}
 		set_transient( $bucket, $count + 1, 10 * MINUTE_IN_SECONDS );
+		try {
+			$provider = apply_filters( 'dusk_builder_forms_manifest', null, $page, $id, 1 );
+			if ( null !== $provider ) {
+				if ( ! is_array( $provider ) || 1 !== ( $provider['api'] ?? null ) || true !== ( $provider['enabled'] ?? null ) || ! ( ( $provider['submit'] ?? null ) instanceof \Closure ) ) {
+					return 503;
+				}
+				$receipt = $provider['submit'](
+					array(
+						'page'    => $page,
+						'element' => $id,
+						'reply'   => $reply,
+						'message' => $message,
+						'answers' => array_map( 'sanitize_textarea_field', $visible ),
+					)
+				);
+				return true === $receipt ? 200 : 503;
+			}
+		} catch ( \Throwable $failure ) {
+			return 503;
+		}
 		return wp_mail( get_option( 'admin_email' ), __( 'New website message', 'dusk-builder' ), $body . "\n" . $message ) ? 200 : 503;
 	}
 	return 404;

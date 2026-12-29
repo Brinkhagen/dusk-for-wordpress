@@ -9,11 +9,43 @@ use PHPUnit\Framework\TestCase;
 use function DuskBuilder\valid;
 
 define( 'ABSPATH', __DIR__ );
+require_once __DIR__ . '/../../plugins/dusk-builder/widgets.php';
 require_once __DIR__ . '/../../plugins/dusk-builder/elements.php';
 require_once __DIR__ . '/../../plugins/dusk-builder/document.php';
 
 /** Exercise the portable layout rules on the server. */
 final class DocumentTest extends TestCase {
+	/** Validate ordered dependencies and bounded animation controls. */
+	public function test_rules(): void {
+		$field  = array(
+			'kind'     => 'text',
+			'label'    => 'Name',
+			'required' => true,
+			'choices'  => '',
+		);
+		$when   = array(
+			'source' => 0,
+			'op'     => 'equals',
+			'value'  => 'Shop',
+		);
+		$target = $field + array( 'when' => $when );
+		self::assertTrue( DuskBuilder\fields_valid( array( $field, $target ) ) );
+		self::assertFalse( DuskBuilder\fields_valid( array( $target ) ) );
+		self::assertFalse( DuskBuilder\fields_valid( array( $field, $field + array( 'when' => array( 'source' => -1 ) ) ) ) );
+		self::assertFalse( DuskBuilder\condition_met( $when, array() ) );
+		self::assertTrue( DuskBuilder\condition_met( $when, array( 'Shop' ) ) );
+		self::assertFalse( DuskBuilder\condition_met( $when, array( 'Site' ) ) );
+		self::assertFalse( DuskBuilder\options_valid( array( 'delay' => -1 ) ) );
+		self::assertFalse( DuskBuilder\options_valid( array( 'duration' => 3001 ) ) );
+		self::assertTrue(
+			DuskBuilder\options_valid(
+				array(
+					'motion' => 'reveal',
+					'delay'  => 1200,
+				)
+			)
+		);
+	}
 	private const ROW = array(
 		'id'     => 'a',
 		'type'   => 'text',
@@ -154,5 +186,16 @@ final class DocumentTest extends TestCase {
 		self::assertTrue( DuskBuilder\answer_valid( $field, '2024-02-29' ) );
 		$field['kind'] = 'number';
 		self::assertFalse( DuskBuilder\answer_valid( $field, '1e9999' ) );
+	}
+
+	/** Restrict contact protocols and reject markup, schemeless hosts and header injection. */
+	public function test_destinations(): void {
+		foreach ( array( 'javascript:alert(1)', '//unsafe.invalid', '/\\unsafe.invalid', 'mailto:test@example.invalid%0aBcc:spam@example.invalid', 'data:text/html,hi', 'https://person@example.org' ) as $bad ) {
+			self::assertNull( DuskBuilder\destinations( 'Example|' . $bad, true ) );
+		}
+		self::assertCount( 2, DuskBuilder\destinations( "One|/local\nTwo|#section", false ) );
+		self::assertNull( DuskBuilder\destinations( 'Phone|tel:+123456', false ) );
+		self::assertNotNull( DuskBuilder\destinations( 'Phone|tel:+123456', true ) );
+		self::assertNull( DuskBuilder\destinations( str_repeat( "One|/page\n", 13 ), false ) );
 	}
 }

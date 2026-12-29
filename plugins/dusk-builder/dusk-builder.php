@@ -3,7 +3,7 @@
  * Plugin Name: DUSK Builder
  * Plugin URI: https://duskcms.org/
  * Description: Compose responsive page layouts with a visual editor and local revisions.
- * Version: 1.0.0-alpha.3
+ * Version: 1.0.0-alpha.4
  * Author: BRINKHAGEN
  * Author URI: https://duskcms.org/
  * Requires at least: 6.8
@@ -18,8 +18,9 @@
 namespace DuskBuilder;
 
 defined( 'ABSPATH' ) || exit;
-const VERSION = '1.0.0-alpha.3';
+const VERSION = '1.0.0-alpha.4';
 const REPO    = 'https://github.com/Brinkhagen/dusk-for-wordpress';
+require_once __DIR__ . '/widgets.php';
 require_once __DIR__ . '/document.php';
 require_once __DIR__ . '/repository.php';
 require_once __DIR__ . '/workspace.php';
@@ -142,7 +143,7 @@ add_filter(
 			return $content;
 		}
 		$live = get_option( 'dusk_builder_' . get_the_ID(), array() )['live'] ?? null;
-		return $live && valid( $live ) ? render_layout( $live, get_the_ID() ) : $content;
+		return $live && valid( $live ) ? apply_page( $live, get_the_ID(), $content ) : $content;
 	},
 	99
 );
@@ -173,6 +174,7 @@ add_action(
 				'published'       => 'dusk_builder_published',
 				'public_fields'   => 'dusk_builder_public_fields',
 				'fields_manifest' => 'dusk_builder_fields_manifest',
+				'forms_manifest'  => 'dusk_builder_forms_manifest',
 				'providers'       => array( 'ai-bridge', 'backup', 'doctor', 'forms', 'fields', 'seo', 'media', 'hub' ),
 			)
 		);

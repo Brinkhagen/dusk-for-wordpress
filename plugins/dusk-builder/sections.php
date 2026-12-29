@@ -32,10 +32,19 @@ add_action(
  * @param \WP_REST_Request $request Location, source page and rule.
  */
 function assign_section( \WP_REST_Request $request ) {
-	$input = $request->get_json_params();
-	$key   = 'dusk_builder_section_' . $request->get_url_params()['slot'];
-	$scope = $input['scope'] ?? '';
-	$slot  = $request->get_url_params()['slot'];
+	$input   = $request->get_json_params();
+	$key     = 'dusk_builder_section_' . $request->get_url_params()['slot'];
+	$scope   = $input['scope'] ?? '';
+	$filters = $input['filters'] ?? array();
+	if ( ! is_array( $filters ) || array_diff( array_keys( $filters ), array( 'include', 'exclude', 'categories', 'tags' ) ) ) {
+		return problem( 400 );
+	}
+	foreach ( $filters as $csv ) {
+		if ( ! is_string( $csv ) || strlen( $csv ) > 512 || ( '' !== $csv && ! preg_match( '/^[1-9][0-9]{0,9}(?: *, *[1-9][0-9]{0,9}){0,39}$/D', $csv ) ) ) {
+			return problem( 400 );
+		}
+	}
+	$slot = $request->get_url_params()['slot'];
 	if ( ! in_array( $slot, array( 'header', 'footer' ), true ) && 'off' !== $scope && $scope !== $slot ) {
 		return problem( 400 );
 	}
@@ -48,16 +57,17 @@ function assign_section( \WP_REST_Request $request ) {
 		return problem( 400 );
 	}
 	$state = get_option( 'dusk_builder_' . $page );
-	if ( ! empty( $state['live']['rows'] ) && in_array( 'contact', array_column( $state['live']['rows'], 'type' ), true ) ) {
+	if ( ! empty( $state['live']['rows'] ) && array_intersect( array_merge( NATIVE_SLOTS, array( 'contact' ) ), array_column( $state['live']['rows'], 'type' ) ) ) {
 		return problem( 400 );
 	}
 	if ( ! isset( $state['live'] ) || ( $input['rev'] ?? null ) !== $state['rev'] || $state['draft'] !== $state['live'] || ! valid( $state['live'] ) ) {
 		return problem( 409 );
 	}
 	$value = array(
-		'page'   => $page,
-		'scope'  => $scope,
-		'layout' => $state['live'],
+		'page'    => $page,
+		'scope'   => $scope,
+		'filters' => $filters,
+		'layout'  => $state['live'],
 	);
 	update_option( $key, $value, false );
 	return get_option( $key ) === $value ? array( 'ok' => true ) : problem( 500 );
@@ -80,8 +90,9 @@ function public_source( int $page ): bool {
 function section_info( string $slot ): array {
 	$state = get_option( 'dusk_builder_section_' . $slot );
 	return array(
-		'page'  => $state['page'] ?? 0,
-		'scope' => $state['scope'] ?? 'off',
+		'page'    => $state['page'] ?? 0,
+		'scope'   => $state['scope'] ?? 'off',
+		'filters' => $state['filters'] ?? array(),
 	);
 }
 
@@ -108,7 +119,7 @@ function section( string $slot ): void {
 		'all' => true,
 		default => false,
 	};
-	if ( $match ) {
+	if ( $match && matches_filters( $state['filters'] ?? array() ) ) {
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contextual escaping inside the same validated page renderer.
 		echo render_layout( $state['layout'], $state['page'] );
 	}
@@ -157,7 +168,7 @@ function route_layout(): ?array {
 		return null;
 	}
 	$entry = get_option( 'dusk_builder_section_' . $slot );
-	return $entry && public_source( $entry['page'] ) && valid( $entry['layout'] ) ? $entry : null;
+	return $entry && matches_filters( $entry['filters'] ?? array() ) && public_source( $entry['page'] ) && valid( $entry['layout'] ) ? $entry : null;
 }
 add_filter(
 	'template_include',
@@ -166,3 +177,32 @@ add_filter(
 	},
 	50
 );
+
+/**
+ * Exclusions take precedence. Require all configured groups, any ID within a group.
+ *
+ * @param array $filters Stored numeric lists.
+ */
+function matches_filters( array $filters ): bool {
+	if ( ! $filters ) {
+		return true;
+	}
+	$id = is_singular() ? get_queried_object_id() : 0;
+	foreach ( $filters as $key => $csv ) {
+		if ( '' === $csv ) {
+			continue;
+		}
+		$ids  = array_map( 'intval', explode( ',', $csv ) );
+		$pass = match ( $key ) {
+			'include'=>in_array( $id, $ids, true ),
+			'exclude'=> ! in_array( $id, $ids, true ),
+			'categories'=>$id ? has_category( $ids, $id ) : is_category( $ids ),
+			'tags'=>$id ? has_tag( $ids, $id ) : is_tag( $ids ),
+			default=>false,
+		};
+		if ( ! $pass ) {
+			return false;
+		}
+	}
+	return true;
+}

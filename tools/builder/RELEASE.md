@@ -1,5 +1,9 @@
 # Release decision
 
+**HOLD 1.0.0-alpha.4.** For isolated testing only. No merge, release, directory submission or production deployment. The test ZIP SHA-256 is `585d33457cb854fc41f36ef06702b503f787c9658cc828f4436d04fbbbe3d018`. See [acceptance report](QA.md), [coverage](coverage.md), [measurements](performance.md) and [security](security.md). A successful test build does not close the outstanding acceptance gates.
+
+## Historical alpha.3
+
 Hold 1.0.0-alpha.3 for isolated testing only. No production authorization, release, merge or directory submission. Compare the rebuilt dusk-builder-1.0.0-alpha.3.zip against SHA-256 `77162da023ca3f7d27aa31f17d656a24b2e392777bba3196ee32388e20709554`. See [matrix](coverage.md), [test scope](QA.md) and [measurements](performance.md). Reference parity, security, accessibility, translation, compatibility and independent acceptance remain open.
 
 ## Historical alpha.2

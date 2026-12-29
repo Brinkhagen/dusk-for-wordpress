@@ -9,16 +9,22 @@ if not Path('de.json').exists():
  Path('de.json').write_text(json.dumps(dict.fromkeys(strings,''),indent=2))
  print('\n'.join(strings))
  exit()
-de=json.loads(Path('de.json').read_text(encoding='utf-8'))
-assert sorted(de)==strings and all(de.values()),set(strings)^set(de)
-for locale in ('','de_DE'):
+
+for locale,source,plurals in [
+ ('',None,'nplurals=2; plural=(n != 1);'),
+ ('de_DE','de.json','nplurals=2; plural=(n != 1);'),
+ ('ar','ar.json','nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;'),
+]:
+ values=json.loads(Path(source).read_text(encoding='utf-8')) if source else dict.fromkeys(strings,'')
+ if source and (sorted(values)!=strings or not all(values.values())):
+  raise ValueError((locale,set(strings)^set(values)))
  po=polib.POFile()
- po.metadata={'Project-Id-Version':'DUSK Builder','Content-Type':'text/plain; charset=UTF-8','Language':locale,'Plural-Forms':'nplurals=2; plural=(n != 1);'}
- for k in strings:po.append(polib.POEntry(msgid=k,msgstr=de[k] if locale else ''))
+ po.metadata={'Project-Id-Version':'DUSK Builder','Content-Type':'text/plain; charset=UTF-8','Language':locale,'Plural-Forms':plurals}
+ for k in strings:po.append(polib.POEntry(msgid=k,msgstr=values[k]))
  if locale:
-  po.save('de_DE.po')
-  po.save_as_mofile(str(lang/'dusk-builder-de_DE.mo'))
-  data={'':{'lang':locale,'plural-forms':po.metadata['Plural-Forms']},**{k:[v] for k,v in de.items()}}
-  (lang/'dusk-builder-de_DE-dusk-builder.json').write_text(json.dumps({'domain':'messages','locale_data':{'messages':data}},ensure_ascii=False),encoding='utf-8')
+  po.save(locale+'.po')
+  po.save_as_mofile(str(lang/f'dusk-builder-{locale}.mo'))
+  data={'':{'lang':locale,'plural-forms':plurals},**{k:[v] for k,v in values.items()}}
+  (lang/f'dusk-builder-{locale}-dusk-builder.json').write_text(json.dumps({'domain':'messages','locale_data':{'messages':data}},ensure_ascii=False),encoding='utf-8')
  else:po.save('dusk-builder.pot')
-print(len(strings))
+ print(locale or 'source',len(strings))

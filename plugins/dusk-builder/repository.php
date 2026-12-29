@@ -80,6 +80,9 @@ function handle( \WP_REST_Request $request ) {
 		if ( ( $input['rev'] ?? null ) !== $state['rev'] ) {
 			return problem( 409 );
 		}
+		if ( 'publish' === $op && ! compatible_store_page( $doc, $id ) ) {
+			return problem( 422 );
+		}
 		$state['draft'] = $doc;
 		++$state['rev'];
 		if ( 'draft' !== $op ) {

@@ -107,6 +107,86 @@ for ( $i = 0;$i < 3;$i++ ) {
 	dusk_check_result( 200 === DuskBuilder\deliver( $form, $address ), 'test submission' );
 }
 dusk_check_result( 429 === DuskBuilder\deliver( $form, $address ), 'rate limited' );
+$doc['rows'][0]['opts'] = array(
+	'fields' => array(
+		array(
+			'label'    => 'Project',
+			'kind'     => 'select',
+			'choices'  => 'Studio,Shop',
+			'required' => true,
+		),
+		array(
+			'label'    => 'Quantity',
+			'kind'     => 'number',
+			'choices'  => '',
+			'required' => true,
+			'when'     => array(
+				'source' => 0,
+				'op'     => 'equals',
+				'value'  => 'Shop',
+			),
+		),
+		array(
+			'label'    => 'Brand',
+			'kind'     => 'text',
+			'choices'  => '',
+			'required' => true,
+			'when'     => array(
+				'source' => 1,
+				'op'     => 'filled',
+				'value'  => '',
+			),
+		),
+	),
+);
+dusk_check_result( 200 === $send( 'publish', 5, $doc )->get_status(), 'conditional form' );
+$address  = wp_generate_uuid4();
+$provider = array(
+	'api'     => 1,
+	'enabled' => true,
+	'submit'  => static function ( $entry ) {
+		return array( 'Studio' ) === $entry['answers'];
+	},
+);
+$adapter  = static function () use ( &$provider ) {
+	return $provider;
+};
+add_filter( 'dusk_builder_forms_manifest', $adapter );
+dusk_check_result( 400 === DuskBuilder\deliver( array_replace( $form, array( 'answer_0' => 'Shop' ) ), $address ), 'missing visible required value' );
+dusk_check_result(
+	400 === DuskBuilder\deliver(
+		array_replace(
+			$form,
+			array(
+				'answer_0' => 'Shop',
+				'answer_1' => '3',
+			)
+		),
+		$address
+	),
+	'missing nested required value'
+);
+dusk_check_result(
+	200 === DuskBuilder\deliver(
+		array_replace(
+			$form,
+			array(
+				'answer_1' => 'injected',
+				'answer_2' => 'hidden',
+			)
+		),
+		$address
+	),
+	'provider receives visible answers only'
+);
+$provider['api'] = 2;
+dusk_check_result( 503 === DuskBuilder\deliver( $form, $address ), 'incompatible provider' );
+$provider['api']    = 1;
+$provider['submit'] = static function () {
+	throw new RuntimeException( 'fixture' );
+};
+dusk_check_result( 503 === DuskBuilder\deliver( $form, $address ), 'provider exception' );
+remove_filter( 'dusk_builder_forms_manifest', $adapter );
 update_post_meta( $page_id, 'subtitle', '<b>Studio</b>' );
 $field = array(
 	'type'  => 'field',

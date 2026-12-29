@@ -1,0 +1,7 @@
+Success: WooCommerce activated and initial attribute table verified.
+0 attributes
+native variation selection and product tabs passed
+cart passed
+free order reached confirmation
+checkout passed
+myaccount passed

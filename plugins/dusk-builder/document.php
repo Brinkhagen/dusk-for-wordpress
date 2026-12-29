@@ -50,7 +50,7 @@ function valid( $doc ): bool {
 			return false;
 		}
 		foreach ( array( 'id', 'type', 'text', 'extra', 'align', 'tone', 'show' ) as $key ) {
-			if ( ! is_string( $row[ $key ] ?? null ) || strlen( $row[ $key ] ) > 8192 ) {
+			if ( ! is_string( $row[ $key ] ?? null ) || strlen( $row[ $key ] ) > 8192 || str_contains( $row[ $key ], chr( 0 ) ) ) {
 				return false;
 			}
 		}
@@ -64,14 +64,17 @@ function valid( $doc ): bool {
 		}
 		$seen[ $row['id'] ] = true;
 		$cost              += match ( $row['type'] ) {
-			'component'=>50, 'posts', 'products', 'nav', 'search', 'contact', 'modal', 'results', 'gallery', 'body', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'featured', 'author', 'categories', 'tags', 'breadcrumb', 'excerpt' => 10,
+			'drawer', 'profilelinks', 'contactlinks', 'contents', 'reading', 'social', 'announcement', 'tabs', 'slides', 'pricing', 'carousel', 'sitemap', 'postnav', 'archivetext', 'archiveheading', 'logo', 'countdown', 'counter', 'related', 'upsells', 'productexcerpt', 'producttabs', 'attributes'=>10, 'component'=>50, 'posts', 'products', 'nav', 'search', 'contact', 'modal', 'results', 'gallery', 'body', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'featured', 'author', 'categories', 'tags', 'breadcrumb', 'excerpt' => 10,
 			'image', 'video', 'audio' => 1,
 			default => 0,
 		};
 		if ( $cost > 200 ) {
 			return false;
 		}
-		if ( ! in_array( $row['type'], array( 'stack', 'grid', 'heading', 'text', 'quote', 'button', 'image', 'list', 'details', 'popup', 'rule', 'title', 'site', 'posts', 'products', 'search', 'video', 'audio', 'progress', 'code', 'date', 'nav', 'contact', 'field', 'rich', 'author', 'excerpt', 'featured', 'body', 'results', 'modal', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'cartlink', 'accordion', 'testimonial', 'notice', 'table', 'breadcrumb', 'tags', 'categories', 'gallery', 'component' ), true ) || ! in_array( $row['align'], array( 'start', 'center', 'end' ), true ) || ! in_array( $row['tone'], array( 'plain', 'ink', 'tint', 'accent', 'aurora' ), true ) || ! in_array( $row['show'], array( 'all', 'wide', 'small' ), true ) ) {
+		if ( ! in_array( $row['type'], array( 'stack', 'grid', 'heading', 'text', 'quote', 'button', 'image', 'list', 'details', 'popup', 'rule', 'title', 'site', 'posts', 'products', 'search', 'video', 'audio', 'progress', 'code', 'date', 'nav', 'contact', 'field', 'rich', 'author', 'excerpt', 'featured', 'body', 'results', 'modal', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'cartlink', 'accordion', 'testimonial', 'notice', 'table', 'breadcrumb', 'tags', 'categories', 'gallery', 'component', 'cart', 'checkout', 'myaccount', 'drawer', 'profilelinks', 'contactlinks', 'contents', 'reading', 'social', 'announcement', 'tabs', 'slides', 'pricing', 'carousel', 'spacer', 'stars', 'counter', 'countdown', 'logo', 'archiveheading', 'archivetext', 'postnav', 'sitemap', 'anchor', 'iconbox', 'related', 'upsells', 'productexcerpt', 'producttabs', 'attributes' ), true ) || ! in_array( $row['align'], array( 'start', 'center', 'end' ), true ) || ! in_array( $row['tone'], array( 'plain', 'ink', 'tint', 'accent', 'aurora' ), true ) || ! in_array( $row['show'], array( 'all', 'wide', 'small' ), true ) ) {
+			return false;
+		}
+		if ( in_array( $row['type'], array( 'drawer', 'profilelinks', 'contactlinks', 'social', 'announcement' ), true ) && null === destinations( $row['extra'], 'contactlinks' === $row['type'] ) ) {
 			return false;
 		}
 		if ( 'contact' === $row['type'] && ( count( questions( $row ) ) > 6 || strlen( $row['extra'] ) > 512 ) ) {
@@ -93,12 +96,19 @@ function valid( $doc ): bool {
  *
  * @param string $type Source type.
  * @param string $filter Category slug.
+ * @param array  $options Validated sorting and size.
  */
-function listing( string $type, string $filter ): string {
+function listing( string $type, string $filter, array $options = array() ): string {
+	$limit = $options['limit'] ?? 6;
+	$sort  = $options['sort'] ?? 'newest';
+	$order = 'newest' === $sort ? 'DESC' : 'ASC';
+	$by    = 'title' === $sort ? 'title' : 'date';
 	$query = array(
 		'post_status'         => 'publish',
 		'has_password'        => false,
-		'posts_per_page'      => 6,
+		'posts_per_page'      => $limit,
+		'order'               => $order,
+		'orderby'             => $by,
 		'ignore_sticky_posts' => true,
 		'no_found_rows'       => true,
 	);
@@ -108,7 +118,9 @@ function listing( string $type, string $filter ): string {
 		}
 		$items = wc_get_products(
 			array(
-				'limit'      => 6,
+				'limit'      => $limit,
+				'order'      => $order,
+				'orderby'    => $by,
 				'status'     => 'publish',
 				'visibility' => 'visible',
 				'category'   => $filter ? array( sanitize_title( $filter ) ) : array(),
@@ -142,18 +154,51 @@ function leaf( array $row, int $page ): string {
 	$label = esc_html( $row['text'] );
 	$extra = esc_html( $row['extra'] );
 	switch ( $row['type'] ) {
+		case 'reading':
+			interactions();
+			return '<progress data-db-reading max="100" value="0" aria-label="' . esc_attr( $row['text'] ) . '"></progress>';
+		case 'profilelinks':
+		case 'drawer':
+		case 'social':
+		case 'contactlinks':
+		case 'announcement':
+			return link_group( $row );
+		case 'cart':
+		case 'checkout':
+		case 'myaccount':
+			return defined( 'REST_REQUEST' ) && REST_REQUEST ? '<p>' . esc_html__( 'Native WooCommerce content appears on the assigned store page.', 'dusk-builder' ) . '</p>' : '';
+		case 'tabs':
+		case 'slides':
+		case 'pricing':
+		case 'carousel':
+			return collection_markup( $row );
+		case 'spacer':
+		case 'stars':
+		case 'counter':
+		case 'countdown':
+		case 'logo':
+		case 'archiveheading':
+		case 'archivetext':
+		case 'postnav':
+		case 'sitemap':
+		case 'anchor':
+		case 'iconbox':
+			return extra_widget( $row );
+		case 'related':
+		case 'upsells':
+		case 'productexcerpt':
+		case 'attributes':
+			return commerce( $row['type'], absint( $row['extra'] ) ? absint( $row['extra'] ) : $page );
 		case 'component':
 			$source = absint( $row['extra'] );
 			if ( ! $source || $source === $page || ! public_source( $source ) ) {
 				return '';
 			}
-			$layout = get_option( 'dusk_builder_' . $source )['live'] ?? null;
-			if ( ! $layout || ! valid( $layout ) || count( $layout['rows'] ) > 150 || array_intersect( array_column( $layout['rows'], 'type' ), array( 'component', 'contact', 'results' ) ) ) {
-				return '';
-			}
-			return render_layout( $layout, $source );
+			$layout = component_layout( $source );
+			return $layout ? render_layout( $layout, $source ) : '';
 		case 'modal':
 			return modal_markup( $row );
+		case 'producttabs':
 		case 'price':
 		case 'stock':
 		case 'productimage':
@@ -254,10 +299,10 @@ function leaf( array $row, int $page ): string {
 		case 'search':
 			return get_search_form( array( 'echo' => false ) );
 		case 'nav':
-			return '<nav aria-label="' . esc_attr( $row['text'] ) . '">' . listing( 'nav', '' ) . '</nav>';
+			return '<nav aria-label="' . esc_attr( $row['text'] ) . '">' . listing( 'nav', '', $row['opts'] ?? array() ) . '</nav>';
 		case 'products':
 		case 'posts':
-			return listing( $row['type'], $row['extra'] );
+			return listing( $row['type'], $row['extra'], $row['opts'] ?? array() );
 		case 'progress':
 			return '<label>' . $label . ' <progress max="100" value="' . min( 100, absint( $extra ) ) . '"></progress></label>';
 		case 'code':
@@ -282,30 +327,55 @@ function leaf( array $row, int $page ): string {
 /**
  * Server preview and public pages use the same style and markup rules.
  *
- * @param array $doc Layout document.
- * @param int   $page Page ID.
+ * @param array  $doc Layout document.
+ * @param int    $page Page ID.
+ * @param string $native Original WooCommerce page output.
  */
-function render_layout( array $doc, int $page ): string {
+function render_layout( array $doc, int $page, string $native = '' ): string {
 	$tokens = policy();
-	$html   = '<style>.db-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}.db-modal{max-width:min(90vw,540px);padding:2rem;border:0;border-radius:20px}.db-modal::backdrop{background:#12142199}.db-modal form{text-align:end}.db-page .db-item{--pad-t:initial;--pad-p:initial;padding:var(--pad)}@container(max-width:900px){.db-page .db-item{padding:var(--pad-t,var(--pad))}}@container(max-width:540px){.db-page .db-item{padding:var(--pad-p,var(--pad))}}@media(prefers-reduced-motion:no-preference){@keyframes duskRise{from{opacity:0;transform:translateY(16px)}}@keyframes duskFade{from{opacity:0}}.db-rise{animation:duskRise .45s ease-out}.db-fade{animation:duskFade .45s ease-out}.db-lift{transition:transform .2s}.db-lift:hover,.db-lift:focus-within{transform:translateY(-4px)}}.db-contact :is(input,textarea){display:block;width:100%;margin-block:4px 12px;box-sizing:border-box}.db-contact fieldset{min-width:0}.db-page{container-type:inline-size;overflow-wrap:anywhere}.db-page .db-item{box-sizing:border-box;font-size:var(--db-size);min-width:0}.db-page :is(h2,p,blockquote){font-size:inherit;color:inherit;margin:0}.db-page h2{line-height:1.13}.db-page :is(img,video,audio){max-width:100%;height:auto}.db-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.db-ink{background:#171b29;color:#fff}.db-accent{background:var(--db-brand);color:white}.db-tint{background:#f1edff;color:#171b29}.db-page .db-link{display:inline-block;background:var(--db-brand);color:white;padding:.65em 1em;border-radius:.5em}.db-page .db-small{display:none}@container(max-width:900px){.db-page .db-item{font-size:var(--db-tablet)}}@container(max-width:540px){.db-page .db-item{font-size:var(--db-phone)}.db-grid{grid-template-columns:1fr}.db-page .db-wide{display:none}.db-page .db-small{display:block}.db-page .db-small.db-grid{display:grid}}@media(prefers-reduced-motion:no-preference){.db-link{transition:transform .2s}.db-link:hover{transform:translateY(-2px)}}.db-page .db-aurora{position:relative;isolation:isolate;color:#fff;background:radial-gradient(ellipse at 95% 100%,#5f39ac,transparent 58%),radial-gradient(ellipse at 68% 0%,#362664,transparent 54%),#100e20}.db-page .db-aurora:before{content:"";position:absolute;z-index:-1;pointer-events:none;right:4%;top:50%;width:35%;aspect-ratio:1;transform:translateY(-50%) rotate(-24deg);border-radius:50%;background:radial-gradient(ellipse at 27% 28%,#fcf2ff 0%,#d1b5ff 6%,#9355f8 20%,#5836cf 39%,#26155c 56%,#180f42 64%,#53359e 73%,#d9b8ff 78%,#9968ff 84%);box-shadow:inset -4px 2px 9px #f4cfff8c,0 0 42px #8552ff70}.db-page .db-aurora:after{content:"";position:absolute;pointer-events:none;z-index:-1;right:1%;width:41%;top:49%;aspect-ratio:2.9;border-radius:50%;border:1px solid #e1ccff;border-top-color:transparent;transform:translateY(-50%) rotate(-32deg);box-shadow:0 6px 6px -6px #b78fff}.db-page .db-aurora>.db-item{max-width:60%}.db-page .db-aurora .db-site{letter-spacing:.14em;text-transform:uppercase;font-weight:600}.db-page .db-aurora .db-link{background:#f5f0ff;color:#241442;border-radius:999px;font-weight:600;padding:.75em 1.3em}@container(max-width:610px){.db-page .db-aurora:before,.db-page .db-aurora:after{display:none}.db-page .db-aurora>.db-item{max-width:100%}}</style>';
+	$html   = '<style>.db-page [hidden]{display:none!important}.db-page :is([data-db-tabs],[data-db-slides]){display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-block:1rem}.db-page :is([data-db-tabs],[data-db-slides]) button{padding:.65em 1em;border:1px solid currentColor;border-radius:2rem;color:inherit;background:transparent;cursor:pointer}.db-page [data-db-tabs] button[aria-selected=true]{background:var(--db-brand);color:white}.db-panels figure{margin:0}.db-prices>div{display:flex;justify-content:space-between;border-block-end:1px solid #9995;padding-block:.75rem}.db-symbol{font-size:2em}.db-destinations{display:flex;flex-wrap:wrap;gap:.65em;margin-block:.6em}.db-page :is(.db-drawer-panel,.db-profilelinks) .db-destinations{display:grid}.db-drawer-panel{margin:0;margin-inline-start:auto;border:0;padding:2rem;width:min(24rem,85vw);height:100dvh;max-height:100dvh;box-sizing:border-box}.db-drawer-panel::backdrop{background:#12142199}.db-reading progress{width:100%;accent-color:var(--db-brand)}.db-announcement,.db-reading{position:sticky;inset-block-start:0;z-index:2}.db-announcement.db-plain{background:Canvas;color:CanvasText}.db-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}.db-modal{max-width:min(90vw,540px);padding:2rem;border:0;border-radius:20px}.db-modal::backdrop{background:#12142199}.db-modal form{text-align:end}.db-page .db-item{--pad-t:initial;--pad-p:initial;padding:var(--pad)}@container(max-width:900px){.db-page .db-item{padding:var(--pad-t,var(--pad))}}@container(max-width:540px){.db-page .db-item{padding:var(--pad-p,var(--pad))}}@media(prefers-reduced-motion:no-preference){@keyframes duskRise{from{opacity:0;transform:translateY(16px)}}@keyframes duskFade{from{opacity:0}}@keyframes duskZoom{from{opacity:0;transform:scale(.88)}}.db-zoom{animation-name:duskZoom}.db-rise,.db-reveal.db-seen{animation-name:duskRise}.db-fade{animation-name:duskFade}.db-page :is(.db-zoom,.db-rise,.db-fade,.db-reveal.db-seen){animation-duration:var(--db-speed);animation-delay:var(--db-wait);animation-fill-mode:backwards;animation-timing-function:ease-out}.db-lift{transition:transform var(--db-speed) ease var(--db-wait)}.db-lift:hover,.db-lift:focus-within{transform:translateY(-4px)}}.db-contact :is(input,textarea){display:block;width:100%;margin-block:4px 12px;box-sizing:border-box}.db-contact fieldset{min-width:0}.db-page{container-type:inline-size;overflow-wrap:anywhere}.db-page .db-item{box-sizing:border-box;font-size:var(--db-size);min-width:0}.db-page :is(h2,p,blockquote){font-size:inherit;color:inherit;margin:0}.db-page h2{line-height:1.13}.db-page :is(img,video,audio){max-width:100%;height:auto}.db-grid{--db-cols:2;--db-tab-cols:2;--db-mob-cols:1;display:grid;grid-template-columns:repeat(var(--db-cols),minmax(0,1fr));gap:16px}@container(max-width:900px){.db-grid{grid-template-columns:repeat(var(--db-tab-cols),minmax(0,1fr))}}.db-ink{background:#171b29;color:#fff}.db-accent{background:var(--db-brand);color:white}.db-tint{background:#f1edff;color:#171b29}.db-page .db-link{display:inline-block;background:var(--db-brand);color:white;padding:.65em 1em;border-radius:.5em}.db-page .db-small{display:none}@container(max-width:900px){.db-page .db-item{font-size:var(--db-tablet)}}@container(max-width:540px){.db-page .db-item{font-size:var(--db-phone)}.db-grid{grid-template-columns:repeat(var(--db-mob-cols),minmax(0,1fr))}.db-page .db-wide{display:none}.db-page .db-small{display:block}.db-page .db-small.db-grid{display:grid}}@media(prefers-reduced-motion:no-preference){.db-link{transition:transform .2s}.db-link:hover{transform:translateY(-2px)}}.db-page .db-aurora{position:relative;isolation:isolate;color:#fff;background:radial-gradient(ellipse at 95% 100%,#5f39ac,transparent 58%),radial-gradient(ellipse at 68% 0%,#362664,transparent 54%),#100e20}.db-page .db-aurora:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset-inline-end:4%;top:50%;width:35%;aspect-ratio:1;transform:translateY(-50%) rotate(-24deg);border-radius:50%;background:radial-gradient(ellipse at 27% 28%,#fcf2ff 0%,#d1b5ff 6%,#9355f8 20%,#5836cf 39%,#26155c 56%,#180f42 64%,#53359e 73%,#d9b8ff 78%,#9968ff 84%);box-shadow:inset -4px 2px 9px #f4cfff8c,0 0 42px #8552ff70}.db-page .db-aurora:after{content:"";position:absolute;pointer-events:none;z-index:-1;inset-inline-end:1%;width:41%;top:49%;aspect-ratio:2.9;border-radius:50%;border:1px solid #e1ccff;border-top-color:transparent;transform:translateY(-50%) rotate(-32deg);box-shadow:0 6px 6px -6px #b78fff}.db-page .db-aurora>.db-item{max-width:60%}.db-page .db-aurora .db-site{letter-spacing:.14em;text-transform:uppercase;font-weight:600}.db-page .db-aurora .db-link{background:#f5f0ff;color:#241442;border-radius:999px;font-weight:600;padding:.75em 1.3em}@container(max-width:610px){.db-page .db-aurora:before,.db-page .db-aurora:after{display:none}.db-page .db-aurora>.db-item{max-width:100%}}</style>';
 	$html  .= '<div class="db-page" style="--db-brand:' . esc_attr( $doc['accent'] ) . '">';
-	$open   = 0;
+	if ( '' !== $native ) {
+		$html .= '<style>.db-checkout:is(.db-order-stack,.db-order-split) #customer_details>:is(.col-1,.col-2){float:none;width:100%}.db-checkout .woocommerce form .form-row input.input-text{box-sizing:border-box}.db-checkout #order_review{min-width:0}.db-checkout #place_order{background:var(--db-brand);color:white;border-radius:10px;padding:1em}.db-checkout .woocommerce-checkout-review-order-table{width:100%}@container(min-width:840px){.db-checkout.db-order-split form.checkout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:4%;align-items:start;grid-template-rows:auto auto 1fr}.db-checkout.db-order-split form.checkout>*{grid-column:1/-1}.db-checkout.db-order-split form.checkout>#customer_details{grid-column:1;grid-row:2/5}.db-checkout.db-order-split form.checkout>#order_review_heading{grid-column:2;grid-row:2}.db-checkout.db-order-split form.checkout>#order_review{grid-column:2;grid-row:3;padding:1.25rem;border-radius:16px;background:#8881}.db-checkout.db-order-split form.checkout:before,.db-checkout.db-order-split form.checkout:after{display:none}}</style>';
+	}
+	$heading_map = heading_links( $doc['rows'] );
+	$open        = 0;
 	foreach ( $doc['rows'] as $row ) {
 		$html .= str_repeat( '</div>', $open - $row['depth'] );
 		$open  = $row['depth'];
 		$style = sprintf( '--pad:%dpx;text-align:%s;--db-size:%dpx;--db-tablet:%dpx;--db-phone:%dpx', $row['space'], $row['align'], $row['size'], $row['tablet'], $row['phone'] );
 		$opts  = $row['opts'] ?? array();
+		if ( 'grid' === $row['type'] && isset( $opts['columns'] ) ) {
+			$style .= ';--db-cols:' . $opts['columns'] . ';--db-tab-cols:' . ( $opts['tabletColumns'] ?? 2 ) . ';--db-mob-cols:' . ( $opts['phoneColumns'] ?? 1 );
+		}
 		if ( isset( $opts['tabletSpace'] ) || isset( $opts['phoneSpace'] ) ) {
 			$style .= sprintf( ';--pad-t:%dpx;--pad-p:%dpx', $opts['tabletSpace'] ?? $row['space'], $opts['phoneSpace'] ?? $row['space'] );
 		}
-		if ( ! empty( $opts['global'] ) ) {
-			$style .= ';--db-brand:' . $tokens['color'] . ';border-radius:' . $tokens['radius'] . 'px;gap:' . $tokens['gap'] . 'px';
+		if ( isset( $opts['motion'] ) && 'none' !== $opts['motion'] ) {
+			$style .= ';--db-speed:' . ( $opts['duration'] ?? 450 ) . 'ms;--db-wait:' . ( $opts['delay'] ?? 0 ) . 'ms';
+			if ( 'reveal' === $opts['motion'] ) {
+				interactions();
+			}
 		}
-		$html .= '<div class="db-item db-' . esc_attr( $row['type'] . ' db-' . $row['tone'] . ' db-' . $row['show'] . ( isset( $opts['motion'] ) ? ' db-' . $opts['motion'] : '' ) ) . '" style="' . esc_attr( $style . ';' . ( $row['css'] ?? '' ) ) . '">';
+		if ( ! empty( $opts['global'] ) ) {
+			$style .= ';font-family:' . ( $tokens['font'] ?? 'inherit' ) . ';--db-brand:' . $tokens['color'] . ';border-radius:' . $tokens['radius'] . 'px;gap:' . $tokens['gap'] . 'px';
+		}
+		$html .= '<div class="db-item db-' . esc_attr( $row['type'] . ' db-' . $row['tone'] . ' db-' . $row['show'] . ( isset( $opts['checkout'] ) ? ' db-order-' . $opts['checkout'] : '' ) . ( isset( $opts['motion'] ) ? ' db-' . $opts['motion'] : '' ) ) . '" style="' . esc_attr( $style . ';' . ( $row['css'] ?? '' ) ) . '">';
 		if ( in_array( $row['type'], array( 'stack', 'grid' ), true ) ) {
 			++$open;
+		} elseif ( 'contents' === $row['type'] ) {
+			if ( $heading_map ) {
+				$html .= '<nav aria-label="' . esc_attr( $row['text'] ) . '"><strong>' . esc_html( $row['text'] ) . '</strong><ol>';
+				foreach ( $heading_map as $heading ) {
+							$html .= '<li><a href="#' . esc_attr( $heading[0] ) . '">' . esc_html( $heading[1] ) . '</a></li>';
+				}
+				$html .= '</ol></nav>';
+			}
+			$html .= '</div>';
+		} elseif ( isset( $heading_map[ $row['id'] ] ) ) {
+			$html .= '<h2 tabindex="-1" id="' . esc_attr( $heading_map[ $row['id'] ][0] ) . '">' . esc_html( $row['text'] ) . '</h2></div>';
 		} else {
-			$html .= leaf( $row, $page ) . '</div>';
+			$html .= ( '' !== $native && in_array( $row['type'], NATIVE_SLOTS, true ) ? $native : leaf( $row, $page ) ) . '</div>';
 		}
 	}
 	return $html . str_repeat( '</div>', $open + 1 );

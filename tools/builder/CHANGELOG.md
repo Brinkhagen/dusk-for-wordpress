@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-alpha.4
+
+* Expanded the registry to 77 types including store page slots, product tabs, tabs, slides, image carousels, contents links, reading progress, side navigation and contact controls.
+* Added ordered form dependencies, a local forms transport, section filters, responsive column counts, bounded post and product ordering, detached component copies and shared typefaces.
+* Added three starter layouts, animation timing, desktop panel memory, an Arabic catalog and RTL fixes.
+* Added isolated WooCommerce installation and checkout tests, registry checks, negative URL cases and seeded editor command tests.
+
 ## 1.0.0-alpha.3
 
 * Added floating panels, outline filtering, padding handles, context commands, form samples and responsive spacing.

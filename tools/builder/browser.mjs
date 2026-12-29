@@ -125,9 +125,18 @@ try {
     );
   } else if (process.env.CAPTURE) {
     await root.locator("header select").selectOption("dark");
+    if (await page.evaluate(() => document.documentElement.dir === "rtl")) {
+      assert.ok((await root.innerText()).includes("العناصر"));
+      console.log("Arabic RTL catalog active");
+    }
     await shot("dark");
     await page.setViewportSize({ width: 390, height: 844 });
     await shot("mobile");
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     console.log(
       "overflow",
       await page.evaluate(
@@ -383,22 +392,27 @@ try {
         ["error", "/?p=999991"],
         ["archive", "/"],
       ]) {
-        const assign = async (scope) =>
+        const assign = async (scope, filters = {}) =>
           page.evaluate(
-            async ({ slot, scope, id }) => {
+            async ({ slot, scope, id, filters }) => {
               const state = await wp.apiFetch({
                 path: "/dusk-builder/v1/pages/" + id,
               });
               await wp.apiFetch({
                 path: "/dusk-builder/v1/sections/" + slot,
                 method: "POST",
-                data: { scope, page: id, rev: state.rev },
+                data: { scope, page: id, rev: state.rev, filters },
               });
             },
-            { slot, scope, id: Number(PAGE) },
+            { slot, scope, id: Number(PAGE), filters },
           );
         try {
-          await assign(slot);
+          if (slot === "single") {
+            await assign(slot, { include: "1", exclude: "1" });
+            await visitor.goto(BASE + url);
+            assert.equal(await visitor.locator("#dusk-main").count(), 0);
+          }
+          await assign(slot, slot === "single" ? { include: "1" } : {});
           await visitor.goto(BASE + url);
           await visitor
             .locator("#dusk-main")
@@ -430,62 +444,120 @@ try {
     );
   }
   if (!process.env.BENCH && !process.env.CAPTURE && ENGINE === "chromium") {
-    const extra = await page.evaluate(async (id) => {
-      const path = "/dusk-builder/v1/pages/" + id;
-      const state = await wp.apiFetch({ path });
-      const proto = state.draft.rows[2];
-      const rows = [
-        "heading",
-        "contact",
-        "modal",
-        "table",
-        "accordion",
-        "modal",
-      ].map((type, i) => ({
-        ...proto,
-        type,
-        id: "fixture" + i,
-        text: [
-          "Atelier Nord",
-          "Projekt anfragen",
-          "Mehr erfahren",
-          "Leistungen",
-          "Fragen und Antworten",
-          "Öffnungszeiten",
-        ][i],
-        depth: 0,
-        size: 18,
-        extra:
-          i === 2
-            ? "Dialog body"
-            : i === 3
-              ? "Webdesign|Auf Anfrage"
-              : i === 4
-                ? "Wie geht es weiter?|Wir melden uns."
-                : "",
-        opts:
-          i === 1
-            ? {
-                fields: [
-                  {
-                    label: "Projektart",
-                    kind: "select",
-                    choices: "Website,Shop",
-                    required: true,
-                  },
-                ],
-              }
-            : i === 5
-              ? { trigger: "delay", once: true }
-              : { motion: "fade", phoneSpace: 4, global: true },
-      }));
-      return wp.apiFetch({
-        path,
-        method: "POST",
-        data: { rev: state.rev, op: "publish", doc: { ...state.draft, rows } },
-      });
-    }, PAGE);
+    const extra = await page.evaluate(
+      async ({ id, media }) => {
+        const path = "/dusk-builder/v1/pages/" + id;
+        const state = await wp.apiFetch({ path });
+        const proto = state.draft.rows[2];
+        const rows = [
+          "heading",
+          "contact",
+          "modal",
+          "table",
+          "accordion",
+          "modal",
+          "tabs",
+          "slides",
+          "counter",
+          "pricing",
+          "drawer",
+          "contents",
+          "contactlinks",
+          "profilelinks",
+          "reading",
+          "social",
+          "announcement",
+          ...(media ? ["carousel"] : []),
+        ].map((type, i) => ({
+          ...proto,
+          type,
+          id: "fixture" + i,
+          text: [
+            "Atelier Nord",
+            "Projekt anfragen",
+            "Mehr erfahren",
+            "Leistungen",
+            "Fragen und Antworten",
+            "Öffnungszeiten",
+            "Entwurf",
+            "Ablauf",
+            "Aufträge",
+            "Preise",
+            "Menü",
+            "Inhalt",
+            "Kontakt",
+            "Profil",
+            "Fortschritt",
+            "Netzwerke",
+            "Aktuell",
+            "Bildfolge",
+          ][i],
+          depth: 0,
+          size: 18,
+          extra:
+            type === "contactlinks"
+              ? "E-Mail|mailto:fixture@example.invalid\nAnrufen|tel:+493012345"
+              : ["profilelinks", "drawer", "social", "announcement"].includes(
+                    type,
+                  )
+                ? "Anfang|/\nKontakt|/kontakt"
+                : type === "carousel"
+                  ? media
+                  : i === 6 || i === 7 || i === 9
+                    ? "Start|Briefing\nZiel|Übergabe"
+                    : i === 8
+                      ? "180"
+                      : i === 2
+                        ? "Dialog body"
+                        : i === 3
+                          ? "Webdesign|Auf Anfrage"
+                          : i === 4
+                            ? "Wie geht es weiter?|Wir melden uns."
+                            : "",
+          opts:
+            i === 1
+              ? {
+                  fields: [
+                    {
+                      label: "Projektart",
+                      kind: "select",
+                      choices: "Website,Shop",
+                      required: true,
+                    },
+                    {
+                      label: "Artikel",
+                      kind: "number",
+                      choices: "",
+                      required: true,
+                      when: { source: 0, op: "equals", value: "Shop" },
+                    },
+                    {
+                      label: "Marke",
+                      kind: "text",
+                      choices: "",
+                      required: true,
+                      when: { source: 1, op: "filled", value: "" },
+                    },
+                  ],
+                }
+              : i === 5
+                ? { trigger: "delay", once: true }
+                : { motion: "fade", phoneSpace: 4, global: true },
+        }));
+        return wp.apiFetch({
+          path,
+          method: "POST",
+          data: {
+            rev: state.rev,
+            op: "publish",
+            doc: { ...state.draft, rows },
+          },
+        });
+      },
+      { id: PAGE, media: process.env.TEST_MEDIA },
+    );
     const check = await browser.newPage();
+    check.on("pageerror", (e) => problems.push(e.message));
     await check.goto(publicUrl);
     assert.equal(
       await check.locator(".db-contact select[required] option").count(),
@@ -511,6 +583,82 @@ try {
     await check.reload();
     await check.waitForTimeout(3300);
     assert.equal(await check.locator("dialog[open]").count(), 0);
+    const form = check.locator(".db-contact");
+    const number = form.locator("[name=answer_1]"),
+      brand = form.locator("[name=answer_2]");
+    assert.ok(await number.isDisabled());
+    await form.locator("select").selectOption("Shop");
+    assert.ok(await number.isEnabled());
+    assert.ok(await brand.isDisabled());
+    await number.fill("14");
+    assert.ok(await brand.isEnabled());
+    await form.locator("select").selectOption("Website");
+    assert.ok((await number.isDisabled()) && (await brand.isDisabled()));
+    await check.locator(".db-tabs [role=tab]").first().press("ArrowRight");
+    assert.ok(
+      (
+        await check.locator(".db-tabs [role=tabpanel]:visible").innerText()
+      ).includes("Übergabe"),
+    );
+    await check.locator(".db-slides [data-db-slides] button").last().click();
+    assert.equal(
+      await check.locator(".db-slides [data-db-slides] output").innerText(),
+      "2 / 2",
+    );
+    if (process.env.TEST_MEDIA) {
+      await check
+        .locator(".db-carousel [data-db-slides] button")
+        .last()
+        .click();
+      const figure = check.locator(".db-carousel figure:visible");
+      assert.equal(await figure.locator("figcaption").innerText(), "Second");
+      assert.ok(
+        await figure
+          .locator("img")
+          .evaluate((el) => el.complete && el.naturalWidth > 0),
+      );
+      console.log("WordPress attachment carousel passed");
+    }
+    const drawer = check.locator(".db-drawer button[aria-haspopup=dialog]");
+    await drawer.click();
+    assert.equal(
+      await check.locator(".db-drawer-panel[open] nav a").count(),
+      2,
+    );
+    await check.keyboard.press("Escape");
+    await check
+      .locator(".db-drawer-panel[open]")
+      .waitFor({ state: "detached" });
+    assert.ok(await drawer.evaluate((el) => document.activeElement === el));
+    assert.equal(
+      await check.locator(".db-contactlinks a").last().getAttribute("href"),
+      "tel:+493012345",
+    );
+    assert.equal(await check.locator(".db-profilelinks a").count(), 2);
+    assert.equal(await check.locator(".db-social a").count(), 2);
+    const target = await check
+      .locator(".db-contents a")
+      .first()
+      .getAttribute("href");
+    assert.equal(await check.locator(target).innerText(), "Atelier Nord");
+    await check.evaluate(() =>
+      scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await check.waitForFunction(
+      () => document.querySelector("[data-db-reading]").value > 95,
+    );
+    console.log(
+      "drawer focus, contact protocols, link lists, heading targets and reading progress passed",
+    );
+    await check.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(
+      await check
+        .locator(".db-fade")
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName),
+      "none",
+    );
+    console.log("chained conditions, keyboard tabs and slides passed");
     await check.setViewportSize({ width: 390, height: 844 });
     assert.equal(
       await check

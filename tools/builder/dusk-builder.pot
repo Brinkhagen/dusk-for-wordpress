@@ -36,6 +36,9 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
+msgid "Anchor suffix for #db-anchor-"
+msgstr ""
+
 msgid "Animation"
 msgstr ""
 
@@ -49,6 +52,12 @@ msgid "Apply site styles and role limits across this site?"
 msgstr ""
 
 msgid "Apply the layout to a public page first."
+msgstr ""
+
+msgid "Archive description"
+msgstr ""
+
+msgid "Archive title"
 msgstr ""
 
 msgid "Archives"
@@ -72,10 +81,20 @@ msgstr ""
 msgid "Availability"
 msgstr ""
 
+msgid "Below billing details"
+msgstr ""
+
+msgid "Beside billing details"
+msgstr ""
+
 msgid "Breadcrumbs"
 msgstr ""
 
 msgid "Button"
+msgstr ""
+
+msgid ""
+"Cannot copy this component. Check source permissions and layout limits."
 msgstr ""
 
 msgid "Cannot save. Check your permissions and reload."
@@ -85,6 +104,9 @@ msgid "Cart link"
 msgstr ""
 
 msgid "Categories"
+msgstr ""
+
+msgid "Category IDs"
 msgstr ""
 
 msgid "Category slug"
@@ -99,6 +121,12 @@ msgstr ""
 msgid "Checkbox"
 msgstr ""
 
+msgid "Checkout"
+msgstr ""
+
+msgid "Checkout layout"
+msgstr ""
+
 msgid "Choices separated by commas"
 msgstr ""
 
@@ -106,6 +134,9 @@ msgid "Choose an element or explore the studio template."
 msgstr ""
 
 msgid "Choose media"
+msgstr ""
+
+msgid "Cities"
 msgstr ""
 
 msgid "Close"
@@ -117,17 +148,32 @@ msgstr ""
 msgid "Collapse panel"
 msgstr ""
 
+msgid "Columns"
+msgstr ""
+
 msgid "Commerce"
+msgstr ""
+
+msgid "Comparison"
 msgstr ""
 
 msgid ""
 "Compose responsive page layouts with a visual editor and local revisions."
 msgstr ""
 
+msgid "Consultation | 60 min"
+msgstr ""
+
+msgid "Contact buttons"
+msgstr ""
+
 msgid "Contact form"
 msgstr ""
 
 msgid "Contact layout"
+msgstr ""
+
+msgid "Contact links also accept tel: and mailto:"
 msgstr ""
 
 msgid "Content"
@@ -145,13 +191,25 @@ msgstr ""
 msgid "Could not send your message. Check the fields or try again later."
 msgstr ""
 
+msgid "Countdown"
+msgstr ""
+
+msgid "Counter"
+msgstr ""
+
 msgid "Custom CSS"
+msgstr ""
+
+msgid "Customer account"
 msgstr ""
 
 msgid "Dark"
 msgstr ""
 
 msgid "Date"
+msgstr ""
+
+msgid "Delay in milliseconds"
 msgstr ""
 
 msgid "Delete"
@@ -169,6 +227,9 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
+msgid "Detach as editable copy"
+msgstr ""
+
 msgid "Details"
 msgstr ""
 
@@ -178,10 +239,16 @@ msgstr ""
 msgid "Discover our latest projects and the people behind them."
 msgstr ""
 
+msgid "Display conditions"
+msgstr ""
+
 msgid "Divider"
 msgstr ""
 
 msgid "Dock panel"
+msgstr ""
+
+msgid "Does not equal"
 msgstr ""
 
 msgid "Draft only"
@@ -197,6 +264,9 @@ msgid "Dropdown"
 msgstr ""
 
 msgid "Duplicate"
+msgstr ""
+
+msgid "Duration in milliseconds"
 msgstr ""
 
 msgid "Dynamic"
@@ -217,10 +287,16 @@ msgstr ""
 msgid "End"
 msgstr ""
 
+msgid "Equals"
+msgstr ""
+
 msgid "Everywhere"
 msgstr ""
 
 msgid "Excerpt"
+msgstr ""
+
+msgid "Exclude post or page IDs"
 msgstr ""
 
 msgid "Explore projects"
@@ -277,6 +353,9 @@ msgstr ""
 msgid "Halfway down the page"
 msgstr ""
 
+msgid "Has a value"
+msgstr ""
+
 msgid "Header"
 msgstr ""
 
@@ -288,16 +367,34 @@ msgstr ""
 msgid "Heading"
 msgstr ""
 
+msgid "Height in pixels (0–500)"
+msgstr ""
+
+msgid "Icon box"
+msgstr ""
+
 msgid "Image"
 msgstr ""
 
+msgid "Image ID | caption, one per line"
+msgstr ""
+
 msgid "Image IDs separated by commas"
+msgstr ""
+
+msgid "Image carousel"
 msgstr ""
 
 msgid "Import JSON"
 msgstr ""
 
 msgid "Import rejected. Check file size, version and fields."
+msgstr ""
+
+msgid "Include post or page IDs"
+msgstr ""
+
+msgid "Independent design studio"
 msgstr ""
 
 msgid "Insert copy"
@@ -312,7 +409,16 @@ msgstr ""
 msgid "Invalid request."
 msgstr ""
 
+msgid "Is empty"
+msgstr ""
+
+msgid "Item limit"
+msgstr ""
+
 msgid "Label"
+msgstr ""
+
+msgid "Label | destination, one per line (up to 12)"
 msgstr ""
 
 msgid "Lavender"
@@ -357,6 +463,9 @@ msgstr ""
 msgid "Long text"
 msgstr ""
 
+msgid "Menu anchor"
+msgstr ""
+
 msgid "Message"
 msgstr ""
 
@@ -364,6 +473,9 @@ msgid "Midnight"
 msgstr ""
 
 msgid "Modal dialog"
+msgstr ""
+
+msgid "Monospace"
 msgstr ""
 
 msgid "Move down"
@@ -381,6 +493,9 @@ msgstr ""
 msgid "My templates"
 msgstr ""
 
+msgid "Native WooCommerce content appears on the assigned store page."
+msgstr ""
+
 msgid "Nest"
 msgstr ""
 
@@ -393,7 +508,13 @@ msgstr ""
 msgid "Newer version found. Export your work and reload."
 msgstr ""
 
+msgid "Newest first"
+msgstr ""
+
 msgid "Next"
+msgstr ""
+
+msgid "Next slide"
 msgstr ""
 
 msgid "No builder access"
@@ -408,7 +529,13 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
+msgid "Objects in light"
+msgstr ""
+
 msgid "Off"
+msgstr ""
+
+msgid "Oldest first"
 msgstr ""
 
 msgid "On click"
@@ -424,6 +551,9 @@ msgid "Open dialog"
 msgstr ""
 
 msgid "Optional questions, one per line (up to six)"
+msgstr ""
+
+msgid "Order summary"
 msgstr ""
 
 msgid "Original content active"
@@ -465,6 +595,9 @@ msgstr ""
 msgid "Popover"
 msgstr ""
 
+msgid "Post navigation"
+msgstr ""
+
 msgid "Post text"
 msgstr ""
 
@@ -477,10 +610,22 @@ msgstr ""
 msgid "Previous layouts"
 msgstr ""
 
+msgid "Previous slide"
+msgstr ""
+
+msgid "Price list"
+msgstr ""
+
 msgid "Product"
 msgstr ""
 
 msgid "Product ID (empty for current product)"
+msgstr ""
+
+msgid "Product attributes"
+msgstr ""
+
+msgid "Product details and reviews"
 msgstr ""
 
 msgid "Product image"
@@ -498,7 +643,13 @@ msgstr ""
 msgid "Products"
 msgstr ""
 
+msgid "Profile links"
+msgstr ""
+
 msgid "Progress"
+msgstr ""
+
+msgid "Projects"
 msgstr ""
 
 msgid "Public field"
@@ -524,6 +675,9 @@ msgstr ""
 msgid "Quote"
 msgstr ""
 
+msgid "Reading progress"
+msgstr ""
+
 msgid "Ready"
 msgstr ""
 
@@ -531,6 +685,9 @@ msgid "Recent posts"
 msgstr ""
 
 msgid "Redo"
+msgstr ""
+
+msgid "Related products"
 msgstr ""
 
 msgid "Remove field"
@@ -552,6 +709,12 @@ msgid "Restrictions only. Site administrators retain access."
 msgstr ""
 
 msgid "Reuse the active public layout"
+msgstr ""
+
+msgid "Reveal on scroll"
+msgstr ""
+
+msgid "Review your order"
 msgstr ""
 
 msgid "Rise"
@@ -584,16 +747,40 @@ msgstr ""
 msgid "Search layers"
 msgstr ""
 
+msgid "Seasonal collection"
+msgstr ""
+
 msgid "Send message"
 msgstr ""
 
+msgid "Serif"
+msgstr ""
+
 msgid "Settings"
+msgstr ""
+
+msgid "Shopping cart"
+msgstr ""
+
+msgid "Short description"
+msgstr ""
+
+msgid "Shorten the image captions."
+msgstr ""
+
+msgid "Show when"
+msgstr ""
+
+msgid "Side navigation"
 msgstr ""
 
 msgid "Single posts"
 msgstr ""
 
 msgid "Site design and roles"
+msgstr ""
+
+msgid "Site logo"
 msgstr ""
 
 msgid "Site name"
@@ -608,7 +795,31 @@ msgstr ""
 msgid "Site settings saved"
 msgstr ""
 
+msgid "Site time (YYYY-MM-DD HH:mm)"
+msgstr ""
+
+msgid "Site typeface"
+msgstr ""
+
+msgid "Sitemap"
+msgstr ""
+
+msgid "Social links"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Spacer"
+msgstr ""
+
 msgid "Stack"
+msgstr ""
+
+msgid "Star rating"
+msgstr ""
+
+msgid "Stars (0–5)"
 msgstr ""
 
 msgid "Start"
@@ -617,22 +828,46 @@ msgstr ""
 msgid "Start with a layout"
 msgstr ""
 
+msgid "Sticky announcement"
+msgstr ""
+
 msgid "Studio layout"
+msgstr ""
+
+msgid "Studio portfolio"
 msgstr ""
 
 msgid "Surface"
 msgstr ""
 
+msgid "Symbol"
+msgstr ""
+
 msgid "System"
+msgstr ""
+
+msgid "System font"
 msgstr ""
 
 msgid "Table"
 msgstr ""
 
+msgid "Table of contents"
+msgstr ""
+
 msgid "Tablet"
 msgstr ""
 
+msgid "Tabs"
+msgstr ""
+
+msgid "Tag IDs"
+msgstr ""
+
 msgid "Tags"
+msgstr ""
+
+msgid "Target number"
 msgstr ""
 
 msgid "Telephone"
@@ -650,13 +885,25 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
+msgid "Text slides"
+msgstr ""
+
 msgid "Thank you. Your message was accepted."
 msgstr ""
 
 msgid "The layout could not be processed."
 msgstr ""
 
+msgid "The seasonal edit"
+msgstr ""
+
+msgid "Theme default"
+msgstr ""
+
 msgid "Toggle group"
+msgstr ""
+
+msgid "Too many images. Select up to 10 for galleries or 20 for carousels."
 msgstr ""
 
 msgid "Transparent"
@@ -680,6 +927,14 @@ msgstr ""
 msgid "Update section"
 msgstr ""
 
+msgid "Upsells"
+msgstr ""
+
+msgid ""
+"Use one top-level slot on its assigned WooCommerce page. Keep the original "
+"store content."
+msgstr ""
+
 msgid "Use site design"
 msgstr ""
 
@@ -689,6 +944,9 @@ msgstr ""
 msgid ""
 "Use this layout instead of the original page content? The page status stays "
 "unchanged."
+msgstr ""
+
+msgid "Value"
 msgstr ""
 
 msgid "Video"
@@ -709,5 +967,8 @@ msgstr ""
 msgid "WordPress permissions"
 msgstr ""
 
-msgid "Your answers will be emailed to the site administrator."
+msgid "Your answers are sent to the site operator for processing."
+msgstr ""
+
+msgid "Zoom in"
 msgstr ""

@@ -32,7 +32,12 @@ type State = {
 type Media = {
   on: (event: string, callback: () => void) => void;
   open: () => void;
-  state: () => { get: (key: string) => { first: () => { id: number } } };
+  state: () => {
+    get: (key: string) => {
+      first: () => { id: number };
+      toJSON: () => { id: number; caption?: string; alt?: string }[];
+    };
+  };
 };
 declare const wp: {
   element: typeof import("react") & {
@@ -61,7 +66,10 @@ declare const duskConfig: {
   tokens: Omit<Policy, "roles">;
   policy: Policy | null;
   roles: Record<string, string>;
-  sections: Record<Slot, { scope: string; page: number }> | null;
+  sections: Record<
+    Slot,
+    { scope: string; page: number; filters?: Record<string, string> }
+  > | null;
 };
 const React = wp.element,
   { useState, useRef, useEffect } = React,
@@ -69,6 +77,35 @@ const React = wp.element,
   c = duskConfig;
 const path = "/dusk-builder/v1/pages/" + c.id;
 const names: Record<Kind, string> = {
+  drawer: __("Side navigation", "dusk-builder"),
+  profilelinks: __("Profile links", "dusk-builder"),
+  contactlinks: __("Contact buttons", "dusk-builder"),
+  contents: __("Table of contents", "dusk-builder"),
+  reading: __("Reading progress", "dusk-builder"),
+  social: __("Social links", "dusk-builder"),
+  announcement: __("Sticky announcement", "dusk-builder"),
+  tabs: __("Tabs", "dusk-builder"),
+  slides: __("Text slides", "dusk-builder"),
+  pricing: __("Price list", "dusk-builder"),
+  carousel: __("Image carousel", "dusk-builder"),
+  spacer: __("Spacer", "dusk-builder"),
+  stars: __("Star rating", "dusk-builder"),
+  counter: __("Counter", "dusk-builder"),
+  countdown: __("Countdown", "dusk-builder"),
+  logo: __("Site logo", "dusk-builder"),
+  archiveheading: __("Archive title", "dusk-builder"),
+  archivetext: __("Archive description", "dusk-builder"),
+  postnav: __("Post navigation", "dusk-builder"),
+  sitemap: __("Sitemap", "dusk-builder"),
+  anchor: __("Menu anchor", "dusk-builder"),
+  iconbox: __("Icon box", "dusk-builder"),
+  cart: __("Shopping cart", "dusk-builder"),
+  checkout: __("Checkout", "dusk-builder"),
+  myaccount: __("Customer account", "dusk-builder"),
+  related: __("Related products", "dusk-builder"),
+  upsells: __("Upsells", "dusk-builder"),
+  productexcerpt: __("Short description", "dusk-builder"),
+  attributes: __("Product attributes", "dusk-builder"),
   author: __("Author", "dusk-builder"),
   excerpt: __("Excerpt", "dusk-builder"),
   featured: __("Featured image", "dusk-builder"),
@@ -81,6 +118,7 @@ const names: Record<Kind, string> = {
   rating: __("Product rating", "dusk-builder"),
   sku: __("SKU", "dusk-builder"),
   buy: __("Purchase button", "dusk-builder"),
+  producttabs: __("Product details and reviews", "dusk-builder"),
   cartlink: __("Cart link", "dusk-builder"),
   accordion: __("Accordion", "dusk-builder"),
   testimonial: __("Testimonial", "dusk-builder"),
@@ -255,6 +293,32 @@ function Icon({ name }: { name: keyof typeof glyphs | Kind }) {
                 categories: "layers",
                 gallery: "grid",
                 buy: "button",
+                drawer: "nav",
+                profilelinks: "list",
+                contactlinks: "contact",
+                social: "site",
+                contents: "list",
+                reading: "progress",
+                announcement: "heading",
+                tabs: "layers",
+                producttabs: "layers",
+                carousel: "image",
+                slides: "video",
+                pricing: "list",
+                spacer: "rule",
+                stars: "progress",
+                counter: "heading",
+                countdown: "date",
+                logo: "image",
+                archiveheading: "title",
+                archivetext: "text",
+                postnav: "nav",
+                sitemap: "list",
+                anchor: "field",
+                iconbox: "grid",
+                myaccount: "site",
+                productexcerpt: "text",
+                attributes: "list",
               } as Record<string, keyof typeof glyphs>
             )[name] ?? "products"
           ]
@@ -478,9 +542,13 @@ function Sections({ rev, dirty }: { rev: number; dirty: boolean }) {
       await wp.apiFetch({
         path: "/dusk-builder/v1/sections/" + slot,
         method: "POST",
-        data: { scope, page: c.id, rev },
+        data: { scope, page: c.id, rev, filters: slots[slot].filters },
       });
-      c.sections![slot] = { scope, page: scope === "off" ? 0 : c.id };
+      c.sections![slot] = {
+        scope,
+        filters: slots[slot].filters,
+        page: scope === "off" ? 0 : c.id,
+      };
       setSlots({ ...c.sections! });
       setMessage(__("Site section updated.", "dusk-builder"));
     } catch {
@@ -540,6 +608,39 @@ function Sections({ rev, dirty }: { rev: number; dirty: boolean }) {
                 ))}
             </select>
           </label>
+          {slots[slot].scope !== "off" && (
+            <details>
+              <summary>{__("Display conditions", "dusk-builder")}</summary>
+              {Object.entries({
+                include: __("Include post or page IDs", "dusk-builder"),
+                exclude: __("Exclude post or page IDs", "dusk-builder"),
+                categories: __("Category IDs", "dusk-builder"),
+                tags: __("Tag IDs", "dusk-builder"),
+              }).map(([key, title]) => (
+                <label key={key}>
+                  {title}
+                  <input
+                    dir="ltr"
+                    maxLength={512}
+                    placeholder="1, 23, 45"
+                    value={slots[slot].filters?.[key] ?? ""}
+                    onChange={(e) =>
+                      setSlots({
+                        ...slots,
+                        [slot]: {
+                          ...slots[slot],
+                          filters: {
+                            ...slots[slot].filters,
+                            [key]: e.target.value,
+                          },
+                        },
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </details>
+          )}
           <button
             disabled={dirty && slots[slot].scope !== "off"}
             onClick={() => assign(slot)}
@@ -596,6 +697,37 @@ function App({ data }: { data: State }) {
     [doc.rows],
   );
   const row = doc.rows[index.get(selected) ?? -1];
+  async function localizeComponent() {
+    if (
+      !row ||
+      row.type !== "component" ||
+      !/^\d+$/.test(row.extra) ||
+      Number(row.extra) === c.id
+    )
+      return;
+    try {
+      const source = await wp.apiFetch<Layout>({
+        path: "/dusk-builder/v1/components/" + row.extra,
+      });
+      if (timeline.current !== f) return;
+      const next = paste(f, source);
+      if (next === f) throw Error();
+      commit({
+        ...next,
+        doc: {
+          ...next.doc,
+          rows: next.doc.rows.filter((r) => r.id !== row.id),
+        },
+      });
+    } catch {
+      setStatus(
+        __(
+          "Cannot copy this component. Check source permissions and layout limits.",
+          "dusk-builder",
+        ),
+      );
+    }
+  }
   function option(o: Options) {
     patch({ opts: { ...row?.opts, ...o } });
   }
@@ -708,7 +840,12 @@ function App({ data }: { data: State }) {
               "Newer version found. Export your work and reload.",
               "dusk-builder",
             )
-          : __("Save failed. Check the layout and retry.", "dusk-builder"),
+          : (error as { data?: { status: number } })?.data?.status === 422
+            ? __(
+                "Use one top-level slot on its assigned WooCommerce page. Keep the original store content.",
+                "dusk-builder",
+              )
+            : __("Save failed. Check the layout and retry.", "dusk-builder"),
       );
     } finally {
       working.current = false;
@@ -836,10 +973,37 @@ function App({ data }: { data: State }) {
   }
   function media() {
     if (!row || !wp.media) return;
-    const frame = wp.media({ library: { type: row.type }, multiple: false });
+    const multiple = ["gallery", "carousel"].includes(row.type);
+    const frame = wp.media({
+      library: { type: multiple ? "image" : row.type },
+      multiple,
+    });
     frame.on("select", () => {
-      if (timeline.current === f)
-        patch({ extra: String(frame.state().get("selection").first().id) });
+      if (timeline.current !== f) return;
+      const selection = frame.state().get("selection");
+      if (!multiple) return patch({ extra: String(selection.first().id) });
+      const photos = selection.toJSON();
+      if (photos.length > (row.type === "gallery" ? 10 : 20))
+        return setStatus(
+          __(
+            "Too many images. Select up to 10 for galleries or 20 for carousels.",
+            "dusk-builder",
+          ),
+        );
+      const extra =
+        row.type === "gallery"
+          ? photos.map((p) => p.id).join(",")
+          : photos
+              .map(
+                (p) =>
+                  p.id +
+                  "|" +
+                  (p.caption || p.alt || "").replace(/[\n\r]/g, " "),
+              )
+              .join("\n");
+      if (new TextEncoder().encode(extra).length > 8192)
+        return setStatus(__("Shorten the image captions.", "dusk-builder"));
+      patch({ extra });
     });
     frame.open();
   }
@@ -947,6 +1111,21 @@ function App({ data }: { data: State }) {
             )}
             <div
               className={"db-children " + r.type}
+              style={
+                r.type === "grid" && r.opts?.columns
+                  ? {
+                      display: "grid",
+                      gridTemplateColumns:
+                        "repeat(" +
+                        (mode === "phone"
+                          ? (r.opts.phoneColumns ?? 1)
+                          : mode === "tablet"
+                            ? (r.opts.tabletColumns ?? 2)
+                            : r.opts.columns) +
+                        ",minmax(0,1fr))",
+                    }
+                  : undefined
+              }
               onDragOver={(e) => {
                 if (e.currentTarget === e.target) e.preventDefault();
               }}
@@ -985,6 +1164,7 @@ function App({ data }: { data: State }) {
       style={
         {
           "--site": tokens.color,
+          "--db-font": tokens.font ?? "inherit",
           "--radius": tokens.radius + "px",
           "--gap": tokens.gap + "px",
         } as React.CSSProperties
@@ -1154,7 +1334,16 @@ function App({ data }: { data: State }) {
               >
                 {__("Studio layout", "dusk-builder")}
               </button>
-              {(["journal", "store", "support"] as const).map((type) => (
+              {(
+                [
+                  "journal",
+                  "store",
+                  "support",
+                  "atelier",
+                  "retail",
+                  "payment",
+                ] as const
+              ).map((type) => (
                 <button
                   key={type}
                   onClick={() => {
@@ -1185,15 +1374,71 @@ function App({ data }: { data: State }) {
                         make("price"),
                         make("stock"),
                         make("buy"),
+                        make("producttabs"),
                       ],
                       support: [make("heading"), make("contact")],
+                      atelier: [
+                        {
+                          ...make("heading"),
+                          text: __("Objects in light", "dusk-builder"),
+                          size: 64,
+                          opts: { motion: "rise" as const },
+                        },
+                        {
+                          ...make("text"),
+                          text: __("Independent design studio", "dusk-builder"),
+                        },
+                        { ...make("grid"), tone: "tint" as const },
+                        {
+                          ...create(
+                            "counter",
+                            __("Projects", "dusk-builder"),
+                            2,
+                          ),
+                          extra: "128",
+                        },
+                        {
+                          ...create("counter", __("Cities", "dusk-builder"), 2),
+                          extra: "14",
+                        },
+                        {
+                          ...make("pricing"),
+                          extra: __("Consultation | 60 min", "dusk-builder"),
+                        },
+                      ],
+                      retail: [
+                        {
+                          ...make("heading"),
+                          text: __("The seasonal edit", "dusk-builder"),
+                          size: 58,
+                        },
+                        make("products"),
+                        make("cartlink"),
+                      ],
+                      payment: [
+                        {
+                          ...make("heading"),
+                          text: __("Review your order", "dusk-builder"),
+                        },
+                        {
+                          ...make("checkout", 0),
+                          opts: { checkout: "split" as const },
+                        },
+                      ],
                     };
                     replace({
                       ...empty,
                       rows: [
                         {
                           ...top,
-                          tone: type === "support" ? "tint" : "plain",
+                          tone:
+                            type === "atelier"
+                              ? "aurora"
+                              : type === "retail"
+                                ? "ink"
+                                : type === "support" || type === "payment"
+                                  ? "tint"
+                                  : "plain",
                           space: 36,
                         },
                         ...groups[type],
@@ -1205,7 +1450,13 @@ function App({ data }: { data: State }) {
                     ? __("Article layout", "dusk-builder")
                     : type === "store"
                       ? __("Product layout", "dusk-builder")
-                      : __("Contact layout", "dusk-builder")}
+                      : type === "atelier"
+                        ? __("Studio portfolio", "dusk-builder")
+                        : type === "retail"
+                          ? __("Seasonal collection", "dusk-builder")
+                          : type === "payment"
+                            ? __("Checkout layout", "dusk-builder")
+                            : __("Contact layout", "dusk-builder")}
                 </button>
               ))}
               <button onClick={() => saveFile(doc)}>
@@ -1318,6 +1569,23 @@ function App({ data }: { data: State }) {
                       "search",
                       "modal",
                       "accordion",
+                      "drawer",
+                      "profilelinks",
+                      "contactlinks",
+                      "contents",
+                      "reading",
+                      "social",
+                      "announcement",
+                      "tabs",
+                      "slides",
+                      "pricing",
+                      "carousel",
+                      "spacer",
+                      "stars",
+                      "counter",
+                      "countdown",
+                      "anchor",
+                      "iconbox",
                     ],
                   ],
                   [
@@ -1338,6 +1606,11 @@ function App({ data }: { data: State }) {
                       "tags",
                       "categories",
                       "results",
+                      "logo",
+                      "archiveheading",
+                      "archivetext",
+                      "postnav",
+                      "sitemap",
                       "component",
                     ],
                   ],
@@ -1351,6 +1624,14 @@ function App({ data }: { data: State }) {
                       "sku",
                       "buy",
                       "cartlink",
+                      "producttabs",
+                      "cart",
+                      "checkout",
+                      "myaccount",
+                      "related",
+                      "upsells",
+                      "productexcerpt",
+                      "attributes",
                     ],
                   ],
                 ] as [string, Kind[]][]
@@ -1543,6 +1824,19 @@ function App({ data }: { data: State }) {
                 "stock",
                 "buy",
                 "cartlink",
+                "producttabs",
+                "logo",
+                "archiveheading",
+                "archivetext",
+                "postnav",
+                "sitemap",
+                "cart",
+                "checkout",
+                "myaccount",
+                "related",
+                "upsells",
+                "productexcerpt",
+                "attributes",
                 "sku",
                 "body",
                 "excerpt",
@@ -1569,7 +1863,9 @@ function App({ data }: { data: State }) {
                   />
                 </label>
               )}
-              {["image", "video", "audio"].includes(row.type) &&
+              {["image", "video", "audio", "gallery", "carousel"].includes(
+                row.type,
+              ) &&
                 typeof wp.media === "function" && (
                   <button onClick={media}>
                     {__("Choose media", "dusk-builder")} {row.extra}
@@ -1585,7 +1881,26 @@ function App({ data }: { data: State }) {
                 "field",
                 "component",
                 "modal",
+                "tabs",
+                "slides",
+                "pricing",
+                "carousel",
+                "spacer",
+                "stars",
+                "counter",
+                "countdown",
+                "anchor",
+                "iconbox",
+                "related",
+                "upsells",
+                "productexcerpt",
+                "attributes",
                 "gallery",
+                "drawer",
+                "profilelinks",
+                "contactlinks",
+                "social",
+                "announcement",
                 "accordion",
                 "table",
                 "notice",
@@ -1598,48 +1913,85 @@ function App({ data }: { data: State }) {
                 "buy",
               ].includes(row.type) && (
                 <label>
-                  {row.type === "component"
-                    ? __(
-                        "Public source page ID (up to 150 elements, no nested layouts, results or forms)",
+                  {row.type === "component" ? (
+                    __(
+                      "Public source page ID (up to 150 elements, no nested layouts, results or forms)",
+                      "dusk-builder",
+                    )
+                  ) : [
+                      "price",
+                      "related",
+                      "upsells",
+                      "productexcerpt",
+                      "attributes",
+                      "stock",
+                      "productimage",
+                      "rating",
+                      "sku",
+                      "buy",
+                    ].includes(row.type) ? (
+                    __("Product ID (empty for current product)", "dusk-builder")
+                  ) : [
+                      "drawer",
+                      "profilelinks",
+                      "contactlinks",
+                      "social",
+                      "announcement",
+                    ].includes(row.type) ? (
+                    <>
+                      {__(
+                        "Label | destination, one per line (up to 12)",
                         "dusk-builder",
-                      )
-                    : [
-                          "price",
-                          "stock",
-                          "productimage",
-                          "rating",
-                          "sku",
-                          "buy",
-                        ].includes(row.type)
-                      ? __(
-                          "Product ID (empty for current product)",
-                          "dusk-builder",
-                        )
-                      : row.type === "gallery"
-                        ? __("Image IDs separated by commas", "dusk-builder")
-                        : ["accordion", "table"].includes(row.type)
-                          ? __(
-                              "One pair per line, separated by |",
-                              "dusk-builder",
-                            )
-                          : row.type === "contact"
-                            ? __(
-                                "Optional questions, one per line (up to six)",
-                                "dusk-builder",
-                              )
-                            : row.type === "field"
-                              ? __(
-                                  "Public key allowed by the site",
-                                  "dusk-builder",
-                                )
-                              : row.type === "button"
-                                ? __("Link (HTTPS or /path)", "dusk-builder")
-                                : row.type === "posts" ||
-                                    row.type === "products"
-                                  ? __("Category slug", "dusk-builder")
-                                  : row.type === "progress"
-                                    ? __("Percentage", "dusk-builder")
-                                    : __("Details", "dusk-builder")}
+                      )}
+                      {row.type === "contactlinks" && (
+                        <small>
+                          {__(
+                            "Contact links also accept tel: and mailto:",
+                            "dusk-builder",
+                          )}
+                        </small>
+                      )}
+                    </>
+                  ) : row.type === "carousel" ? (
+                    __("Image ID | caption, one per line", "dusk-builder")
+                  ) : row.type === "countdown" ? (
+                    __("Site time (YYYY-MM-DD HH:mm)", "dusk-builder")
+                  ) : row.type === "anchor" ? (
+                    __("Anchor suffix for #db-anchor-", "dusk-builder")
+                  ) : row.type === "stars" ? (
+                    __("Stars (0–5)", "dusk-builder")
+                  ) : row.type === "spacer" ? (
+                    __("Height in pixels (0–500)", "dusk-builder")
+                  ) : row.type === "counter" ? (
+                    __("Target number", "dusk-builder")
+                  ) : row.type === "iconbox" ? (
+                    __("Symbol", "dusk-builder")
+                  ) : row.type === "gallery" ? (
+                    __("Image IDs separated by commas", "dusk-builder")
+                  ) : [
+                      "accordion",
+                      "table",
+                      "slides",
+                      "pricing",
+                      "tabs",
+                    ].includes(row.type) ? (
+                    __("One pair per line, separated by |", "dusk-builder")
+                  ) : row.type === "contact" ? (
+                    __(
+                      "Optional questions, one per line (up to six)",
+                      "dusk-builder",
+                    )
+                  ) : row.type === "field" ? (
+                    __("Public key allowed by the site", "dusk-builder")
+                  ) : row.type === "button" ? (
+                    __("Link (HTTPS or /path)", "dusk-builder")
+                  ) : row.type === "posts" || row.type === "products" ? (
+                    __("Category slug", "dusk-builder")
+                  ) : row.type === "progress" ? (
+                    __("Percentage", "dusk-builder")
+                  ) : (
+                    __("Details", "dusk-builder")
+                  )}
                   {row.type === "field" ? (
                     <>
                       <input
@@ -1661,6 +2013,11 @@ function App({ data }: { data: State }) {
                     />
                   )}
                 </label>
+              )}
+              {row.type === "component" && (
+                <button onClick={localizeComponent}>
+                  {__("Detach as editable copy", "dusk-builder")}
+                </button>
               )}
               <Inspector row={row} change={option} />
               {!container(row) && (

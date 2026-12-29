@@ -1,3 +1,20 @@
+# Local measurements for 1.0.0-alpha.4
+
+Chrome 159.0.8154.113 headless, PHP 8.3.38, local WordPress 7.2, SQLite and the same Windows host as alpha.3. Groups of one stack and nine text leaves. The browser selects nearby elements cyclically and waits two animation frames, checking the selected state. PHP measures document validation and HTML generation after bootstrap. Each distribution contains 20 observations with nearest rank percentiles. PHP discards three warmups. The p99 here is the maximum. Draft and reload are single observations. Used JS heap follows forced collection via CDP. Native allocations and total process memory are excluded.
+
+| Rows | Selection p50 / p95 / p99 ms | PHP p50 / p95 / p99 ms | Draft ms | Reload ms | Heap MiB | DOM | HTML bytes |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 30 | 13.90 / 14.10 / 68.80 | 0.17 / 0.18 / 0.19 | 262.7 | 879 | 23.59 | 1054 | 9396 |
+| 250 | 13.90 / 14.10 / 31.90 | 1.36 / 1.74 / 1.88 | 267.0 | 888 | 23.78 | 1340 | 41827 |
+| 1000 | 13.80 / 14.10 / 14.40 | 5.36 / 5.55 / 5.86 | 270.5 | 933 | 24.70 | 2315 | 152602 |
+| 3000 | 15.70 / 17.40 / 18.40 | 15.85 / 16.21 / 16.72 | 306.3 | 1088 | 27.14 | 4915 | 449802 |
+
+Selection p95 at 3,000 rows was 17.4 ms against 23.9 ms in the recorded optimized alpha.3 run. JS heap rose from 26.97 MiB to 27.14 MiB. The document had 96 more DOM nodes. Timing variation across development runs was substantial. These observations cannot establish a causal speedup. They exclude real-user INP, payments, populated media, deep trees, thermal throttling and concurrent writers. The full canvas still mounts all elements.
+
+See [raw samples](alpha4-results.json), [browser script](browser.mjs), [PHP script](benchmark.php) and [QA](QA.md). No reference archives were executed.
+
+---
+
 # Local measurements for 1.0.0-alpha.3
 
 Chrome 159 headless, PHP 8.3.38, WordPress 7.2, SQLite and loopback on the Windows host described below. Each row uses groups of one stack and nine text leaves. Selection clicks eight nearby rows cyclically and checks the selected state after two animation frames. PHP measures validation and HTML generation together. Times are milliseconds. Nearest rank over 20 samples, with three PHP warmups. Each reload and draft write has one observation. Heap is used JavaScript memory after forced garbage collection via CDP, excluding native allocations. DOM counts include the WordPress shell.

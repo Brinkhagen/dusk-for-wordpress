@@ -80,3 +80,60 @@ test("over-depth copies leave the original document unchanged", () => {
   const f = { doc: { ...base, rows }, selected: rows[8].id };
   assert.equal(paste(f, base), f);
 });
+import { container, kinds } from "./engine.ts";
+test("seeded command sequence preserves tree shape, history and IDs", () => {
+  let seed = 0x4455534b;
+  function choose(list) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return list[Math.floor((seed / 4294967296) * list.length)];
+  }
+  const timeline = new Timeline(base);
+  for (let n = 0; n < 2500; n++) {
+    const rows = timeline.current.doc.rows;
+    const prev = { ...timeline.current, selected: choose(rows)?.id ?? "" };
+    timeline.current = prev;
+    const op =
+      rows.length > 180
+        ? "delete"
+        : rows.length < 4
+          ? "insert"
+          : choose([
+              "up",
+              "down",
+              "in",
+              "out",
+              "drop",
+              "duplicate",
+              "delete",
+              "insert",
+              "paste",
+            ]);
+    const next =
+      op === "insert"
+        ? insert(
+            prev,
+            create(choose(["stack", "grid", choose(kinds)]), "sample"),
+          )
+        : op === "paste"
+          ? paste(prev, fragment(prev))
+          : command(prev, op, choose(rows).id);
+    timeline.commit(next);
+    if (next !== prev) {
+      timeline.travel();
+      assert.equal(timeline.current, prev);
+      timeline.travel(true);
+      assert.equal(timeline.current, next);
+    }
+    const items = timeline.current.doc.rows;
+    assert.equal(new Set(items.map((item) => item.id)).size, items.length);
+    assert.ok(timeline.past.length <= 80);
+    assert.ok(
+      items.length === 0 || items.some((item) => item.id === next.selected),
+    );
+    let limit = 0;
+    for (const item of items) {
+      assert.ok(item.depth >= 0 && item.depth <= Math.min(limit, 8));
+      limit = item.depth + Number(container(item));
+    }
+  }
+});

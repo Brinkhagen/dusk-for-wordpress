@@ -46,6 +46,36 @@ export const kinds = [
   "categories",
   "gallery",
   "component",
+  "drawer",
+  "profilelinks",
+  "contactlinks",
+  "contents",
+  "reading",
+  "social",
+  "announcement",
+  "tabs",
+  "slides",
+  "pricing",
+  "carousel",
+  "spacer",
+  "stars",
+  "counter",
+  "countdown",
+  "logo",
+  "archiveheading",
+  "archivetext",
+  "postnav",
+  "sitemap",
+  "anchor",
+  "iconbox",
+  "cart",
+  "checkout",
+  "producttabs",
+  "myaccount",
+  "related",
+  "upsells",
+  "productexcerpt",
+  "attributes",
 ] as const;
 export type Kind = (typeof kinds)[number];
 export type Row = {
@@ -77,13 +107,21 @@ export function create(type: Kind, text: string, depth = 0): Row {
     depth,
     text,
     extra:
-      type === "field"
-        ? "subtitle"
-        : type === "button"
-          ? "/"
-          : type === "progress"
-            ? "60"
-            : "",
+      type === "counter"
+        ? "100"
+        : type === "spacer"
+          ? "32"
+          : type === "stars"
+            ? "5"
+            : type === "iconbox"
+              ? "✦"
+              : type === "field"
+                ? "subtitle"
+                : type === "button"
+                  ? "/"
+                  : type === "progress"
+                    ? "60"
+                    : "",
     size: large ? 48 : 18,
     tablet: large ? 38 : 17,
     phone: large ? 30 : 16,
@@ -213,11 +251,24 @@ export type Field = {
     | "tel";
   required: boolean;
   choices: string;
+  when?: {
+    source: number;
+    op: "equals" | "differs" | "filled" | "empty";
+    value: string;
+  };
 };
 export type Options = {
   tabletSpace?: number;
   phoneSpace?: number;
-  motion?: "none" | "rise" | "lift" | "fade";
+  columns?: number;
+  tabletColumns?: number;
+  phoneColumns?: number;
+  limit?: number;
+  sort?: "newest" | "oldest" | "title";
+  checkout?: "default" | "split" | "stack";
+  duration?: number;
+  delay?: number;
+  motion?: "none" | "rise" | "lift" | "fade" | "zoom" | "reveal";
   trigger?: "click" | "delay" | "scroll";
   once?: boolean;
   global?: boolean;
