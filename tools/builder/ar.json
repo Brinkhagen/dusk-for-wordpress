@@ -356,5 +356,9 @@
   "Widget area": "منطقة الودجات",
   "Approved shortcode": "رمز قصير معتمد",
   "Select a public source": "اختر مصدرًا عامًا",
-  "Only sources approved by this site can be displayed.": "يمكن عرض المصادر التي اعتمدها هذا الموقع فقط."
+  "Only sources approved by this site can be displayed.": "يمكن عرض المصادر التي اعتمدها هذا الموقع فقط.",
+  "Author IDs": "معرّفات الكتّاب",
+  "Exclude author IDs": "استبعاد معرّفات الكتّاب",
+  "Exclude category IDs": "استبعاد معرّفات التصنيفات",
+  "Exclude tag IDs": "استبعاد معرّفات الوسوم"
 }

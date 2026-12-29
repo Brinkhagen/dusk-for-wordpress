@@ -36,7 +36,7 @@ function assign_section( \WP_REST_Request $request ) {
 	$key     = 'dusk_builder_section_' . $request->get_url_params()['slot'];
 	$scope   = $input['scope'] ?? '';
 	$filters = $input['filters'] ?? array();
-	if ( ! is_array( $filters ) || array_diff( array_keys( $filters ), array( 'include', 'exclude', 'categories', 'tags' ) ) ) {
+	if ( ! is_array( $filters ) || array_diff( array_keys( $filters ), array( 'include', 'exclude', 'categories', 'tags', 'authors', 'excludeAuthors', 'excludeCategories', 'excludeTags' ) ) ) {
 		return problem( 400 );
 	}
 	foreach ( $filters as $csv ) {
@@ -192,15 +192,17 @@ function matches_filters( array $filters ): bool {
 		if ( '' === $csv ) {
 			continue;
 		}
-		$ids  = array_map( 'intval', explode( ',', $csv ) );
-		$pass = match ( $key ) {
+		$ids      = array_map( 'intval', explode( ',', $csv ) );
+		$negative = in_array( $key, array( 'excludeAuthors', 'excludeCategories', 'excludeTags' ), true );
+		$pass     = match ( $key ) {
+			'authors', 'excludeAuthors'=>$id ? in_array( (int) get_post_field( 'post_author', $id ), $ids, true ) : is_author( $ids ),
 			'include'=>in_array( $id, $ids, true ),
 			'exclude'=> ! in_array( $id, $ids, true ),
-			'categories'=>$id ? has_category( $ids, $id ) : is_category( $ids ),
-			'tags'=>$id ? has_tag( $ids, $id ) : is_tag( $ids ),
+			'categories', 'excludeCategories'=>$id ? has_category( $ids, $id ) : is_category( $ids ),
+			'tags', 'excludeTags'=>$id ? has_tag( $ids, $id ) : is_tag( $ids ),
 			default=>false,
 		};
-		if ( ! $pass ) {
+		if ( $negative === $pass ) {
 			return false;
 		}
 	}

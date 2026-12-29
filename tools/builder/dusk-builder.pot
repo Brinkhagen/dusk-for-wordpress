@@ -90,6 +90,9 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
+msgid "Author IDs"
+msgstr ""
+
 msgid "Auto-open once per tab"
 msgstr ""
 
@@ -323,7 +326,16 @@ msgstr ""
 msgid "Excerpt"
 msgstr ""
 
+msgid "Exclude author IDs"
+msgstr ""
+
+msgid "Exclude category IDs"
+msgstr ""
+
 msgid "Exclude post or page IDs"
+msgstr ""
+
+msgid "Exclude tag IDs"
 msgstr ""
 
 msgid "Explore projects"

@@ -1,0 +1,4 @@
+Chrome 159.0.8154.113, fresh loopback WordPress installations, target.mjs
+First run reached the tag archive assertion after passing editor readback, singular author/category/tag intersection, each of the three exclusion groups and author archive inclusion and exclusion. The test URL ?tag_id=2 did not display the expected archive layout. Changed the fixture URL to use the slug returned by the REST API.
+Focused continuation with ARCHIVES_ONLY enabled
+PASS 159.0.8154.113 tag and category archive matches, exclusions and invalid author list rejection

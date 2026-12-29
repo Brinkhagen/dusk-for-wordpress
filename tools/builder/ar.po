@@ -90,6 +90,9 @@ msgstr "الشفق"
 msgid "Author"
 msgstr "الكاتب"
 
+msgid "Author IDs"
+msgstr "معرّفات الكتّاب"
+
 msgid "Auto-open once per tab"
 msgstr "فتح تلقائي مرة واحدة لكل علامة تبويب"
 
@@ -323,8 +326,17 @@ msgstr "في كل مكان"
 msgid "Excerpt"
 msgstr "المقتطف"
 
+msgid "Exclude author IDs"
+msgstr "استبعاد معرّفات الكتّاب"
+
+msgid "Exclude category IDs"
+msgstr "استبعاد معرّفات التصنيفات"
+
 msgid "Exclude post or page IDs"
 msgstr "استبعاد معرّفات المقالات أو الصفحات"
+
+msgid "Exclude tag IDs"
+msgstr "استبعاد معرّفات الوسوم"
 
 msgid "Explore projects"
 msgstr "استكشف المشاريع"

@@ -688,6 +688,10 @@ function Sections({ rev, dirty }: { rev: number; dirty: boolean }) {
                 exclude: __("Exclude post or page IDs", "dusk-builder"),
                 categories: __("Category IDs", "dusk-builder"),
                 tags: __("Tag IDs", "dusk-builder"),
+                authors: __("Author IDs", "dusk-builder"),
+                excludeAuthors: __("Exclude author IDs", "dusk-builder"),
+                excludeCategories: __("Exclude category IDs", "dusk-builder"),
+                excludeTags: __("Exclude tag IDs", "dusk-builder"),
               }).map(([key, title]) => (
                 <label key={key}>
                   {title}

@@ -356,5 +356,9 @@
   "Widget area": "Widget-Bereich",
   "Approved shortcode": "Freigegebener Shortcode",
   "Select a public source": "Öffentliche Quelle wählen",
-  "Only sources approved by this site can be displayed.": "Nur von dieser Website freigegebene Quellen sind verfügbar."
+  "Only sources approved by this site can be displayed.": "Nur von dieser Website freigegebene Quellen sind verfügbar.",
+  "Author IDs": "Autoren-IDs",
+  "Exclude author IDs": "Autoren-IDs ausschließen",
+  "Exclude category IDs": "Kategorie-IDs ausschließen",
+  "Exclude tag IDs": "Schlagwort-IDs ausschließen"
 }

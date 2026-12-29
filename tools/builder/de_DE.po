@@ -90,6 +90,9 @@ msgstr "Aurora"
 msgid "Author"
 msgstr "Autor"
 
+msgid "Author IDs"
+msgstr "Autoren-IDs"
+
 msgid "Auto-open once per tab"
 msgstr "Pro Tab einmal automatisch öffnen"
 
@@ -327,8 +330,17 @@ msgstr "Überall"
 msgid "Excerpt"
 msgstr "Textauszug"
 
+msgid "Exclude author IDs"
+msgstr "Autoren-IDs ausschließen"
+
+msgid "Exclude category IDs"
+msgstr "Kategorie-IDs ausschließen"
+
 msgid "Exclude post or page IDs"
 msgstr "Beitrags- oder Seiten-IDs ausschließen"
+
+msgid "Exclude tag IDs"
+msgstr "Schlagwort-IDs ausschließen"
 
 msgid "Explore projects"
 msgstr "Projekte entdecken"

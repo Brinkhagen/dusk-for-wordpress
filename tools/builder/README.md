@@ -117,3 +117,9 @@ add_filter(
 Aliases use lowercase ASCII letters, digits, hyphens and underscores, start with a letter and have at most 64 characters. The first 100 definitions are evaluated. Removing an alias, unregistering the shortcode or deactivating the widget area suppresses output at the next uncached render. Editor data contains only names. The REST preview skips callback execution. The renderer suppresses nested native source evaluation.
 
 For sources.mjs use the editor lab credentials, a fresh published lab page and source-fixture.php as a temporary MU plugin on the disposable loopback installation. Set DUSK_SOURCE_LAB=yes only on that PHP test server. The scenario verifies both palette entries, public rendering and rejected raw shortcode input. The behavior fixture also checks filter failure, callback failure, multiple tags, recovery and revocation.
+
+### Display conditions
+
+Author, category and tag ID lists accept at most 40 positive IDs per group. A match in any exclusion group takes priority. Each nonempty inclusion group must match at least one of its IDs. Author filters apply to singular content or the current author archive. Category and tag filters use the current post or the corresponding term archive. They do not filter the posts inside archive loops.
+
+Run node target.mjs on a fresh isolated English WordPress site with no section assignments, a blank public PAGE and administrator LOGIN and PASS. Set BASE to the loopback origin and CHROME to Chrome. This creates a tag and a post, publishes a local layout, assigns test routes, and clears both routes on completion. Leave ARCHIVES_ONLY unset for the full suite.

@@ -1485,7 +1485,11 @@
       include: __2("Include post or page IDs", "dusk-builder"),
       exclude: __2("Exclude post or page IDs", "dusk-builder"),
       categories: __2("Category IDs", "dusk-builder"),
-      tags: __2("Tag IDs", "dusk-builder")
+      tags: __2("Tag IDs", "dusk-builder"),
+      authors: __2("Author IDs", "dusk-builder"),
+      excludeAuthors: __2("Exclude author IDs", "dusk-builder"),
+      excludeCategories: __2("Exclude category IDs", "dusk-builder"),
+      excludeTags: __2("Exclude tag IDs", "dusk-builder")
     }).map(([key, title]) => /* @__PURE__ */ React2.createElement("label", { key }, title, /* @__PURE__ */ React2.createElement(
       "input",
       {
