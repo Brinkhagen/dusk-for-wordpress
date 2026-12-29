@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 import secrets
+import re
 import fcntl
 from pathlib import Path
 from zipfile import ZipFile
@@ -87,7 +88,53 @@ def finish_retirement(vault,held,record):
     publish(vault,record)
     print('Stage files retired. Vault retained. Managed tables removed:',bool(record.get('tables_removed')))
 
-def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
+def nginx(record,options):
+    """Emit a reviewable TLS-only vhost, never change the running server."""
+    root=Path(record['root'])
+    host=record['url'].removeprefix('https://')
+    require(record['url']=='https://'+host and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*',host),'invalid host')
+    cert,key,auth,socket=options
+    for path in (root,cert,key,auth,socket):
+        require(path and path.is_absolute() and path.resolve()==path and
+                re.fullmatch(r'/[A-Za-z0-9_./-]+',str(path)),'absolute paths without links required')
+    for path in (cert,key,auth):
+        require(path.is_file() and path.stat().st_size>0 and not path.is_relative_to(root)
+                and not path.is_relative_to(record['vault']),'separate host files required')
+    require(not socket.is_relative_to(root) and not socket.is_relative_to(record['vault'])
+            and not key.stat().st_mode & 0o007 and not auth.stat().st_mode & 0o007,'check host permissions')
+    print(fr"""server {{
+    listen 443 ssl;
+    server_name {host};
+    ssl_certificate {cert};
+    ssl_certificate_key {key};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root {root};
+    index index.php;
+    access_log off;
+    disable_symlinks on;
+    auth_basic "Private stage";
+    auth_basic_user_file {auth};
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header Cache-Control "private, no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    if ($host != {host}) {{ return 404; }}
+    location ~* (?:/\.|/wp-config\.php|/wp-content/uploads/.*\.php|\.(?:sql|bak|log|ini|zip|phar|phtml)(?:$|/)) {{ return 404; }}
+    location / {{ try_files $uri $uri/ /index.php?$args; }}
+    location ~ \.php$ {{
+        try_files $uri =404;
+        include /etc/nginx/fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param REMOTE_USER $remote_user;
+        fastcgi_param HTTPS on;
+        fastcgi_param HTTP_AUTHORIZATION "";
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_pass unix:{socket};
+    }}
+    location ~* \.php {{ return 404; }}
+    location ~* \.(?:css|js|json|html|png|jpe?g|gif|webp|svg|woff2?)$ {{ try_files $uri =404; }}
+}}""")
+
+def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None,host_files=None):
     key=identity(vault)
     owner=vault/'stage.owner'
     require(not owner.is_symlink(),'invalid owner')
@@ -132,6 +179,10 @@ def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
         verify_db(site,record)
     else:
         require(operation in ('status','retire'),'finish interrupted retirement')
+    if operation=='nginx':
+        require(site==root and host_files and record.get('identity'),'managed active stage required')
+        nginx(record,host_files)
+        return
     if operation=='status':
         print('active' if site==root else 'paused',record['url'],record['baseline'])
         return
@@ -179,15 +230,18 @@ def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('vault',type=Path)
-    p.add_argument('operation',choices=['status','pause','resume','refresh','retire'])
+    p.add_argument('operation',choices=['status','pause','resume','refresh','retire','nginx'])
     p.add_argument('--confirm-origin')
     p.add_argument('--archive',type=Path)
     p.add_argument('--sha256')
     p.add_argument('--remove-tables',metavar='EXACT_DATABASE_NAME')
+    for option in ['tls-cert','tls-key','password-file','fpm-socket']:
+        p.add_argument('--'+option,type=Path)
     args=p.parse_args()
     identity(args.vault)
     guard=args.vault/'stage.lock'
     require(not guard.is_symlink(),'invalid stage lock')
     with guard.open('a+b') as handle:
         fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        manage(args.vault,args.operation,args.confirm_origin,args.archive,args.sha256,args.remove_tables)
+        manage(args.vault,args.operation,args.confirm_origin,args.archive,args.sha256,args.remove_tables,
+               (args.tls_cert,args.tls_key,args.password_file,args.fpm_socket))

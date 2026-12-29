@@ -134,6 +134,7 @@ test "$(wp --path="$work/staged-site" option get dusk_backup_stage_source)" = "$
 test "$(wp --path="$work/staged-site" option get blog_public)" = 0
 stage_tool=(python3 "$work/kit/dusk-recovery/stage.py" "$work/staged-private")
 "${stage_tool[@]}" status
+bash "$here/tests/stage-https.sh" "$work"
 sql_stage=(mysql -h127.0.0.1 -P"$port" -uroot -N "$staged")
 owner=$("${sql_stage[@]}" -e 'SELECT owner_id FROM dusk_stage_identity')
 "${sql_stage[@]}" -e "UPDATE dusk_stage_identity SET owner_id='different'"
