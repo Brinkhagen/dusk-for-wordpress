@@ -6,6 +6,7 @@ import os
 import secrets
 import fcntl
 from pathlib import Path
+from zipfile import ZipFile
 import shutil
 import subprocess
 from worker import locked,sign
@@ -34,7 +35,9 @@ def verify_db(site,record,action='check'):
         || !DISABLE_WP_CRON || DUSK_BACKUP_DIR!==$record['vault'] || DUSK_BACKUP_PUBLIC_ROOT!==$record['root']
         || DB_NAME!==$record['database'] || $wpdb->get_var('SELECT DATABASE()')!==DB_NAME
         || is_multisite() || $wpdb->prefix!=='wp_' || get_option('home')!==$record['url']
-        || get_option('dusk_backup_stage_source')!==$record['baseline']) {
+        || (get_option('dusk_backup_stage_source')!==$record['baseline'] &&
+            !($mode==='refresh' && !empty($record['identity']) && !empty($record['refresh']) &&
+              in_array(get_option('dusk_backup_stage_source'),[false,$record['refresh']],true)))) {
         WP_CLI::error('Stage binding mismatch');
     }
     $tables=$wpdb->get_col('SHOW TABLES');
@@ -71,6 +74,19 @@ def register(site,vault,url,database,baseline):
     record['tables']=verify_db(site,record,'register')
     publish(vault,record)
 
+def finish_retirement(vault,held,record):
+    require(shutil.rmtree.avoids_symlink_attacks and not held.is_symlink(),'unsafe removal')
+    if held.exists():
+        require(held.is_dir() and held.stat().st_ino==record['inode'] and held.stat().st_dev==record['device'],
+                'installation changed')
+        require(not any(os.path.ismount(Path(parent)/name) for parent,dirs,_ in os.walk(held) for name in dirs),
+                'nested mount')
+        shutil.rmtree(held)
+    record.pop('retiring')
+    record['retired']=True
+    publish(vault,record)
+    print('Stage files retired. Vault retained. Managed tables removed:',bool(record.get('tables_removed')))
+
 def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
     key=identity(vault)
     owner=vault/'stage.owner'
@@ -88,6 +104,15 @@ def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
         require(operation=='status','retired')
         print('retired',record['url'])
         return
+    if record.get('retiring'):
+        require(operation in ('status','retire') and not root.exists(),'finish interrupted retirement first')
+        if operation=='status':
+            print('retiring',record['url'])
+            return
+        require(remove_tables==record['retiring']['tables'],'repeat original cleanup confirmation')
+        with locked(vault):
+            finish_retirement(vault,held,record)
+        return
     require(root.is_dir()!=held.is_dir(),'ambiguous location')
     site=root if root.is_dir() else held
     config=site/'wp-config.php'
@@ -95,20 +120,37 @@ def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
             and not config.is_symlink() and digest(config)==record['config'],'installation changed')
     if remove_tables:
         require(operation=='retire' and remove_tables==record['database'] and record.get('identity'),'confirm managed database name')
-    if not record.get('tables_removed'):
+    pending=record.get('refresh')
+    if pending:
+        require(operation in ('refresh','status') and site==root,'finish interrupted refresh')
+        if operation=='status':
+            print('refresh pending',record['url'],pending)
+            return
+        require(sha==pending,'repeat the original archive pin')
+        verify_db(site,record,'refresh')
+    elif not record.get('tables_removed'):
         verify_db(site,record)
     else:
         require(operation in ('status','retire'),'finish interrupted retirement')
     if operation=='status':
         print('active' if site==root else 'paused',record['url'],record['baseline'])
         return
-    require(not (vault/'restore.intent').exists() and not (vault/'queue').exists()
-            and not any(vault.glob('*.request')) and not any(vault.glob('transfer-*.part')),'pending recovery or transfer')
+    require(not (vault/'queue').exists() and not any(vault.glob('*.request')) and
+            (pending or not (vault/'restore.intent').exists()) and
+            all(pending and f'transfer-1-{pending}-' in p.name for p in vault.glob('transfer-*.part')),'pending recovery or transfer')
     if operation=='refresh':
         require(site==root and archive and archive.is_absolute() and archive.resolve()==archive and
                 archive.is_file() and digest(archive)==sha,'pin a trusted full archive')
-        subprocess.run(['wp','--path='+str(root),'dusk-backup','stage','--archive='+str(archive),'--yes'],
+        with ZipFile(archive) as source:
+            meta=json.loads(source.comment)
+            require(meta.get('format')==1 and meta.get('mode')=='full' and not meta.get('stage') and
+                    not meta.get('network') and meta['origin']['home']!=record['url'],'invalid refresh source')
+        if record.get('identity'):
+            record['refresh']=sha
+            publish(vault,record)
+        subprocess.run(['wp','--path='+str(root),'dusk-backup','stage','--archive='+str(archive),'--yes']+(['--resume'] if pending else []),
                        env=dict(os.environ,DUSK_BACKUP_IMPORT_SHA256=sha),cwd=root,check=True)
+        record.pop('refresh',None)
         record['baseline']=sha
         verify_db(root,record)
         publish(vault,record)
@@ -128,10 +170,9 @@ def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None):
                 verify_db(held,record,'purge')
                 record['tables_removed']=True
                 publish(vault,record)
-            shutil.rmtree(held)
-            record['retired']=True
+            record['retiring']={'tables':remove_tables}
             publish(vault,record)
-            print('Stage files retired. Vault retained. Managed tables removed:',bool(record.get('tables_removed')))
+            finish_retirement(vault,held,record)
         else:
             raise ValueError('unknown operation')
 

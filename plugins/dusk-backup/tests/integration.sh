@@ -144,7 +144,24 @@ if "${stage_tool[@]}" pause --confirm-origin https://different.example; then exi
 test ! -e "$work/staged-site"
 "${stage_tool[@]}" resume --confirm-origin https://stage.example
 test -e "$work/staged-site/wp-config.php"
+mkdir -p "$work/staged-site/wp-content/mu-plugins"
+cat > "$work/staged-site/wp-content/mu-plugins/test-interruption.php" <<'PHP'
+<?php
+if (getenv('DUSK_STAGE_KILL')==='disposable') {
+    add_filter('query',static function($sql){
+        if (str_starts_with($sql,'INSERT INTO `wp_options`') && is_file(DUSK_BACKUP_DIR.'/restore.intent')) posix_kill(getmypid(),9);
+        return $sql;
+    });
+}
+PHP
+if DUSK_STAGE_KILL=disposable "${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$work/transfer/package.zip" --sha256 "$(cat "$work/transfer/digest")"; then exit 1; fi
+test -s "$work/staged-private/restore.intent"
+"${stage_tool[@]}" status | grep 'refresh pending'
+if "${stage_tool[@]}" pause --confirm-origin https://stage.example; then exit 1; fi
+if "${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$work/transfer/package.zip" --sha256 wrong; then exit 1; fi
 "${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$work/transfer/package.zip" --sha256 "$(cat "$work/transfer/digest")"
+test ! -e "$work/staged-private/restore.intent"
+echo "Interrupted stage refresh, wrong pin denial and replay passed"
 if "${stage_tool[@]}" retire --confirm-origin https://stage.example; then exit 1; fi
 "${stage_tool[@]}" pause --confirm-origin https://stage.example
 if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables dusk; then exit 1; fi

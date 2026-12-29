@@ -329,9 +329,22 @@ final class Plugin {
 			Vault::check( self::staging() && 'staging' === wp_get_environment_type(), 'stage' );
 		}
 		Vault::check( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON, 'stage' );
-		$item = self::import_archive( $vault, $options );
+		$pending = ! empty( $options['resume'] ) ? $vault->status()['recovery'] : null;
+		if ( $pending ) {
+			$item = $vault->run( 'verify', array( 'id' => $pending['id'] ) );
+			Vault::check( self::staging() && 'full' === $pending['mode'] && ! empty( $item['origin'] ) && hash_equals( $vault->status()['import'], $item['sha256'] ), 'stage' );
+		} else {
+			$item = self::import_archive( $vault, $options );
+		}
 		Vault::check( 'full' === $item['mode'] && get_option( 'home' ) !== $item['origin']['home'] && empty( $item['stage'] ), 'stage' );
-		$result = $vault->run( 'restore', array( 'id' => $item['id'] ) );
+		$result = $vault->run(
+			'restore',
+			array(
+				'id'     => $item['id'],
+				'mode'   => 'full',
+				'resume' => (bool) $pending,
+			)
+		);
 		if ( self::staging() ) {
 			update_option( 'dusk_backup_stage_source', $item['sha256'], false );
 		}
