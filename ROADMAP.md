@@ -28,6 +28,10 @@ The following six projects are public development backlog items, not released or
 | 6 | **DUSK Fields** | Define structured content and custom fields with a native WordPress workflow. | [#16](https://github.com/Brinkhagen/dusk-for-wordpress/issues/16) |
 | 7 | **DUSK Mail** | Make WordPress email delivery observable and configurable. | [#17](https://github.com/Brinkhagen/dusk-for-wordpress/issues/17) |
 
+## Strategic extension: DUSK Builder
+
+[DUSK Builder](docs/products/dusk-builder.md) — proposed unified visual website builder (all local functionality in one free plugin), original DUSK UI, portable editor engine and WordPress adapter. [Tracking #21](https://github.com/Brinkhagen/dusk-for-wordpress/issues/21) · [Engineering handoff](docs/builder/README.md). Planning only; no release promise or change to the other plugin priorities.
+
 ## Mandatory multilingual development
 
 All plugins, including existing AI Bridge and Backup, must be internationalized from their first feature or audited for compliance. Target every available WordPress locale, including right-to-left languages, with English source and a reviewed German baseline. Use native WordPress translation APIs and official language-pack workflows, publish actual locale coverage, and test locale-sensitive behavior, RTL and long translations. Never describe unreviewed translations as complete.
