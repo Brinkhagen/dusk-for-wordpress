@@ -903,9 +903,11 @@ final class Vault {
 				self::check( ! empty( $item['stage'] ) && self::digest() === $item['sha256'] && 'files' !== $item['mode'], 'stage' );
 				$base = array_column( $this->catalog(), null, 'sha256' )[ $item['baseline'] ] ?? null;
 				self::check( $base && ! isset( $base['origin'] ) && 'full' === $base['mode'], 'stage' );
-				$keys   = array_unique( explode( ',', (string) ( $args['options'] ?? '' ) ) );
-				$before = $this->settings( $this->open( $base ), $keys );
-				$after  = $this->settings( $this->open( $item ), $keys );
+				$keys  = isset( $args['options'] ) ? array_unique( explode( ',', (string) $args['options'] ) ) : array();
+				$posts = isset( $args['posts'] ) ? array_unique( explode( ',', (string) $args['posts'] ) ) : array();
+				self::check( $keys || $posts, 'stage' );
+				$before = $this->settings( $this->open( $base ), $keys, $posts );
+				$after  = $this->settings( $this->open( $item ), $keys, $posts );
 				self::check( $this->db instanceof Database, 'database' );
 				$preview = ! empty( $args['preview'] );
 				$safety  = $preview ? null : $this->build( 'database', array(), array(), 'safety' );
@@ -1051,9 +1053,10 @@ final class Vault {
 	 *
 	 * @param ZipArchive $zip Verified ZIP.
 	 * @param array      $keys Option names.
+	 * @param array      $posts Selected existing post IDs.
 	 * @return array
 	 */
-	private function settings( ZipArchive $zip, array $keys ): array {
+	private function settings( ZipArchive $zip, array $keys, array $posts ): array {
 		self::check( ! array_diff( $keys, array( 'blogname', 'blogdescription', 'posts_per_page', 'rss_use_excerpt', 'posts_per_rss' ) ), 'stage' );
 		$meta   = json_decode( $zip->getArchiveComment(), true );
 		$stream = $zip->getStream( 'rows/' . $meta['origin']['prefix'] . 'options' );
@@ -1076,9 +1079,35 @@ final class Vault {
 				$result[ $name ] = $value;
 			}
 		}
+		self::check( ! array_diff( $keys, array_keys( $result ) ) && feof( $stream ), 'schema' );
+		if ( $posts ) {
+			foreach ( $posts as $id ) {
+				self::check( (string) (int) $id === $id && (int) $id > 0 && current_user_can( 'edit_post', (int) $id ), 'stage' );
+			}
+			$stream = $zip->getStream( 'rows/' . $meta['origin']['prefix'] . 'posts' );
+			self::check( (bool) $stream && $this->db instanceof Database, 'schema' );
+			Schema::read( $stream );
+			$map = new Migration( $meta['origin'], $this->db->origin() );
+			while ( ! feof( $stream ) ) {
+				$line = fgets( $stream );
+				if ( false === $line ) {
+					break;
+				}
+				$row = json_decode( $line, true, 512, JSON_THROW_ON_ERROR );
+				$id  = sodium_base642bin( $row['ID'], SODIUM_BASE64_VARIANT_ORIGINAL );
+				if ( in_array( $id, $posts, true ) ) {
+					$record = array();
+					foreach ( array( 'post_type', 'post_status', 'post_name', 'post_author', 'post_parent', 'post_title', 'post_content', 'post_excerpt' ) as $field ) {
+						$record[ $field ] = $map->rewrite( sodium_base642bin( $row[ $field ], SODIUM_BASE64_VARIANT_ORIGINAL ) );
+					}
+					self::check( in_array( $record['post_type'], array( 'post', 'page' ), true ) && '' === $row['post_password'] && ! isset( $result[ 'post:' . $id ] ), 'stage' );
+					$result[ 'post:' . $id ] = $record;
+				}
+			}
+			self::check( feof( $stream ) && count( $result ) === count( $keys ) + count( $posts ), 'schema' );
+		}
 		unset( $stream );
 		$zip->close();
-		self::check( ! array_diff( $keys, array_keys( $result ) ), 'schema' );
 		return $result;
 	}
 
@@ -1101,7 +1130,12 @@ final class Vault {
 			$target = $this->target( $path );
 			$before = $original->getCommentName( $member );
 			$after  = $zip->getCommentName( $member );
-			self::check( $before && $after && $before !== $after && is_file( $target ) && hash_file( 'sha256', $target ) === $before, 'conflict' );
+			self::check( $after && $before !== $after && ! preg_match( '/\.(?:php\d*|phtml|phar|cgi|shtml)\./i', $path ), 'conflict' );
+			if ( false === $before ) {
+				self::check( ! empty( $args['add'] ) && false === $original->locateName( $member ) && ! file_exists( $target ) && is_dir( dirname( $target ) ), 'conflict' );
+			} else {
+				self::check( is_file( $target ) && hash_file( 'sha256', $target ) === $before, 'conflict' );
+			}
 			$selection[ $path ] = array(
 				'before' => $before,
 				'after'  => $after,
@@ -1221,6 +1255,13 @@ final class Vault {
 				if ( $selection ) {
 					$rule = $selection[ $relative ];
 					self::check( hash_file( 'sha256', $tmp ) === $rule['after'] && ( ! file_exists( $path ) || in_array( hash_file( 'sha256', $path ), $rule, true ) ), 'conflict' );
+				}
+				if ( $selection && false === $rule['before'] ) {
+					if ( ! file_exists( $path ) ) {
+						self::check( link( $tmp, $path ), 'conflict' );
+						$undo[ $path ] = null;
+					}
+					continue;
 				}
 				$previous = null;
 				if ( is_file( $path ) ) {

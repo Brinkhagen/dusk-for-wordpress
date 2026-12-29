@@ -108,6 +108,8 @@ trap 'docker rm -fv "$container" >/dev/null' EXIT
 DUSK_BACKUP_PASSWORD="$password" wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
 mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"
+editorial=$(wp --user=operator post create --post_type=page --post_title='Original page' --post_content='Original text' --post_status=draft --porcelain)
+newasset=wp-content/themes/dusktest/added.css
 asset=wp-content/themes/dusktest/screen.css
 mkdir -p wp-content/themes/dusktest
 echo original > "$asset"
@@ -173,6 +175,8 @@ echo "Fresh single-site deployment and nonempty database rejection passed"
   echo "Staging clone, mail and HTTP isolation, and noindex option passed"
   wp option update blogname 'Reviewed title'
   wp option update posts_per_page 17
+  wp --user=operator post update "$editorial" --post_title='Reviewed page' --post_content='https://target.example/content'
+  echo added > "$newasset"
   wp eval '$point=Dusk\Backup\Plugin::vault()->run("create",["mode"=>"database"]); echo $point["id"]." ".$point["sha256"].PHP_EOL;' > "$work/data-stage"
   echo reviewed > "$asset"
   echo unselected > wp-content/themes/dusktest/other.css
@@ -185,6 +189,16 @@ echo "Fresh single-site deployment and nonempty database rejection passed"
   promote=(wp --user=operator dusk-backup promote-data --id="$id")
   if "${promote[@]}" --options=admin_email --preview; then exit 1; fi
   "${promote[@]}" --options=blogname --preview
+  "${promote[@]}" --posts="$editorial" --preview
+  wp --user=operator post update "$editorial" --post_title='Concurrent'
+  if "${promote[@]}" --options=blogname --posts="$editorial" --yes; then exit 1; fi
+  test "$(wp option get blogname)" = DUSK
+  test "$(wp post get "$editorial" --field=post_title)" = Concurrent
+  wp --user=operator post update "$editorial" --post_title='Original page'
+  "${promote[@]}" --posts="$editorial" --yes
+  test "$(wp post get "$editorial" --field=post_title)" = 'Reviewed page'
+  test "$(wp post get "$editorial" --field=post_content)" = 'http://localhost:8877/content'
+  echo "Selective staged post update, URL mapping and conflict rollback passed"
   original=$(wp option get posts_per_page)
   wp option update posts_per_page 18
   if "${promote[@]}" --options=blogname,posts_per_page --yes; then exit 1; fi
@@ -208,6 +222,11 @@ echo "Fresh single-site deployment and nonempty database rejection passed"
   echo original > "$asset"
   wp --user=operator dusk-backup promote --id="$id" --paths="$asset" --yes
   test "$(cat "$asset")" = reviewed
+  if wp --user=operator dusk-backup promote --id="$id" --paths="$newasset" --preview; then exit 1; fi
+  wp --user=operator dusk-backup promote --id="$id" --paths="$newasset" --add --yes
+  test "$(cat "$newasset")" = added
+  if wp --user=operator dusk-backup promote --id="$id" --paths="$newasset" --add --preview; then exit 1; fi
+  echo "New asset opt-in and collision guard passed"
   test "$(cat wp-content/themes/dusktest/other.css)" = unchanged
   echo "Selective staging promotion, preview, permission checks and three-way conflict rejection passed"
 )

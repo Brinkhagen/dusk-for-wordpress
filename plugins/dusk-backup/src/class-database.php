@@ -286,6 +286,28 @@ final class Database {
 	}
 
 	/**
+	 * Lock an existing post and restrict deployment to reviewed editorial fields.
+	 *
+	 * @param object $db Database adapter.
+	 * @param int    $id Post ID.
+	 * @param array  $value Baseline row.
+	 * @param array  $next Staged row.
+	 * @param bool   $preview Read only.
+	 * @param string $token Connection marker.
+	 */
+	private static function check_post( object $db, int $id, array $value, array $next, bool $preview, string $token ): void {
+		$table = $db->posts;
+		Vault::check( 'InnoDB' === $db->get_var( $db->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', $table ) ), 'schema' );
+		$current = $db->get_row( $db->prepare( "SELECT post_type, post_status, post_name, post_author, post_parent, post_title, post_content, post_excerpt FROM `{$table}` WHERE ID = %d AND post_password = '' FOR UPDATE", $id ), ARRAY_A );
+		Vault::check( $current === $value && $next !== $value && array_slice( $value, 0, 5 ) === array_slice( $next, 0, 5 ), 'conflict' );
+		Vault::check( current_user_can( 'unfiltered_html' ) && current_user_can( 'edit_post', $id ), 'stage' );
+		if ( ! $preview ) {
+			$sql = "UPDATE `{$table}` SET post_title = %s, post_content = %s, post_excerpt = %s, post_modified = %s, post_modified_gmt = %s WHERE ID = %d AND @dusk_backup_session = %s";
+			Vault::check( 1 === $db->query( $db->prepare( $sql, $next['post_title'], $next['post_content'], $next['post_excerpt'], current_time( 'mysql' ), current_time( 'mysql', true ), $id, $token ) ), 'conflict' );
+		}
+	}
+
+	/**
 	 * Compare each row with the pinned baseline inside the same transaction.
 	 *
 	 * @param array $before Source.
@@ -302,6 +324,12 @@ final class Database {
 		Vault::check( false !== $db->query( 'START TRANSACTION' ), 'database' );
 		try {
 			foreach ( $before as $key => $value ) {
+				if ( str_starts_with( $key, 'post:' ) ) {
+					$id   = (int) substr( $key, 5 );
+					$next = $after[ $key ];
+					self::check_post( $db, $id, $value, $next, $preview, $token );
+					continue;
+				}
 				$current = $db->get_row( $db->prepare( "SELECT option_value FROM `{$table}` WHERE option_name = %s FOR UPDATE", $key ), ARRAY_A );
 				Vault::check( $current && $value === $current['option_value'] && $value !== $after[ $key ], 'conflict' );
 				if ( ! $preview ) {
