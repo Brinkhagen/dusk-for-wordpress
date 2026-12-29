@@ -327,6 +327,13 @@ function extension_markup( array $row, int $page ): string {
 		case 'portfolio':
 			return listing( 'portfolio', $raw, $row['opts'] ?? array() );
 		case 'readmore':
+			if ( preg_match( '/^post:([1-9][0-9]{0,17})$/D', $raw, $target ) ) {
+				$page = (int) $target[1];
+				if ( ! in_array( get_post_type( $page ), array( 'post', 'page' ), true ) || 'publish' !== get_post_status( $page ) || '' !== get_post_field( 'post_password', $page ) ) {
+					return '';
+				}
+				return '<a class="db-link" href="' . esc_url( get_permalink( $page ) ) . '">' . $title . '</a>';
+			}
 			if ( '' !== trim( $raw ) ) {
 				return '<details><summary>' . $title . '</summary><p>' . nl2br( esc_html( $raw ) ) . '</p></details>';
 			}
@@ -339,7 +346,7 @@ function extension_markup( array $row, int $page ): string {
 				return '';
 			}
 			$url = rawurlencode( get_permalink( $page ) );
-			return '<nav class="db-destinations" aria-label="' . esc_attr( $row['text'] ) . '"><a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ) . '">LinkedIn</a><a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . $url ) . '">Facebook</a></nav>';
+			return '<nav class="db-destinations" aria-label="' . esc_attr( $row['text'] ) . '"><a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ) . '">LinkedIn</a><a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . $url ) . '">Facebook</a><a class="db-link" href="mailto:?body=' . esc_attr( $url ) . '">' . esc_html__( 'Email', 'dusk-builder' ) . '</a><a class="db-link" rel="noopener noreferrer" href="https://wa.me/?text=' . esc_attr( $url ) . '">WhatsApp</a></nav>';
 	}
 	if ( '' === trim( $raw ) ) {
 		return '';

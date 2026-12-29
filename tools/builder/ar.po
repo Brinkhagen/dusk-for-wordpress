@@ -21,8 +21,8 @@ msgstr "أقسام قابلة للطي"
 msgid "Add field"
 msgstr "إضافة حقل"
 
-msgid "Additional text"
-msgstr "نص إضافي"
+msgid "Additional text or post:ID for a public entry"
+msgstr "نص إضافي أو post:ID لمحتوى عام"
 
 msgid "Address for OpenStreetMap"
 msgstr "عنوان البحث في OpenStreetMap"
@@ -86,6 +86,9 @@ msgstr "فتح تلقائي مرة واحدة لكل علامة تبويب"
 
 msgid "Availability"
 msgstr "التوفر"
+
+msgid "Back of card"
+msgstr "ظهر البطاقة"
 
 msgid "Below billing details"
 msgstr "أسفل تفاصيل الفاتورة"
@@ -203,6 +206,9 @@ msgstr "عد تنازلي"
 msgid "Counter"
 msgstr "عدّاد"
 
+msgid "Curved text"
+msgstr "نص منحني"
+
 msgid "Custom CSS"
 msgstr "CSS مخصص"
 
@@ -287,6 +293,9 @@ msgstr "إجراءات العنصر"
 msgid "Elements"
 msgstr "العناصر"
 
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
 msgid "Email address"
 msgstr "البريد الإلكتروني"
 
@@ -322,6 +331,9 @@ msgstr "نوع الحقل"
 
 msgid "Find an element"
 msgstr "البحث عن عنصر"
+
+msgid "Flip card"
+msgstr "بطاقة قابلة للقلب"
 
 msgid "Float panel"
 msgstr "تعويم اللوحة"
@@ -768,6 +780,9 @@ msgstr "صعود"
 
 msgid "SKU"
 msgstr "رمز المنتج"
+
+msgid "Safe HTML"
+msgstr "HTML آمن"
 
 msgid "Save draft"
 msgstr "حفظ المسودة"

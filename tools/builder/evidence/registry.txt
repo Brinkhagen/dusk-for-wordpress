@@ -55,6 +55,14 @@ PASS announcement schema / outer markup / script escaping
 PASS tabs schema / outer markup / script escaping
 PASS slides schema / outer markup / script escaping
 PASS pricing schema / outer markup / script escaping
+PASS playlist schema / outer markup / script escaping
+PASS megamenu schema / outer markup / script escaping
+PASS portfolio schema / outer markup / script escaping
+PASS readmore schema / outer markup / script escaping
+PASS sharelinks schema / outer markup / script escaping
+PASS maplink schema / outer markup / script escaping
+PASS categoryimage schema / outer markup / script escaping
+PASS paylink schema / outer markup / script escaping
 PASS carousel schema / outer markup / script escaping
 PASS spacer schema / outer markup / script escaping
 PASS stars schema / outer markup / script escaping
@@ -67,6 +75,9 @@ PASS postnav schema / outer markup / script escaping
 PASS sitemap schema / outer markup / script escaping
 PASS anchor schema / outer markup / script escaping
 PASS iconbox schema / outer markup / script escaping
+PASS flip schema / outer markup / script escaping
+PASS curve schema / outer markup / script escaping
+PASS markup schema / outer markup / script escaping
 PASS cart schema / outer markup / script escaping
 PASS checkout schema / outer markup / script escaping
 PASS producttabs schema / outer markup / script escaping
@@ -75,4 +86,4 @@ PASS related schema / outer markup / script escaping
 PASS upsells schema / outer markup / script escaping
 PASS productexcerpt schema / outer markup / script escaping
 PASS attributes schema / outer markup / script escaping
-Success: Grid CSS, seven invalid option sets and document boundary passed.
+Success: Grid CSS, eight invalid option sets and document boundary passed.

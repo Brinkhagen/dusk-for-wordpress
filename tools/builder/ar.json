@@ -4,7 +4,6 @@
   "Accent": "لون التمييز",
   "Accordion": "أقسام قابلة للطي",
   "Add field": "إضافة حقل",
-  "Additional text": "نص إضافي",
   "Address for OpenStreetMap": "عنوان البحث في OpenStreetMap",
   "After three seconds": "بعد ثلاث ثوانٍ",
   "Alignment": "المحاذاة",
@@ -337,5 +336,11 @@
   "Zoom in": "تكبير",
   "One question per step": "سؤال واحد في كل خطوة",
   "Previous step": "الخطوة السابقة",
-  "Next step": "الخطوة التالية"
+  "Next step": "الخطوة التالية",
+  "Email": "البريد الإلكتروني",
+  "Flip card": "بطاقة قابلة للقلب",
+  "Safe HTML": "HTML آمن",
+  "Curved text": "نص منحني",
+  "Back of card": "ظهر البطاقة",
+  "Additional text or post:ID for a public entry": "نص إضافي أو post:ID لمحتوى عام"
 }

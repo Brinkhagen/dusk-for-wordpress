@@ -81,3 +81,7 @@ Project source is GPL-2.0-or-later. The plugin includes the repository GPL text.
 ### Order regression
 
 Use a disposable shop at http://127.0.0.1:8920 with WP_HTTP_BLOCK_EXTERNAL enabled, mail intercepted, and the published native pages from shop-test.php. Set a random DUSK_TEST_PASS for this process only. Assign the JSON output of wp eval-file order-test.php to ORDER and run node order.mjs with CHROME and BASE. The test persists a local customer, physical product, coupon, order and offline refund. Discard the fixture database afterwards. The shipping item uses an explicit amount. Tax tests use a synthetic rate. No gateway is called.
+
+### Public collection regression
+
+On the disposable WordPress site, generate two silent local WebM samples named skyblue.webm and teal.webm in the WP-CLI working directory, for example with ffmpeg -f lavfi -i color=c=teal:s=320x180:d=2 -c:v libvpx -an teal.webm. Use the numeric result of wp eval-file collection-test.php as PAGE and set BASE to the loopback origin and CHROME to the Chrome executable. Run node collection.mjs with Playwright Firefox and WebKit installed. This writes collection.png in the working directory. The test publishes two pages and imports both attachments.

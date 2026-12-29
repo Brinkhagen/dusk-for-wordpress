@@ -112,7 +112,7 @@
         back.disabled = current === fields[0];
         send.hidden = current !== fields.at(-1);
         next.hidden = !send.hidden;
-        const path = fields.filter(item => !item.disabled);
+        const path = fields.filter((item) => !item.disabled);
         status.textContent = path.indexOf(current) + 1 + " / " + path.length;
         if (focus) current.focus();
       }
@@ -183,6 +183,24 @@
       if (!tabs)
         bar.querySelector("output").textContent =
           active + 1 + " / " + panels.length;
+    }
+    if (bar.hasAttribute("data-db-playlist")) {
+      panels.forEach((panel, index) => {
+        const video = panel.querySelector("video");
+        video.setAttribute("aria-labelledby", buttons[index].id);
+        video.addEventListener("ended", () => {
+          if (index !== active || !panels[index + 1]) return;
+          const focused =
+            panel.contains(document.activeElement) ||
+            document.activeElement === buttons[index];
+          show(index + 1);
+          if (focused) buttons[active].focus({ preventScroll: true });
+          panels[active]
+            .querySelector("video")
+            .play()
+            .catch(() => {});
+        });
+      });
     }
     if (tabs) bar.setAttribute("role", "tablist");
     buttons.forEach((button, i) => {

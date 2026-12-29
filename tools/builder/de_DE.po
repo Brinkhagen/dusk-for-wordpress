@@ -21,8 +21,8 @@ msgstr "Akkordeon"
 msgid "Add field"
 msgstr "Feld hinzufügen"
 
-msgid "Additional text"
-msgstr "Weiterer Text"
+msgid "Additional text or post:ID for a public entry"
+msgstr "Zusatztext oder post:ID für einen öffentlichen Eintrag"
 
 msgid "Address for OpenStreetMap"
 msgstr "Adresse für OpenStreetMap"
@@ -86,6 +86,9 @@ msgstr "Pro Tab einmal automatisch öffnen"
 
 msgid "Availability"
 msgstr "Verfügbarkeit"
+
+msgid "Back of card"
+msgstr "Kartenrückseite"
 
 msgid "Below billing details"
 msgstr "Unter den Rechnungsdetails"
@@ -207,6 +210,9 @@ msgstr "Countdown"
 msgid "Counter"
 msgstr "Zähler"
 
+msgid "Curved text"
+msgstr "Gebogener Text"
+
 msgid "Custom CSS"
 msgstr "Eigenes CSS"
 
@@ -291,6 +297,9 @@ msgstr "Elementaktionen"
 msgid "Elements"
 msgstr "Elemente"
 
+msgid "Email"
+msgstr "E-Mail"
+
 msgid "Email address"
 msgstr "E-Mail-Adresse"
 
@@ -326,6 +335,9 @@ msgstr "Feldtyp"
 
 msgid "Find an element"
 msgstr "Element suchen"
+
+msgid "Flip card"
+msgstr "Wendekarte"
 
 msgid "Float panel"
 msgstr "Bedienfeld lösen"
@@ -773,6 +785,9 @@ msgstr "Aufsteigen"
 
 msgid "SKU"
 msgstr "Artikelnummer"
+
+msgid "Safe HTML"
+msgstr "Sicheres HTML"
 
 msgid "Save draft"
 msgstr "Entwurf speichern"

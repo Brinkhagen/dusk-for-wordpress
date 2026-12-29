@@ -4,7 +4,6 @@
   "Accent": "Akzent",
   "Accordion": "Akkordeon",
   "Add field": "Feld hinzufügen",
-  "Additional text": "Weiterer Text",
   "Address for OpenStreetMap": "Adresse für OpenStreetMap",
   "After three seconds": "Nach drei Sekunden",
   "Alignment": "Ausrichtung",
@@ -337,5 +336,11 @@
   "Zoom in": "Einzoomen",
   "One question per step": "Eine Frage pro Schritt",
   "Previous step": "Vorheriger Schritt",
-  "Next step": "Nächster Schritt"
+  "Next step": "Nächster Schritt",
+  "Email": "E-Mail",
+  "Flip card": "Wendekarte",
+  "Safe HTML": "Sicheres HTML",
+  "Curved text": "Gebogener Text",
+  "Back of card": "Kartenrückseite",
+  "Additional text or post:ID for a public entry": "Zusatztext oder post:ID für einen öffentlichen Eintrag"
 }

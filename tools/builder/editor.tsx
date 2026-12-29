@@ -106,6 +106,9 @@ const names: Record<Kind, string> = {
   postnav: __("Post navigation", "dusk-builder"),
   sitemap: __("Sitemap", "dusk-builder"),
   anchor: __("Menu anchor", "dusk-builder"),
+  flip: __("Flip card", "dusk-builder"),
+  curve: __("Curved text", "dusk-builder"),
+  markup: __("Safe HTML", "dusk-builder"),
   iconbox: __("Icon box", "dusk-builder"),
   cart: __("Shopping cart", "dusk-builder"),
   checkout: __("Checkout", "dusk-builder"),
@@ -331,6 +334,9 @@ function Icon({ name }: { name: keyof typeof glyphs | Kind }) {
                 postnav: "nav",
                 sitemap: "list",
                 anchor: "field",
+                flip: "grid",
+                curve: "title",
+                markup: "code",
                 iconbox: "grid",
                 myaccount: "site",
                 productexcerpt: "text",
@@ -393,6 +399,40 @@ const LeafFrame = CSS.supports("top", "anchor(bottom)")
     );
 
 function Sample({ r, label }: { r: Row; label: string }) {
+  if (r.type === "curve")
+    return (
+      <svg viewBox="0 0 400 130" role="img" aria-label={label}>
+        <path id={"curve-" + r.id} d="M10 110 Q200 -45 390 110" fill="none" />
+        <text fill="currentColor">
+          <textPath
+            href={"#curve-" + r.id}
+            startOffset="50%"
+            textAnchor="middle"
+          >
+            {label}
+          </textPath>
+        </text>
+      </svg>
+    );
+  if (r.type === "flip")
+    return (
+      <span className="db-field-preview">
+        <strong>{label}</strong>
+        <span>{r.extra}</span>
+      </span>
+    );
+  if (r.type === "playlist")
+    return (
+      <span className="db-field-preview">
+        <strong>{label}</strong>
+        {r.extra
+          .split("\n")
+          .filter(Boolean)
+          .map((line, i) => (
+            <span key={i}>▷ {line.split("|")[1] || line.split("|")[0]}</span>
+          ))}
+      </span>
+    );
   if (r.type === "contact") {
     const fields =
       r.opts?.fields ??
@@ -402,7 +442,9 @@ function Sample({ r, label }: { r: Row; label: string }) {
         .map((label) => ({ label, kind: "text", required: false }));
     return (
       <span className="db-field-preview">
-        {r.opts?.steps && <small>{__("One question per step", "dusk-builder")}</small>}
+        {r.opts?.steps && (
+          <small>{__("One question per step", "dusk-builder")}</small>
+        )}
         <strong>{label}</strong>
         <span>{__("Email address", "dusk-builder")} *</span>
         <span className="db-input" />
@@ -1618,6 +1660,9 @@ function App({ data }: { data: State }) {
                       "counter",
                       "countdown",
                       "anchor",
+                      "flip",
+                      "curve",
+                      "markup",
                       "iconbox",
                     ],
                   ],
@@ -1924,6 +1969,7 @@ function App({ data }: { data: State }) {
                 "pricing",
                 "playlist",
                 "megamenu",
+                "flip",
                 "readmore",
                 "maplink",
                 "categoryimage",
@@ -2002,13 +2048,18 @@ function App({ data }: { data: State }) {
                       "Video ID | caption, one per line (up to 20)",
                       "dusk-builder",
                     )
+                  ) : row.type === "flip" ? (
+                    __("Back of card", "dusk-builder")
                   ) : row.type === "megamenu" ? (
                     __(
                       "Group | label | destination, one per line (up to 12)",
                       "dusk-builder",
                     )
                   ) : row.type === "readmore" ? (
-                    __("Additional text", "dusk-builder")
+                    __(
+                      "Additional text or post:ID for a public entry",
+                      "dusk-builder",
+                    )
                   ) : row.type === "maplink" ? (
                     __("Address for OpenStreetMap", "dusk-builder")
                   ) : row.type === "categoryimage" ? (

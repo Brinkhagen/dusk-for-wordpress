@@ -83,6 +83,9 @@
     "sitemap",
     "anchor",
     "iconbox",
+    "flip",
+    "curve",
+    "markup",
     "cart",
     "checkout",
     "producttabs",
@@ -949,6 +952,9 @@
     postnav: __2("Post navigation", "dusk-builder"),
     sitemap: __2("Sitemap", "dusk-builder"),
     anchor: __2("Menu anchor", "dusk-builder"),
+    flip: __2("Flip card", "dusk-builder"),
+    curve: __2("Curved text", "dusk-builder"),
+    markup: __2("Safe HTML", "dusk-builder"),
     iconbox: __2("Icon box", "dusk-builder"),
     cart: __2("Shopping cart", "dusk-builder"),
     checkout: __2("Checkout", "dusk-builder"),
@@ -1170,6 +1176,9 @@
             postnav: "nav",
             sitemap: "list",
             anchor: "field",
+            flip: "grid",
+            curve: "title",
+            markup: "code",
             iconbox: "grid",
             myaccount: "site",
             productexcerpt: "text",
@@ -1215,6 +1224,20 @@
   }
   var LeafFrame = CSS.supports("top", "anchor(bottom)") ? React2.Fragment : ({ children }) => /* @__PURE__ */ React2.createElement("div", { className: "db-selected" }, children);
   function Sample({ r, label }) {
+    if (r.type === "curve")
+      return /* @__PURE__ */ React2.createElement("svg", { viewBox: "0 0 400 130", role: "img", "aria-label": label }, /* @__PURE__ */ React2.createElement("path", { id: "curve-" + r.id, d: "M10 110 Q200 -45 390 110", fill: "none" }), /* @__PURE__ */ React2.createElement("text", { fill: "currentColor" }, /* @__PURE__ */ React2.createElement(
+        "textPath",
+        {
+          href: "#curve-" + r.id,
+          startOffset: "50%",
+          textAnchor: "middle"
+        },
+        label
+      )));
+    if (r.type === "flip")
+      return /* @__PURE__ */ React2.createElement("span", { className: "db-field-preview" }, /* @__PURE__ */ React2.createElement("strong", null, label), /* @__PURE__ */ React2.createElement("span", null, r.extra));
+    if (r.type === "playlist")
+      return /* @__PURE__ */ React2.createElement("span", { className: "db-field-preview" }, /* @__PURE__ */ React2.createElement("strong", null, label), r.extra.split("\n").filter(Boolean).map((line, i) => /* @__PURE__ */ React2.createElement("span", { key: i }, "\u25B7 ", line.split("|")[1] || line.split("|")[0])));
     if (r.type === "contact") {
       const fields = r.opts?.fields ?? r.extra.split("\n").filter(Boolean).map((label2) => ({ label: label2, kind: "text", required: false }));
       return /* @__PURE__ */ React2.createElement("span", { className: "db-field-preview" }, r.opts?.steps && /* @__PURE__ */ React2.createElement("small", null, __2("One question per step", "dusk-builder")), /* @__PURE__ */ React2.createElement("strong", null, label), /* @__PURE__ */ React2.createElement("span", null, __2("Email address", "dusk-builder"), " *"), /* @__PURE__ */ React2.createElement("span", { className: "db-input" }), fields.map((field, i) => /* @__PURE__ */ React2.createElement("span", { key: i }, field.label, field.required && " *", /* @__PURE__ */ React2.createElement("span", { className: "db-input db-input-" + field.kind }, field.kind === "select" && "\u2304"))), /* @__PURE__ */ React2.createElement("span", null, __2("Message", "dusk-builder"), " *"), /* @__PURE__ */ React2.createElement("span", { className: "db-input db-input-textarea" }), /* @__PURE__ */ React2.createElement("span", { className: "db-send" }, __2("Send message", "dusk-builder")));
@@ -2123,6 +2146,9 @@
             "counter",
             "countdown",
             "anchor",
+            "flip",
+            "curve",
+            "markup",
             "iconbox"
           ]
         ],
@@ -2339,6 +2365,7 @@
         "pricing",
         "playlist",
         "megamenu",
+        "flip",
         "readmore",
         "maplink",
         "categoryimage",
@@ -2400,10 +2427,13 @@
       ))) : row.type === "playlist" ? __2(
         "Video ID | caption, one per line (up to 20)",
         "dusk-builder"
-      ) : row.type === "megamenu" ? __2(
+      ) : row.type === "flip" ? __2("Back of card", "dusk-builder") : row.type === "megamenu" ? __2(
         "Group | label | destination, one per line (up to 12)",
         "dusk-builder"
-      ) : row.type === "readmore" ? __2("Additional text", "dusk-builder") : row.type === "maplink" ? __2("Address for OpenStreetMap", "dusk-builder") : row.type === "categoryimage" ? __2("Product category ID", "dusk-builder") : row.type === "paylink" ? __2(
+      ) : row.type === "readmore" ? __2(
+        "Additional text or post:ID for a public entry",
+        "dusk-builder"
+      ) : row.type === "maplink" ? __2("Address for OpenStreetMap", "dusk-builder") : row.type === "categoryimage" ? __2("Product category ID", "dusk-builder") : row.type === "paylink" ? __2(
         "HTTPS payment link from Stripe or PayPal",
         "dusk-builder"
       ) : row.type === "carousel" ? __2("Image ID | caption, one per line", "dusk-builder") : row.type === "countdown" ? __2("Site time (YYYY-MM-DD HH:mm)", "dusk-builder") : row.type === "anchor" ? __2("Anchor suffix for #db-anchor-", "dusk-builder") : row.type === "stars" ? __2("Stars (0\u20135)", "dusk-builder") : row.type === "spacer" ? __2("Height in pixels (0\u2013500)", "dusk-builder") : row.type === "counter" ? __2("Target number", "dusk-builder") : row.type === "iconbox" ? __2("Symbol", "dusk-builder") : row.type === "gallery" ? __2("Image IDs separated by commas", "dusk-builder") : [

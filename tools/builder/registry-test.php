@@ -9,7 +9,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI || '127.0.0.1' !== wp_parse_url( home_url
 	exit( 1 );
 }
 $registry = json_decode( getenv( 'DUSK_KINDS' ), true );
-if ( ! is_array( $registry ) || count( $registry ) < 77 || count( array_unique( $registry ) ) !== count( $registry ) ) {
+if ( ! is_array( $registry ) || count( $registry ) < 88 || count( array_unique( $registry ) ) !== count( $registry ) ) {
 	WP_CLI::error( 'Set DUSK_KINDS to the engine registry JSON.' );
 }
 $fixture_row = array(
@@ -56,7 +56,7 @@ $document['rows']    = array( $fixture_row );
 if ( ! DuskBuilder\valid( $document ) || ! str_contains( DuskBuilder\render_layout( $document, 1 ), '--db-cols:5;--db-tab-cols:3;--db-mob-cols:2' ) ) {
 	WP_CLI::error( 'Grid dimensions' );
 }
-foreach ( array( array( 'sort' => 'invalid' ), array( 'limit' => 25 ), array( 'columns' => 0 ), array( 'phoneColumns' => 7 ), array( 'tabletColumns' => '2' ), array( 'duration' => false ), array( 'delay' => -1 ) ) as $bad_options ) {
+foreach ( array( array( 'sort' => 'invalid' ), array( 'limit' => 25 ), array( 'columns' => 0 ), array( 'phoneColumns' => 7 ), array( 'tabletColumns' => '2' ), array( 'duration' => false ), array( 'delay' => -1 ), array( 'steps' => 1 ) ) as $bad_options ) {
 	$document['rows'][0]['opts'] = $bad_options;
 	if ( DuskBuilder\valid( $document ) ) {
 		WP_CLI::error( 'Accepted invalid options' );
@@ -75,4 +75,4 @@ for ( $i = 0;$i <= 3000;++$i ) {
 if ( DuskBuilder\valid( $document ) ) {
 	WP_CLI::error( 'Over document limit' );
 }
-WP_CLI::success( 'Grid CSS, seven invalid option sets and document boundary passed.' );
+WP_CLI::success( 'Grid CSS, eight invalid option sets and document boundary passed.' );

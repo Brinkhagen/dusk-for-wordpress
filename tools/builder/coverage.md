@@ -1,14 +1,14 @@
 # Functional and acceptance matrix for 1.0.0-alpha.4
 
-The plugin registers 85 kinds including layout containers, data sources and native store page slots. The [registry probe](evidence/registry.txt) covers the previous 77 kinds at 4946a5c. It cannot certify all controls, data sources, authoring paths or third-party parity. The [full test report](QA.md) gives the environment and limits. PASS always refers to the named check.
+The plugin registers 88 kinds including layout containers, data sources and native store page slots. The [registry probe](evidence/registry.txt) covers all 88 kinds. It cannot certify all controls, data sources, authoring paths or third-party parity. The [full test report](QA.md) gives the environment and limits. PASS always refers to the named check.
 
 | Area | PASS evidence | NOT_RUN or BLOCKED | NOT_IMPLEMENTED |
 |---|---|---|---|
 | Editor | Studio insertion, direct edit, focus, shortcuts, context duplicate, floating and folding panels, keyboard spacing, drag and JSON in browser.mjs | NOT_RUN touch, long-session restore and independent device testing | Multiselect, per-side margin handles and fully live dynamic preview |
 | Layers | Outline fold in Chrome, nested movement and 2,500 seeded commands in test.mjs | NOT_RUN manual screen reader review | Full keyboard tree and bulk operations |
 | Structure | Stack, grid, responsive CSS with 1–6 columns, 3,000-row cap and depth eight in registry and engine tests | NOT_RUN deeply nested visual matrix | User-defined breakpoints and virtualization |
-| Content | Schema fixtures for heading, text, quote, button, list, rule, code, rich, testimonial, notice, table, pricing, spacer, stars, counter, countdown and icon box. Real table cells and sanitized hostile text checked | NOT_RUN all individual controls and custom time zones | Rich toolbar, SVG icon editor, curved text, flip box and hotspots |
-| Media | Native image, video, audio, gallery and carousel schemas. Two local image attachments loaded and second caption verified in Chrome | NOT_RUN gallery selection UI across browsers | Media remapping, playlist autoplay and subtitle editing |
+| Content | Schema fixtures for heading, text, quote, button, list, rule, code, rich, testimonial, notice, table, pricing, spacer, stars, counter, countdown and icon box. [Mobile browser checks](evidence/collection.txt) cover curved SVG text, a keyboard-operated disclosure card with flip transition, filtered HTML, share links and a public read-more target. Real table cells and sanitized hostile text checked | NOT_RUN all individual controls and timed countdown expiry | Rich toolbar, SVG icon editor and hotspots |
+| Media | Native image, video, audio, gallery and carousel schemas. Two local image attachments loaded and second caption verified in Chrome. [Playlist](screenshots/collection.png) selection in three engines, automatic advance in Chrome | NOT_RUN gallery selection UI across browsers | Media remapping |
 | Interaction | Details, popup, modal, accordion, tabs, slides and progress. Tested click, Escape, delayed modal, tab suppression, switch with arrows, slide navigation and reduced motion | NOT_RUN complex motion combinations | Nested popup canvas, campaign schedules and timeline editor |
 | Navigation | Drawer, profile, contact and social links, contents, reading progress, announcement, anchor, sitemap, navigation, post navigation and breadcrumb. Destinations, drawer focus, contents links and progress tested | NOT_RUN sticky behavior across themes and deep menus | Nested menu authoring and arbitrary widget nesting in drawer |
 | Data | Site, title, date, author, excerpt, featured, body, tags, categories, field, logo, archive title and archive text. Tested field grants, revocation, provider exception and isolation | BLOCKED real companion certification. NOT_RUN membership filters | Structured relationships and expression builder |
@@ -23,7 +23,7 @@ The plugin registers 85 kinds including layout containers, data sources and nati
 | Integrations | WordPress, WooCommerce, local actions, public fields and versioned form provider fixtures | BLOCKED live external services and version certification | AI Bridge, Backup, Doctor, SEO, Media, Hub and MCP workflows |
 | Extension SDK | Typed properties and bounded manifests tested locally | NOT_RUN provider conflict matrix | Third-party widget and asset registration |
 | Migration | Schema 1 draft round trip and invalid input rejection | BLOCKED comparison against a clean authorized runtime | Third-party format migration, loss report, inert review and portable media |
-| Languages | 339 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
+| Languages | 344 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
 
 ## Follow-up behavior coverage
 
@@ -36,13 +36,13 @@ See [new tests](QA.md#widget-follow-up) for the precise scope. All 85 types have
 | Portfolio | Public posts by category and title, password and draft exclusion | Facets, custom item templates |
 | Read more | Inline text with escaped markup, post fragment link, draft exclusion | Theme anchor placement |
 | Product category image | Thumbnail metadata rendered with a disposable WordPress taxonomy | Real WooCommerce archive |
-| Share actions | Two outbound links, protected post suppression | Provider runtime and sharing confirmation |
+| Share actions | Four outbound links, protected post suppression | Provider runtime and sharing confirmation |
 | Map link | Encoded OpenStreetMap search address | Embedded interactive map |
 | Hosted payment link | Restricted Stripe and PayPal link formats, invalid hosts and query rejected | No gateway, order reconciliation or payment verification |
 | Interaction | Pointer exit versus touch, scroll threshold, countdown transition to zero, reading completion, tabs and slides | Full device and assistive technology coverage |
 
 ## Private comparison scope
 
-The confirmed scan contains 5,143 files, 237 module groups, 156 widget-related PHP paths, 7,346 literal control or hook matches and 22,142 PHP signature matches. Counts include base classes, variants and promotions. The local comparison ZIP carries the per-path and per-control evidence. Its 22 unmapped widget-related files are marked NOT_IMPLEMENTED. The remaining 134 paths are marked NOT_RUN for behavioral comparison, including family mappings and infrastructure. The 7,346 individual reference control or hook comparisons remain NOT_RUN. Mapping a variant to a shared DUSK family does not cover its variant-specific options. The modified reference bootstrap was never executed. No clean comparison runtime was available.
+The confirmed scan contains 5,143 files, 237 module groups, 156 widget-related PHP paths, 7,346 literal control or hook matches and 22,142 PHP signature matches. Counts include base classes, variants and promotions. The local comparison ZIP carries the per-path and per-control evidence. Its 13 unmapped widget-related files are marked NOT_IMPLEMENTED. The remaining 143 paths are marked NOT_RUN for behavioral comparison, including family mappings and infrastructure. The 7,346 individual reference control or hook comparisons remain NOT_RUN. Mapping a variant to a shared DUSK family does not cover its variant-specific options. The modified reference bootstrap was never executed. No clean comparison runtime was available.
 
-At the original scan, unmapped entries included arbitrary HTML and shortcode execution, third-party maps and embeds, sidebar insertion, read-more controls, animation players, category images, portfolio widgets and external payment and social-service integrations. No claim of release readiness.
+The HTML element intentionally accepts restricted tags only. Additional unmapped entries include shortcode execution, third-party maps and embeds, sidebar insertion, animation players, external payment and social-service integrations. No claim of release readiness.

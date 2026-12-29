@@ -58,8 +58,8 @@ foreach ( array(
 	$check( ! DuskBuilder\valid( $layout( array( $row( ...$bad ) ) ) ), 'reject-' . $i );
 }
 $samples = json_decode( file_get_contents( DUSK_BUILDER_ROWS ), true, 16, JSON_THROW_ON_ERROR );
-if ( count( $samples ) !== 85 || count( array_unique( array_column( $samples, 'type' ) ) ) !== 85 ) {
-	throw new RuntimeException( 'Expected 85 editor defaults' );
+if ( count( $samples ) !== 88 || count( array_unique( array_column( $samples, 'type' ) ) ) !== 88 ) {
+	throw new RuntimeException( 'Expected 88 editor defaults' );
 }
 foreach ( $samples as $sample ) {
 	$single = $layout( array( $sample ) );

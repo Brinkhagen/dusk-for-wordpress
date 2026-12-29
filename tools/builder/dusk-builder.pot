@@ -21,7 +21,7 @@ msgstr ""
 msgid "Add field"
 msgstr ""
 
-msgid "Additional text"
+msgid "Additional text or post:ID for a public entry"
 msgstr ""
 
 msgid "Address for OpenStreetMap"
@@ -85,6 +85,9 @@ msgid "Auto-open once per tab"
 msgstr ""
 
 msgid "Availability"
+msgstr ""
+
+msgid "Back of card"
 msgstr ""
 
 msgid "Below billing details"
@@ -203,6 +206,9 @@ msgstr ""
 msgid "Counter"
 msgstr ""
 
+msgid "Curved text"
+msgstr ""
+
 msgid "Custom CSS"
 msgstr ""
 
@@ -287,6 +293,9 @@ msgstr ""
 msgid "Elements"
 msgstr ""
 
+msgid "Email"
+msgstr ""
+
 msgid "Email address"
 msgstr ""
 
@@ -321,6 +330,9 @@ msgid "Field type"
 msgstr ""
 
 msgid "Find an element"
+msgstr ""
+
+msgid "Flip card"
 msgstr ""
 
 msgid "Float panel"
@@ -763,6 +775,9 @@ msgid "Rise"
 msgstr ""
 
 msgid "SKU"
+msgstr ""
+
+msgid "Safe HTML"
 msgstr ""
 
 msgid "Save draft"

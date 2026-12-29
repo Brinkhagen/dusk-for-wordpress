@@ -1,3 +1,4 @@
+import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -61,10 +62,10 @@ try {
     const el = (s) => page.locator(s);
     assert.equal(await el(".db-playlist video:visible").count(), 2);
     await page.addScriptTag({
-      path: new URL(
+      path: fileURLToPath(new URL(
         "../../plugins/dusk-builder/interactions.js",
         import.meta.url,
-      ).pathname,
+      )),
     });
     assert.equal(await el(".db-playlist video:visible").count(), 1);
     await el(".db-playlist button")
