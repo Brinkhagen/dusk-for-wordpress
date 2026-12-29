@@ -52,6 +52,8 @@ class API(BaseHTTPRequestHandler):
             return self.reply(data=dict(access_token='second',refresh_token='rotated',expires_in=3600))
         if target.startswith('https://signed.invalid/'):
             assert 'Authorization' not in self.headers
+            if verb=='GET' and target.endswith('/upload'):
+                return self.reply(data={'nextExpectedRanges':[str(len(state.partial))+'-']})
             if verb=='GET':
                 return self.reply(data=objects[target.split('/')[-1]])
         else:
@@ -86,6 +88,7 @@ class API(BaseHTTPRequestHandler):
                 objects[args['path'][1:]]=body
                 return self.reply(data={})
             if path.endswith('/start'):
+                state.starts+=1
                 state.partial=body
                 return self.reply(data={'session_id':'fixture'})
             assert len(state.partial)==args['cursor']['offset']
@@ -98,6 +101,9 @@ class API(BaseHTTPRequestHandler):
         if verb=='POST':
             state.partial=b''
             data=json.loads(body)
+            name=data.get('name') or data['item']['name']
+            if name.endswith('.zip'):
+                state.starts+=1
             if provider=='drive':
                 assert '/upload/drive/v3/files' in path and data['parents']==['appDataFolder']
                 state.key=data['name']
@@ -105,6 +111,8 @@ class API(BaseHTTPRequestHandler):
             assert path.endswith(':/createUploadSession') and data['item']['@microsoft.graph.conflictBehavior']=='fail'
             state.key=data['item']['name']
             return self.reply(data={'uploadUrl':'https://signed.invalid/upload'})
+        if verb=='PUT' and not body:
+            return self.reply(308,Range=f'bytes=0-{len(state.partial)-1}')
         if verb=='PUT':
             start,end,total=map(int,re.findall('[0-9]+',self.headers['Content-Range']))
             assert start==len(state.partial) and end-start+1==len(body)
@@ -159,6 +167,7 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
     for provider in cloud.AUTH:
         server.objects={}
         server.provider=provider
+        server.starts=0
         server.fail=False
         grant=cloud.Grant(provider,base/provider,local)
         url=grant.begin()
@@ -196,7 +205,11 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
         reject(item.push)
         assert not server.objects
         server.fail=False
+        assert server.starts==1 and len(server.partial)==cloud.CHUNK
+        backend=cloud.Cloud(cloud.Grant(provider,base/provider,local),'demo')
         cloud.replicate(vault,target,1,target,backend=backend)
+        assert server.starts==1 and not list(base.glob('.upload-*'))
+        print(provider,'resumed failed upload without opening a second session')
         assert len(server.objects)==2
         assert cloud.Grant(provider,base/provider,local).record['refresh_token']=='rotated'
         item.push()

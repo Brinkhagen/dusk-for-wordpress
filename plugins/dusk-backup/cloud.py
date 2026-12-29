@@ -236,42 +236,81 @@ class Cloud:
     def put(self,name,path):
         size=path.stat().st_size
         require(size>0,'empty object')
+        key=self.prefix+name
+        identity=hashlib.sha256((self.grant.provider+'|'+self.grant.path.name+'|'+key).encode()).hexdigest()
+        checkpoint=self.grant.path.parent/('.upload-'+identity)
+        require(not checkpoint.is_symlink(),'invalid checkpoint')
         if name in self.objects():
             with tempfile.TemporaryDirectory(dir=path.parent) as temp:
                 other=Path(temp)/'existing'
                 self.get(name,other,size)
                 require(digest(other)==digest(path),'immutable remote conflict')
+            checkpoint.unlink(missing_ok=True)
             return
-        key=self.prefix+name
+        source=digest(path)
+        pending=json.loads(checkpoint.read_bytes()) if checkpoint.exists() else None
+        if pending:
+            require(pending['source']==source and pending['size']==size,'source changed since checkpoint')
+            if time.time()-pending['time']>3600:
+                pending=None
+        def remember(session,offset):
+            private_file(checkpoint,dict(session=session,offset=offset,source=source,size=size,time=time.time()))
         if self.kind=='dropbox':
             commit={'path':'/'+key,'mode':'add','autorename':False,'strict_conflict':True}
             with path.open('rb') as f:
                 if size<=CHUNK:
                     self.drop('upload',commit,f.read())
                     return
-                data,_,_=self.drop('upload_session/start',{'close':False},f.read(CHUNK))
+                if pending:
+                    session=pending['session']
+                    require(0<pending['offset']<size,'bad checkpoint')
+                    f.seek(pending['offset'])
+                else:
+                    data,_,_=self.drop('upload_session/start',{'close':False},f.read(CHUNK))
+                    session=data['session_id']
+                    remember(session,f.tell())
                 while f.tell()<size:
-                    cursor={'session_id':data['session_id'],'offset':f.tell()}
+                    cursor={'session_id':session,'offset':f.tell()}
                     block=f.read(CHUNK)
                     require(block,'source changed')
                     if f.tell()==size:
                         self.drop('upload_session/finish',{'cursor':cursor,'commit':commit},block)
                     else:
                         self.drop('upload_session/append_v2',{'cursor':cursor},block)
+                        remember(session,f.tell())
+            checkpoint.unlink(missing_ok=True)
             return
         google=self.kind=='drive'
-        if google:
+        resume=0
+        if pending:
+            session=pending['session']
+            require(session.startswith('https://www.googleapis.com/' if google else 'https://'),'invalid upload session')
+            if google:
+                _,headers,status=self.request('PUT',session,body=b'',headers={'Content-Range':f'bytes */{size}'},accept=(308,404,410))
+                if status==308:
+                    match=re.fullmatch(r'bytes=0-([0-9]+)',headers.get('Range',''))
+                    resume=int(match[1])+1 if match else 0
+            else:
+                result,_,status=self.request('GET',session,auth=False,accept=(200,404,410))
+                if status==200:
+                    resume=int(result['nextExpectedRanges'][0].split('-')[0])
+            if status in (404,410):
+                pending=None
+            require(0<=resume<size,'invalid resume offset')
+        if not pending and google:
             _,headers,_=self.request('POST',GOOGLE.replace('/drive/','/upload/drive/')+'?uploadType=resumable',
                                     payload={'name':key,'parents':['appDataFolder']},
                                     headers={'X-Upload-Content-Length':str(size)})
             session=headers['Location']
             require(session.startswith('https://www.googleapis.com/'),'untrusted upload URL')
-        else:
+        elif not pending:
             data,_,_=self.request('POST',GRAPH+'/special/approot:/'+key+':/createUploadSession',
                                   payload={'item':{'@microsoft.graph.conflictBehavior':'fail','name':key}})
             session=data['uploadUrl']
             require(session.startswith('https://'),'untrusted upload URL')
+        remember(session,resume)
         with path.open('rb') as f:
+            f.seek(resume)
             while f.tell()<size:
                 offset=f.tell()
                 block=f.read(CHUNK)
@@ -286,6 +325,8 @@ class Cloud:
                         require(headers['Range']==f'bytes=0-{f.tell()-1}','upload offset mismatch')
                     else:
                         require(result['nextExpectedRanges'][0].split('-')[0]==str(f.tell()),'upload offset mismatch')
+
+        checkpoint.unlink(missing_ok=True)
 
     def get(self,name,path,limit):
         ident=self.objects()[name]
