@@ -65,7 +65,7 @@ try {
                 $dest=$assets.'/'.$id;
                 Vault::check(copy($file,$dest) && hash_file('sha256',$dest)===$hash,'copy');
                 $images[]=['id'=>$id,'parent'=>(int)$attachment->post_parent,'hash'=>$hash,'mime'=>$mime,
-                    'url'=>wp_get_attachment_url($id),'title'=>$attachment->post_title,'alt'=>get_post_meta($id,'_wp_attachment_image_alt',true)];
+                    'url'=>wp_get_attachment_url($id),'relative'=>get_post_meta($id,'_wp_attached_file',true),'title'=>$attachment->post_title,'alt'=>get_post_meta($id,'_wp_attachment_image_alt',true)];
             }
         }
         $query=['post_type'=>['post','page'],'post_status'=>['publish','draft','private','pending','future'],'posts_per_page'=>100,
@@ -102,7 +102,7 @@ try {
             }
             if (count($posts)<100) break;
         }
-        $bytes=wp_json_encode(['format'=>$format,'origin'=>$url,'entries'=>$items]+($extended?['images'=>$images]:[]),JSON_THROW_ON_ERROR);
+        $bytes=wp_json_encode(['format'=>$format,'origin'=>$url,'entries'=>$items]+($extended?['images'=>$images,'site'=>$target]:[]),JSON_THROW_ON_ERROR);
         umask(0077);
         $fp=fopen($path,'xb');
         Vault::check($fp && fwrite($fp,$bytes)===strlen($bytes) && fclose($fp),'write');
@@ -119,10 +119,12 @@ try {
         foreach ($bundle['images'] as $image) {
             $id=$image['id'];
             Vault::check(is_int($id) && $id>0 && !isset($images[$id]) && isset($types[$image['mime']]) &&
-                is_string($image['url']) && str_starts_with($image['url'],$bundle['origin'].'/'),'media');
+                is_string($image['url']) && preg_match('~^https?://[^/]+/.+~D',$image['url']) &&
+                !empty($image['relative']) && !str_contains($image['relative'],'..') &&
+                str_ends_with($image['url'],'/'.$image['relative']),'attachment URL');
             $file=$assets.'/'.$id;
             Vault::check(!is_link($file) && is_file($file) && hash_equals($image['hash'],hash_file('sha256',$file)) &&
-                wp_get_image_mime($file)===$image['mime'],'media');
+                wp_get_image_mime($file)===$image['mime'],'image digest or type');
             $images[$id]=$image;
         }
     }
@@ -201,7 +203,13 @@ try {
             $new=wp_insert_attachment(['post_title'=>sanitize_text_field($image['title']),'post_mime_type'=>$image['mime'],'post_status'=>'inherit','guid'=>$uploads['url'].'/'.$name],$file,0,true);
             Vault::check(!is_wp_error($new) && $new,'media');
             $media[$id]=$new;
-            $urls[$image['url']]=wp_get_attachment_url($new);
+            $resolved=wp_get_attachment_url($new);
+            // WP_CONTENT_URL can still refer to the network primary site after switch_to_blog.
+            if (is_multisite() && str_starts_with($resolved,WP_CONTENT_URL.'/uploads/sites/')) {
+                $resolved=rtrim(get_option('siteurl'),'/').'/wp-content'.substr($resolved,strlen(WP_CONTENT_URL));
+            }
+            $urls[$image['url']]=$resolved;
+            $urls[$bundle['origin'].'/wp-content/uploads/sites/'.($bundle['site']??1).'/'.$image['relative']]=$resolved;
             $size=wp_getimagesize($file);
             Vault::check($size && wp_update_attachment_metadata($new,['width'=>$size[0],'height'=>$size[1],'file'=>_wp_relative_upload_path($file),'sizes'=>[]]),'metadata');
             if ($image['alt']!=='') Vault::check((bool)add_post_meta($new,'_wp_attachment_image_alt',sanitize_text_field($image['alt']),true),'alt');

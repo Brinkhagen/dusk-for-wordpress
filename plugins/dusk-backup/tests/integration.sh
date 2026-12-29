@@ -124,13 +124,17 @@ test "$(wp --path="$work/fresh-site" option get home)" = https://fresh.example
 wp --path="$work/fresh-site" user get 1 --field=roles | grep administrator
 cmp transfer.bin "$work/fresh-site/transfer.bin"
 test "$(wp --path="$work/fresh-site" eval 'global $wpdb;echo $wpdb->get_var("SELECT label FROM wp_dusk_inventory");')" = custom
-mysql -h127.0.0.1 -P"$port" -uroot -e 'CREATE DATABASE staged'
-DUSK_DB_NAME=staged python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/staged-site" "$work/staged-private" https://stage.example --confirm-host stage.example --stage
+python3 "$work/kit/dusk-recovery/install.py" "$work/transfer/package.zip" "$(cat "$work/transfer/digest")" "$work/staged-site" "$work/staged-private" https://stage.example --confirm-host stage.example --stage --provision-local-db
+staged=$(wp --path="$work/staged-site" config get DB_NAME)
+test "$(wp --path="$work/staged-site" config get DB_USER)" != root
+[[ "$staged" =~ ^dusk[a-f0-9]{20}$ ]]
+wp --path="$work/staged-site" eval 'global $wpdb;$wpdb->suppress_errors();if ($wpdb->query("SELECT * FROM dusk.qa7_options LIMIT 1")!==false) exit(1);'
+echo "Dedicated stage database provisioning and denial of source access passed"
 test "$(wp --path="$work/staged-site" option get dusk_backup_stage_source)" = "$(cat "$work/transfer/digest")"
 test "$(wp --path="$work/staged-site" option get blog_public)" = 0
 stage_tool=(python3 "$work/kit/dusk-recovery/stage.py" "$work/staged-private")
 "${stage_tool[@]}" status
-sql_stage=(mysql -h127.0.0.1 -P"$port" -uroot -N staged)
+sql_stage=(mysql -h127.0.0.1 -P"$port" -uroot -N "$staged")
 owner=$("${sql_stage[@]}" -e 'SELECT owner_id FROM dusk_stage_identity')
 "${sql_stage[@]}" -e "UPDATE dusk_stage_identity SET owner_id='different'"
 if "${stage_tool[@]}" pause --confirm-origin https://stage.example; then exit 1; fi
@@ -145,10 +149,10 @@ if "${stage_tool[@]}" retire --confirm-origin https://stage.example; then exit 1
 "${stage_tool[@]}" pause --confirm-origin https://stage.example
 if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables dusk; then exit 1; fi
 "${sql_stage[@]}" -e 'CREATE TABLE unexpected (id INT)'
-if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables staged; then exit 1; fi
+if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables "$staged"; then exit 1; fi
 test -e "$work/staged-private/stage.paused/wp-config.php"
 "${sql_stage[@]}" -e 'DROP TABLE unexpected'
-"${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables staged
+"${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables "$staged"
 test -z "$("${sql_stage[@]}" -e 'SHOW TABLES')"
 test ! -e "$work/staged-private/stage.paused"
 test -e "$work/staged-private/auth.key"
