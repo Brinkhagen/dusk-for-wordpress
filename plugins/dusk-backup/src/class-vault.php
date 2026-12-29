@@ -1128,11 +1128,11 @@ final class Vault {
 			self::check( preg_match( '~^wp-content/(themes|plugins)/[a-zA-Z0-9_-]+/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:css|js|json|html|png|jpg|webp|woff2)$~D', $path ), 'path' );
 			$member = 'site/' . $path;
 			$target = $this->target( $path );
-			$before = $original->getCommentName( $member );
+			$before = false === $original->locateName( $member ) ? false : $original->getCommentName( $member );
 			$after  = $zip->getCommentName( $member );
 			self::check( $after && $before !== $after && ! preg_match( '/\.(?:php\d*|phtml|phar|cgi|shtml)\./i', $path ), 'conflict' );
 			if ( false === $before ) {
-				self::check( ! empty( $args['add'] ) && false === $original->locateName( $member ) && ! file_exists( $target ) && is_dir( dirname( $target ) ), 'conflict' );
+				self::check( ! empty( $args['add'] ) && ! file_exists( $target ) && is_dir( dirname( $target ) ), 'conflict' );
 			} else {
 				self::check( is_file( $target ) && hash_file( 'sha256', $target ) === $before, 'conflict' );
 			}

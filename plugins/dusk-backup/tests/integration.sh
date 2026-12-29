@@ -304,3 +304,38 @@ cd "$work/fresh-site"
 DUSK_CONFIRM_SITE=https://fresh.example wp --user=operator eval-file "$kit/sites.php" merge 1 "$work/stories.json"
 wp post list --name=dusk-story --post_status=draft --field=post_content | grep fresh.example/link
 echo "Network content extraction, cross-network merge, duplicate guard and single-site import passed"
+
+cd "$work/network"
+wp --url=http://network.example/stories/ --user=operator eval '
+$id=get_posts(["name"=>"dusk-story"])[0]->ID;
+wp_update_post(["ID"=>$id,"post_name"=>"illustrated","post_author"=>1]);
+add_post_meta($id,"dusk_color","navy");
+$a=wp_insert_comment(["comment_post_ID"=>$id,"comment_approved"=>1,"comment_author"=>"Reader","comment_content"=>"Parent"]);
+wp_insert_comment(["comment_post_ID"=>$id,"comment_approved"=>1,"comment_parent"=>$a,"comment_author"=>"Reader","comment_content"=>"Reply"]);
+$img=wp_upload_bits("sample.png",null,base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
+if ($img["error"]) exit(1);
+$aid=wp_insert_attachment(["post_title"=>"Sample","post_mime_type"=>"image/png","post_status"=>"inherit","guid"=>$img["url"]],$img["file"],$id);
+update_post_meta($id,"_thumbnail_id",$aid);
+wp_update_post(["ID"=>$id,"post_content"=>$img["url"]]);
+'
+export DUSK_TRANSFER_EXTENDED=1 DUSK_POST_FIELDS=dusk_color DUSK_AUTHOR_MAP='{"1":1}'
+export DUSK_BACKUP_IMPORT_SHA256=$(wp --user=operator eval-file "$kit/sites.php" extract "$stories" "$work/rich.json")
+cd "$work/newnetwork"
+if DUSK_AUTHOR_MAP='{}' wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/rich.json"; then exit 1; fi
+image=$(find "$work/rich.json.media" -type f -print -quit)
+cp "$image" "$work/clean.png"
+echo modified >> "$image"
+if wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/rich.json"; then exit 1; fi
+cp "$work/clean.png" "$image"
+wp --user=operator eval-file "$kit/sites.php" preview 2 "$work/rich.json"
+DUSK_CONFIRM_SITE=http://child.newnet.example wp --user=operator eval-file "$kit/sites.php" merge 2 "$work/rich.json"
+wp --url=http://child.newnet.example eval '
+$post=get_posts(["name"=>"illustrated","post_status"=>"draft"])[0];
+$aid=get_post_thumbnail_id($post);
+$comments=get_comments(["post_id"=>$post->ID,"status"=>"hold","orderby"=>"comment_ID","order"=>"ASC"]);
+if (count($comments)!==2 || (int)$comments[1]->comment_parent!==(int)$comments[0]->comment_ID ||
+    get_post_meta($post->ID,"dusk_color",true)!=="navy" || (int)$post->post_author!==1 ||
+    !is_file(get_attached_file($aid)) || (int)get_post($aid)->post_parent!==$post->ID ||
+    $post->post_content!==wp_get_attachment_url($aid)) exit(1);
+'
+echo "Extended network import, author binding, comment threads, fields and image integrity passed"
