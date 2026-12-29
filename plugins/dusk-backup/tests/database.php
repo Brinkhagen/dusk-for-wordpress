@@ -23,6 +23,24 @@ try {
         Vault::check($before === $wpdb->get_var($query),'read consistency');
     });
     Vault::check('new value'===$wpdb->get_var("SELECT payload FROM $name WHERE id=0"),'concurrent write');
+    $parent=$wpdb->prefix.'dusk_parent';
+    $child=$wpdb->prefix.'dusk_child';
+    Vault::check(false!==$wpdb->query("CREATE TABLE $parent (id INT NOT NULL PRIMARY KEY) ENGINE=InnoDB"),'parent');
+    Vault::check(false!==$wpdb->query("CREATE TABLE $child (id INT NOT NULL PRIMARY KEY, ref INT, n INT, doubled INT GENERATED ALWAYS AS (n*2) STORED, CONSTRAINT dusk_ref FOREIGN KEY(ref) REFERENCES $parent(id) ON DELETE CASCADE) ENGINE=InnoDB"),'child');
+    $wpdb->query("INSERT INTO $parent VALUES (1)");
+    $wpdb->query("INSERT INTO $child(id,ref,n) VALUES (10,1,7)");
+    $vault=Plugin::vault();
+    $both=$vault->run('create',['mode'=>'database','tables'=>[$child,$parent]]);
+    $wpdb->query("DROP TABLE $child");
+    $wpdb->query("DROP TABLE $parent");
+    $vault->run('restore',$both);
+    Vault::check(14===(int)$wpdb->get_var("SELECT doubled FROM $child WHERE id=10"),'generated');
+    $wpdb->query("UPDATE $child SET n=9");
+    $vault->run('restore',$both);
+    Vault::check(14===(int)$wpdb->get_var("SELECT doubled FROM $child WHERE id=10"),'dependency order');
+    $wpdb->query("DROP TABLE $child");
+    $wpdb->query("DROP TABLE $parent");
+    echo "WordPress ZIP foreign key and stored column reconstruction and repeat recovery passed.\n";
     $limited=getenv('DUSK_LIMITED_VAULT');
     if ($limited) {
         Vault::check(disk_total_space($limited)<=8388608,'isolated mount');

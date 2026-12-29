@@ -80,28 +80,40 @@ final class Offline_Database {
 		Vault::check( null === $migration, 'origin' );
 		$allowed = $this->tables();
 		$columns = [];
+		$create = [];
+		$headers = [];
 		foreach ( $streams as $table => $handle ) {
 			Vault::check( is_resource( $handle ) && str_starts_with( $table, $this->prefix ), 'schema' );
 			$header = Schema::read( $handle );
 			if ( ! in_array( $table, $allowed, true ) ) {
-				$this->pdo->exec( Schema::create( $table, $header['definition'] ?? '' ) );
+				$create[$table]=$header['definition'] ?? '';
 			}
+			$headers[$table]=$header;
+		}
+		foreach (Schema::creation($create,array_keys($streams)) as $statement) {
+			$this->pdo->exec($statement);
+		}
+		foreach ($headers as $table=>$header) {
 			$schema = $this->schema( $table );
 			Vault::check( $header['columns'] === $schema, 'schema' );
 			$columns[ $table ] = array_keys( $schema );
 		}
-		$this->snapshot( function () use ( $streams, $columns ) {
+		[$streams,$generated]=Schema::plan($streams, fn($sql)=>$this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC));
+		$this->snapshot( function () use ( $streams, $columns, $generated ) {
+			foreach (array_reverse(array_keys($streams)) as $table) {
+				$this->pdo->exec("DELETE FROM `{$table}`");
+			}
 			foreach ( $streams as $table => $handle ) {
-				$fields = implode( ',', array_map( static fn( $field ) => '`' . str_replace( '`', '``', $field ) . '`', $columns[ $table ] ) );
-				$marks = implode( ',', array_fill( 0, count( $columns[ $table ] ), '?' ) );
+				$writable=array_diff($columns[$table],array_keys($generated[$table]??[]));
+				$fields = implode( ',', array_map( static fn( $field ) => '`' . str_replace( '`', '``', $field ) . '`', $writable ) );
+				$marks = implode( ',', array_fill( 0, count( $writable ), '?' ) );
 				$insert = $this->pdo->prepare( "INSERT INTO `{$table}` ({$fields}) VALUES ({$marks})" );
-				$this->pdo->exec( "DELETE FROM `{$table}`" );
 				while ( false !== ( $line = fgets( $handle ) ) ) {
 					$row = json_decode( $line, true, 512, JSON_THROW_ON_ERROR );
 					Vault::check( array_keys( $row ) === $columns[ $table ], 'schema' );
 					$values = array_map( static fn( $v ) => null === $v ? null : base64_decode( $v, true ), $row );
 					Vault::check( ! in_array( false, $values, true ), 'database' );
-					$insert->execute( array_values( $values ) );
+					$insert->execute( array_values( array_diff_key($values,$generated[$table]??[]) ) );
 				}
 				Vault::check( feof( $handle ), 'database' );
 			}

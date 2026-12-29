@@ -226,11 +226,11 @@ final class Database {
 			$header = Schema::read( $handle );
 			if ( ! in_array( $name, $allowed, true ) ) {
 				Vault::check( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) && isset( $header['definition'] ), 'schema' );
-				$create[ $name ] = Schema::create( $name, $header['definition'] );
+				$create[ $name ] = $header['definition'];
 			}
 			$headers[ $name ] = $header['columns'];
 		}
-		foreach ( $create as $statement ) {
+		foreach ( Schema::creation( $create, array_keys( $streams ) ) as $statement ) {
 			Vault::check( false !== $db->query( $statement ), 'schema' );
 		}
 		foreach ( $headers as $name => $columns ) {
@@ -246,12 +246,25 @@ final class Database {
 				Vault::check( 'InnoDB' === $engine, 'schema' );
 			}
 		}
+		$generated = array();
+		if ( ! defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
+			list( $streams, $generated ) = Schema::plan(
+				$streams,
+				static function ( $sql ) use ( $db ) {
+					$rows = $db->get_results( $sql, ARRAY_A );
+					Vault::check( is_array( $rows ) && ! $db->last_error, 'schema' );
+					return $rows;
+				}
+			);
+		}
 		$session = defined( 'SQLITE_DB_DROPIN_VERSION' ) ? '' : $this->session();
 		$guard   = $session ? $db->prepare( ' WHERE @dusk_backup_session = %s', $session ) : '';
 		Vault::check( false !== $db->query( 'START TRANSACTION' ), 'database' );
 		try {
-			foreach ( $streams as $name => $handle ) {
+			foreach ( array_reverse( array_keys( $streams ) ) as $name ) {
 				Vault::check( false !== $db->query( "DELETE FROM `{$name}`" . $guard ), 'database' );
+			}
+			foreach ( $streams as $name => $handle ) {
 				while ( ! feof( $handle ) ) {
 					$line = fgets( $handle );
 					if ( false === $line ) {
@@ -264,6 +277,7 @@ final class Database {
 					if ( $migration ) {
 						$values = $migration->row( $values, $schemas[ $name ], $name );
 					}
+					$values = array_diff_key( $values, $generated[ $name ] ?? array() );
 					if ( ! $session ) {
 						Vault::check( false !== $db->insert( $name, $values ), 'database' );
 						continue;
