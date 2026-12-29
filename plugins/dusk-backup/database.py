@@ -50,7 +50,11 @@ class Native:
                 structure.append(checksum)
             tables[name]=[kind,hashlib.sha256(json.dumps(structure).encode()).hexdigest()]
         definitions=self.query("SELECT TRIGGER_NAME, EVENT_MANIPULATION, EVENT_OBJECT_TABLE, ACTION_TIMING, ACTION_STATEMENT, DEFINER, SQL_MODE FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE() ORDER BY TRIGGER_NAME")
+        routines=self.query("SELECT ROUTINE_TYPE, ROUTINE_NAME, DTD_IDENTIFIER, ROUTINE_DEFINITION, SQL_MODE, SECURITY_TYPE, DEFINER, IS_DETERMINISTIC, SQL_DATA_ACCESS FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE() ORDER BY ROUTINE_TYPE, ROUTINE_NAME")
+        events=self.query("SELECT EVENT_NAME, DEFINER, TIME_ZONE, EVENT_DEFINITION, EVENT_TYPE, EXECUTE_AT, INTERVAL_VALUE, INTERVAL_FIELD, SQL_MODE, STARTS, ENDS, STATUS, ON_COMPLETION FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE() ORDER BY EVENT_NAME")
+        require(not self.query("SELECT 1 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_DEFINITION IS NULL LIMIT 1"),'incomplete routine privileges')
         return dict(database=self.name,engine=self.engine,tables=tables,
+                    programs=[hashlib.sha256(json.dumps(rows).encode()).hexdigest() if rows else None for rows in (routines,events)],
                     definitions=hashlib.sha256(json.dumps(definitions).encode()).hexdigest(),
                     triggers=hashlib.sha256(json.dumps(self.query('SHOW TRIGGERS')).encode()).hexdigest())
 
@@ -69,6 +73,8 @@ class Native:
             atom(state,record)
         groups=[[n] for n,(kind,_) in source['tables'].items() if kind=='BASE TABLE']
         views=[n for n,(kind,_) in source['tables'].items() if kind=='VIEW']
+        if any(source['programs']):
+            groups.insert(0,None)
         if views:
             groups.append(views)
         for i,group in enumerate(groups):
@@ -78,7 +84,9 @@ class Native:
                 continue
             with tempfile.NamedTemporaryFile(dir=folder,delete=False) as f:
                 try:
-                    subprocess.run(self.dump+[self.name,*group],stdout=f,check=True)
+                    command=self.dump+[self.name,*group] if group else self.dump+[
+                        '--no-data','--no-create-info','--skip-triggers','--routines','--events',self.name]
+                    subprocess.run(command,stdout=f,check=True)
                     f.flush()
                     os.fsync(f.fileno())
                 except BaseException:
@@ -104,6 +112,8 @@ class Native:
                 not self.query('SELECT 1 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE() LIMIT 1') and
                 not self.query('SELECT 1 FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE() LIMIT 1'),
                 'empty isolated database required')
+        if source.get('programs',[None,None])[1]:
+            require(self.query('SELECT @@GLOBAL.event_scheduler') in (['OFF'],['DISABLED']),'disable event scheduler on isolated destination first')
         for i,(name,sha) in enumerate(sorted(record['files'].items())):
             path=folder/name
             require(name==f'{i:08d}.sql' and not path.is_symlink() and digest(path)==sha,'damaged dump')
@@ -113,6 +123,8 @@ class Native:
         result=self.inventory()
         require(result['tables'].keys()==source['tables'].keys(),'object inventory mismatch')
         require(result['tables']==source['tables'],'restored structure or checksum mismatch')
+        if 'programs' in source:
+            require(result['programs']==source['programs'],'stored routine or event mismatch')
         if 'definitions' in source:
             require(result['definitions']==source['definitions'],'restored trigger mismatch')
         print('Native restore completed. Verify data, definers and privileges before enabling traffic.')
