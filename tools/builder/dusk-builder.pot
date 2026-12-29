@@ -30,6 +30,11 @@ msgstr ""
 msgid "Address for OpenStreetMap"
 msgstr ""
 
+msgid ""
+"Administrators can read messages for 30 days. Email and external delivery "
+"are disabled."
+msgstr ""
+
 msgid "After three seconds"
 msgstr ""
 
@@ -242,7 +247,13 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+msgid "Delete permanently"
+msgstr ""
+
 msgid "Delete this private template?"
+msgstr ""
+
+msgid "Deliver to the local inbox only"
 msgstr ""
 
 msgid "Design"
@@ -375,6 +386,9 @@ msgid "Footer"
 msgstr ""
 
 msgid "Form fields"
+msgstr ""
+
+msgid "Form inbox"
 msgstr ""
 
 msgid "Formatted text"
@@ -523,6 +537,12 @@ msgstr ""
 msgid "Long text"
 msgstr ""
 
+msgid "Mark read"
+msgstr ""
+
+msgid "Mark unread"
+msgstr ""
+
 msgid "Mega menu"
 msgstr ""
 
@@ -587,6 +607,9 @@ msgid "Next step"
 msgstr ""
 
 msgid "No builder access"
+msgstr ""
+
+msgid "No messages."
 msgstr ""
 
 msgid "Not found"
@@ -1015,6 +1038,9 @@ msgid "The seasonal edit"
 msgstr ""
 
 msgid "Theme default"
+msgstr ""
+
+msgid "This site stores your answers locally for 30 days."
 msgstr ""
 
 msgid "Toggle group"

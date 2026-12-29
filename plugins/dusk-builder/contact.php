@@ -45,6 +45,9 @@ function contact( array $row, int $page ): string {
 		interactions();
 		$html .= '<div hidden data-db-steps><output aria-live="polite"></output> <button type="button">' . esc_html__( 'Previous step', 'dusk-builder' ) . '</button> <button type="button">' . esc_html__( 'Next step', 'dusk-builder' ) . '</button></div>';
 	}
+	if ( ! empty( $row['opts']['inbox'] ) ) {
+		$html .= '<p>' . esc_html__( 'This site stores your answers locally for 30 days.', 'dusk-builder' ) . '</p>';
+	}
 	return $html . '<p>' . esc_html__( 'Your answers are sent to the site operator for processing.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
 }
 
@@ -106,6 +109,9 @@ function deliver( array $input, string $address ): int {
 			return 429;
 		}
 		set_transient( $bucket, $count + 1, 10 * MINUTE_IN_SECONDS );
+		if ( ! empty( $row['opts']['inbox'] ) ) {
+			return save_message( $reply, $body . "\n" . $message ) ? 200 : 503;
+		}
 		try {
 			$provider = apply_filters( 'dusk_builder_forms_manifest', null, $page, $id, 1 );
 			if ( null !== $provider ) {

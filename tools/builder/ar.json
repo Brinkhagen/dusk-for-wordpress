@@ -360,5 +360,13 @@
   "Author IDs": "معرّفات الكتّاب",
   "Exclude author IDs": "استبعاد معرّفات الكتّاب",
   "Exclude category IDs": "استبعاد معرّفات التصنيفات",
-  "Exclude tag IDs": "استبعاد معرّفات الوسوم"
+  "Exclude tag IDs": "استبعاد معرّفات الوسوم",
+  "Deliver to the local inbox only": "إرسال إلى صندوق الوارد المحلي فقط",
+  "Administrators can read messages for 30 days. Email and external delivery are disabled.": "يمكن للمسؤولين قراءة الرسائل لمدة 30 يومًا. يتم تعطيل البريد الإلكتروني والإرسال الخارجي.",
+  "This site stores your answers locally for 30 days.": "يحتفظ هذا الموقع بإجاباتك محليًا لمدة 30 يومًا.",
+  "Form inbox": "صندوق وارد النماذج",
+  "No messages.": "لا توجد رسائل.",
+  "Mark unread": "وضع علامة غير مقروءة",
+  "Mark read": "وضع علامة مقروءة",
+  "Delete permanently": "حذف نهائي"
 }

@@ -27,6 +27,13 @@ require_once __DIR__ . '/workspace.php';
 require_once __DIR__ . '/elements.php';
 require_once __DIR__ . '/sections.php';
 require_once __DIR__ . '/contact.php';
+require_once __DIR__ . '/inbox.php';
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		wp_clear_scheduled_hook( 'dusk_builder_expire_messages' );
+	}
+);
 
 add_filter(
 	'plugin_action_links_' . plugin_basename( __FILE__ ),

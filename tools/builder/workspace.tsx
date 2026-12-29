@@ -484,6 +484,22 @@ export function Inspector({
           <label>
             <input
               type="checkbox"
+              checked={!!opt.inbox}
+              onChange={(e) => change({ inbox: e.target.checked })}
+            />
+            {__("Deliver to the local inbox only", "dusk-builder")}
+          </label>
+          {opt.inbox && (
+            <small>
+              {__(
+                "Administrators can read messages for 30 days. Email and external delivery are disabled.",
+                "dusk-builder",
+              )}
+            </small>
+          )}
+          <label>
+            <input
+              type="checkbox"
               checked={!!opt.steps}
               onChange={(e) => change({ steps: e.target.checked })}
             />

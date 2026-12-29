@@ -30,6 +30,13 @@ msgstr "نص إضافي أو post:ID لمحتوى عام"
 msgid "Address for OpenStreetMap"
 msgstr "عنوان البحث في OpenStreetMap"
 
+msgid ""
+"Administrators can read messages for 30 days. Email and external delivery "
+"are disabled."
+msgstr ""
+"يمكن للمسؤولين قراءة الرسائل لمدة 30 يومًا. يتم تعطيل البريد الإلكتروني "
+"والإرسال الخارجي."
+
 msgid "After three seconds"
 msgstr "بعد ثلاث ثوانٍ"
 
@@ -242,8 +249,14 @@ msgstr "التأخير بالمللي ثانية"
 msgid "Delete"
 msgstr "حذف"
 
+msgid "Delete permanently"
+msgstr "حذف نهائي"
+
 msgid "Delete this private template?"
 msgstr "هل تريد حذف هذا القالب الخاص؟"
+
+msgid "Deliver to the local inbox only"
+msgstr "إرسال إلى صندوق الوارد المحلي فقط"
 
 msgid "Design"
 msgstr "التصميم"
@@ -376,6 +389,9 @@ msgstr "التذييل"
 
 msgid "Form fields"
 msgstr "حقول النموذج"
+
+msgid "Form inbox"
+msgstr "صندوق وارد النماذج"
 
 msgid "Formatted text"
 msgstr "نص منسق"
@@ -525,6 +541,12 @@ msgstr "قائمة"
 msgid "Long text"
 msgstr "نص طويل"
 
+msgid "Mark read"
+msgstr "وضع علامة مقروءة"
+
+msgid "Mark unread"
+msgstr "وضع علامة غير مقروءة"
+
 msgid "Mega menu"
 msgstr "قائمة موسعة"
 
@@ -590,6 +612,9 @@ msgstr "الخطوة التالية"
 
 msgid "No builder access"
 msgstr "منع الوصول إلى المنشئ"
+
+msgid "No messages."
+msgstr "لا توجد رسائل."
 
 msgid "Not found"
 msgstr "غير موجود"
@@ -1020,6 +1045,9 @@ msgstr "مختارات الموسم"
 
 msgid "Theme default"
 msgstr "الإعداد الافتراضي للقالب"
+
+msgid "This site stores your answers locally for 30 days."
+msgstr "يحتفظ هذا الموقع بإجاباتك محليًا لمدة 30 يومًا."
 
 msgid "Toggle group"
 msgstr "تبديل حالة المجموعة"

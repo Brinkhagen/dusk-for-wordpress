@@ -360,5 +360,13 @@
   "Author IDs": "Autoren-IDs",
   "Exclude author IDs": "Autoren-IDs ausschließen",
   "Exclude category IDs": "Kategorie-IDs ausschließen",
-  "Exclude tag IDs": "Schlagwort-IDs ausschließen"
+  "Exclude tag IDs": "Schlagwort-IDs ausschließen",
+  "Deliver to the local inbox only": "Nur an den lokalen Posteingang zustellen",
+  "Administrators can read messages for 30 days. Email and external delivery are disabled.": "Administratoren können Nachrichten 30 Tage lang lesen. E-Mail und externe Zustellung sind deaktiviert.",
+  "This site stores your answers locally for 30 days.": "Diese Website speichert Ihre Antworten 30 Tage lang lokal.",
+  "Form inbox": "Formular-Posteingang",
+  "No messages.": "Keine Nachrichten.",
+  "Mark unread": "Als ungelesen markieren",
+  "Mark read": "Als gelesen markieren",
+  "Delete permanently": "Endgültig löschen"
 }

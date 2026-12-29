@@ -30,6 +30,13 @@ msgstr "Zusatztext oder post:ID für einen öffentlichen Eintrag"
 msgid "Address for OpenStreetMap"
 msgstr "Adresse für OpenStreetMap"
 
+msgid ""
+"Administrators can read messages for 30 days. Email and external delivery "
+"are disabled."
+msgstr ""
+"Administratoren können Nachrichten 30 Tage lang lesen. E-Mail und externe "
+"Zustellung sind deaktiviert."
+
 msgid "After three seconds"
 msgstr "Nach drei Sekunden"
 
@@ -246,8 +253,14 @@ msgstr "Verzögerung in Millisekunden"
 msgid "Delete"
 msgstr "Löschen"
 
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
 msgid "Delete this private template?"
 msgstr "Diese private Vorlage löschen?"
+
+msgid "Deliver to the local inbox only"
+msgstr "Nur an den lokalen Posteingang zustellen"
 
 msgid "Design"
 msgstr "Design"
@@ -380,6 +393,9 @@ msgstr "Fußbereich"
 
 msgid "Form fields"
 msgstr "Formularfelder"
+
+msgid "Form inbox"
+msgstr "Formular-Posteingang"
 
 msgid "Formatted text"
 msgstr "Formatierter Text"
@@ -529,6 +545,12 @@ msgstr "Liste"
 msgid "Long text"
 msgstr "Mehrzeiliger Text"
 
+msgid "Mark read"
+msgstr "Als gelesen markieren"
+
+msgid "Mark unread"
+msgstr "Als ungelesen markieren"
+
 msgid "Mega menu"
 msgstr "Mega-Menü"
 
@@ -595,6 +617,9 @@ msgstr "Nächster Schritt"
 
 msgid "No builder access"
 msgstr "Kein Builder-Zugriff"
+
+msgid "No messages."
+msgstr "Keine Nachrichten."
 
 msgid "Not found"
 msgstr "Nicht gefunden"
@@ -1025,6 +1050,9 @@ msgstr "Unsere Saisonauswahl"
 
 msgid "Theme default"
 msgstr "Theme-Vorgabe"
+
+msgid "This site stores your answers locally for 30 days."
+msgstr "Diese Website speichert Ihre Antworten 30 Tage lang lokal."
 
 msgid "Toggle group"
 msgstr "Gruppe ein- oder ausklappen"

@@ -540,6 +540,16 @@
       "input",
       {
         type: "checkbox",
+        checked: !!opt.inbox,
+        onChange: (e) => change({ inbox: e.target.checked })
+      }
+    ), __("Deliver to the local inbox only", "dusk-builder")), opt.inbox && /* @__PURE__ */ React.createElement("small", null, __(
+      "Administrators can read messages for 30 days. Email and external delivery are disabled.",
+      "dusk-builder"
+    )), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
         checked: !!opt.steps,
         onChange: (e) => change({ steps: e.target.checked })
       }

@@ -288,6 +288,7 @@ export type Options = {
   trigger?: "click" | "delay" | "scroll" | "exit";
   once?: boolean;
   global?: boolean;
+  inbox?: boolean;
   steps?: boolean;
   fields?: Field[];
   name?: string;

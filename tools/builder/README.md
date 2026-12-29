@@ -123,3 +123,9 @@ For sources.mjs use the editor lab credentials, a fresh published lab page and s
 Author, category and tag ID lists accept at most 40 positive IDs per group. A match in any exclusion group takes priority. Each nonempty inclusion group must match at least one of its IDs. Author filters apply to singular content or the current author archive. Category and tag filters use the current post or the corresponding term archive. They do not filter the posts inside archive loops.
 
 Run node target.mjs on a fresh isolated English WordPress site with no section assignments, a blank public PAGE and administrator LOGIN and PASS. Set BASE to the loopback origin and CHROME to Chrome. This creates a tag and a post, publishes a local layout, assigns test routes, and clears both routes on completion. Leave ARCHIVES_ONLY unset for the full suite.
+
+### Local form inbox
+
+Enable Deliver to the local inbox only in a contact element to use local storage instead of the default delivery route. Visitors see the storage notice. Manage messages in DUSK Builder → Form inbox with manage_options. Each message stores the source link, form name, sender address, visible answers and message in protected metadata. Read status is shared. Deletion is permanent. The inbox displays the last 30 days. An hourly WP-Cron task removes up to 100 expired records per invocation. Ensure cron is running, especially on low-traffic sites. Deactivating Builder stops cleanup, and site backups have separate retention. WordPress privacy export and erasure use the sender address.
+
+Run node inbox.mjs using the target.mjs lab setup with a fresh site. The test publishes a form and deletes its synthetic message. Run wp eval-file inbox-test.php with DUSK_BUILDER_LAB true in that disposable installation. The script creates a subscriber and exercises privacy hooks and expiry.
