@@ -1,6 +1,38 @@
 # Verification report
 
-## 1.0.0-alpha.3
+## 1.0.0-alpha.4 — HOLD
+
+Tested code [4946a5c](https://github.com/Brinkhagen/dusk-for-wordpress/commit/4946a5cc176f8f20ab0db121ec402c1efc29ad93). Evidence files are excerpts from local command output with account and host details omitted. All sites and checkout data were disposable. The [functional matrix](coverage.md) describes the scope of each family. No independent approval, release or production deployment.
+
+| Status | Check | Evidence and limits |
+|---|---|---|
+| PASS | Installed ZIP and clean build | Fresh git archive, npm ci with lifecycle scripts disabled, TypeScript build, 319 strings in each catalog and deterministic packaging matched [SHA-256 and 20-entry manifest](evidence/package.txt). No test scripts or reference code in the plugin. |
+| PASS | Editor engine | [Eight tests](evidence/node.txt) include 2,500 seeded operations with depth, stable IDs, bounded history, undo and redo invariants. |
+| PASS | PHP | [Eight tests, 62 assertions](evidence/unit.txt) on PHP 8.3.38. [Static checks](evidence/static.txt) include PHPCS WordPress, PHPStan level 4, Plugin Check and npm audit. PHPStan scans WordPress and WooCommerce type definitions. |
+| PASS | Registry | [All 77 kinds](evidence/registry.txt) passed minimal configuration acceptance, output wrapper and script marker checks. Rejected seven invalid options and 3,001 elements. Accepted 3,000 elements. A wrapper alone cannot certify full functionality. |
+| PASS | Installed-site security | [Integration](evidence/integration.txt) covers subscriber denial, stale saves, nonce, invalid email, mail interception, throttle, hidden-answer injection, inactive ancestor rules, provider exceptions, version rejection, metadata, protected content and cleanup. [Workspace](evidence/workspace-test.txt) covers public and private copies, role restrictions, settings, malformed rules and scoped field discovery. |
+| PASS | WordPress 7.2 | Single-site SQLite, [network-active MariaDB 11.4.14 and MySQL 8.4.13](evidence/db.txt). Single-site MySQL for shop checkout. Temporary database services were loopback only. No public hosting. |
+| PASS | Browser regression | [Chrome 159.0.8154.113, Firefox 162.0.1 and WebKit 27.2](evidence/browser.txt) passed their respective branches. Axe returned zero violations on each sampled editor root. The broader Chrome branch exercised outline, keys, floating panels, selection templates, JSON, stale state, section exclusions, four template routes and theme fallback, keyboard tabs, Escape, drawer focus, conditional fields, real image carousel, progress and reduced motion. |
+| PASS | WooCommerce 11.4.1 | [Shop run](evidence/shop.txt) selected a variation and verified its ID. The test switched between description, additional information and reviews and checked the previous panel was hidden. Checked cart, checkout nonce, split desktop and stacked phone layout, free virtual order confirmation and signed-out account form. Native shortcodes, no payment instrument, local mail interception. [Checkout](screenshots/checkout.png) and [product](screenshots/variable.png). |
+| PASS | Isolated activation helper | The first clean MySQL bootstrap used [activate-shop.php](activate-shop.php). The attribute table was present and readable after activation with zero initial attributes. The debug log on the guarded site contained no database error. WordPress update requests were intentionally blocked, producing update warnings. WooCommerce also logged an early translation loading notice. |
+| PASS | Localization and layout | English and Arabic editor captures at 390 × 844 had zero horizontal document overflow. Verified an Arabic control and document direction. German authoring fixture. [RTL](screenshots/mobile.png), [desktop](screenshots/editor.png), [form](screenshots/form.png), [layers](screenshots/layers.png), [route](screenshots/route.png). |
+| PASS | Load fixture | [Measured performance](performance.md) and [raw observations](alpha4-results.json). At 3,000 rows, 17.4 ms selection p95 and 27.14 MiB used JS heap. No field or sustained-load claim. |
+| FAIL | Unassisted first activation | Without Builder installed, WooCommerce 11.4.1 called its visual attribute registration before creating the attribute table. The original CLI and administration paths logged an absent table. [Browser reproducer](activate-shop.mjs). The guarded helper addresses the local fixture only. No core patch. |
+| BLOCKED | Independent acceptance | No independent accessibility, security, language or release sign-off. No authorized clean runtime for vendor comparison or configured third-party provider and payment certification environment. |
+| NOT_RUN | Extended checks | PHP 8.2 and WordPress 6.8 minimum combination, wider theme and device matrix, full screen reader audit, concurrent editing, sustained traffic, disk failures, backup restoration, real mail, payment, refund and shipping, logged-in account and Checkout Block workflows. |
+| NOT_IMPLEMENTED | Remaining capabilities | See [matrix](coverage.md). Includes widget families, query and campaign designers, full theme conditions, component versions, migration adapters, provider clients, per-action policies and collaboration. |
+
+### Regression findings
+
+An outer form wrapper matched the original event selector. The final implementation binds only to form elements. A variation fixture used inconsistent attribute case. Corrected the fixture. The original product test verified tab markup without exercising visibility. The stronger interaction test failed on a block theme. Explicitly enqueueing the registered WooCommerce single-product script for native tabs corrected it. All three amended scenarios passed in the last run.
+
+### Reproduce this candidate
+
+Follow [README](README.md) in a clean checkout. Use isolated loopback sites. Do not use any shop script on a site with customer data. Follow the historical browser setup below, add two local image attachments and set TEST_MEDIA to two lines of ID, vertical bar and caption, with captions First and Second. Use CAPTURE=1 with the WordPress user language set to ar and then en_US. BENCH=1 uses a separate page. Run npm test, PHPUnit on DocumentTest.php, integration.php and workspace-test.php via WP-CLI eval-file. Set DUSK_KINDS to the JSON array exported as kinds from engine.ts before running registry-test.php. Repeat on the network main blog after network activation. Use node --experimental-strip-types for TypeScript imports.
+
+For WooCommerce install its official package without activation on a fresh isolated single site, then run wp eval-file activate-shop.php. The separate activate-shop.mjs exercises the upstream administration path only on a different disposable installation. Keep outbound requests and actual mail disabled. Configure local access to the test storefront and intercept pre_wp_mail with a test-only must-use plugin returning true. The [shop fixture](shop-test.php) creates products and changes the assigned store pages and product template. Pass its JSON output as SHOP to [shop.mjs](shop.mjs), with BASE pointing at loopback, OUT pointing at an evidence directory and CHROME pointing at Chromium. FREE_ORDER=1 enables the zero-total synthetic submission only. Discard test sites afterwards.
+
+## Historical 1.0.0-alpha.3
 
 Tested code 0b89dff163e1ee5a9f7e42293447211cfba2a41b on disposable loopback sites. Package digest in [RELEASE](RELEASE.md). A fresh git archive, npm ci, TypeScript build, catalog generation and packaging reproduced the same SHA-256. No independent reviewer or production approval.
 
