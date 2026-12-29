@@ -541,9 +541,18 @@
       {
         type: "checkbox",
         checked: !!opt.inbox,
-        onChange: (e) => change({ inbox: e.target.checked })
+        onChange: (e) => change({ inbox: e.target.checked, webhook: "" })
       }
-    ), __("Deliver to the local inbox only", "dusk-builder")), opt.inbox && /* @__PURE__ */ React.createElement("small", null, __(
+    ), __("Deliver to the local inbox only", "dusk-builder")), !opt.inbox && (duskConfig.webhooks.length > 0 || opt.webhook) && /* @__PURE__ */ React.createElement("label", null, __("Form webhook", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: opt.webhook ?? "",
+        onChange: (e) => change({ webhook: e.target.value })
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, __("Default delivery", "dusk-builder")),
+      opt.webhook && !duskConfig.webhooks.includes(opt.webhook) && /* @__PURE__ */ React.createElement("option", { value: opt.webhook, disabled: true }, __("Unavailable destination", "dusk-builder")),
+      duskConfig.webhooks.map((name) => /* @__PURE__ */ React.createElement("option", { key: name, value: name }, name))
+    )), opt.inbox && /* @__PURE__ */ React.createElement("small", null, __(
       "Administrators can read messages for 30 days. Email and external delivery are disabled.",
       "dusk-builder"
     )), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(

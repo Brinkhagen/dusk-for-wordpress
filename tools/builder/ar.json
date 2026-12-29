@@ -368,5 +368,9 @@
   "No messages.": "لا توجد رسائل.",
   "Mark unread": "وضع علامة غير مقروءة",
   "Mark read": "وضع علامة مقروءة",
-  "Delete permanently": "حذف نهائي"
+  "Delete permanently": "حذف نهائي",
+  "Form webhook": "خطاف ويب للنموذج",
+  "Default delivery": "الإرسال الافتراضي",
+  "Unavailable destination": "الوجهة غير متاحة",
+  "Your answers will be forwarded to an external service.": "ستتم إحالة إجاباتك إلى خدمة خارجية."
 }

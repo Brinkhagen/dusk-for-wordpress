@@ -241,6 +241,9 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
+msgid "Default delivery"
+msgstr ""
+
 msgid "Delay in milliseconds"
 msgstr ""
 
@@ -389,6 +392,9 @@ msgid "Form fields"
 msgstr ""
 
 msgid "Form inbox"
+msgstr ""
+
+msgid "Form webhook"
 msgstr ""
 
 msgid "Formatted text"
@@ -1055,6 +1061,9 @@ msgstr ""
 msgid "Two columns"
 msgstr ""
 
+msgid "Unavailable destination"
+msgstr ""
+
 msgid "Undo"
 msgstr ""
 
@@ -1123,6 +1132,9 @@ msgid "WordPress permissions"
 msgstr ""
 
 msgid "Your answers are sent to the site operator for processing."
+msgstr ""
+
+msgid "Your answers will be forwarded to an external service."
 msgstr ""
 
 msgid "Zoom in"

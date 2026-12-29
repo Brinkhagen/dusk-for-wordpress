@@ -129,3 +129,30 @@ Run node target.mjs on a fresh isolated English WordPress site with no section a
 Enable Deliver to the local inbox only in a contact element to use local storage instead of the default delivery route. Visitors see the storage notice. Manage messages in DUSK Builder → Form inbox with manage_options. Each message stores the source link, form name, sender address, visible answers and message in protected metadata. Read status is shared. Deletion is permanent. The inbox displays the last 30 days. An hourly WP-Cron task removes up to 100 expired records per invocation. Ensure cron is running, especially on low-traffic sites. Deactivating Builder stops cleanup, and site backups have separate retention. WordPress privacy export and erasure use the sender address.
 
 Run node inbox.mjs using the target.mjs lab setup with a fresh site. The test publishes a form and deletes its synthetic message. Run wp eval-file inbox-test.php with DUSK_BUILDER_LAB true in that disposable installation. The script creates a subscriber and exercises privacy hooks and expiry.
+
+### Signed form delivery
+
+A trusted site plugin can offer page-specific HTTPS destinations. Use a distinct random signing secret of at least 32 bytes per destination. Every author allowed to publish on the page may select its configured aliases. Keep endpoint URLs and secrets out of documents and scripts.
+
+```php
+add_filter(
+    'dusk_builder_form_webhooks',
+    static function ( $routes, $page ) {
+        if ( 42 === $page ) {
+            $routes['crm'] = array(
+                'url' => getenv( 'STUDIO_WEBHOOK_URL' ),
+                'secret' => getenv( 'STUDIO_WEBHOOK_SECRET' ),
+            );
+        }
+        return $routes;
+    },
+    10,
+    2
+);
+```
+
+With local inbox delivery off, choose the alias under Form webhook. The site discloses forwarding in the form. Exactly one synchronous JSON POST is attempted, with a five-second timeout and no redirects. A missing alias, exception or non-2xx response fails delivery. No fallback mail, automatic retry or local copy is made. Select default delivery to return to the existing provider or site email.
+
+The request contains version 1, an event UUID and data with page, id, reply, message and visible answers (index, label, value). Verify X-Dusk-Signature as sha256= followed by the lowercase hexadecimal HMAC-SHA256 of X-Dusk-Time, a dot and the exact raw body. Use the shared secret, constant-time comparison, a short timestamp window and event deduplication. Retrying the form creates a new event.
+
+Run webhook.mjs with the inbox lab setup and webhook-fixture.php installed as a temporary MU plugin on the disposable site. Define DUSK_BUILDER_LAB true and set DUSK_HOOK_TEST=yes for that test server. This checks the WordPress HTTP boundary, including the signature, without contacting any provider. PHPStan scans must include the core time constants MINUTE_IN_SECONDS, HOUR_IN_SECONDS and DAY_IN_SECONDS.

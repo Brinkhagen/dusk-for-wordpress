@@ -243,6 +243,9 @@ msgstr "داكن"
 msgid "Date"
 msgstr "التاريخ"
 
+msgid "Default delivery"
+msgstr "الإرسال الافتراضي"
+
 msgid "Delay in milliseconds"
 msgstr "التأخير بالمللي ثانية"
 
@@ -392,6 +395,9 @@ msgstr "حقول النموذج"
 
 msgid "Form inbox"
 msgstr "صندوق وارد النماذج"
+
+msgid "Form webhook"
+msgstr "خطاف ويب للنموذج"
 
 msgid "Formatted text"
 msgstr "نص منسق"
@@ -1061,6 +1067,9 @@ msgstr "شفاف"
 msgid "Two columns"
 msgstr "عمودان"
 
+msgid "Unavailable destination"
+msgstr "الوجهة غير متاحة"
+
 msgid "Undo"
 msgstr "تراجع"
 
@@ -1134,6 +1143,9 @@ msgstr "صلاحيات ووردبريس"
 
 msgid "Your answers are sent to the site operator for processing."
 msgstr "تُرسَل إجاباتك إلى مشغّل الموقع لمعالجتها."
+
+msgid "Your answers will be forwarded to an external service."
+msgstr "ستتم إحالة إجاباتك إلى خدمة خارجية."
 
 msgid "Zoom in"
 msgstr "تكبير"

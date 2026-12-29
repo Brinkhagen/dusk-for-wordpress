@@ -247,6 +247,9 @@ msgstr "Dunkel"
 msgid "Date"
 msgstr "Datum"
 
+msgid "Default delivery"
+msgstr "Standardzustellung"
+
 msgid "Delay in milliseconds"
 msgstr "Verzögerung in Millisekunden"
 
@@ -396,6 +399,9 @@ msgstr "Formularfelder"
 
 msgid "Form inbox"
 msgstr "Formular-Posteingang"
+
+msgid "Form webhook"
+msgstr "Formular-Webhook"
 
 msgid "Formatted text"
 msgstr "Formatierter Text"
@@ -1067,6 +1073,9 @@ msgstr "Transparent"
 msgid "Two columns"
 msgstr "Zwei Spalten"
 
+msgid "Unavailable destination"
+msgstr "Ziel nicht verfügbar"
+
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1141,6 +1150,9 @@ msgstr "WordPress-Rechte"
 msgid "Your answers are sent to the site operator for processing."
 msgstr ""
 "Deine Antworten werden zur Bearbeitung an den Websitebetreiber übermittelt."
+
+msgid "Your answers will be forwarded to an external service."
+msgstr "Ihre Antworten werden an einen externen Dienst weitergeleitet."
 
 msgid "Zoom in"
 msgstr "Einzoomen"

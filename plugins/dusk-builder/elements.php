@@ -40,11 +40,15 @@ function options_valid( $opts ): bool {
 	if ( ! is_array( $opts ) ) {
 		return false;
 	}
+	if ( ! empty( $opts['inbox'] ) && ! empty( $opts['webhook'] ) ) {
+		return false;
+	}
 	foreach ( $opts as $key => $v ) {
 		$ok = match ( $key ) {
 			'tabletSpace', 'phoneSpace'=>is_int( $v ) && $v >= 0 && $v <= 128,
 			'duration'=>is_int( $v ) && $v >= 100 && $v <= 2000, 'delay'=>is_int( $v ) && $v >= 0 && $v <= 3000, 'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift', 'zoom', 'reveal' ), true ),
 			'trigger'=>in_array( $v, array( 'click', 'delay', 'scroll', 'exit' ), true ),
+			'webhook'=>is_string( $v ) && ( '' === $v || preg_match( '/^[a-z][a-z0-9_-]{0,63}$/D', $v ) ),
 			'pins'=>pins_valid( $v ),
 			'cyclePosts', 'filterCategories', 'inbox', 'steps', 'once', 'global'=>is_bool( $v ),
 			'columns', 'tabletColumns', 'phoneColumns'=>is_int( $v ) && $v >= 1 && $v <= 6,

@@ -368,5 +368,9 @@
   "No messages.": "Keine Nachrichten.",
   "Mark unread": "Als ungelesen markieren",
   "Mark read": "Als gelesen markieren",
-  "Delete permanently": "Endgültig löschen"
+  "Delete permanently": "Endgültig löschen",
+  "Form webhook": "Formular-Webhook",
+  "Default delivery": "Standardzustellung",
+  "Unavailable destination": "Ziel nicht verfügbar",
+  "Your answers will be forwarded to an external service.": "Ihre Antworten werden an einen externen Dienst weitergeleitet."
 }

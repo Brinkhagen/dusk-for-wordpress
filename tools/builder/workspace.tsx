@@ -11,6 +11,7 @@ import {
   type Field,
   type Frame,
 } from "./engine.ts";
+declare const duskConfig: { webhooks: string[] };
 declare const wp: {
   element: typeof import("react");
   i18n: { __: (text: string, domain: string) => string };
@@ -485,10 +486,33 @@ export function Inspector({
             <input
               type="checkbox"
               checked={!!opt.inbox}
-              onChange={(e) => change({ inbox: e.target.checked })}
+              onChange={(e) => change({ inbox: e.target.checked, webhook: "" })}
             />
             {__("Deliver to the local inbox only", "dusk-builder")}
           </label>
+          {!opt.inbox && (duskConfig.webhooks.length > 0 || opt.webhook) && (
+            <label>
+              {__("Form webhook", "dusk-builder")}
+              <select
+                value={opt.webhook ?? ""}
+                onChange={(e) => change({ webhook: e.target.value })}
+              >
+                <option value="">
+                  {__("Default delivery", "dusk-builder")}
+                </option>
+                {opt.webhook && !duskConfig.webhooks.includes(opt.webhook) && (
+                  <option value={opt.webhook} disabled>
+                    {__("Unavailable destination", "dusk-builder")}
+                  </option>
+                )}
+                {duskConfig.webhooks.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {opt.inbox && (
             <small>
               {__(

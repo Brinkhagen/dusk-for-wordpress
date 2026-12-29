@@ -84,6 +84,7 @@ function assets(): void {
 					'sidebar'   => array_keys( public_sources( 'sidebar', $id ) ),
 					'shortcode' => array_keys( public_sources( 'shortcode', $id ) ),
 				),
+				'webhooks'   => array_keys( form_destinations( $id ) ),
 				'fieldKeys'  => field_keys( $id ),
 				'tokens'     => array_diff_key( policy(), array( 'roles' => true ) ),
 				'policy'     => current_user_can( 'manage_options' ) ? policy() : null,

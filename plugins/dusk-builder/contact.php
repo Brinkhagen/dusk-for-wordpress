@@ -47,6 +47,8 @@ function contact( array $row, int $page ): string {
 	}
 	if ( ! empty( $row['opts']['inbox'] ) ) {
 		$html .= '<p>' . esc_html__( 'This site stores your answers locally for 30 days.', 'dusk-builder' ) . '</p>';
+	} elseif ( ! empty( $row['opts']['webhook'] ) ) {
+		$html .= '<p>' . esc_html__( 'Your answers will be forwarded to an external service.', 'dusk-builder' ) . '</p>';
 	}
 	return $html . '<p>' . esc_html__( 'Your answers are sent to the site operator for processing.', 'dusk-builder' ) . '</p><button type="submit">' . esc_html__( 'Send message', 'dusk-builder' ) . '</button></fieldset></form>';
 }
@@ -113,6 +115,21 @@ function deliver( array $input, string $address ): int {
 			return save_message( $reply, $body . "\n" . $message ) ? 200 : 503;
 		}
 		try {
+			if ( ! empty( $row['opts']['webhook'] ) ) {
+				$target = form_destinations( $page )[ $row['opts']['webhook'] ] ?? null;
+				if ( ! $target ) {
+					return 503;
+				}
+				$answers = array();
+				foreach ( $visible as $index => $answer ) {
+					$answers[] = array(
+						'index' => $index,
+						'label' => sanitize_text_field( $fields[ $index ]['label'] ),
+						'value' => sanitize_textarea_field( $answer ),
+					);
+				}
+				return forward_message( $target, compact( 'page', 'id', 'reply', 'message', 'answers' ) ) ? 200 : 503;
+			}
 			$provider = apply_filters( 'dusk_builder_forms_manifest', null, $page, $id, 1 );
 			if ( null !== $provider ) {
 				if ( ! is_array( $provider ) || 1 !== ( $provider['api'] ?? null ) || true !== ( $provider['enabled'] ?? null ) || ! ( ( $provider['submit'] ?? null ) instanceof \Closure ) ) {
@@ -155,3 +172,68 @@ function submit_contact(): void {
 }
 add_action( 'admin_post_nopriv_dusk_builder_contact', __NAMESPACE__ . '\submit_contact' );
 add_action( 'admin_post_dusk_builder_contact', __NAMESPACE__ . '\submit_contact' );
+
+/**
+ * Only trusted site code configures destinations and signing keys.
+ *
+ * @param int $page Source ID.
+ */
+function form_destinations( int $page ): array {
+	try {
+		$routes = apply_filters( 'dusk_builder_form_webhooks', array(), $page );
+	} catch ( \Throwable $failure ) {
+		return array();
+	}
+	$result = array();
+	if ( ! is_array( $routes ) ) {
+		return $result;
+	}
+	foreach ( array_slice( $routes, 0, 50, true ) as $alias => $route ) {
+		if ( ! is_string( $alias ) || ! preg_match( '/^[a-z][a-z0-9_-]{0,63}$/D', $alias ) || ! is_array( $route ) || ! is_string( $route['secret'] ?? null ) || strlen( $route['secret'] ) < 32 ) {
+			continue;
+		}
+		$url = $route['url'] ?? '';
+		if ( ! is_string( $url ) || ! filter_var( $url, FILTER_VALIDATE_URL ) || 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) || null !== wp_parse_url( $url, PHP_URL_USER ) || null !== wp_parse_url( $url, PHP_URL_FRAGMENT ) ) {
+			continue;
+		}
+		$result[ $alias ] = $route;
+	}
+	return $result;
+}
+
+/**
+ * Send once, with bounded time and response size. Never follow redirects.
+ *
+ * @param array $route Trusted destination.
+ * @param array $payload Validated visible data.
+ */
+function forward_message( array $route, array $payload ): bool {
+	$event = wp_generate_uuid4();
+	$time  = (string) time();
+	$body  = wp_json_encode(
+		array(
+			'version' => 1,
+			'event'   => $event,
+			'data'    => $payload,
+		)
+	);
+	if ( ! $body ) {
+		return false;
+	}
+	$response = wp_safe_remote_post(
+		$route['url'],
+		array(
+			'headers'             => array(
+				'Content-Type'     => 'application/json',
+				'X-Dusk-Time'      => $time,
+				'X-Dusk-Signature' => 'sha256=' . hash_hmac( 'sha256', $time . '.' . $body, $route['secret'] ),
+			),
+			'body'                => $body,
+			'timeout'             => 5,
+			'redirection'         => 0,
+			'limit_response_size' => 4096,
+		)
+	);
+	$status   = (int) wp_remote_retrieve_response_code( $response );
+	return $status >= 200 && $status < 300;
+}
