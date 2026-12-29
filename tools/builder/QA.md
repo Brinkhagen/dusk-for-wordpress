@@ -2,6 +2,13 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Combined 88-type checkpoint
+
+- PASS — [196 PHP checks and 88 editor operation sequences](evidence/behavior-combined.txt), [registry](evidence/registry.txt), [mobile browsers](evidence/collection.txt), [capture](screenshots/collection.png), [8 Node tests](evidence/combined-node.txt), PHPUnit 9 tests and 74 assertions, PHPCS and PHPStan level 4. LTR and RTL behavior tests used a fresh disposable SQLite site and Chrome 159.
+- PASS — [Installed site](evidence/combined-integration.txt) rejected oversized answers, invalid message shape and NUL input before delivery. Server limits now count HTML UTF-16 units with CRLF normalization. [Workspace tests](evidence/combined-workspace-test.txt) checked role policies and private components. [Order checks](evidence/order.txt) cover a customer, coupons, shipping line, synthetic tax calculations and an offline refund.
+- PASS — [Four-worker rendering](performance.md), 344 catalog entries, Plugin Check on the installed 20-file ZIP b6a43e4a23498a0a5b941d2d30c5529f171272e3a36dbc780ecb6225f82f1528. Plugin Check rejected a source copy containing .gitattributes. Packaging excludes it.
+- HOLD — [Current matrix](coverage.md). No comparison runtime or independent acceptance. Previous counts below apply to earlier checkpoints only.
+
 ### Widget follow-up
 
 [Console output](evidence/behavior.txt) from a disposable WordPress Playground 7.2 site with PHP 8.3.38, SQLite and synthetic data. The PHP fixture ran after WordPress bootstrap with Builder loaded. Browser checks used the actual generated HTML and interactions.js in isolated Playwright pages with outbound requests aborted. No live provider, media decoding or full installed editor exercise in this follow-up.

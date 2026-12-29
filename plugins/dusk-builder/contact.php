@@ -75,7 +75,7 @@ function deliver( array $input, string $address ): int {
 		}
 		$reply   = $input['reply'] ?? '';
 		$message = sanitize_textarea_field( $input['message'] ?? '' );
-		if ( ! is_email( $reply ) || strlen( $reply ) > 254 || '' === $message ) {
+		if ( ! fits_input( $input['message'] ?? '', 2000 ) || ! is_email( $reply ) || strlen( $reply ) > 254 || '' === $message ) {
 			return 400;
 		}
 		$body    = get_permalink( $page ) . "\n" . sanitize_text_field( $row['text'] ) . "\n" . $reply . "\n";

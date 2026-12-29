@@ -1,5 +1,13 @@
 # Local measurements for 1.0.0-alpha.4
 
+## Parallel rendering with 88 registered types
+
+[Raw samples](evidence/pressure.json) cover four simultaneous WP-CLI processes. Each validates and renders the same 3,000-element document after three warmups. All 400 measured responses contained 3,000 wrappers and had the same SHA-256 and 450,145 bytes. Wall time including bootstrap was 3,479 ms. Median 24.18 ms, p95 33.40 ms, p99 37.07 ms and maximum 39.35 ms. Each process used 33,880 additional PHP bytes from first to last measured sample, including retained observations. This measures bounded renderer pressure, excluding HTTP, concurrent saves and persistent worker soak.
+
+From tools/builder set PHP, WP and WP_ROOT to the PHP executable, WP-CLI phar and loopback installation paths, then run node pressure.mjs.
+
+## Earlier single-process measurements
+
 Chrome 159.0.8154.113 headless, PHP 8.3.38, local WordPress 7.2, SQLite and the same Windows host as alpha.3. Groups of one stack and nine text leaves. The browser selects nearby elements cyclically and waits two animation frames, checking the selected state. PHP measures document validation and HTML generation after bootstrap. Each distribution contains 20 observations with nearest rank percentiles. PHP discards three warmups. The p99 here is the maximum. Draft and reload are single observations. Used JS heap follows forced collection via CDP. Native allocations and total process memory are excluded.
 
 | Rows | Selection p50 / p95 / p99 ms | PHP p50 / p95 / p99 ms | Draft ms | Reload ms | Heap MiB | DOM | HTML bytes |

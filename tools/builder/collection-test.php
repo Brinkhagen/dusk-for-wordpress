@@ -61,12 +61,12 @@ $document    = array(
 	'rows'    => array(),
 );
 foreach ( array(
-	'curve'    => 'Tidal atlas',
-	'flip'     => 'What shapes a coastline?',
-	'markup'   => '<strong onclick="bad()">Salt</strong><script>window.bad=true</script><img src=x onerror=bad()><a href="javascript:bad()">Stone</a>',
-	'playlist' => 'Two waters',
-	'sharelinks'    => 'Share this atlas',
-	'readmore' => 'Read the atlas',
+	'curve'      => 'Tidal atlas',
+	'flip'       => 'What shapes a coastline?',
+	'markup'     => '<strong onclick="bad()">Salt</strong><script>window.bad=true</script><img src=x onerror=bad()><a href="javascript:bad()">Stone</a>',
+	'playlist'   => 'Two waters',
+	'sharelinks' => 'Share this atlas',
+	'readmore'   => 'Read the atlas',
 ) as $kind => $fixture_title ) {
 	$fixture_row['type']  = $kind;
 	$fixture_row['id']    = 'atlas' . $kind;

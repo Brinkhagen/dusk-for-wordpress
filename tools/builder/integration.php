@@ -102,6 +102,14 @@ $form    = array(
 $address = wp_generate_uuid4();
 dusk_check_result( 403 === DuskBuilder\deliver( $form, $address ), 'missing nonce' );
 $form['_dusk_token'] = wp_create_nonce( 'dusk_builder_contact_' . $page_id . '_a' );
+foreach ( array(
+	array( 'answer_0' => str_repeat( 'a', 151 ) ),
+	array( 'message' => str_repeat( '🌙', 1001 ) ),
+	array( 'message' => array( 'nested' ) ),
+	array( 'answer_0' => chr( 0 ) ),
+) as $invalid_input ) {
+	dusk_check_result( 400 === DuskBuilder\deliver( array_replace( $form, $invalid_input ), $address ), 'invalid form shape or length' );
+}
 dusk_check_result( 400 === DuskBuilder\deliver( array_replace( $form, array( 'reply' => 'invalid' ) ), $address ), 'invalid email' );
 for ( $i = 0;$i < 3;$i++ ) {
 	dusk_check_result( 200 === DuskBuilder\deliver( $form, $address ), 'test submission' );

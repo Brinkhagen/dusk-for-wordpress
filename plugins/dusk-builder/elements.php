@@ -95,12 +95,30 @@ function field_markup( array $field, int $index ): string {
 }
 
 /**
+ * Count UTF-16 units as used by HTML maxlength after newline normalization.
+ *
+ * @param string $raw Submitted text.
+ * @param int    $max Browser limit.
+ */
+function fits_input( string $raw, int $max ): bool {
+	if ( strlen( $raw ) > 4 * $max || str_contains( $raw, chr( 0 ) ) ) {
+		return false;
+	}
+	$text  = str_replace( "\r\n", "\n", $raw );
+	$units = preg_match_all( '/./us', $text );
+	return false !== $units && $units + preg_match_all( '/[\x{10000}-\x{10FFFF}]/u', $text ) <= $max;
+}
+
+/**
  * Mirror required, select and input constraints on the server.
  *
  * @param array  $field Descriptor.
  * @param string $value Answer.
  */
 function answer_valid( array $field, string $value ): bool {
+	if ( 'select' !== $field['kind'] && ! fits_input( $value, 150 ) ) {
+		return false;
+	}
 	if ( '' === trim( $value ) ) {
 		return ! $field['required'];
 	}

@@ -27,14 +27,14 @@ The plugin registers 88 kinds including layout containers, data sources and nati
 
 ## Follow-up behavior coverage
 
-See [new tests](QA.md#widget-follow-up) for the precise scope. All 85 types have editor operation and PHP default/bounds checks. These are separate from the vendor reference paths.
+See [new tests](QA.md#widget-follow-up) for the precise scope. All 88 types have editor operation and PHP default/bounds checks. These are separate from the vendor reference paths.
 
 | Family | PASS in disposable local fixtures | Still open |
 |---|---|---|
-| Video playlist | Up to 20 local video IDs with captions, protected and wrong media filtered, first and second panels, keyboard, progressive disclosure | Playback with actual media, media picker end to end, external playlists |
+| Video playlist | Up to 20 local video IDs with captions, protected and wrong media filtered, first and second panels, keyboard, progressive disclosure, WebM playback and auto-advance in Chrome | Media picker end to end, external playlists |
 | Mega menu | Grouped internal links, disclosure keyboard toggle, unsafe targets and 13 links rejected | Arbitrary nested content and theme integration |
 | Portfolio | Public posts by category and title, password and draft exclusion | Facets, custom item templates |
-| Read more | Inline text with escaped markup, post fragment link, draft exclusion | Theme anchor placement |
+| Read more | Inline text with escaped markup, public post:ID destination, post fragment link, draft exclusion | Theme anchor placement |
 | Product category image | Thumbnail metadata rendered with a disposable WordPress taxonomy | Real WooCommerce archive |
 | Share actions | Four outbound links, protected post suppression | Provider runtime and sharing confirmation |
 | Map link | Encoded OpenStreetMap search address | Embedded interactive map |

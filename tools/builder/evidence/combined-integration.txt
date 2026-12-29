@@ -1,0 +1,34 @@
+draft
+stale
+publish
+escaped
+republish
+revision
+restore
+subscriber denied
+subscriber write denied
+contact published
+missing nonce
+invalid form shape or length
+invalid form shape or length
+invalid form shape or length
+invalid form shape or length
+invalid email
+local mail capture
+test submission
+local mail capture
+test submission
+local mail capture
+test submission
+rate limited
+conditional form
+missing visible required value
+missing nested required value
+provider receives visible answers only
+incompatible provider
+provider exception
+field default deny
+field grant
+protected page hidden
+page cleanup
+8.0.38 multisite=0

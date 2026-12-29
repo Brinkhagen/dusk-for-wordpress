@@ -198,4 +198,19 @@ final class DocumentTest extends TestCase {
 		self::assertNotNull( DuskBuilder\destinations( 'Phone|tel:+123456', true ) );
 		self::assertNull( DuskBuilder\destinations( str_repeat( "One|/page\n", 13 ), false ) );
 	}
+	/** Browser limits also apply to direct submissions. */
+	public function test_input_limits(): void {
+		$field = array(
+			'kind'     => 'text',
+			'required' => false,
+		);
+		foreach ( array( 'x', 'ä', '水', "\r\n" ) as $symbol ) {
+			self::assertTrue( DuskBuilder\answer_valid( $field, str_repeat( $symbol, 150 ) ) );
+			self::assertFalse( DuskBuilder\answer_valid( $field, str_repeat( $symbol, 151 ) ) );
+		}
+		self::assertTrue( DuskBuilder\fits_input( str_repeat( '🌙', 1000 ), 2000 ) );
+		self::assertFalse( DuskBuilder\fits_input( str_repeat( '🌙', 1001 ), 2000 ) );
+		self::assertFalse( DuskBuilder\fits_input( chr( 255 ), 150 ) );
+		self::assertFalse( DuskBuilder\fits_input( chr( 0 ), 150 ) );
+	}
 }

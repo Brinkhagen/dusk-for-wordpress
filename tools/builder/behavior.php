@@ -17,11 +17,11 @@ if ( taxonomy_exists( 'product_cat' ) || term_exists( 'LabPortfolio', 'category'
 $checks = array();
 $check  = static function ( $ok, $name ) use ( &$checks ) {
 	if ( ! $ok ) {
-		throw new RuntimeException( $name );
+		throw new RuntimeException( esc_html( $name ) );
 	}
 	$checks[] = $name;
 };
-$row = static function ( $kind, $extra = '', $options = array() ) {
+$row    = static function ( $kind, $extra = '', $options = array() ) {
 	return array(
 		'id'     => wp_unique_id( 'row-' ),
 		'type'   => $kind,
@@ -57,6 +57,7 @@ foreach ( array(
 ) as $i => $bad ) {
 	$check( ! DuskBuilder\valid( $layout( array( $row( ...$bad ) ) ) ), 'reject-' . $i );
 }
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Generated local editor data.
 $samples = json_decode( file_get_contents( DUSK_BUILDER_ROWS ), true, 16, JSON_THROW_ON_ERROR );
 if ( count( $samples ) !== 88 || count( array_unique( array_column( $samples, 'type' ) ) ) !== 88 ) {
 	throw new RuntimeException( 'Expected 88 editor defaults' );
@@ -67,20 +68,20 @@ foreach ( $samples as $sample ) {
 	$sample['opts'] = array( 'phoneSpace' => 129 );
 	$check( ! DuskBuilder\valid( $layout( array( $sample ) ) ), 'bounds-' . $sample['type'] );
 }
-$category = wp_create_category( 'LabPortfolio' );
-$posts    = array();
-foreach ( array( 'Bravo', 'Alpha', 'Hidden', 'Draft' ) as $title ) {
-	$posts[ $title ] = wp_insert_post(
+$category     = wp_create_category( 'LabPortfolio' );
+$sample_posts = array();
+foreach ( array( 'Bravo', 'Alpha', 'Hidden', 'Draft' ) as $sample_title ) {
+	$sample_posts[ $sample_title ] = wp_insert_post(
 		array(
-			'post_title'    => $title,
-			'post_status'   => 'Draft' === $title ? 'draft' : 'publish',
-			'post_password' => 'Hidden' === $title ? 'fixture' : '',
+			'post_title'    => $sample_title,
+			'post_status'   => 'Draft' === $sample_title ? 'draft' : 'publish',
+			'post_password' => 'Hidden' === $sample_title ? 'fixture' : '',
 			'post_category' => array( $category ),
 		)
 	);
 }
-$page_id = $posts['Alpha'];
-$media   = static function ( $mime, $file, $parent ) {
+$page_id = $sample_posts['Alpha'];
+$media   = static function ( $mime, $file, $sample_parent ) {
 	$id = wp_insert_attachment(
 		array(
 			'post_title'     => $file,
@@ -88,24 +89,24 @@ $media   = static function ( $mime, $file, $parent ) {
 			'post_status'    => 'inherit',
 		),
 		$file,
-		$parent
+		$sample_parent
 	);
 	update_post_meta( $id, '_wp_attached_file', $file );
 	return $id;
 };
-$a = $media( 'video/mp4', 'a.mp4', $page_id );
-$b = $media( 'video/mp4', 'b.mp4', $page_id );
-$c = $media( 'video/mp4', 'private.mp4', $posts['Hidden'] );
-$d = $media( 'image/jpeg', 'cover.jpg', $page_id );
-$check( '' === DuskBuilder\leaf( $row( 'sharelinks' ), $posts['Hidden'] ), 'protected-share' );
+$a       = $media( 'video/mp4', 'a.mp4', $page_id );
+$b       = $media( 'video/mp4', 'b.mp4', $page_id );
+$c       = $media( 'video/mp4', 'private.mp4', $sample_posts['Hidden'] );
+$d       = $media( 'image/jpeg', 'cover.jpg', $page_id );
+$check( '' === DuskBuilder\leaf( $row( 'sharelinks' ), $sample_posts['Hidden'] ), 'protected-share' );
 $check( '' === DuskBuilder\leaf( $row( 'playlist', "$c|secret" ), $page_id ), 'protected-media' );
 $check( '' === DuskBuilder\leaf( $row( 'categoryimage', '9999' ), $page_id ), 'absent-category' );
 register_taxonomy( 'product_cat', 'post', array( 'public' => true ) );
-$term = wp_insert_term( 'LabCat', 'product_cat' );
-update_term_meta( $term['term_id'], 'thumbnail_id', $d );
-$check( '' === DuskBuilder\leaf( $row( 'readmore' ), $posts['Draft'] ), 'draft-read-more' );
+$sample_term = wp_insert_term( 'LabCat', 'product_cat' );
+update_term_meta( $sample_term['term_id'], 'thumbnail_id', $d );
+$check( '' === DuskBuilder\leaf( $row( 'readmore' ), $sample_posts['Draft'] ), 'draft-read-more' );
 $check( str_contains( DuskBuilder\leaf( $row( 'readmore' ), $page_id ), '#more-' . $page_id ), 'more-fragment' );
-$check( '' === DuskBuilder\leaf( $row( 'body' ), $posts['Hidden'] ), 'protected-body' );
+$check( '' === DuskBuilder\leaf( $row( 'body' ), $sample_posts['Hidden'] ), 'protected-body' );
 $check( '' === DuskBuilder\leaf( $row( 'component', (string) $page_id ), $page_id ), 'self-component' );
 $check( ! DuskBuilder\compatible_store_page( $layout( array( $row( 'cart' ) ) ), $page_id ), 'no-store-slot' );
 $check( ! DuskBuilder\valid( $layout( array( $row( 'modal', '', array( 'trigger' => 'unknown' ) ) ) ) ), 'bad-trigger' );
@@ -117,7 +118,7 @@ $rows = array(
 	$row( 'maplink', 'A & B' ),
 	$row( 'paylink', 'https://buy.stripe.com/test_fixture' ),
 	$row( 'paylink', 'https://www.paypal.com/ncp/payment/TEST' ),
-	$row( 'categoryimage', (string) $term['term_id'] ),
+	$row( 'categoryimage', (string) $sample_term['term_id'] ),
 	$row( 'portfolio', 'labportfolio', array( 'sort' => 'title' ) ),
 	$row( 'tabs', "Start|one\nEnd|two" ),
 	$row( 'slides', "One|first\nTwo|second" ),
@@ -129,17 +130,24 @@ $rows = array(
 	$row( 'heading' ),
 	$row( 'pricing', "Standard|10\nExtra|20" ),
 	$row( 'table', "Item|11\nNext|22" ),
-	$row( 'accordion', "Title|Detail" ),
+	$row( 'accordion', 'Title|Detail' ),
 	$row( 'progress', '140' ),
 	$row( 'stars', '99' ),
 	$row( 'spacer', '9999' ),
 	array_merge( $row( 'rich' ), array( 'text' => '<strong>Allowed</strong><script>bad()</script>' ) ),
 	$row( 'anchor', 'Lab One' ),
-	$row( 'posts', 'labportfolio', array( 'sort' => 'title', 'limit' => 1 ) ),
+	$row(
+		'posts',
+		'labportfolio',
+		array(
+			'sort'  => 'title',
+			'limit' => 1,
+		)
+	),
 	$row( 'gallery', "$d,$c" ),
 	$row( 'counter', '125' ),
 );
-$doc = $layout( $rows );
+$doc  = $layout( $rows );
 $check( DuskBuilder\valid( $doc ), 'valid-layout' );
 echo wp_json_encode(
 	array(

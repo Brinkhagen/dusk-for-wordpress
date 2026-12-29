@@ -5,8 +5,12 @@
  * @package DuskBuilder
  */
 
-$results = array();
-foreach ( array( 30, 250, 1000, 3000 ) as $n ) {
+if ( ! defined( 'WP_CLI' ) || ! WP_CLI || '127.0.0.1' !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+	exit( 1 );
+}
+$pressure = 'yes' === getenv( 'DUSK_RENDER_PRESSURE' );
+$results  = array();
+foreach ( ( $pressure ? array( 3000 ) : array( 30, 250, 1000, 3000 ) ) as $n ) {
 	$doc = array(
 		'version' => 1,
 		'accent'  => '#654321',
@@ -28,7 +32,8 @@ foreach ( array( 30, 250, 1000, 3000 ) as $n ) {
 			'align'  => 'start',
 		);
 	}
-	for ( $i = 0;$i < 23;$i++ ) {
+	$cycles = $pressure ? 103 : 23;
+	for ( $i = 0;$i < $cycles;$i++ ) {
 		$time = hrtime( true );
 		if ( ! DuskBuilder\valid( $doc ) ) {
 			WP_CLI::error( 'Invalid fixture' );
@@ -39,7 +44,7 @@ foreach ( array( 30, 250, 1000, 3000 ) as $n ) {
 			WP_CLI::error( 'Missing element' );
 		}
 		if ( $i >= 3 ) {
-			$results[ $n ][] = array( $elapsed, strlen( $html ) );
+			$results[ $n ][] = $pressure ? array( $elapsed, strlen( $html ), memory_get_usage(), hash( 'sha256', $html ) ) : array( $elapsed, strlen( $html ) );
 		}
 	}
 }

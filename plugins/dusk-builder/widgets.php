@@ -387,7 +387,7 @@ function extension_markup( array $row, int $page ): string {
 			$items   = '';
 			foreach ( explode( "\n", trim( $raw ) ) as $line ) {
 				list($id, $caption) = array_map( 'trim', array_pad( explode( '|', $line, 2 ), 2, '' ) );
-				$video               = leaf(
+				$video              = leaf(
 					array(
 						'type'  => 'video',
 						'text'  => $caption,
