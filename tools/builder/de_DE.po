@@ -21,6 +21,9 @@ msgstr "Akkordeon"
 msgid "Add field"
 msgstr "Feld hinzufügen"
 
+msgid "Add hotspot"
+msgstr "Markierung hinzufügen"
+
 msgid "Additional text or post:ID for a public entry"
 msgstr "Zusatztext oder post:ID für einen öffentlichen Eintrag"
 
@@ -427,6 +430,12 @@ msgstr "Bild-IDs, durch Kommas getrennt"
 msgid "Image carousel"
 msgstr "Bilderkarussell"
 
+msgid "Image hotspots"
+msgstr "Bildmarkierungen"
+
+msgid "Image note"
+msgstr "Bildhinweis"
+
 msgid "Import JSON"
 msgstr "JSON importieren"
 
@@ -770,6 +779,9 @@ msgstr "Ähnliche Produkte"
 
 msgid "Remove field"
 msgstr "Feld entfernen"
+
+msgid "Remove hotspot"
+msgstr "Markierung entfernen"
 
 msgid "Replace the draft with this layout?"
 msgstr "Entwurf durch dieses Layout ersetzen?"

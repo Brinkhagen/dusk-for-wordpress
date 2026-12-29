@@ -10,6 +10,28 @@ namespace DuskBuilder;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Reject malformed image coordinates and unbounded captions.
+ *
+ * @param mixed $pins Points in image percentages.
+ */
+function pins_valid( $pins ): bool {
+	if ( ! is_array( $pins ) || ! array_is_list( $pins ) || count( $pins ) > 12 ) {
+		return false;
+	}
+	foreach ( $pins as $pin ) {
+		if ( ! is_array( $pin ) || 3 !== count( $pin ) || ! is_string( $pin['note'] ?? null ) || ! fits_input( $pin['note'], 240 ) ) {
+			return false;
+		}
+		foreach ( array( 'x', 'y' ) as $axis ) {
+			if ( ! is_int( $pin[ $axis ] ?? null ) || $pin[ $axis ] < 0 || $pin[ $axis ] > 100 ) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+/**
  * Reject undefined settings and malformed field definitions.
  *
  * @param mixed $opts Element options.
@@ -23,6 +45,7 @@ function options_valid( $opts ): bool {
 			'tabletSpace', 'phoneSpace'=>is_int( $v ) && $v >= 0 && $v <= 128,
 			'duration'=>is_int( $v ) && $v >= 100 && $v <= 2000, 'delay'=>is_int( $v ) && $v >= 0 && $v <= 3000, 'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift', 'zoom', 'reveal' ), true ),
 			'trigger'=>in_array( $v, array( 'click', 'delay', 'scroll', 'exit' ), true ),
+			'pins'=>pins_valid( $v ),
 			'cyclePosts', 'filterCategories', 'steps', 'once', 'global'=>is_bool( $v ),
 			'columns', 'tabletColumns', 'phoneColumns'=>is_int( $v ) && $v >= 1 && $v <= 6,
 			'sort'=>in_array( $v, array( 'newest', 'oldest', 'title' ), true ),

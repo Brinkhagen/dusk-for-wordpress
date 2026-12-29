@@ -275,6 +275,7 @@ export type Options = {
   tabletColumns?: number;
   phoneColumns?: number;
   limit?: number;
+  pins?: { x: number; y: number; note: string }[];
   filterCategories?: boolean;
   cyclePosts?: boolean;
   sort?: "newest" | "oldest" | "title";

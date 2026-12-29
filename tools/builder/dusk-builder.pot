@@ -21,6 +21,9 @@ msgstr ""
 msgid "Add field"
 msgstr ""
 
+msgid "Add hotspot"
+msgstr ""
+
 msgid "Additional text or post:ID for a public entry"
 msgstr ""
 
@@ -421,6 +424,12 @@ msgstr ""
 msgid "Image carousel"
 msgstr ""
 
+msgid "Image hotspots"
+msgstr ""
+
+msgid "Image note"
+msgstr ""
+
 msgid "Import JSON"
 msgstr ""
 
@@ -760,6 +769,9 @@ msgid "Related products"
 msgstr ""
 
 msgid "Remove field"
+msgstr ""
+
+msgid "Remove hotspot"
 msgstr ""
 
 msgid "Replace the draft with this layout?"

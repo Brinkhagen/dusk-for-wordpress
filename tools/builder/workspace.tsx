@@ -237,6 +237,115 @@ export function Library({
     </section>
   );
 }
+function ImageNotes({
+  row,
+  change,
+}: {
+  row: Row;
+  change: (p: Options) => void;
+}) {
+  const [src, setSrc] = useState("");
+  const pins = row.opts?.pins ?? [];
+  useEffect(() => {
+    let live = true;
+    setSrc("");
+    if (/^[1-9]\d*$/.test(row.extra))
+      wp.apiFetch<{ source_url: string }>({
+        path: "/wp/v2/media/" + row.extra + "?_fields=source_url",
+      })
+        .then((data) => {
+          if (live) setSrc(data.source_url);
+        })
+        .catch(() => {
+          if (live) setSrc("");
+        });
+    return () => {
+      live = false;
+    };
+  }, [row.extra]);
+  const adjust = (index: number, patch: Partial<(typeof pins)[number]>) =>
+    change({
+      pins: pins.map((pin, i) => (index === i ? { ...pin, ...patch } : pin)),
+    });
+  const add = (x: number, y: number) => {
+    if (pins.length < 12)
+      change({
+        pins: [...pins, { x, y, note: __("Image note", "dusk-builder") }],
+      });
+  };
+  return (
+    <section className="db-options">
+      <h3>{__("Image hotspots", "dusk-builder")}</h3>
+      {src && (
+        <div style={{ position: "relative" }}>
+          <img
+            src={src}
+            alt={row.text}
+            style={{ width: "100%", display: "block", cursor: "crosshair" }}
+            onClick={(e) => {
+              const box = e.currentTarget.getBoundingClientRect();
+              add(
+                Math.round((100 * (e.clientX - box.left)) / box.width),
+                Math.round((100 * (e.clientY - box.top)) / box.height),
+              );
+            }}
+          />
+          {pins.map((pin, i) => (
+            <span
+              key={i}
+              style={{
+                position: "absolute",
+                left: pin.x + "%",
+                top: pin.y + "%",
+                transform: "translate(-50%,-50%)",
+                background: "var(--db-brand,#5943cb)",
+                color: "white",
+                borderRadius: "50%",
+                padding: "4px",
+                pointerEvents: "none",
+              }}
+            >
+              {i + 1}
+            </span>
+          ))}
+        </div>
+      )}
+      {pins.map((pin, i) => (
+        <fieldset key={i}>
+          <legend>{i + 1}</legend>
+          {(["x", "y"] as const).map((axis) => (
+            <label key={axis}>
+              {axis.toUpperCase()} · {pin[axis]}%
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={pin[axis]}
+                onChange={(e) => adjust(i, { [axis]: Number(e.target.value) })}
+              />
+            </label>
+          ))}
+          <label>
+            {__("Image note", "dusk-builder")}
+            <textarea
+              value={pin.note}
+              maxLength={240}
+              onChange={(e) => adjust(i, { note: e.target.value })}
+            />
+          </label>
+          <button
+            onClick={() => change({ pins: pins.filter((_, j) => i !== j) })}
+          >
+            {__("Remove hotspot", "dusk-builder")}
+          </button>
+        </fieldset>
+      ))}
+      <button disabled={pins.length >= 12 || !src} onClick={() => add(50, 50)}>
+        {__("Add hotspot", "dusk-builder")}
+      </button>
+    </section>
+  );
+}
 export function Inspector({
   row,
   change,
@@ -264,6 +373,7 @@ export function Inspector({
   }
   return (
     <>
+      {row.type === "image" && <ImageNotes row={row} change={change} />}
       {row.type === "grid" &&
         (["columns", "tabletColumns", "phoneColumns"] as const).map((key) => (
           <label key={key}>

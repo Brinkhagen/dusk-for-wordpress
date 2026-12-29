@@ -348,5 +348,9 @@
   "Category": "Kategorie",
   "All categories": "Alle Kategorien",
   "Previous post": "Vorheriger Beitrag",
-  "Next post": "Nächster Beitrag"
+  "Next post": "Nächster Beitrag",
+  "Image hotspots": "Bildmarkierungen",
+  "Image note": "Bildhinweis",
+  "Add hotspot": "Markierung hinzufügen",
+  "Remove hotspot": "Markierung entfernen"
 }

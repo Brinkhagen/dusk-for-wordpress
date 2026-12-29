@@ -377,6 +377,91 @@
       __("Delete", "dusk-builder")
     ))), /* @__PURE__ */ React.createElement("span", { role: "status" }, msg));
   }
+  function ImageNotes({
+    row,
+    change
+  }) {
+    const [src, setSrc] = useState("");
+    const pins = row.opts?.pins ?? [];
+    useEffect(() => {
+      let live = true;
+      setSrc("");
+      if (/^[1-9]\d*$/.test(row.extra))
+        wp.apiFetch({
+          path: "/wp/v2/media/" + row.extra + "?_fields=source_url"
+        }).then((data) => {
+          if (live) setSrc(data.source_url);
+        }).catch(() => {
+          if (live) setSrc("");
+        });
+      return () => {
+        live = false;
+      };
+    }, [row.extra]);
+    const adjust = (index, patch) => change({
+      pins: pins.map((pin, i) => index === i ? { ...pin, ...patch } : pin)
+    });
+    const add = (x, y) => {
+      if (pins.length < 12)
+        change({
+          pins: [...pins, { x, y, note: __("Image note", "dusk-builder") }]
+        });
+    };
+    return /* @__PURE__ */ React.createElement("section", { className: "db-options" }, /* @__PURE__ */ React.createElement("h3", null, __("Image hotspots", "dusk-builder")), src && /* @__PURE__ */ React.createElement("div", { style: { position: "relative" } }, /* @__PURE__ */ React.createElement(
+      "img",
+      {
+        src,
+        alt: row.text,
+        style: { width: "100%", display: "block", cursor: "crosshair" },
+        onClick: (e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          add(
+            Math.round(100 * (e.clientX - box.left) / box.width),
+            Math.round(100 * (e.clientY - box.top) / box.height)
+          );
+        }
+      }
+    ), pins.map((pin, i) => /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        key: i,
+        style: {
+          position: "absolute",
+          left: pin.x + "%",
+          top: pin.y + "%",
+          transform: "translate(-50%,-50%)",
+          background: "var(--db-brand,#5943cb)",
+          color: "white",
+          borderRadius: "50%",
+          padding: "4px",
+          pointerEvents: "none"
+        }
+      },
+      i + 1
+    ))), pins.map((pin, i) => /* @__PURE__ */ React.createElement("fieldset", { key: i }, /* @__PURE__ */ React.createElement("legend", null, i + 1), ["x", "y"].map((axis) => /* @__PURE__ */ React.createElement("label", { key: axis }, axis.toUpperCase(), " \xB7 ", pin[axis], "%", /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "range",
+        min: "0",
+        max: "100",
+        value: pin[axis],
+        onChange: (e) => adjust(i, { [axis]: Number(e.target.value) })
+      }
+    ))), /* @__PURE__ */ React.createElement("label", null, __("Image note", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "textarea",
+      {
+        value: pin.note,
+        maxLength: 240,
+        onChange: (e) => adjust(i, { note: e.target.value })
+      }
+    )), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => change({ pins: pins.filter((_, j) => i !== j) })
+      },
+      __("Remove hotspot", "dusk-builder")
+    ))), /* @__PURE__ */ React.createElement("button", { disabled: pins.length >= 12 || !src, onClick: () => add(50, 50) }, __("Add hotspot", "dusk-builder")));
+  }
   function Inspector({
     row,
     change
@@ -393,7 +478,7 @@
         fields: fields.map((f, j) => j === i ? { ...f, ...patch } : f)
       });
     }
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, row.type === "grid" && ["columns", "tabletColumns", "phoneColumns"].map((key) => /* @__PURE__ */ React.createElement("label", { key }, __("Columns", "dusk-builder"), " \xB7", " ", key === "columns" ? __("Desktop", "dusk-builder") : key === "tabletColumns" ? __("Tablet", "dusk-builder") : __("Phone", "dusk-builder"), " ", "\xB7 ", opt[key] ?? (key === "phoneColumns" ? 1 : 2), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, row.type === "image" && /* @__PURE__ */ React.createElement(ImageNotes, { row, change }), row.type === "grid" && ["columns", "tabletColumns", "phoneColumns"].map((key) => /* @__PURE__ */ React.createElement("label", { key }, __("Columns", "dusk-builder"), " \xB7", " ", key === "columns" ? __("Desktop", "dusk-builder") : key === "tabletColumns" ? __("Tablet", "dusk-builder") : __("Phone", "dusk-builder"), " ", "\xB7 ", opt[key] ?? (key === "phoneColumns" ? 1 : 2), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "range",
@@ -1320,7 +1405,15 @@
           width: "100%"
         }
       },
-      container(r) ? /* @__PURE__ */ React2.createElement("small", null, names[r.type]) : r.type === "rule" ? /* @__PURE__ */ React2.createElement("span", { "aria-label": names.rule }, "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500") : ["contact", "table", "accordion", "progress"].includes(r.type) ? /* @__PURE__ */ React2.createElement(Sample, { r, label }) : r.type === "button" ? /* @__PURE__ */ React2.createElement("span", null, label) : label
+      container(r) ? /* @__PURE__ */ React2.createElement("small", null, names[r.type]) : r.type === "rule" ? /* @__PURE__ */ React2.createElement("span", { "aria-label": names.rule }, "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500") : [
+        "contact",
+        "table",
+        "accordion",
+        "progress",
+        "curve",
+        "flip",
+        "playlist"
+      ].includes(r.type) ? /* @__PURE__ */ React2.createElement(Sample, { r, label }) : r.type === "button" ? /* @__PURE__ */ React2.createElement("span", null, label) : label
     );
   });
   function Sections({ rev, dirty }) {

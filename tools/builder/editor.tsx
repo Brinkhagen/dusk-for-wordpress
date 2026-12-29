@@ -567,7 +567,15 @@ const Block = React.memo(function Block({
         <small>{names[r.type]}</small>
       ) : r.type === "rule" ? (
         <span aria-label={names.rule}>────────</span>
-      ) : ["contact", "table", "accordion", "progress"].includes(r.type) ? (
+      ) : [
+          "contact",
+          "table",
+          "accordion",
+          "progress",
+          "curve",
+          "flip",
+          "playlist",
+        ].includes(r.type) ? (
         <Sample r={r} label={label} />
       ) : r.type === "button" ? (
         <span>{label}</span>

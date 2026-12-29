@@ -21,6 +21,9 @@ msgstr "أقسام قابلة للطي"
 msgid "Add field"
 msgstr "إضافة حقل"
 
+msgid "Add hotspot"
+msgstr "إضافة نقطة"
+
 msgid "Additional text or post:ID for a public entry"
 msgstr "نص إضافي أو post:ID لمحتوى عام"
 
@@ -423,6 +426,12 @@ msgstr "معرّفات الصور مفصولة بفواصل إنجليزية"
 msgid "Image carousel"
 msgstr "معرض صور متحرك"
 
+msgid "Image hotspots"
+msgstr "نقاط الصورة التفاعلية"
+
+msgid "Image note"
+msgstr "ملاحظة الصورة"
+
 msgid "Import JSON"
 msgstr "استيراد JSON"
 
@@ -765,6 +774,9 @@ msgstr "منتجات ذات صلة"
 
 msgid "Remove field"
 msgstr "إزالة الحقل"
+
+msgid "Remove hotspot"
+msgstr "إزالة النقطة"
 
 msgid "Replace the draft with this layout?"
 msgstr "هل تريد استبدال المسودة بهذا التخطيط؟"

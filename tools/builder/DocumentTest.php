@@ -198,6 +198,20 @@ final class DocumentTest extends TestCase {
 		self::assertNotNull( DuskBuilder\destinations( 'Phone|tel:+123456', true ) );
 		self::assertNull( DuskBuilder\destinations( str_repeat( "One|/page\n", 13 ), false ) );
 	}
+	/** Image annotation payload boundaries. */
+	public function test_pins(): void {
+		$point = array(
+			'x'    => 100,
+			'y'    => 0,
+			'note' => 'Tide',
+		);
+		self::assertTrue( DuskBuilder\pins_valid( array_fill( 0, 12, $point ) ) );
+		self::assertFalse( DuskBuilder\pins_valid( array_fill( 0, 13, $point ) ) );
+		foreach ( array( array( 'x' => -1 ), array( 'y' => 101 ), array( 'x' => '50%' ), array( 'note' => array() ), array( 'note' => str_repeat( 'x', 241 ) ) ) as $bad ) {
+			self::assertFalse( DuskBuilder\pins_valid( array( array_replace( $point, $bad ) ) ) );
+		}
+	}
+
 	/** Browser limits also apply to direct submissions. */
 	public function test_input_limits(): void {
 		$field = array(
