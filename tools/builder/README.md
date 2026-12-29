@@ -77,3 +77,7 @@ Only opt in keys that are public to every visitor. The inspector suggests keys f
 ## Provenance
 
 Project source is GPL-2.0-or-later. The plugin includes the repository GPL text. The mark is the provisional BRINKHAGEN asset from branding/logo.svg, unchanged except for intrinsic sizing of menu.svg. The banner is original. See the [brand notes](../../branding/README.md). WordPress supplies runtime libraries. Development packages, exact versions and integrity data are recorded in package-lock.json. No reference application or third-party artwork is included. This work was AI-assisted and requires independent review.
+
+### Order regression
+
+Use a disposable shop at http://127.0.0.1:8920 with WP_HTTP_BLOCK_EXTERNAL enabled, mail intercepted, and the published native pages from shop-test.php. Set a random DUSK_TEST_PASS for this process only. Assign the JSON output of wp eval-file order-test.php to ORDER and run node order.mjs with CHROME and BASE. The test persists a local customer, physical product, coupon, order and offline refund. Discard the fixture database afterwards. The shipping item uses an explicit amount. Tax tests use a synthetic rate. No gateway is called.
