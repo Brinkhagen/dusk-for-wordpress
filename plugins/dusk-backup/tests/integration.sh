@@ -97,6 +97,11 @@ test "$(wp --path="$work/staged-site" option get dusk_backup_stage_source)" = "$
 test "$(wp --path="$work/staged-site" option get blog_public)" = 0
 stage_tool=(python3 "$work/kit/dusk-recovery/stage.py" "$work/staged-private")
 "${stage_tool[@]}" status
+sql_stage=(mysql -h127.0.0.1 -P"$port" -uroot -N staged)
+owner=$("${sql_stage[@]}" -e 'SELECT owner_id FROM dusk_stage_identity')
+"${sql_stage[@]}" -e "UPDATE dusk_stage_identity SET owner_id='different'"
+if "${stage_tool[@]}" pause --confirm-origin https://stage.example; then exit 1; fi
+"${sql_stage[@]}" -e "UPDATE dusk_stage_identity SET owner_id='$owner'"
 if "${stage_tool[@]}" pause --confirm-origin https://different.example; then exit 1; fi
 "${stage_tool[@]}" pause --confirm-origin https://stage.example
 test ! -e "$work/staged-site"
@@ -105,7 +110,13 @@ test -e "$work/staged-site/wp-config.php"
 "${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$work/transfer/package.zip" --sha256 "$(cat "$work/transfer/digest")"
 if "${stage_tool[@]}" retire --confirm-origin https://stage.example; then exit 1; fi
 "${stage_tool[@]}" pause --confirm-origin https://stage.example
-"${stage_tool[@]}" retire --confirm-origin https://stage.example
+if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables dusk; then exit 1; fi
+"${sql_stage[@]}" -e 'CREATE TABLE unexpected (id INT)'
+if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables staged; then exit 1; fi
+test -e "$work/staged-private/stage.paused/wp-config.php"
+"${sql_stage[@]}" -e 'DROP TABLE unexpected'
+"${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables staged
+test -z "$("${sql_stage[@]}" -e 'SHOW TABLES')"
 test ! -e "$work/staged-private/stage.paused"
 test -e "$work/staged-private/auth.key"
 echo "Automatic guarded stage deployment, pause, resume, refresh and retirement passed"
