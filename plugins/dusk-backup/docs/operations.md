@@ -33,11 +33,11 @@ A failed run can leave a partial site and database. Preserve them for diagnosis.
 
 New MySQL and MariaDB snapshots carry a server definition beside the column map in each row stream. Keep this recovery kit with those snapshots. Earlier readers expect a plain column map. The new reader also accepts those older backups when the tables already exist. Only matching site prefixes are eligible. SQLite still requires existing tables.
 
-On missing tables the compiler validates table names, ordinary columns, literal defaults, supported primary, unique and secondary indexes, optional prefix lengths, auto-increment and collation. The destination prefix replaces the original. Existing table definitions are never dropped or rewritten. Verify them independently, including indexes, before migrating. Unsupported syntax such as foreign keys, generated columns and partition clauses prevents creation. Triggers, routines, events and views require independent export. DDL commits separately. A failure can leave empty tables behind. Preserve the intent and inspect the isolated target before retrying.
+On missing tables the compiler validates table names, ordinary columns, literal defaults, supported primary, unique and secondary indexes, optional prefix lengths, auto-increment and collation. The destination prefix replaces the original. Existing table definitions are never dropped or rewritten. Verify them independently, including indexes, before migrating. Selected same-name foreign key targets and simple generated arithmetic columns are supported. Include every dependent child when replacing parent rows. Recovery deletes child rows first and inserts parents first, leaves computed values to the engine and refuses cycles, external dependants and visible triggers on the affected tables. Use an account with complete metadata visibility. Arbitrary expressions, cross-prefix references and partitions need a native export. Triggers, routines, events and views require independent export. DDL commits separately. A failure can leave empty tables behind. Preserve the intent and inspect the isolated target before retrying.
 
 ## Automatic staging installation
 
-Append `--stage` to the fresh installation command with a separate empty database, private vault, unused document root and different HTTPS hostname. The kit configures staging mode and disabled cron, imports the verified archive and records the promotion baseline. Use a protected host with external authentication, blocked egress and separate caches before starting. The installer cannot configure DNS, TLS or host authentication. Verify those protections independently for both public files and PHP. Remove a stage through the host after verifying exact paths, database ownership and independent backups.
+Append `--stage` to the fresh installation command with a separate empty database, private vault, unused document root and different HTTPS hostname. The kit configures staging mode and disabled cron, imports the verified archive and records the promotion baseline. Use a protected host with external authentication, blocked egress and separate caches before starting. A managed installation can generate the Nginx server block below. DNS, certificate issuance and host activation remain with the operator. Verify those protections independently for both public files and PHP. Remove a stage through the host after verifying exact paths, database ownership and independent backups.
 
 ## Matching networks
 
@@ -61,7 +61,7 @@ wp --user=operator dusk-backup promote --id=ID --paths=wp-content/themes/example
 
 Replace ID with the imported snapshot ID and operator with an authorized account. Use comma-separated relative paths. Confirm only after reviewing the preview. DUSK checks the live file against the original baseline and takes a safety copy before replacement. Resolve conflicting edits on an isolated clone and repeat the review. For interrupted deployment use the same selection and ID with --resume. Verify selected and unselected files, clear the temporary pin and test the site before reopening it.
 
-Only existing theme and plugin assets with restricted filenames and extensions (css, js, json, html, png, jpg, webp, woff2) are eligible. No arbitrary database merge, file addition, deletion, PHP deployment or general filesystem synchronization.
+Only selected theme and plugin assets with restricted filenames and extensions (css, js, json, html, png, jpg, webp, woff2) are eligible. For a new asset use --add during both preview and execution. Its parent directory must exist and its filename must be absent in both the baseline and live site. Creation uses an exclusive hard link. No automatic file deletion or PHP deployment.
 
 ## Remote replication
 
@@ -89,7 +89,7 @@ Pause moves the site into the vault. Resume requires the original path to be fre
 
 To retire, first take a verified independent backup and pause. Run `python3 stage.py /private/stage-vault retire --confirm-origin https://stage.example` to remove the paused files permanently while retaining the database. Only on a newly registered clone, append `--remove-tables EXACT_STAGE_DATABASE` to the **same command** to drop the verified inventory as well. Altered inventories block table removal. The private vault, database container, user, DNS and server configuration remain under operator control. After any cleanup error inspect both database and filesystem before proceeding. Never bypass an ownership failure.
 
-For settings, export a database snapshot from the stage and import it as above into the original site, retaining the original full baseline. Run `wp --user=operator dusk-backup promote-data --id=ID --options=blogname,posts_per_page --preview`. Review the selection and repeat without --preview to confirm. Only blogname, blogdescription, posts_per_page, posts_per_rss and rss_use_excerpt are eligible. Resolve concurrent live changes separately. Keep the safety snapshot and clear the import pin.
+For settings, export a database snapshot from the stage and import it as above into the original site, retaining the original full baseline. Run `wp --user=operator dusk-backup promote-data --id=ID --options=blogname,posts_per_page --preview`. Review the selection and repeat without --preview to confirm. Only blogname, blogdescription, posts_per_page, posts_per_rss and rss_use_excerpt are eligible as options. Select existing posts and pages with --posts=12,23 alone or alongside --options. Only title, content and excerpt are transferred. Inspect HTML, shortcodes and links before confirming. The operator needs edit and unfiltered HTML permission. Live conflicts abort the transaction. Resolve concurrent live changes separately. Keep the safety snapshot and clear the import pin.
 
 ## Native SQL outside WordPress
 
@@ -100,7 +100,7 @@ python3 database.py mysql export site_db /private/sql --settings /private/source
 python3 database.py mysql restore site_db /private/sql --settings /private/isolated-target.cnf --confirm site_db --sha256 "$PIN"
 ```
 
-Substitute mariadb for mysql on MariaDB. Record the printed manifest SHA-256 separately. Repeating export against the unchanged source reuses completed objects. A changed source requires a fresh directory. Restore only on an isolated empty database with the same name, engine and compatible definers. Run no competing writers. DDL may commit in parts. After any failure quarantine the target, provision another empty target and repeat. Check content, grants, triggers, views, application health and recovery independently. Procedures, events, external dependencies and cross-engine conversion are outside this workflow.
+Substitute mariadb for mysql on MariaDB. Record the printed manifest SHA-256 separately. Repeating export against the unchanged source reuses completed objects. A changed source requires a fresh directory. Restore only on an isolated empty database with the same name, engine and compatible definers. Run no competing writers. DDL may commit in parts. After any failure quarantine the target, provision another empty target and repeat. Check content, grants, triggers, views, application health and recovery independently. Native dumps also include routines and events when visible to the client. Verify full metadata privileges before export. An event-bearing restore requires the isolated target event scheduler to be OFF or DISABLED. Inspect event definitions, time zones and permissions before enabling any scheduler. Cross-engine conversion and external dependencies require separate review.
 
 ## Offline key rotation
 
@@ -108,4 +108,31 @@ Stop the site and workers and finish pending jobs. Secure an independent verifie
 
 ## Selected site content
 
-Use private encrypted storage, an authorized network operator, disabled WP cron and stopped writers. Extract from a source site using `wp --user=operator eval-file /private/kit/sites.php extract SOURCE_ID /private/content.json`. Protect private and unpublished content. Verify the printed digest independently, then set DUSK_BACKUP_IMPORT_SHA256 in the destination process. Run `wp --user=operator eval-file /private/kit/sites.php preview TARGET_ID /private/content.json`. Set DUSK_CONFIRM_SITE to the exact preview URL and repeat with merge instead of preview. Use 1 for a single site. Clear both variables immediately. Inspect drafts, page relationships, term names and URLs before publication. Conflicting slugs require editorial resolution. Existing accounts, media, comments, custom fields and complete network settings are outside this transfer. Retain a separate backup for rollback and inspect plugin hooks before running.
+Use private encrypted storage, an authorized network operator, disabled WP cron and stopped writers. Extract from a source site using `wp --user=operator eval-file /private/kit/sites.php extract SOURCE_ID /private/content.json`. Protect private and unpublished content. Verify the printed digest independently, then set DUSK_BACKUP_IMPORT_SHA256 in the destination process. Run `wp --user=operator eval-file /private/kit/sites.php preview TARGET_ID /private/content.json`. Set DUSK_CONFIRM_SITE to the exact preview URL and repeat with merge instead of preview. Use 1 for a single site. Clear both variables immediately. Inspect drafts, page relationships, term names and URLs before publication. Conflicting slugs require editorial resolution. The default transfer leaves accounts, media, comments, custom fields and network settings alone. The following optional format extends that transfer. Retain a separate backup for rollback and inspect plugin hooks before running.
+
+## Extended site transfer
+
+Set DUSK_TRANSFER_EXTENDED=1 for extract, preview and merge. Specify approved public scalar post field names in DUSK_POST_FIELDS (comma separated) at both ends. Include no private, serialized or privilege-bearing data. Transfer the private JSON and its sibling .media directory together. The manifest pin authenticates the image digests. Source images are original local JPEG, PNG, GIF or WebP files. Inspect the entire image set for private content before transfer. Derivatives, block-specific embedded IDs and third-party media formats require separate review.
+
+Set DUSK_AUTHOR_MAP on the target to a JSON object mapping source user IDs to existing authorized target user IDs, for example `{"1":7,"12":8}`. No credentials or privileges are imported. Approved source comments become pending comments, excluding email and IP data. Drafts retain included relationships and featured images. Missing authors, invalid media and duplicate slugs block the operation. Run on a closed host with background work and external hooks disabled. InnoDB rollback covers ordinary database failures. Inspect new upload files after a hard process exit, hook side effects or an uncertain commit. Regenerate image sizes only after review.
+
+## Queued database export
+
+On MySQL and MariaDB, queued full backups cache bounded primary-key pages encrypted and authenticated inside the vault. On retry the worker compares the cached page with a fresh consistent read. A changed page is read again. An invalid cache stops the job. Inspect the vault before cancelling and starting again. Cancelling removes the authenticated job's row files, partial archive and private cache. Keep the disk encrypted because the working export itself is plaintext. Pages over 4 MiB, tables without primary keys, SQLite and synchronous database-only exports use direct reads. The final archive check is synchronous.
+
+## Managed host and recovery
+
+For a dedicated local staging database add `--provision-local-db` to install.py with `--stage`. Use a short-lived provisioning account on the local server with database creation, user creation and grant privileges. The installer generates an independent database, a new credential and a grant restricted to that database and observed client address. Record the printed database and account names. On failure inspect these resources before retrying. Retirement never drops the database container or user. Remove orphaned accounts through the host administrator after checking their identity.
+
+For a registered, active stage generate a TLS virtual host privately. Use an unused hostname, a certificate for that hostname, a restricted password file, an isolated PHP-FPM socket and a separate private vault. Run from a private operator directory.
+
+```sh
+umask 077
+python3 stage.py /private/stage-vault nginx --confirm-origin https://stage.example \
+  --tls-cert /private/host/fullchain.pem --tls-key /private/host/key.pem \
+  --password-file /private/host/users --fpm-socket /run/php/stage.sock > stage.conf
+```
+
+Review paths, effective Nginx permissions, FastCGI includes and other virtual hosts. Validate with nginx -t before deployment. Ensure that no other route serves the same files, including HTTP, aliases or caches. The command does not edit running configuration. Validate anonymous denial and authenticated byte equality for static assets as well as HTTPS authentication for PHP. The disposable CI test uses an isolated server and local certificate trust.
+
+For a refresh interrupted after its intent is written, repeat the same command with the original archive and SHA-256. A changed digest is rejected. A signed pending retirement must be repeated with its original confirmation. If the database and ownership record disagree, stop and inspect the isolated target and independent recovery point. Do not remove ownership checks.

@@ -170,7 +170,32 @@ if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tab
 if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables "$staged"; then exit 1; fi
 test -e "$work/staged-private/stage.paused/wp-config.php"
 "${sql_stage[@]}" -e 'DROP TABLE unexpected'
+# Terminate the real cleanup after the signed retirement intent and initial unlinks.
+code=0
+python3 - "$work/kit/dusk-recovery" "$work/staged-private" "$staged" <<'PY' || code=$?
+import os, signal, sys
+from pathlib import Path
+assert os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('DUSK_TEST_SITE')=='disposable'
+sys.path.insert(0,sys.argv[1])
+import stage
+vault=Path(sys.argv[2])
+held=vault/'stage.paused'
+assert held.is_dir()
+removed=0
+def stop(event,args):
+    global removed
+    if event=='os.remove' and args[1]>=0 and Path(os.readlink('/proc/self/fd/'+str(args[1]))).is_relative_to(held):
+        removed+=1
+        if removed==6:
+            os.kill(os.getpid(),signal.SIGKILL)
+sys.addaudithook(stop)
+stage.manage(vault,'retire','https://stage.example',remove_tables=sys.argv[3])
+PY
+test "$code" = 137
+"${stage_tool[@]}" status | grep retiring
+if "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables dusk; then exit 1; fi
 "${stage_tool[@]}" retire --confirm-origin https://stage.example --remove-tables "$staged"
+echo "Interrupted retirement and exact confirmation replay passed"
 test -z "$("${sql_stage[@]}" -e 'SHOW TABLES')"
 test ! -e "$work/staged-private/stage.paused"
 test -e "$work/staged-private/auth.key"

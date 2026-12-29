@@ -4,14 +4,18 @@ Status: isolated testing only. No release, live data, customer credentials or su
 
 ## Current review scope
 
-[GitHub Actions for the runtime changes](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52528735180) and [PR checks](https://github.com/Brinkhagen/dusk-for-wordpress/pull/6/checks) provide per-job evidence. For an offline kit use COMMIT.txt, FINAL-QA.md when included and SHA256SUMS.txt. Do not transfer a result across different package hashes.
+[Previous database and staging regression run](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52557601141) and [PR checks](https://github.com/Brinkhagen/dusk-for-wordpress/pull/6/checks) provide per-job evidence. For an offline kit use COMMIT.txt, FINAL-QA.md when included and SHA256SUMS.txt. Do not transfer a result across different package hashes.
 
 | Review package | SHA-256 |
 |---|---|
-| dusk-backup-1.0.0-dev.zip | `db7841fb0518b206296f9455ca7177fa5d9898fa4767a674907beab8bd34d1bf` |
-| dusk-recovery-1.0.0-dev.zip | `37f3c2019c39159659394b583cb059b3a528a02e60904c610b81c983e74c8274` |
+| dusk-backup-1.0.0-dev.zip | `bb5faeabb1d8f3f78cf71717854c849f9e04fcba398ab2c30b8f6bc32b18ffca` |
+| dusk-recovery-1.0.0-dev.zip | `174b32d82c59dc37657f8907a060f2a2e1f43d930a71e5f30441b1e2f593d596` |
 
-- tests/native.py covers native checkpoint reuse, source drift, target occupancy, altered dump rejection, a stored generated column, a foreign key, a trigger and a view.
+- tests/native.py covers native checkpoint reuse, source drift, target occupancy, altered dump rejection, a stored generated column, a foreign key, a trigger, a view, a procedure and a disabled scheduled event.
+- tests/stage-https.sh runs Nginx with read-only mounts and a disposable certificate on loopback. It requires a Basic challenge, byte-identical authenticated access, cache and robot controls, and rejection of the wrong host, wrong credentials, configuration requests and a symbolic link. No live DNS or end-to-end PHP-FPM deployment is implied.
+- tests/database.php and tests/integration.sh cover an 8 MiB tmpfs write failure, verification of the previous backup, termination of the database daemon inside a restore, InnoDB rollback and explicit replay. These are isolated failure tests. Physical power loss remains untested.
+- Queued exports are checked for damaged encrypted pages, fresh reads of changed rows and reuse of unchanged pages. Queue cancellation must preserve unrelated files and completed ZIPs.
+- Staging checks include restricted database provisioning, interrupted refresh and retirement, selected post conflicts and explicit new asset promotion. Extended network tests include wrong author maps, damaged images, an injected comment failure and linked media and comment recovery.
 - tests/integration.sh covers staged database identity mismatch, origin mismatch, inventory drift, pause, resume, refresh, confirmed table removal, settings conflicts and draft content import to an existing network and a single site.
 - tests/interruption.py covers file replay and rotation with an unchanged old generation. tests/cloud.py uses synthetic OAuth responses, segmented upload failure and a fresh client to resume. These checks provide no live provider evidence.
 - tests/wordpress.php exercises authenticated dashboard requests on a disposable installation. tests/catalog.py and tests/locales.py report extraction and local translations. Neither measures linguistic correctness.

@@ -2,6 +2,11 @@
 
 ## 1.0.0-dev — Unreleased
 
+- Revalidate encrypted queued database pages after interruption and order foreign-key restores. Preserve stored routines and scheduled events through the isolated native workflow.
+- Extend optional site transfer with mapped authors, images, moderated threads and explicitly selected post fields.
+- Generate an authenticated Nginx host, provision restricted local stage credentials and resume interrupted refreshes. Support reviewed post edits and explicit new asset promotion.
+- Exercise real database daemon termination, filesystem exhaustion, HTTPS file access and rollback after an interrupted import in disposable tests.
+
 - Bind stage management to its installation, private vault and active database. Allow confirmed retirement and selective settings deployment with conflict checks.
 - Add checkpointed native SQL export and isolated restore, offline vault rotation, draft content transfer between sites and resumable incoming uploads.
 - Manage host-approved OAuth accounts from the dashboard. Scope segmented transfer checkpoints to the consent grant.
