@@ -23,6 +23,21 @@ try {
         Vault::check($before === $wpdb->get_var($query),'read consistency');
     });
     Vault::check('new value'===$wpdb->get_var("SELECT payload FROM $name WHERE id=0"),'concurrent write');
+    $limited=getenv('DUSK_LIMITED_VAULT');
+    if ($limited) {
+        Vault::check(disk_total_space($limited)<=8388608,'isolated mount');
+        $small=new Vault(ABSPATH,$limited,$db);
+        $small->run('create',['mode'=>'database','tables'=>[$wpdb->options]]);
+        try {
+            $small->run('create',['mode'=>'database','tables'=>[$name]]);
+            throw new RuntimeException('Unexpected success on limited filesystem');
+        } catch (Throwable $e) {
+            Vault::check(str_contains($e->getMessage(),'space') || str_contains($e->getMessage(),'write'),$e->getMessage());
+        }
+        Vault::check(count($small->status()['items'])===1 && !glob($limited.'/*.rows') && !glob($limited.'/*.part'),'partial publication');
+        $small->run('verify',$small->status()['items'][0]);
+        echo "Real limited filesystem write failure, cleanup and prior archive verification passed.\n";
+    }
     $vault=Plugin::vault();
     $item=$vault->run('create',['mode'=>'database','tables'=>[$name]]);
     $wpdb->query("DELETE FROM $name WHERE id>0");

@@ -27,6 +27,15 @@ add_filter( 'query', static function ( $sql ) use ( $prefix ) {
         return $sql;
     }
     if ( str_starts_with( $sql, $prefix ) && ++$rows === 10 ) {
+        if ( 'daemon' === getenv( 'DUSK_TEST_BOUNDARY' ) ) {
+            $barrier = getenv( 'DUSK_TEST_BARRIER' );
+            touch( $barrier );
+            for ( $i = 0; $i < 300 && file_exists( $barrier ); ++$i ) {
+                usleep(100000);
+                clearstatcache();
+            }
+            return $sql;
+        }
         fwrite( STDERR, "Stopping after nine option inserts.\n" );
         posix_kill( getmypid(), 9 );
         throw new RuntimeException( 'Signal failed' );

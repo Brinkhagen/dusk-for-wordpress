@@ -8,8 +8,8 @@ mkdir -m 700 "$site" "$work/private"
 password=$(openssl rand -hex 24)
 echo "::add-mask::$password"
 export MYSQL_ROOT_PASSWORD="$password"
-container=$(docker run --detach --rm -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=dusk -p 127.0.0.1::3306 "$1")
-trap 'docker stop "$container" >/dev/null' EXIT
+container=$(docker run --detach -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=dusk -p 127.0.0.1::3306 "$1")
+trap 'docker rm -fv "$container" >/dev/null' EXIT
 port=$(docker port "$container" 3306/tcp | cut -d: -f2)
 export MYSQL_PWD="$password"
 for try in {1..60}; do
@@ -72,8 +72,39 @@ wp dusk-backup restore --id="$archive" --mode=database --resume --yes
 test ! -e "$work/private/restore.intent"
 test "$(wp option get dusk_offline)" = before
 echo "Post-commit interruption and idempotent replay passed"
+wp option update dusk_offline crash
+barrier="$work/restore-blocked"
+DUSK_TEST_ARCHIVE="$archive" DUSK_TEST_BOUNDARY=daemon DUSK_TEST_BARRIER="$barrier" wp eval-file "$here/tests/sql-interruption.php" &
+client=$!
+for try in {1..300}; do
+  if test -f "$barrier"; then break; fi
+  sleep .1
+done
+test -f "$barrier"
+docker kill --signal KILL "$container"
+rm "$barrier"
+if wait "$client"; then exit 1; fi
+test -s "$work/private/restore.intent"
+docker start "$container"
+port=$(docker port "$container" 3306/tcp | cut -d: -f2)
+export DUSK_DB_PORT="$port"
+for try in {1..60}; do
+  if mysql -h127.0.0.1 -P"$port" -uroot -e 'SELECT VERSION()' 2>/dev/null; then break; fi
+  sleep 2
+done
+wp config set DB_HOST "127.0.0.1:$port"
+test "$(wp option get dusk_offline)" = crash
+wp dusk-backup restore --id="$archive" --mode=database --resume --yes
+test ! -e "$work/private/restore.intent"
+test "$(wp option get dusk_offline)" = before
+echo "Database server SIGKILL, InnoDB crash recovery and explicit replay passed"
 mysql -h127.0.0.1 -P"$port" -uroot dusk -e 'DROP TABLE qa7_rescue'
-wp eval-file "$here/tests/database.php"
+mkdir "$work/limited"
+sudo mount -t tmpfs -o size=8m,mode=0700,uid="$(id -u)" tmpfs "$work/limited"
+trap 'sudo umount "$work/limited"; docker rm -fv "$container" >/dev/null' EXIT
+DUSK_LIMITED_VAULT="$work/limited" wp eval-file "$here/tests/database.php"
+sudo umount "$work/limited"
+trap 'docker rm -fv "$container" >/dev/null' EXIT
 DUSK_BACKUP_PASSWORD="$password" wp eval-file "$here/tests/site.php"
 export DUSK_TEST_TRANSFER="$work/transfer"
 mkdir -m 700 "$DUSK_TEST_TRANSFER" "$work/destination" "$work/target-vault"
