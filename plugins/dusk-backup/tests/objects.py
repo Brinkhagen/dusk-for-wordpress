@@ -1,6 +1,5 @@
 """Disposable TLS-only Azurite and Amazon S3 profile restore exercises. No cloud account."""
 import base64
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,10 @@ root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 import accounts
 import configure
-from storage import Remote,digest
+from storage import Remote,digest,valid_remote
+
+for bad in ('aws:../x','aws:bucket/../x','aws:bucket..test/x','aws:bucket/test.ext','aws:bucket./x'):
+    assert not valid_remote(bad)
 
 def exercise(base,provider):
     vault=base/'vault'
@@ -53,7 +55,8 @@ echo json_encode($v->run($argv[3],['id'=>$argv[4],'mode'=>'files']));
             '--blobPort',port,'--cert',str(cert),'--key',str(key),'--silent','--skipApiVersionCheck','--disableTelemetry']
     else:
         os.environ.update(DUSK_S3_CA_CERT=str(cert))
-        (base/'remote/backups').mkdir(parents=True)
+        record['bucket']='dusk.backups'
+        (base/'remote/dusk.backups').mkdir(parents=True)
         record.update(region='us-east-1',token='',virtual='0',endpoint='https://'+address)
         cmd=['rclone','serve','s3',str(base/'remote'),'--addr',address,'--auth-key','testdusk,'+secret,
             '--cert',str(cert),'--key',str(key)]
@@ -73,6 +76,12 @@ echo json_encode($v->run($argv[3],['id'=>$argv[4],'mode'=>'files']));
         target,client,_=configure.connect(profiles,record)
         if provider=='azure':
             client.run('mkdir','dusk:backups','--azureblob-no-check-container=false')
+        _,invalid,_=configure.connect(profiles,dict(record,password=base64.b64encode(secrets.token_bytes(64)).decode()))
+        try:
+            invalid.run('lsf',invalid.base,'--retries','1','--low-level-retries','1','--log-level','EMERGENCY')
+            raise AssertionError('unauthorized listing accepted')
+        except subprocess.CalledProcessError:
+            print(provider,'invalid credential denied')
         configure.save(profiles,record)
         accounts.supervise(profiles,provider,vault,'')
         remote=Remote(vault,target,ident,client)

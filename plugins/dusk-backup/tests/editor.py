@@ -24,6 +24,8 @@ for language in ('en','de'):
             select.current(i)
             select.event_generate('<<ComboboxSelected>>')
             window.update_idletasks()
+            if i:
+                assert all(not field.get() for field in entries if field.cget('show')=='*')
             for field in entries:
                 field.delete(0,'end')
                 field.insert(0,'fixture')

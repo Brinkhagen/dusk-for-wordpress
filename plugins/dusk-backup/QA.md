@@ -4,12 +4,19 @@ Status: isolated testing only. No release, live data, customer credentials or su
 
 ## Current review scope
 
+[Compatibility evidence at 20dd128](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52617547075/job/162823392876) used WordPress 7.2, MySQL 8.4 and PHP 8.4 with checksum-checked WooCommerce 11.4.2, Contact Form 7 6.2.7, Yoast SEO 29.1 and Classic Editor 1.7.0. The suite seeded synthetic records, made an encrypted 101,588-byte database archive, changed the product, deleted the order and metadata, changed the editor option, restored and verified, then imported into a second installation. The target changed from qa7_ to wp_ and HTTP to HTTPS while retaining its wp-config.php. Fresh CLI processes checked Unicode title, SKU, price, order quantity and total, form definition, SEO URL and option. Timings inside the commands were 0.205 s backup, 0.507 s restore and 0.600 s migration, with 148.6 MiB peak PHP memory including active plugins. This small database test excludes startup, checkout, mail delivery, live traffic and large stores.
+
+
+- Installed the development ZIP in disposable WordPress and ran Plugin Check. Chrome exercised the setup commands and credential separation for 13 profiles at 320 and 1440 pixels. axe reported zero WCAG 2.0/2.1 A/AA rule violations within the dashboard for the Amazon and Azure views. Manual assistive technology review is pending.
+- Local TLS tests on Windows used Azurite Blob 3.38.0 and rclone 1.76.1 serving S3 with a dotted bucket. Both refused wrong credentials, preserved an encrypted 2 MiB random payload through upload, fetch and PHP restore, and rejected equal-length corruption with no local pair left behind. Transfer through restore took 1.95 s and 1.67 s respectively in one loopback run. These figures exclude setup and credential failure tests. They do not predict hosted performance.
+
+
 [Previous database and staging regression run](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52557601141) and [PR checks](https://github.com/Brinkhagen/dusk-for-wordpress/pull/6/checks) provide per-job evidence. For an offline kit use COMMIT.txt, FINAL-QA.md when included and SHA256SUMS.txt. Do not transfer a result across different package hashes.
 
 | Review package | SHA-256 |
 |---|---|
-| dusk-backup-1.0.0-dev.zip | `bb5faeabb1d8f3f78cf71717854c849f9e04fcba398ab2c30b8f6bc32b18ffca` |
-| dusk-recovery-1.0.0-dev.zip | `174b32d82c59dc37657f8907a060f2a2e1f43d930a71e5f30441b1e2f593d596` |
+| dusk-backup-1.0.0-dev.zip | `3c08a6534478e78f6c7f5462f0b4007dde4f6528ca51437ebfd663122e262e35` |
+| dusk-recovery-1.0.0-dev.zip | `7c35f98b0745474f2bc0c119d6abe424ca24985f6dc02abd1255567fabf4f67b` |
 
 - tests/native.py covers native checkpoint reuse, source drift, target occupancy, altered dump rejection, a stored generated column, a foreign key, a trigger, a view, a procedure and a disabled scheduled event.
 - tests/stage-https.sh runs Nginx with read-only mounts and a disposable certificate on loopback. It requires a Basic challenge, byte-identical authenticated access, cache and robot controls, and rejection of the wrong host, wrong credentials, configuration requests and a symbolic link. No live DNS or end-to-end PHP-FPM deployment is implied.
@@ -34,7 +41,7 @@ The following observations refer to earlier builds including [run 52387625406](h
 ### Feature regression evidence
 
 - Headless Chrome exercised the updated dashboard, system theme changes, manual theme selection, storage provider switch and keyboard chart detail. axe-core WCAG 2.0 and 2.1 A/AA tags reported no violations on the dashboard in both modes, storage, schedules and migration. These scans do not certify conformance. Synthetic RTL with two long Arabic labels exercised all six views at 320, 390, 768, 1024 and 1440 pixels. The WordPress shell remained LTR. A test that changed the whole document direction without loading RTL admin styles caused the WordPress menu to overlap. A native RTL installation and assistive technology review remain necessary.
-- The Tk smoke test exercised 12 provider forms in both English and German with a stubbed save. Loopback tests separately checked private profile persistence and worker dispatch. No real credentials or hosted service were used.
+- The Tk smoke test exercised 13 provider forms in both English and German with a stubbed save. Loopback tests separately checked private profile persistence and worker dispatch. No real credentials or hosted service were used.
 - Both [initial SQL conversion jobs](https://github.com/Brinkhagen/dusk-for-wordpress/actions/runs/52387248578) passed round trips between directory and subdomain networks. The fixture used identical child IDs and slugs. No network merge was attempted.
 
 - On both SQL engines the disposable WP-CLI restore process received SIGKILL just before its tenth options insert. The test required exit 137, a pending recovery record, the pre-restore marker in a new connection and rejection of an unconfirmed restart. An explicit --resume restored the archived value and cleared the intent. A second test committed through the underlying connection and stopped PHP before the restore could acknowledge the commit. The recovered marker persisted through explicit replay. Loss of the session variable during insertion was tested separately. Physical database server failure, power loss and an indeterminate commit response remain untested.
@@ -71,9 +78,9 @@ Some scenarios below originated in earlier development builds. The linked jobs i
 
 ## Language coverage
 
-The [locale report](docs/locales.csv) records all 140 targets returned by WP-CLI on the test site. en_US is the source. de_DE has a development catalog and a [draft translated readme](languages/readme-de_DE.txt). The other 138 targets have no project catalog. This does not measure community language packs.
+The [locale report](docs/locales.csv) records all 140 targets returned by WP-CLI on the test site. en_US is the source. de_DE has a development catalog and a [draft translated readme](languages/readme-de_DE.txt). The other 138 lack local translations. See the [complete work file inventory](docs/catalogs.md) for additional WordPress.org locales. This does not measure community language packs.
 
-WP-CLI extracted 182 entries, including metadata and a plural. The development de_DE catalog supplies all 182, compiles to MO and remains outside the installable ZIP. English is the source. German and English browser flows passed, including German user locale on an English site. A browser smoke test with RTL direction and two long Arabic strings found no dashboard overflow at 320, 390, 768 and 1440 pixels. This is extraction and layout evidence only. A complete audit of untranslated output, screen readers, RTL, long labels, readme translation review and all other locales remains outstanding.
+WP-CLI extracted 183 entries, including metadata and a plural. The development de_DE catalog supplies all 183, compiles to MO and remains outside the installable ZIP. English is the source. German and English browser flows passed, including German user locale on an English site. A browser smoke test with RTL direction and two long Arabic strings found no dashboard overflow at 320, 390, 768 and 1440 pixels. This is extraction and layout evidence only. A complete audit of untranslated output, screen readers, RTL, long labels, readme translation review and all other locales remains outstanding.
 
 ## Release blockers
 

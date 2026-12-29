@@ -4,7 +4,7 @@ Provider acceptance is deferred. Never publish application secrets, grants, back
 
 ## Connection editor
 
-From Storage & system choose a provider. Run the displayed command from the recovery kit on a trusted workstation with Python 3.11+ and Tk, using a dedicated private directory outside the site and vault. For example, `python3 configure.py /private/profiles --provider drive --lang en`. Use de for German. Use a new lower-case alias starting with a letter, a single folder name and the provider settings below. OAuth launches the browser. S3-compatible profiles require rclone. The editor tests listing before saving the profile. A failed connection may leave a grant. Revoke unused grants with the provider.
+From Storage & system choose a provider. Run the displayed command from the recovery kit on a trusted workstation with Python 3.11+ and Tk, using a dedicated private directory outside the site and vault. For example, `python3 configure.py /private/profiles --provider drive --lang en`. Use de for German. Use a new lower-case alias starting with a letter, a single folder name and the provider settings below. OAuth launches the browser. S3-compatible and Azure profiles require rclone. The editor tests listing before saving the profile. A failed connection may leave a grant. Revoke unused grants with the provider.
 
 Profile JSON and grant files contain plaintext secrets. Use an encrypted disk, directory mode 0700 or restrictive Windows ACLs and a secure channel to provision the worker. Never send these files to WordPress. Run `python3 configure.py /private/profiles --worker example --vault /private/vault` on the host for each scheduled invocation. Replace example with your alias. Stop the worker before changing settings. Use a fresh alias for an account change. Check the first upload, verify it and rehearse recovery before trusting a destination.
 
@@ -41,6 +41,16 @@ python3 cloud.py drive verify /private/grants/site --namespace example --vault /
 Replace drive with dropbox or onedrive. Use push, fetch or delete in place of verify. Deletion requires --confirm ID. To rotate scheduled copies use --keep N --confirm drive:example on replicate. Skip --profile for the default schedule. When disconnecting, stop the worker and revoke access in the provider account. The forget command with --confirm PROVIDER removes only the local grant. It cannot revoke provider access. Provider revocation, actual quota and tenant policy, MFA, application review and long-lived refresh behavior need real-account testing.
 
 Protocol references include [Google OAuth](https://developers.google.com/identity/protocols/oauth2/native-app), [Drive uploads](https://developers.google.com/workspace/drive/api/guides/manage-uploads), [Dropbox OAuth](https://developers.dropbox.com/oauth-guide), [Dropbox uploads](https://developers.dropbox.com/dbx-performance-guide), [Microsoft OAuth](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow) and [Graph uploads](https://learn.microsoft.com/en-us/graph/api/driveitem-createuploadsession?view=graph-rest-1.0).
+
+## Azure Blob Storage
+
+Use a dedicated public Azure Storage account with Shared Key access and a pre-created private container. The account key grants broad access. Keep it in the private operator profile, separate from the vault and WordPress. If organizational policy forbids Shared Key, do not enable it for this integration. Managed identities, SAS and sovereign endpoints are outside this profile.
+
+Choose Azure Blob Storage in Storage & system. In the private editor supply the account name, base64 account key, container and a unique folder. Use a new alias for a different account. The worker derives the HTTPS host from the account name. For CLI inventory inject DUSK_AZURE_ACCOUNT and DUSK_AZURE_KEY through a protected process environment and run `python3 objectstore.py azure list container folder`. Do not set emulator overrides on a real worker.
+
+## Reproducing local object storage checks
+
+With PHP ZIP, Python 3.11+, OpenSSL, Node, rclone and a separate Azurite 3.38.0 installation, set AZURITE_BLOB_JS to the absolute path of azurite/dist/src/blob/main.js. Run `python3 tests/objects.py` from this directory. The harness binds temporary HTTPS services to loopback, uses generated credentials and removes disposable data. The AWS preset uses path addressing on a dotted test bucket. No real IAM policy, regional redirect, lifecycle, Shared Key policy or provider quota is exercised.
 
 ## S3-compatible object stores
 

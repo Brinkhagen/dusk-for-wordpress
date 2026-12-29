@@ -99,6 +99,11 @@ def editor(folder,lang,provider):
     def kind():
         return list(NAMES)[choice.current()]
     def select(event=None):
+        if event is not None:
+            # Never carry credentials or a custom endpoint to a different provider.
+            for field in ('client','secret','key','password','token','endpoint'):
+                rows[field][1].delete(0,'end')
+            virtual.set('0')
         oauth=kind() in AUTH
         azure=kind()=='azure'
         for field,title in {'bucket':('Container','Container'),'key':('Storage account','Speicherkonto'),'password':('Account key','Kontoschlüssel')}.items():

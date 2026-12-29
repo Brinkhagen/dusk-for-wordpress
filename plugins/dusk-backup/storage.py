@@ -16,6 +16,11 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def valid_remote(remote):
+    # Only the bucket may contain dots. Preserve existing operator paths.
+    return re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*:(?:[A-Za-z0-9_/-]+|[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)+/[A-Za-z0-9_/-]+)',remote)
+
+
 def digest(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -26,7 +31,7 @@ class Remote:
 
     def __init__(self, vault, remote, archive, backend=None):
         self.backend=backend
-        require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*:[A-Za-z0-9_/-]+', remote), 'invalid remote')
+        require(valid_remote(remote), 'invalid remote')
         require(re.fullmatch(r'[0-9]{14}-[a-f0-9]{12}', archive), 'invalid archive ID')
         self.root = Path(vault).resolve(strict=True)
         require(os.name == 'nt' or self.root.stat().st_mode & 0o077 == 0, 'private directory required')

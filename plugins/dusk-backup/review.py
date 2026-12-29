@@ -1,5 +1,7 @@
 """Prepare an offline distribution review bundle without publishing anything."""
 from pathlib import Path
+import csv
+import re
 import hashlib
 import subprocess
 import sys
@@ -35,13 +37,39 @@ for name in ['icon-128x128','icon-256x256','banner-772x250','banner-1544x500']+[
         raise ValueError(name)
     include('assets/'+name+'.png',data)
 for f in [*sorted((root/'languages').glob('*.po')),root/'languages/dusk-backup.pot',root/'languages/readme-de_DE.txt',
-          *sorted((root/'docs').glob('*.md')),root/'docs/locales.csv',*sorted((root/'docs/screenshots').glob('*.png')),
+          *sorted((root/'docs').glob('*.md')),root/'docs/locales.csv',root/'docs/wordpress-locales.csv',*sorted((root/'docs/screenshots').glob('*.png')),
           root/'readme.txt',root/'QA.md',root/'CHANGELOG.md',root/'README.md',root/'SECURITY.md',root/'LICENSE',root/'NOTICE.txt']:
     data=f.read_bytes()
     include(f.relative_to(root).as_posix(),data if f.suffix=='.png' else data.replace(b'\r\n',b'\n'))
 with tempfile.TemporaryDirectory() as temp:
     subprocess.run(['php',sys.argv[1],'i18n','make-mo',str(root/'languages'),temp],check=True)
     include('languages/dusk-backup-de_DE.mo',(Path(temp)/'dusk-backup-de_DE.mo').read_bytes())
+    draft=Path(temp)/'dusk-backup-de_DE.po'
+    draft.write_bytes(files['languages/'+draft.name])
+    subprocess.run(['php',sys.argv[1],'i18n','make-json',str(draft),temp],check=True)
+    js,=Path(temp).glob('dusk-backup-de_DE-*.json')
+    include('languages/'+js.name,js.read_bytes())
+
+# Generate editable work files outside the installable ZIP. Never ship empty language packs.
+template=files['languages/dusk-backup.pot'].decode()
+template=re.sub(r'^"(?:Last-Translator|PO-Revision-Date):.*\n','',template,flags=re.M)
+for row in csv.DictReader(files['docs/wordpress-locales.csv'].decode().splitlines()):
+    locale=row['locale']
+    if not re.fullmatch(r'[A-Za-z0-9_]+',locale):
+        raise ValueError(locale)
+    if locale in ('en_US','de_DE'):
+        continue
+    count=int(row['forms'])
+    expression=row['expression']
+    if count not in range(1,7) or not re.fullmatch(r'[n=<>!?:% 0-9&|()+*/-]+',expression):
+        raise ValueError(locale)
+    header=f'"Language: {locale}\\n"\n"Plural-Forms: nplurals={count}; plural={expression};\\n"'
+    po=template.replace('"Language-Team: LANGUAGE <LL@li.org>\\n"',header)
+    slots='\n'.join(f'msgstr[{i}] ""' for i in range(count))
+    po=po.replace('msgstr[0] ""\nmsgstr[1] ""',slots)
+    if header not in po or slots not in po:
+        raise ValueError('Template changed')
+    include('catalogs/dusk-backup-'+locale+'.po',po.encode())
 kit='--kit' in sys.argv
 if kit:
     from io import BytesIO

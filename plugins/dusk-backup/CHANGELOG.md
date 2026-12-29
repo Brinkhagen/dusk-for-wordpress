@@ -2,6 +2,9 @@
 
 ## 1.0.0-dev — Unreleased
 
+- Support Azure Blob Storage profiles and dotted S3 bucket names. Clear credentials and endpoint fields on provider change. Exercise encrypted retrieval and damage rejection on local TLS services.
+- Add a disposable two-site database migration suite with WooCommerce, Contact Form 7, Yoast SEO and Classic Editor. Prepare locale-specific translation files in the review bundle.
+
 - Revalidate encrypted queued database pages after interruption and order foreign-key restores. Preserve stored routines and scheduled events through the isolated native workflow.
 - Extend optional site transfer with mapped authors, images, moderated threads and explicitly selected post fields.
 - Generate an authenticated Nginx host, provision restricted local stage credentials and resume interrupted refreshes. Support reviewed post edits and explicit new asset promotion.

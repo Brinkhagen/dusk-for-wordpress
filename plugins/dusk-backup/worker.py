@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-from storage import Remote, require, digest
+from storage import Remote, require, digest, valid_remote
 
 
 @contextmanager
@@ -56,7 +56,7 @@ def write_status(path,key,record):
 def run(vault,alias,remote,backend=None,identity=''):
     """A fixed host configuration determines the destination. Never take a URL from a job."""
     require(re.fullmatch('[a-z][a-z0-9_-]{0,47}',alias),'invalid destination name')
-    require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*:[A-Za-z0-9_/-]+',remote),'invalid remote')
+    require(valid_remote(remote),'invalid remote')
     root=Path(vault).resolve(strict=True)
     require(os.name=='nt' or root.stat().st_mode & 0o077==0,'private vault required')
     with locked(root):
