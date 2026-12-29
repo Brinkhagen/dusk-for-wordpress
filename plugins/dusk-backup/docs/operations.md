@@ -47,7 +47,7 @@ Use two isolated networks with the same core version, site IDs, child slugs, pri
 wp --user=operator dusk-backup network-migrate --archive=/private/network.zip
 ```
 
-Check each child URL, roles, uploads, network administration and external integrations. Remove the import authorization. For directory to subdomain conversion create the matching child in advance, for example /child/ on the source and child.example.org on the destination. Use a new snapshot for reverse conversion. Verify routes and certificates independently. Mapped domains, extracting one site and merging unrelated networks remain out of scope.
+Check each child URL, roles, uploads, network administration and external integrations. Remove the import authorization. For directory to subdomain conversion create the matching child in advance, for example /child/ on the source and child.example.org on the destination. Use a new snapshot for reverse conversion. Verify routes and certificates independently. For draft content transfer see below. Mapped domains and whole-network merging remain outside this conversion.
 
 ## Selective asset deployment
 
@@ -61,7 +61,7 @@ wp --user=operator dusk-backup promote --id=ID --paths=wp-content/themes/example
 
 Replace ID with the imported snapshot ID and operator with an authorized account. Use comma-separated relative paths. Confirm only after reviewing the preview. DUSK checks the live file against the original baseline and takes a safety copy before replacement. Resolve conflicting edits on an isolated clone and repeat the review. For interrupted deployment use the same selection and ID with --resume. Verify selected and unselected files, clear the temporary pin and test the site before reopening it.
 
-Only existing theme and plugin assets with restricted filenames and extensions (css, js, json, html, png, jpg, webp, woff2) are eligible. No database merge, addition, deletion, PHP deployment or general filesystem synchronization.
+Only existing theme and plugin assets with restricted filenames and extensions (css, js, json, html, png, jpg, webp, woff2) are eligible. No arbitrary database merge, file addition, deletion, PHP deployment or general filesystem synchronization.
 
 ## Remote replication
 
@@ -73,3 +73,39 @@ python3 storage.py replicate /srv/private/vault storage:backups/site --keep 7 --
 ```
 
 The first command uploads and verifies the newest scheduled archive. It does not backfill a backlog. The second explicitly authorizes remote deletion. It validates signed catalogs and downloads retained pairs for verification before rotating older scheduled pairs. Manual snapshots stay untouched. Allow space and bandwidth for full readback. Interrupted remote pair deletion may need manual repair. No cloud account was used to test provider-specific retention or OAuth.
+
+## Managed stage
+
+Use the POSIX recovery tools from outside the site. Keep the staging host isolated behind web-server authentication including static assets. Stop traffic, cron, workers and writers during management. Provision the host, empty dedicated database and private sibling vault on the same filesystem before running install.py with --stage. Preserve wp-config.php and the signed stage.owner. The stage must continue to point to its own database and vault. Do not copy the registry or marker into another deployment.
+
+```sh
+python3 stage.py /private/stage-vault status
+python3 stage.py /private/stage-vault pause --confirm-origin https://stage.example
+python3 stage.py /private/stage-vault resume --confirm-origin https://stage.example
+python3 stage.py /private/stage-vault refresh --confirm-origin https://stage.example --archive /private/full.zip --sha256 "$PIN"
+```
+
+Pause moves the site into the vault. Resume requires the original path to be free. Refresh replaces stage data from a trusted snapshot. Save edits separately first. Never reopen traffic after an interrupted refresh or retirement until verified. A changed identity or configuration requires manual reconciliation.
+
+To retire, first take a verified independent backup and pause. Run `python3 stage.py /private/stage-vault retire --confirm-origin https://stage.example` to remove the paused files permanently while retaining the database. Only on a newly registered clone, append `--remove-tables EXACT_STAGE_DATABASE` to the **same command** to drop the verified inventory as well. Altered inventories block table removal. The private vault, database container, user, DNS and server configuration remain under operator control. After any cleanup error inspect both database and filesystem before proceeding. Never bypass an ownership failure.
+
+For settings, export a database snapshot from the stage and import it as above into the original site, retaining the original full baseline. Run `wp --user=operator dusk-backup promote-data --id=ID --options=blogname,posts_per_page --preview`. Review the selection and repeat without --preview to confirm. Only blogname, blogdescription, posts_per_page, posts_per_rss and rss_use_excerpt are eligible. Resolve concurrent live changes separately. Keep the safety snapshot and clear the import pin.
+
+## Native SQL outside WordPress
+
+Use matching trusted clients, a dedicated quiescent source and a private empty directory on encrypted storage. Native SQL is executable plaintext, outside the encrypted WordPress archive. Protect the client settings file (0600) and folder (0700). Verify privileges including SHOW VIEW and TRIGGER and check source objects independently. Never accept third-party SQL or a pin from the same untrusted channel.
+
+```sh
+python3 database.py mysql export site_db /private/sql --settings /private/source.cnf
+python3 database.py mysql restore site_db /private/sql --settings /private/isolated-target.cnf --confirm site_db --sha256 "$PIN"
+```
+
+Substitute mariadb for mysql on MariaDB. Record the printed manifest SHA-256 separately. Repeating export against the unchanged source reuses completed objects. A changed source requires a fresh directory. Restore only on an isolated empty database with the same name, engine and compatible definers. Run no competing writers. DDL may commit in parts. After any failure quarantine the target, provision another empty target and repeat. Check content, grants, triggers, views, application health and recovery independently. Procedures, events, external dependencies and cross-engine conversion are outside this workflow.
+
+## Offline key rotation
+
+Stop the site and workers and finish pending jobs. Secure an independent verified copy. Supply DUSK_BACKUP_PASSWORD and a fresh random DUSK_NEW_PASSWORD (at least 24 characters) via a private process environment. Run `php rotate.php /absolute/site /private/vault /private/new-vault` with an absent destination outside the site on a protected volume. Allow space for both generations and temporary plaintext. Secure failed working directories. The command creates a new catalog key and encrypted generation. Confirm independent restore before switching DUSK_BACKUP_DIR, credentials and worker configuration together. Reissue pins, use new remote namespaces and recreate staging baselines. Do not rotate a managed stage in place. Retain the old credentials securely until retirement of every dependent archive. Revert configuration as a unit if verification fails.
+
+## Selected site content
+
+Use private encrypted storage, an authorized network operator, disabled WP cron and stopped writers. Extract from a source site using `wp --user=operator eval-file /private/kit/sites.php extract SOURCE_ID /private/content.json`. Protect private and unpublished content. Verify the printed digest independently, then set DUSK_BACKUP_IMPORT_SHA256 in the destination process. Run `wp --user=operator eval-file /private/kit/sites.php preview TARGET_ID /private/content.json`. Set DUSK_CONFIRM_SITE to the exact preview URL and repeat with merge instead of preview. Use 1 for a single site. Clear both variables immediately. Inspect drafts, page relationships, term names and URLs before publication. Conflicting slugs require editorial resolution. Existing accounts, media, comments, custom fields and complete network settings are outside this transfer. Retain a separate backup for rollback and inspect plugin hooks before running.

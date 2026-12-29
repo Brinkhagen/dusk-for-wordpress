@@ -2,6 +2,11 @@
 
 ## 1.0.0-dev — Unreleased
 
+- Bind stage management to its installation, private vault and active database. Allow confirmed retirement and selective settings deployment with conflict checks.
+- Add checkpointed native SQL export and isolated restore, offline vault rotation, draft content transfer between sites and resumable incoming uploads.
+- Manage host-approved OAuth accounts from the dashboard. Scope segmented transfer checkpoints to the consent grant.
+- Package a separate source snapshot, directory candidate and submission checklist for offline review.
+
 - Store schema-bearing headers, rebuild supported absent InnoDB tables and guard SQL writes against session loss. Keep the matching recovery kit with new archives.
 - Convert directory and subdomain routing between compatible networks. Install guarded staging clones with --stage.
 - Add a private desktop connection editor, responsive sidebar, keyboard chart details and storage composition chart. Include directory screenshots and an offline review bundle.

@@ -42,8 +42,33 @@ for f in [*sorted((root/'languages').glob('*.po')),root/'languages/dusk-backup.p
 with tempfile.TemporaryDirectory() as temp:
     subprocess.run(['php',sys.argv[1],'i18n','make-mo',str(root/'languages'),temp],check=True)
     include('languages/dusk-backup-de_DE.mo',(Path(temp)/'dusk-backup-de_DE.mo').read_bytes())
+kit='--kit' in sys.argv
+if kit:
+    from io import BytesIO
+    repo=root.parents[1]
+    paths=['plugins/dusk-backup','branding/logo.svg','branding/dusk-backup','branding/product-backup.jpg',
+           'branding/product-backup.svg','directory-assets/dusk-backup','docs/products/dusk-backup.md',
+           '.github/workflows/dusk-backup.yml','LICENSE','AGENTS.md']
+    def git(*args):
+        return subprocess.check_output(['git',*args],cwd=repo)
+    if git('status','--porcelain','--',*paths):
+        raise ValueError('Commit release inputs before packaging')
+    head=git('rev-parse','HEAD').decode().strip()
+    include('COMMIT.txt',(head+'\n').encode())
+    plugin,=[k for k in files if k.startswith('dusk-backup-') and k.endswith('.zip')]
+    include(plugin[:-4]+'-wporg.zip',files[plugin])
+    source=git('archive','--format=zip','--prefix=dusk-source/',head,'--',*paths)
+    with ZipFile(BytesIO(source)) as tree:
+        if tree.testzip() or 'dusk-source/plugins/dusk-backup/build.py' not in tree.namelist():
+            raise ValueError('Invalid source archive')
+    include(plugin[:-4]+'-source.zip',source)
+    if '--report' in sys.argv:
+        report=Path(sys.argv[sys.argv.index('--report')+1]).read_bytes()
+        if head.encode() not in report:
+            raise ValueError('QA report must identify this commit')
+        include('FINAL-QA.md',report)
 include('SHA256SUMS.txt',''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n' for name,data in sorted(files.items())).encode())
-target=out/'dusk-backup-review.zip'
+target=out/(plugin[:-4]+'-review-kit.zip' if kit else 'dusk-backup-review.zip')
 with ZipFile(target,'w') as archive:
     for name,data in sorted(files.items()):
         member=ZipInfo(name)

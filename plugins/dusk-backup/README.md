@@ -86,3 +86,7 @@ Push includes authenticated readback. Fetch refuses to overwrite a local archive
 ## Development
 
 See [developer notes](docs/api.md), [release gates](QA.md), [change log](CHANGELOG.md) and [artwork](../../directory-assets/dusk-backup/). Follow root AGENTS.md, coordinate via issue #5 and PR #6, keep fixtures synthetic, add regression tests and rerun checks. Keep the [source notices](docs/provenance.md). No private archives, customer data, real archives, credentials or private history in Git. Review source and license changes before submission.
+
+## Review material
+
+See the [operations guide](docs/operations.md) for managed staging, selective settings, native database exports, draft imports and offline rotation. See [supervised storage](docs/cloud.md) for OAuth, the [coverage matrix](docs/coverage.md) for limitations and the [submission checklist](docs/submission.md) for the private review kit. No stable release is authorized.

@@ -74,3 +74,13 @@ Other actions are push, fetch and delete. Confirm deletion by repeating the ID w
 For an operator-configured SFTP, FTPS, WebDAV or other rclone remote, run `python3 storage.py dispatch /private/vault remote:backups/site --worker offsite`. Pin SSH host keys or require trusted TLS. Plain FTP exposes transport credentials. Keep it confined to isolated testing. See [replication procedures](operations.md). Replication uses the latest encrypted scheduled snapshot of the selected profile, with full readback before rotation. It is not a continuous bidirectional sync.
 
 The upstream vendor's account-bound cloud service is separate from the documented protocols above. No service entitlement, compatible API contract or authorized test environment was supplied. It is not connected or emulated as a working commercial account. No upstream license or customer credentials are used.
+
+## Dashboard account management
+
+For supervised operation run accounts.py instead of a competing dispatch worker. The host chooses each alias and secret outside WordPress. For example, provision a private offsite.json containing alias offsite, provider drive, namespace site, client (registered client ID) and optional secret. Register the exact HTTPS dashboard callback with the provider. Run once and schedule regularly, using the same profile directory and vault each time.
+
+```sh
+python3 accounts.py /private/profiles offsite /private/vault --redirect 'https://example.org/wp-admin/admin.php?page=dusk-backup'
+```
+
+Open Storage & system, authorize in the same browser session and wait for the worker. Use pause and enable to control the profile. Disconnect removes the local OAuth grant. Revoke at the provider separately. Suppress callback query logging and protect temporary requests. Keep pending state and upload checkpoints private. A new consent invalidates earlier session bindings. Clean obsolete checkpoints only with workers stopped. A failed transfer can be retried against the same immutable source. The server may expire an upload session or lose an acknowledgement. Verify the remote pair before any retry or cleanup. This procedure also supports dropbox and onedrive. For preconfigured object storage profiles omit --redirect. Host provisioning and provider registration remain separate from WordPress.

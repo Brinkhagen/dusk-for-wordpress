@@ -15,13 +15,15 @@ GET /dusk-backup/v1/vault returns authenticated recovery point metadata, activit
 | plan | Same profile as create plus interval (off, hourly, daily, weekly, monthly, custom), hours, keep and mail. Use profile new for creation, the returned profile ID to update or an empty string for the default. Include name, local at (HH:MM) and weekday (Monday 1 through Sunday 7) |
 | remove_plan | profile and identical confirm. Archives are retained |
 | compare | parent, id and optional offset. Returns a page of up to 50 differences and aggregate counts |
+| uploaded | size in bytes. Returns the current operator's offset for the pinned import. Re-select the identical file after a reload |
+| account | alias and operation (authorize, connect, pause, enable, disconnect). Use the same HTTPS dashboard session for the returned consent URL and callback state and code |
 | dispatch | alias, operation (push, verify, fetch) and archive id. Queues a signed worker request. Remote deletion is unavailable here |
 | verify | id |
 | download | id. Returns a short-lived URL for the current authenticated browser |
 | restore | id, confirm equal to id, mode. To replay a pending restore repeat the original selection with resume set to JSON true |
 | delete | id and confirm equal to id |
 
-Except for download and compare, successful operations return the current status. Conflicts use HTTP 409 with a dusk_backup_ prefixed code. A 401 or 403 requires renewed authentication or permission review. A failed operation must be checked in Activity before retrying.
+Except for account, uploaded, download and compare, successful operations return the current status. Conflicts use HTTP 409 with a dusk_backup_ prefixed code. A 401 or 403 requires renewed authentication or permission review. A failed operation must be checked in Activity before retrying.
 
 POST /dusk-backup/v1/transfer takes application/octet-stream with X-Dusk-Offset (zero-based bytes) and X-Dusk-Size (total bytes). Send contiguous chunks, up to 2 MiB each. The dashboard uses 1 MiB. Offset zero restarts the operator's partial file. Responses return the next offset and the final recovery point ID after digest authentication and complete ZIP verification. It never restores automatically. A source must be trusted to supply executable code.
 
