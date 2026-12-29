@@ -58,6 +58,8 @@ PASS pricing schema / outer markup / script escaping
 PASS playlist schema / outer markup / script escaping
 PASS megamenu schema / outer markup / script escaping
 PASS portfolio schema / outer markup / script escaping
+PASS sidebar schema / outer markup / script escaping
+PASS shortcode schema / outer markup / script escaping
 PASS readmore schema / outer markup / script escaping
 PASS sharelinks schema / outer markup / script escaping
 PASS maplink schema / outer markup / script escaping

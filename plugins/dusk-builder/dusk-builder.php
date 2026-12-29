@@ -73,6 +73,10 @@ function assets(): void {
 		'window.duskConfig=' . wp_json_encode(
 			array(
 				'id'         => $id,
+				'sources'    => array(
+					'sidebar'   => array_keys( public_sources( 'sidebar', $id ) ),
+					'shortcode' => array_keys( public_sources( 'shortcode', $id ) ),
+				),
 				'fieldKeys'  => field_keys( $id ),
 				'tokens'     => array_diff_key( policy(), array( 'roles' => true ) ),
 				'policy'     => current_user_can( 'manage_options' ) ? policy() : null,

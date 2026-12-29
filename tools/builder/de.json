@@ -352,5 +352,9 @@
   "Image hotspots": "Bildmarkierungen",
   "Image note": "Bildhinweis",
   "Add hotspot": "Markierung hinzufügen",
-  "Remove hotspot": "Markierung entfernen"
+  "Remove hotspot": "Markierung entfernen",
+  "Widget area": "Widget-Bereich",
+  "Approved shortcode": "Freigegebener Shortcode",
+  "Select a public source": "Öffentliche Quelle wählen",
+  "Only sources approved by this site can be displayed.": "Nur von dieser Website freigegebene Quellen sind verfügbar."
 }

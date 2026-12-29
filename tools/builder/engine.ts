@@ -59,6 +59,8 @@ export const kinds = [
   "playlist",
   "megamenu",
   "portfolio",
+  "sidebar",
+  "shortcode",
   "readmore",
   "sharelinks",
   "maplink",

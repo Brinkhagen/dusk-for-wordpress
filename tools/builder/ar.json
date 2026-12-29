@@ -352,5 +352,9 @@
   "Image hotspots": "نقاط الصورة التفاعلية",
   "Image note": "ملاحظة الصورة",
   "Add hotspot": "إضافة نقطة",
-  "Remove hotspot": "إزالة النقطة"
+  "Remove hotspot": "إزالة النقطة",
+  "Widget area": "منطقة الودجات",
+  "Approved shortcode": "رمز قصير معتمد",
+  "Select a public source": "اختر مصدرًا عامًا",
+  "Only sources approved by this site can be displayed.": "يمكن عرض المصادر التي اعتمدها هذا الموقع فقط."
 }

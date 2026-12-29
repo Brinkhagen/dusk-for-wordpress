@@ -11,7 +11,7 @@ if (process.argv[2] === "--rows") {
   process.exit(0);
 }
 const fixture = JSON.parse(readFileSync(process.argv[2], "utf8"));
-assert.equal(fixture.checks.length, 20 + 2 * kinds.length);
+assert.equal(fixture.checks.length, 25 + 2 * kinds.length);
 console.log(
   "WordPress",
   fixture.wp,

@@ -66,6 +66,9 @@ msgstr "Design und Rollenbeschränkungen auf der gesamten Website anwenden?"
 msgid "Apply the layout to a public page first."
 msgstr "Wende das Layout zuerst auf eine öffentliche Seite an."
 
+msgid "Approved shortcode"
+msgstr "Freigegebener Shortcode"
+
 msgid "Archive description"
 msgstr "Archivbeschreibung"
 
@@ -608,6 +611,9 @@ msgstr "Ein Paar pro Zeile, getrennt durch |"
 msgid "One question per step"
 msgstr "Eine Frage pro Schritt"
 
+msgid "Only sources approved by this site can be displayed."
+msgstr "Nur von dieser Website freigegebene Quellen sind verfügbar."
+
 msgid "Open builder"
 msgstr "Builder öffnen"
 
@@ -842,6 +848,9 @@ msgstr "Ebenen durchsuchen"
 
 msgid "Seasonal collection"
 msgstr "Saisonkollektion"
+
+msgid "Select a public source"
+msgstr "Öffentliche Quelle wählen"
 
 msgid "Select up to 20 videos."
 msgstr "Wähle bis zu 20 Videos aus."
@@ -1082,6 +1091,9 @@ msgstr "Wir verbinden Design und Technologie."
 
 msgid "When the pointer leaves the top edge"
 msgstr "Beim Verlassen des oberen Fensterrands"
+
+msgid "Widget area"
+msgstr "Widget-Bereich"
 
 msgid "WordPress permissions"
 msgstr "WordPress-Rechte"

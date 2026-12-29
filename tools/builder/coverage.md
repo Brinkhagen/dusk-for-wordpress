@@ -1,6 +1,6 @@
 # Functional and acceptance matrix for 1.0.0-alpha.4
 
-The plugin registers 88 kinds including layout containers, data sources and native store page slots. The [registry probe](evidence/registry.txt) covers all 88 kinds. It cannot certify all controls, data sources, authoring paths or third-party parity. The [full test report](QA.md) gives the environment and limits. PASS always refers to the named check.
+The plugin registers 90 kinds including layout containers, data sources and native store page slots. The [registry probe](evidence/registry.txt) covers all 90 kinds. It cannot certify all controls, data sources, authoring paths or third-party parity. The [full test report](QA.md) gives the environment and limits. PASS always refers to the named check.
 
 | Area | PASS evidence | NOT_RUN or BLOCKED | NOT_IMPLEMENTED |
 |---|---|---|---|
@@ -20,14 +20,14 @@ The plugin registers 88 kinds including layout containers, data sources and nati
 | Theme | Additive header/footer and single, home/archive, search, 404 and product replacements. Tested filter exclusions, assignment, fallback and native variation page | NOT_RUN broader themes, taxonomy permutations and multiple cache layers | Full header/footer replacement, competing rule priority chains and custom post type designer |
 | Persistence | Shared draft, autosave, conflicts, preview, publication, restore and layout history. Browser and WP-CLI fixtures | NOT_RUN simultaneous writers, disk pressure and data recovery | Offline edits, merging and collaborative presence |
 | Access | Admin restrictions, native, draft-only and disabled, stale policy, subscriber denial and object restrictions | NOT_RUN all custom role combinations | Per-action grants and serialized concurrent policy writes |
-| Integrations | WordPress, WooCommerce, local actions, public fields and versioned form provider fixtures | BLOCKED live external services and version certification | AI Bridge, Backup, Doctor, SEO, Media, Hub and MCP workflows |
+| Integrations | [Approved shortcode aliases and active widget areas](evidence/sources.txt), WordPress, WooCommerce, local actions, public fields and versioned form provider fixtures | BLOCKED live external services and version certification | AI Bridge, Backup, Doctor, SEO, Media, Hub and MCP workflows |
 | Extension SDK | Typed properties and bounded manifests tested locally | NOT_RUN provider conflict matrix | Third-party widget and asset registration |
 | Migration | Schema 1 draft round trip and invalid input rejection | BLOCKED comparison against a clean authorized runtime | Third-party format migration, loss report, inert review and portable media |
-| Languages | 354 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
+| Languages | 358 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
 
 ## Follow-up behavior coverage
 
-See [new tests](QA.md#widget-follow-up) for the precise scope. All 88 types have editor operation and PHP default/bounds checks. These are separate from the vendor reference paths.
+See [new tests](QA.md#widget-follow-up) for the precise scope. All 90 types have editor operation and PHP default/bounds checks. These are separate from the vendor reference paths.
 
 | Family | PASS in disposable local fixtures | Still open |
 |---|---|---|
@@ -43,6 +43,6 @@ See [new tests](QA.md#widget-follow-up) for the precise scope. All 88 types have
 
 ## Private comparison scope
 
-The confirmed scan contains 5,143 files, 237 module groups, 156 widget-related PHP paths, 7,346 literal control or hook matches and 22,142 PHP signature matches. Counts include base classes, variants and promotions. The local comparison ZIP carries the per-path and per-control evidence. Its 10 unmapped widget-related files are marked NOT_IMPLEMENTED. The remaining 146 paths are marked NOT_RUN for behavioral comparison, including family mappings and infrastructure. The 7,346 individual reference control or hook comparisons remain NOT_RUN. Mapping a variant to a shared DUSK family does not cover its variant-specific options. The modified reference bootstrap was never executed. No clean comparison runtime was available.
+The confirmed scan contains 5,143 files, 237 module groups, 156 widget-related PHP paths, 7,346 literal control or hook matches and 22,142 PHP signature matches. Counts include base classes, variants and promotions. The local comparison ZIP carries the per-path and per-control evidence. Its 8 unmapped widget-related files are marked NOT_IMPLEMENTED. The remaining 148 paths are marked NOT_RUN for behavioral comparison, including family mappings and infrastructure. The 7,346 individual reference control or hook comparisons remain NOT_RUN. Mapping a variant to a shared DUSK family does not cover its variant-specific options. The modified reference bootstrap was never executed. No clean comparison runtime was available.
 
-The HTML element intentionally accepts restricted tags only. Additional unmapped entries include shortcode execution, third-party maps and embeds, sidebar insertion, animation players, external payment and social-service integrations. No claim of release readiness.
+The HTML element intentionally accepts restricted tags only. Additional unmapped entries include third-party maps and embeds, animation players, external payment and social-service integrations. No claim of release readiness.

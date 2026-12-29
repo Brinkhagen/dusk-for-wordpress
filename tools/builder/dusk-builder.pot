@@ -66,6 +66,9 @@ msgstr ""
 msgid "Apply the layout to a public page first."
 msgstr ""
 
+msgid "Approved shortcode"
+msgstr ""
+
 msgid "Archive description"
 msgstr ""
 
@@ -601,6 +604,9 @@ msgstr ""
 msgid "One question per step"
 msgstr ""
 
+msgid "Only sources approved by this site can be displayed."
+msgstr ""
+
 msgid "Open builder"
 msgstr ""
 
@@ -832,6 +838,9 @@ msgid "Search layers"
 msgstr ""
 
 msgid "Seasonal collection"
+msgstr ""
+
+msgid "Select a public source"
 msgstr ""
 
 msgid "Select up to 20 videos."
@@ -1067,6 +1076,9 @@ msgid "We bring design and technology together."
 msgstr ""
 
 msgid "When the pointer leaves the top edge"
+msgstr ""
+
+msgid "Widget area"
 msgstr ""
 
 msgid "WordPress permissions"

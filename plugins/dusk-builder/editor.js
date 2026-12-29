@@ -66,6 +66,8 @@
     "playlist",
     "megamenu",
     "portfolio",
+    "sidebar",
+    "shortcode",
     "readmore",
     "sharelinks",
     "maplink",
@@ -1034,6 +1036,8 @@
     pricing: __2("Price list", "dusk-builder"),
     playlist: __2("Video playlist", "dusk-builder"),
     megamenu: __2("Mega menu", "dusk-builder"),
+    sidebar: __2("Widget area", "dusk-builder"),
+    shortcode: __2("Approved shortcode", "dusk-builder"),
     portfolio: __2("Post portfolio", "dusk-builder"),
     readmore: __2("Read more", "dusk-builder"),
     sharelinks: __2("Share this post", "dusk-builder"),
@@ -1257,6 +1261,8 @@
             playlist: "video",
             megamenu: "nav",
             portfolio: "grid",
+            sidebar: "list",
+            shortcode: "code",
             readmore: "details",
             sharelinks: "site",
             maplink: "site",
@@ -2242,6 +2248,8 @@
             "playlist",
             "megamenu",
             "portfolio",
+            "sidebar",
+            "shortcode",
             "readmore",
             "sharelinks",
             "maplink",
@@ -2424,6 +2432,8 @@
         "archivetext",
         "postnav",
         "sitemap",
+        "sidebar",
+        "shortcode",
         "cart",
         "checkout",
         "myaccount",
@@ -2566,7 +2576,18 @@
           value: row.extra,
           onChange: (e) => patch({ extra: e.target.value })
         }
-      )), row.type === "component" && /* @__PURE__ */ React2.createElement("button", { onClick: localizeComponent }, __2("Detach as editable copy", "dusk-builder")), /* @__PURE__ */ React2.createElement(Inspector, { row, change: option }), !container(row) && /* @__PURE__ */ React2.createElement("label", null, __2("Font size", "dusk-builder"), " \xB7 ", modes[mode], " \xB7", " ", row[mode], /* @__PURE__ */ React2.createElement(
+      )), row.type === "component" && /* @__PURE__ */ React2.createElement("button", { onClick: localizeComponent }, __2("Detach as editable copy", "dusk-builder")), (row.type === "sidebar" || row.type === "shortcode") && /* @__PURE__ */ React2.createElement("label", null, names[row.type], /* @__PURE__ */ React2.createElement(
+        "select",
+        {
+          value: row.extra,
+          onChange: (e) => patch({ extra: e.target.value })
+        },
+        /* @__PURE__ */ React2.createElement("option", { value: "" }, __2("Select a public source", "dusk-builder")),
+        c.sources[row.type].map((key) => /* @__PURE__ */ React2.createElement("option", { key, value: key }, key))
+      ), !c.sources[row.type].includes(row.extra) && /* @__PURE__ */ React2.createElement("small", null, __2(
+        "Only sources approved by this site can be displayed.",
+        "dusk-builder"
+      ))), /* @__PURE__ */ React2.createElement(Inspector, { row, change: option }), !container(row) && /* @__PURE__ */ React2.createElement("label", null, __2("Font size", "dusk-builder"), " \xB7 ", modes[mode], " \xB7", " ", row[mode], /* @__PURE__ */ React2.createElement(
         "input",
         {
           type: "range",

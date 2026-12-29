@@ -287,6 +287,9 @@ function extension_valid( array $row ): bool {
 		return true;
 	}
 	switch ( $row['type'] ) {
+		case 'sidebar':
+		case 'shortcode':
+			return (bool) preg_match( '/^[a-z][a-z0-9_-]{0,63}$/D', $raw );
 		case 'megamenu':
 			return null !== menu_groups( $raw );
 		case 'paylink':
@@ -411,4 +414,72 @@ function extension_markup( array $row, int $page ): string {
 			return '<h3>' . $title . '</h3><div hidden data-db-tabs data-db-playlist aria-label="' . esc_attr( $row['text'] ) . '">' . $buttons . '</div><div class="db-panels">' . $items . '</div>';
 	}
 	return '';
+}
+
+/**
+ * Site-owned aliases. Never send shortcode parameters to the editor.
+ *
+ * @param string $kind Native source type.
+ * @param int    $page Source page.
+ */
+function public_sources( string $kind, int $page ): array {
+	try {
+		$sources = apply_filters( 'dusk_builder_public_sources', array(), $kind, $page );
+	} catch ( \Throwable $exception ) {
+		return array();
+	}
+	$result = array();
+	if ( ! is_array( $sources ) ) {
+		return $result;
+	}
+	foreach ( array_slice( $sources, 0, 100, true ) as $alias => $source ) {
+		if ( ! is_string( $alias ) || ! preg_match( '/^[a-z][a-z0-9_-]{0,63}$/D', $alias ) || ! is_string( $source ) || strlen( $source ) > 2048 ) {
+			continue;
+		}
+		if ( 'sidebar' === $kind && is_registered_sidebar( $source ) && is_active_sidebar( $source ) ) {
+			$result[ $alias ] = $source;
+		}
+		if ( 'shortcode' === $kind && preg_match( '/^\[([a-zA-Z][a-zA-Z0-9_-]*)(?:\s+[^\[\]]*)?\]$/D', $source, $matches ) && shortcode_exists( $matches[1] ) ) {
+			$result[ $alias ] = $source;
+		}
+	}
+	return $result;
+}
+
+/**
+ * Resolve aliases at render time so removal takes effect immediately.
+ *
+ * @param string $kind Native source type.
+ * @param string $alias Public key.
+ * @param int    $page Source page.
+ */
+function native_source( string $kind, string $alias, int $page ): string {
+	static $busy = false;
+	if ( $busy || '' === $alias || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return '';
+	}
+	$busy  = true;
+	$level = ob_get_level();
+	try {
+		$source = public_sources( $kind, $page )[ $alias ] ?? '';
+		if ( '' === $source ) {
+			return '';
+		}
+		ob_start();
+		if ( 'sidebar' === $kind ) {
+			dynamic_sidebar( $source );
+			return (string) ob_get_clean();
+		}
+		$result = do_shortcode( $source );
+		return (string) ob_get_clean() . $result;
+	} catch ( \Throwable $exception ) {
+		return '';
+	} finally {
+		while ( ob_get_level() > $level ) {
+			if ( ! ob_end_clean() ) {
+				break;
+			}
+		}
+		$busy = false;
+	}
 }

@@ -63,6 +63,7 @@ declare const duskConfig: {
   publish: boolean;
   publicPage: boolean;
   fieldKeys: string[];
+  sources: Record<"sidebar" | "shortcode", string[]>;
   tokens: Omit<Policy, "roles">;
   policy: Policy | null;
   roles: Record<string, string>;
@@ -89,6 +90,8 @@ const names: Record<Kind, string> = {
   pricing: __("Price list", "dusk-builder"),
   playlist: __("Video playlist", "dusk-builder"),
   megamenu: __("Mega menu", "dusk-builder"),
+  sidebar: __("Widget area", "dusk-builder"),
+  shortcode: __("Approved shortcode", "dusk-builder"),
   portfolio: __("Post portfolio", "dusk-builder"),
   readmore: __("Read more", "dusk-builder"),
   sharelinks: __("Share this post", "dusk-builder"),
@@ -316,6 +319,8 @@ function Icon({ name }: { name: keyof typeof glyphs | Kind }) {
                 playlist: "video",
                 megamenu: "nav",
                 portfolio: "grid",
+                sidebar: "list",
+                shortcode: "code",
                 readmore: "details",
                 sharelinks: "site",
                 maplink: "site",
@@ -1657,6 +1662,8 @@ function App({ data }: { data: State }) {
                       "playlist",
                       "megamenu",
                       "portfolio",
+                      "sidebar",
+                      "shortcode",
                       "readmore",
                       "sharelinks",
                       "maplink",
@@ -1916,6 +1923,8 @@ function App({ data }: { data: State }) {
                 "archivetext",
                 "postnav",
                 "sitemap",
+                "sidebar",
+                "shortcode",
                 "cart",
                 "checkout",
                 "myaccount",
@@ -2145,6 +2154,32 @@ function App({ data }: { data: State }) {
                 <button onClick={localizeComponent}>
                   {__("Detach as editable copy", "dusk-builder")}
                 </button>
+              )}
+              {(row.type === "sidebar" || row.type === "shortcode") && (
+                <label>
+                  {names[row.type]}
+                  <select
+                    value={row.extra}
+                    onChange={(e) => patch({ extra: e.target.value })}
+                  >
+                    <option value="">
+                      {__("Select a public source", "dusk-builder")}
+                    </option>
+                    {c.sources[row.type].map((key) => (
+                      <option key={key} value={key}>
+                        {key}
+                      </option>
+                    ))}
+                  </select>
+                  {!c.sources[row.type].includes(row.extra) && (
+                    <small>
+                      {__(
+                        "Only sources approved by this site can be displayed.",
+                        "dusk-builder",
+                      )}
+                    </small>
+                  )}
+                </label>
               )}
               <Inspector row={row} change={option} />
               {!container(row) && (

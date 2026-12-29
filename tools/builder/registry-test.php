@@ -9,7 +9,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI || '127.0.0.1' !== wp_parse_url( home_url
 	exit( 1 );
 }
 $registry = json_decode( getenv( 'DUSK_KINDS' ), true );
-if ( ! is_array( $registry ) || count( $registry ) < 88 || count( array_unique( $registry ) ) !== count( $registry ) ) {
+if ( ! is_array( $registry ) || count( $registry ) < 90 || count( array_unique( $registry ) ) !== count( $registry ) ) {
 	WP_CLI::error( 'Set DUSK_KINDS to the engine registry JSON.' );
 }
 $fixture_row = array(

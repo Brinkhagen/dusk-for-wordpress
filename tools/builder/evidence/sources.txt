@@ -1,0 +1,8 @@
+WordPress 7.2 PHP 8.3.38 205 checks
+90 engine insert, JSON, duplicate, delete cases
+Chromium 159.0.8154.113
+PASS portfolio category isolation, filtering, single result, keyboard and wrap ltr
+PASS ltr 1280
+PASS portfolio category isolation, filtering, single result, keyboard and wrap rtl
+PASS rtl 390
+PASS 159.0.8154.113 native sidebar and shortcode palette, alias selection, parameter isolation, unavailable source exclusion, raw shortcode rejection, guest output at 390px

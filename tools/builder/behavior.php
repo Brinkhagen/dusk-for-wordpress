@@ -59,8 +59,8 @@ foreach ( array(
 }
 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Generated local editor data.
 $samples = json_decode( file_get_contents( DUSK_BUILDER_ROWS ), true, 16, JSON_THROW_ON_ERROR );
-if ( count( $samples ) !== 88 || count( array_unique( array_column( $samples, 'type' ) ) ) !== 88 ) {
-	throw new RuntimeException( 'Expected 88 editor defaults' );
+if ( count( $samples ) !== 90 || count( array_unique( array_column( $samples, 'type' ) ) ) !== 90 ) {
+	throw new RuntimeException( 'Expected 90 editor defaults' );
 }
 foreach ( $samples as $sample ) {
 	$single = $layout( array( $sample ) );
@@ -112,6 +112,25 @@ $check( '' === DuskBuilder\leaf( $row( 'body' ), $sample_posts['Hidden'] ), 'pro
 $check( '' === DuskBuilder\leaf( $row( 'component', (string) $page_id ), $page_id ), 'self-component' );
 $check( ! DuskBuilder\compatible_store_page( $layout( array( $row( 'cart' ) ) ), $page_id ), 'no-store-slot' );
 $check( ! DuskBuilder\valid( $layout( array( $row( 'modal', '', array( 'trigger' => 'unknown' ) ) ) ) ), 'bad-trigger' );
+$broken_source = static function () {
+	throw new RuntimeException( 'Local provider unavailable' );
+};
+add_filter( 'dusk_builder_public_sources', $broken_source );
+$check( array() === DuskBuilder\public_sources( 'shortcode', $page_id ), 'manifest-exception' );
+remove_filter( 'dusk_builder_public_sources', $broken_source );
+add_shortcode( 'lab_failure', $broken_source );
+add_shortcode( 'lab_message', static fn() => 'Ready' );
+$adapter = static fn() => array(
+	'broken' => '[lab_failure]',
+	'hello'  => '[lab_message]',
+	'chain'  => '[lab_message][lab_message]',
+);
+add_filter( 'dusk_builder_public_sources', $adapter );
+$check( '' === DuskBuilder\native_source( 'shortcode', 'broken', $page_id ), 'provider-exception' );
+$check( '' === DuskBuilder\native_source( 'shortcode', 'chain', $page_id ), 'multiple-codes' );
+$check( 'Ready' === DuskBuilder\native_source( 'shortcode', 'hello', $page_id ), 'source-recovery' );
+remove_filter( 'dusk_builder_public_sources', $adapter );
+$check( '' === DuskBuilder\native_source( 'shortcode', 'hello', $page_id ), 'source-revocation' );
 $rows = array(
 	$row( 'playlist', "$a | First\n$c|secret\n$d|wrong\n$b|Second" ),
 	$row( 'megamenu', "A|One|/one\nB|Two|/two\nA|Three|/three" ),

@@ -66,6 +66,9 @@ msgstr "هل تريد تطبيق الأنماط وقيود الأدوار على
 msgid "Apply the layout to a public page first."
 msgstr "طبّق التخطيط على صفحة عامة أولًا."
 
+msgid "Approved shortcode"
+msgstr "رمز قصير معتمد"
+
 msgid "Archive description"
 msgstr "وصف الأرشيف"
 
@@ -603,6 +606,9 @@ msgstr "زوج واحد في كل سطر يفصل بينهما |"
 msgid "One question per step"
 msgstr "سؤال واحد في كل خطوة"
 
+msgid "Only sources approved by this site can be displayed."
+msgstr "يمكن عرض المصادر التي اعتمدها هذا الموقع فقط."
+
 msgid "Open builder"
 msgstr "فتح المنشئ"
 
@@ -837,6 +843,9 @@ msgstr "البحث في الطبقات"
 
 msgid "Seasonal collection"
 msgstr "المجموعة الموسمية"
+
+msgid "Select a public source"
+msgstr "اختر مصدرًا عامًا"
 
 msgid "Select up to 20 videos."
 msgstr "اختر حتى 20 فيديو."
@@ -1076,6 +1085,9 @@ msgstr "نجمع بين التصميم والتقنية."
 
 msgid "When the pointer leaves the top edge"
 msgstr "عند خروج المؤشر من الحافة العلوية"
+
+msgid "Widget area"
+msgstr "منطقة الودجات"
 
 msgid "WordPress permissions"
 msgstr "صلاحيات ووردبريس"

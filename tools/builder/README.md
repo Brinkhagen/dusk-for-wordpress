@@ -93,3 +93,27 @@ Use the order regression environment with a classic assigned DUSK checkout and t
 For studio.mjs set BASE to the isolated local WordPress origin, LOGIN and PASS to a temporary English editor account, PAGE to a new blank disposable page ID and CHROME to Chrome. This saves an unpublished portfolio draft. The public filtering and cycling checks run in behavior.mjs. Only the bounded set of public posts returned by the query contributes category choices.
 
 Use the same isolated editor setup with pins.mjs, a fresh published lab page and TEST_IMAGE set to a public image attachment ID. This test publishes fixture content locally. It checks canvas previews and image annotations through the real inspector, the REST repository and a 390 px public page.
+
+### Public WordPress sources
+
+The Widget area and Approved shortcode elements store only a public alias. No sources are exposed by default. A trusted site plugin may opt in using the following filter. Provide only output that may appear to any visitor. Each shortcode is a single registered tag with fixed arguments. Do not register privileged operations, personalized data, or code that accepts untrusted parameters. WordPress executes the approved callback under its normal trust model.
+
+```php
+add_filter(
+    'dusk_builder_public_sources',
+    static function ( $sources, $kind, $page ) {
+        if ( 'sidebar' === $kind ) {
+            $sources['footer'] = 'footer-1';
+        } elseif ( 'shortcode' === $kind ) {
+            $sources['hours'] = '[studio_hours location="west"]';
+        }
+        return $sources;
+    },
+    10,
+    3
+);
+```
+
+Aliases use lowercase ASCII letters, digits, hyphens and underscores, start with a letter and have at most 64 characters. The first 100 definitions are evaluated. Removing an alias, unregistering the shortcode or deactivating the widget area suppresses output at the next uncached render. Editor data contains only names. The REST preview skips callback execution. The renderer suppresses nested native source evaluation.
+
+For sources.mjs use the editor lab credentials, a fresh published lab page and source-fixture.php as a temporary MU plugin on the disposable loopback installation. Set DUSK_SOURCE_LAB=yes only on that PHP test server. The scenario verifies both palette entries, public rendering and rejected raw shortcode input. The behavior fixture also checks filter failure, callback failure, multiple tags, recovery and revocation.
