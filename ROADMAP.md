@@ -2,6 +2,12 @@
 
 Plans are not release promises. We prioritize dependable releases, security and community feedback before expanding. All plugins are independently installable, free of commercial feature gates, and use the DUSK identity.
 
+## GitHub releases
+
+**[DUSK Doctor v1.0.0](https://github.com/Brinkhagen/dusk-for-wordpress/releases/tag/v1.0.0)** is available on GitHub. It includes local health checks, incident monitoring, query sampling and update comparisons. Conflict tests require a private staging site. WordPress.org listing is pending.
+
+[Installable ZIP](https://github.com/Brinkhagen/dusk-for-wordpress/releases/download/v1.0.0/dusk-doctor-1.0.0.zip) · [Documentation](plugins/dusk-doctor/README.md) · [Tracking #11](https://github.com/Brinkhagen/dusk-for-wordpress/issues/11)
+
 ## Current development
 
 | Product | Status | Tracking |
@@ -11,11 +17,10 @@ Plans are not release promises. We prioritize dependable releases, security and 
 
 ## Planned plugin family
 
-The following seven projects are public development backlog items, not released or installable products. We intend to work on them sequentially, subject to feedback and maintainer capacity.
+The following six projects are public development backlog items, not released or installable products. We intend to work on them sequentially, subject to feedback and maintainer capacity.
 
 | Priority | Product | Focus | Development brief |
 | --- | --- | --- | --- |
-| 1 | **DUSK Doctor** | Diagnose WordPress issues and prevent update regressions without requiring technical expertise. | [#11](https://github.com/Brinkhagen/dusk-for-wordpress/issues/11) |
 | 2 | **DUSK Media** | Manage and optimize media safely, with fewer accidental deletions. | [#12](https://github.com/Brinkhagen/dusk-for-wordpress/issues/12) |
 | 3 | **DUSK Search** | Provide fast, customizable local search for WordPress sites. | [#13](https://github.com/Brinkhagen/dusk-for-wordpress/issues/13) |
 | 4 | **DUSK Forms** | Build accessible forms with advanced functionality and no commercial gates. | [#14](https://github.com/Brinkhagen/dusk-for-wordpress/issues/14) |
