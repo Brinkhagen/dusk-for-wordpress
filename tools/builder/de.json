@@ -342,5 +342,11 @@
   "Safe HTML": "Sicheres HTML",
   "Curved text": "Gebogener Text",
   "Back of card": "Kartenrückseite",
-  "Additional text or post:ID for a public entry": "Zusatztext oder post:ID für einen öffentlichen Eintrag"
+  "Additional text or post:ID for a public entry": "Zusatztext oder post:ID für einen öffentlichen Eintrag",
+  "Filter displayed posts by category": "Angezeigte Beiträge nach Kategorie filtern",
+  "Show one post at a time": "Jeweils einen Beitrag zeigen",
+  "Category": "Kategorie",
+  "All categories": "Alle Kategorien",
+  "Previous post": "Vorheriger Beitrag",
+  "Next post": "Nächster Beitrag"
 }

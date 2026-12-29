@@ -1,4 +1,42 @@
 (() => {
+  for (const toolbar of document.querySelectorAll("[data-db-portfolio]")) {
+    const cards = [...toolbar.nextElementSibling.children];
+    if (!cards.length) continue;
+    const filter = toolbar.querySelector("select");
+    const [prev, next] = toolbar.querySelectorAll("button");
+    const output = toolbar.querySelector("output");
+    let position = 0;
+    function draw(delta) {
+      const shown = cards.filter(
+        (el) =>
+          !filter?.value ||
+          el.dataset.dbCategories.split(" ").includes(filter.value),
+      );
+      position =
+        delta && shown.length
+          ? (position + delta + shown.length) % shown.length
+          : 0;
+      const visible = new Set(
+        prev ? shown.slice(position, position + 1) : shown,
+      );
+      for (const card of cards) card.hidden = !visible.has(card);
+      if (prev) prev.disabled = next.disabled = shown.length < 2;
+      output.textContent =
+        prev && shown.length
+          ? position +
+            1 +
+            " / " +
+            shown.length +
+            " · " +
+            shown[position].querySelector("h3").textContent
+          : String(shown.length);
+    }
+    filter?.addEventListener("change", () => draw(0));
+    prev?.addEventListener("click", () => draw(-1));
+    next?.addEventListener("click", () => draw(1));
+    draw(0);
+    toolbar.hidden = false;
+  }
   for (const trigger of document.querySelectorAll("button[data-dusk-open]")) {
     const dialog = document.getElementById(trigger.dataset.duskOpen);
     if (!(dialog instanceof HTMLDialogElement)) continue;

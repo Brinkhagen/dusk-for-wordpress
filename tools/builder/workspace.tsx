@@ -288,6 +288,26 @@ export function Inspector({
             />
           </label>
         ))}
+      {row.type === "portfolio" && (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!opt.filterCategories}
+              onChange={(e) => change({ filterCategories: e.target.checked })}
+            />
+            {__("Filter displayed posts by category", "dusk-builder")}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!opt.cyclePosts}
+              onChange={(e) => change({ cyclePosts: e.target.checked })}
+            />
+            {__("Show one post at a time", "dusk-builder")}
+          </label>
+        </>
+      )}
       {["products", "posts", "portfolio", "nav"].includes(row.type) && (
         <>
           <label>

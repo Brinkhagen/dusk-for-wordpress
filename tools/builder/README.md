@@ -89,3 +89,5 @@ On the disposable WordPress site, generate two silent local WebM samples named s
 ### Checkout Block on a disposable shop
 
 Use the order regression environment with a classic assigned DUSK checkout and the original WooCommerce checkout block page still at slug checkout. Record the original woocommerce_checkout_page_id. Set DUSK_BLOCK_LAB=1, then set it to the JSON output of wp eval-file block-test.php. Temporarily assign the returned id as woocommerce_checkout_page_id. Run node block.mjs and restore the original option in a finally clause. The test stops before submitting a purchase.
+
+For studio.mjs set BASE to the isolated local WordPress origin, LOGIN and PASS to a temporary English editor account, PAGE to a new blank disposable page ID and CHROME to Chrome. This saves an unpublished portfolio draft. The public filtering and cycling checks run in behavior.mjs. Only the bounded set of public posts returned by the query contributes category choices.

@@ -33,6 +33,9 @@ msgstr "بعد ثلاث ثوانٍ"
 msgid "Alignment"
 msgstr "المحاذاة"
 
+msgid "All categories"
+msgstr "كل التصنيفات"
+
 msgid "Allowed declarations"
 msgstr "التصريحات المسموح بها"
 
@@ -114,6 +117,9 @@ msgstr "رابط السلة"
 
 msgid "Categories"
 msgstr "التصنيفات"
+
+msgid "Category"
+msgstr "التصنيف"
 
 msgid "Category IDs"
 msgstr "معرّفات التصنيفات"
@@ -328,6 +334,9 @@ msgstr "الصورة البارزة"
 
 msgid "Field type"
 msgstr "نوع الحقل"
+
+msgid "Filter displayed posts by category"
+msgstr "تصفية المقالات المعروضة حسب التصنيف"
 
 msgid "Find an element"
 msgstr "البحث عن عنصر"
@@ -546,6 +555,9 @@ msgstr "الأحدث أولًا"
 msgid "Next"
 msgstr "التالي"
 
+msgid "Next post"
+msgstr "المقالة التالية"
+
 msgid "Next slide"
 msgstr "الشريحة التالية"
 
@@ -653,6 +665,9 @@ msgstr "السابق"
 
 msgid "Previous layouts"
 msgstr "تخطيطات سابقة"
+
+msgid "Previous post"
+msgstr "المقالة السابقة"
 
 msgid "Previous slide"
 msgstr "الشريحة السابقة"
@@ -837,6 +852,9 @@ msgstr "اختصر تسميات الصور."
 
 msgid "Shorten the video captions."
 msgstr "اختصر أوصاف الفيديو."
+
+msgid "Show one post at a time"
+msgstr "عرض مقالة واحدة في كل مرة"
 
 msgid "Show when"
 msgstr "إظهار عندما"

@@ -33,6 +33,9 @@ msgstr "Nach drei Sekunden"
 msgid "Alignment"
 msgstr "Ausrichtung"
 
+msgid "All categories"
+msgstr "Alle Kategorien"
+
 msgid "Allowed declarations"
 msgstr "Erlaubte Deklarationen"
 
@@ -114,6 +117,9 @@ msgstr "Warenkorb-Link"
 
 msgid "Categories"
 msgstr "Kategorien"
+
+msgid "Category"
+msgstr "Kategorie"
 
 msgid "Category IDs"
 msgstr "Kategorie-IDs"
@@ -333,6 +339,9 @@ msgstr "Beitragsbild"
 msgid "Field type"
 msgstr "Feldtyp"
 
+msgid "Filter displayed posts by category"
+msgstr "Angezeigte Beiträge nach Kategorie filtern"
+
 msgid "Find an element"
 msgstr "Element suchen"
 
@@ -551,6 +560,9 @@ msgstr "Neueste zuerst"
 msgid "Next"
 msgstr "Weiter"
 
+msgid "Next post"
+msgstr "Nächster Beitrag"
+
 msgid "Next slide"
 msgstr "Nächste Folie"
 
@@ -658,6 +670,9 @@ msgstr "Zurück"
 
 msgid "Previous layouts"
 msgstr "Vorherige Layouts"
+
+msgid "Previous post"
+msgstr "Vorheriger Beitrag"
 
 msgid "Previous slide"
 msgstr "Vorherige Folie"
@@ -842,6 +857,9 @@ msgstr "Bildunterschriften kürzen."
 
 msgid "Shorten the video captions."
 msgstr "Kürze die Videobeschriftungen."
+
+msgid "Show one post at a time"
+msgstr "Jeweils einen Beitrag zeigen"
 
 msgid "Show when"
 msgstr "Anzeigen, wenn"

@@ -405,7 +405,21 @@
           [key]: Number(e.target.value)
         })
       }
-    ))), ["products", "posts", "portfolio", "nav"].includes(row.type) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, __("Item limit", "dusk-builder"), " \xB7 ", opt.limit ?? 6, /* @__PURE__ */ React.createElement(
+    ))), row.type === "portfolio" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: !!opt.filterCategories,
+        onChange: (e) => change({ filterCategories: e.target.checked })
+      }
+    ), __("Filter displayed posts by category", "dusk-builder")), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: !!opt.cyclePosts,
+        onChange: (e) => change({ cyclePosts: e.target.checked })
+      }
+    ), __("Show one post at a time", "dusk-builder"))), ["products", "posts", "portfolio", "nav"].includes(row.type) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, __("Item limit", "dusk-builder"), " \xB7 ", opt.limit ?? 6, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "range",

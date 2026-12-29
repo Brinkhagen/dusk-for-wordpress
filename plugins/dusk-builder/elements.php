@@ -23,7 +23,7 @@ function options_valid( $opts ): bool {
 			'tabletSpace', 'phoneSpace'=>is_int( $v ) && $v >= 0 && $v <= 128,
 			'duration'=>is_int( $v ) && $v >= 100 && $v <= 2000, 'delay'=>is_int( $v ) && $v >= 0 && $v <= 3000, 'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift', 'zoom', 'reveal' ), true ),
 			'trigger'=>in_array( $v, array( 'click', 'delay', 'scroll', 'exit' ), true ),
-			'steps', 'once', 'global'=>is_bool( $v ),
+			'cyclePosts', 'filterCategories', 'steps', 'once', 'global'=>is_bool( $v ),
 			'columns', 'tabletColumns', 'phoneColumns'=>is_int( $v ) && $v >= 1 && $v <= 6,
 			'sort'=>in_array( $v, array( 'newest', 'oldest', 'title' ), true ),
 			'limit'=>is_int( $v ) && $v >= 1 && $v <= 24,

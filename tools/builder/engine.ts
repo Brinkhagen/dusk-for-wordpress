@@ -275,6 +275,8 @@ export type Options = {
   tabletColumns?: number;
   phoneColumns?: number;
   limit?: number;
+  filterCategories?: boolean;
+  cyclePosts?: boolean;
   sort?: "newest" | "oldest" | "title";
   checkout?: "default" | "split" | "stack";
   duration?: number;

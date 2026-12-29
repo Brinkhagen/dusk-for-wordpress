@@ -80,6 +80,8 @@ foreach ( array( 'Bravo', 'Alpha', 'Hidden', 'Draft' ) as $sample_title ) {
 		)
 	);
 }
+wp_set_post_categories( $sample_posts['Bravo'], array( wp_create_category( 'Coast' ) ), true );
+wp_set_post_categories( $sample_posts['Hidden'], array( wp_create_category( 'Secret' ) ), true );
 $page_id = $sample_posts['Alpha'];
 $media   = static function ( $mime, $file, $sample_parent ) {
 	$id = wp_insert_attachment(
@@ -119,7 +121,15 @@ $rows = array(
 	$row( 'paylink', 'https://buy.stripe.com/test_fixture' ),
 	$row( 'paylink', 'https://www.paypal.com/ncp/payment/TEST' ),
 	$row( 'categoryimage', (string) $sample_term['term_id'] ),
-	$row( 'portfolio', 'labportfolio', array( 'sort' => 'title' ) ),
+	$row(
+		'portfolio',
+		'labportfolio',
+		array(
+			'sort'             => 'title',
+			'filterCategories' => true,
+			'cyclePosts'       => true,
+		)
+	),
 	$row( 'tabs', "Start|one\nEnd|two" ),
 	$row( 'slides', "One|first\nTwo|second" ),
 	$row( 'countdown', '2030-01-01 00:01' ),

@@ -342,5 +342,11 @@
   "Safe HTML": "HTML آمن",
   "Curved text": "نص منحني",
   "Back of card": "ظهر البطاقة",
-  "Additional text or post:ID for a public entry": "نص إضافي أو post:ID لمحتوى عام"
+  "Additional text or post:ID for a public entry": "نص إضافي أو post:ID لمحتوى عام",
+  "Filter displayed posts by category": "تصفية المقالات المعروضة حسب التصنيف",
+  "Show one post at a time": "عرض مقالة واحدة في كل مرة",
+  "Category": "التصنيف",
+  "All categories": "كل التصنيفات",
+  "Previous post": "المقالة السابقة",
+  "Next post": "المقالة التالية"
 }

@@ -23,7 +23,7 @@ The plugin registers 88 kinds including layout containers, data sources and nati
 | Integrations | WordPress, WooCommerce, local actions, public fields and versioned form provider fixtures | BLOCKED live external services and version certification | AI Bridge, Backup, Doctor, SEO, Media, Hub and MCP workflows |
 | Extension SDK | Typed properties and bounded manifests tested locally | NOT_RUN provider conflict matrix | Third-party widget and asset registration |
 | Migration | Schema 1 draft round trip and invalid input rejection | BLOCKED comparison against a clean authorized runtime | Third-party format migration, loss report, inert review and portable media |
-| Languages | 344 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
+| Languages | 350 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
 
 ## Follow-up behavior coverage
 
@@ -33,7 +33,7 @@ See [new tests](QA.md#widget-follow-up) for the precise scope. All 88 types have
 |---|---|---|
 | Video playlist | Up to 20 local video IDs with captions, protected and wrong media filtered, first and second panels, keyboard, progressive disclosure, WebM playback and auto-advance in Chrome | Media picker end to end, external playlists |
 | Mega menu | Grouped internal links, disclosure keyboard toggle, unsafe targets and 13 links rejected | Arbitrary nested content and theme integration |
-| Portfolio | Public posts by category and title, password and draft exclusion | Facets, custom item templates |
+| Portfolio | Public posts by category and title, password and draft exclusion, [category filtering and manual post carousel](evidence/portfolio.txt) within the loaded set, native select, keyboard wrap and reload | Server-wide facets, custom item templates |
 | Read more | Inline text with escaped markup, public post:ID destination, post fragment link, draft exclusion | Theme anchor placement |
 | Product category image | Thumbnail metadata rendered with a disposable WordPress taxonomy | Real WooCommerce archive |
 | Share actions | Four outbound links, protected post suppression | Provider runtime and sharing confirmation |
@@ -43,6 +43,6 @@ See [new tests](QA.md#widget-follow-up) for the precise scope. All 88 types have
 
 ## Private comparison scope
 
-The confirmed scan contains 5,143 files, 237 module groups, 156 widget-related PHP paths, 7,346 literal control or hook matches and 22,142 PHP signature matches. Counts include base classes, variants and promotions. The local comparison ZIP carries the per-path and per-control evidence. Its 13 unmapped widget-related files are marked NOT_IMPLEMENTED. The remaining 143 paths are marked NOT_RUN for behavioral comparison, including family mappings and infrastructure. The 7,346 individual reference control or hook comparisons remain NOT_RUN. Mapping a variant to a shared DUSK family does not cover its variant-specific options. The modified reference bootstrap was never executed. No clean comparison runtime was available.
+The confirmed scan contains 5,143 files, 237 module groups, 156 widget-related PHP paths, 7,346 literal control or hook matches and 22,142 PHP signature matches. Counts include base classes, variants and promotions. The local comparison ZIP carries the per-path and per-control evidence. Its 11 unmapped widget-related files are marked NOT_IMPLEMENTED. The remaining 145 paths are marked NOT_RUN for behavioral comparison, including family mappings and infrastructure. The 7,346 individual reference control or hook comparisons remain NOT_RUN. Mapping a variant to a shared DUSK family does not cover its variant-specific options. The modified reference bootstrap was never executed. No clean comparison runtime was available.
 
 The HTML element intentionally accepts restricted tags only. Additional unmapped entries include shortcode execution, third-party maps and embeds, sidebar insertion, animation players, external payment and social-service integrations. No claim of release readiness.

@@ -60,6 +60,7 @@ try {
         '<div style="height:3000px"></div></body></html>',
     );
     const el = (s) => page.locator(s);
+    assert.equal(await el(".db-portfolio article:visible").count(), 2);
     assert.equal(await el(".db-playlist video:visible").count(), 2);
     await page.addScriptTag({
       path: fileURLToPath(
@@ -91,6 +92,25 @@ try {
       "<script>bad()</script>",
     );
     assert.equal(await el(".db-readmore script").count(), 0);
+    const chooser = el(".db-portfolio select");
+    const forward = el(".db-portfolio button").last();
+    const card = el(".db-portfolio article:visible h3");
+    assert.equal(await card.innerText(), "Alpha");
+    await forward.press("Enter");
+    assert.equal(await card.innerText(), "Bravo");
+    await forward.press("Space");
+    assert.equal(await card.innerText(), "Alpha");
+    assert.equal(await chooser.locator("option").count(), 3);
+    await chooser.selectOption({ label: "Coast" });
+    assert.equal(await card.innerText(), "Bravo");
+    assert.ok(await forward.isDisabled());
+    await chooser.selectOption("");
+    await el(".db-portfolio button").first().click();
+    assert.equal(await card.innerText(), "Bravo");
+    console.log(
+      "PASS portfolio category isolation, filtering, single result, keyboard and wrap",
+      dir,
+    );
     assert.deepEqual(await el(".db-portfolio h3").allTextContents(), [
       "Alpha",
       "Bravo",
