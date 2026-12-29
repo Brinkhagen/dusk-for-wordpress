@@ -2,6 +2,21 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Current technical checkpoint
+
+Code [6b3a7fe](https://github.com/Brinkhagen/dusk-for-wordpress/commit/6b3a7fe9f9156fc965050b7027f4745ccf232666). Findings are cumulative. Each row describes its own scope. Earlier browser fixtures were retained for unchanged features. [Current functional matrix](coverage.md).
+
+| Status | Evidence |
+|---|---|
+| PASS | [Installed distribution and reproduction](evidence/rebuild90.txt), version 1.0.0-alpha.4, TypeScript build and 362 messages per catalog. WordPress Plugin Check, PHPCS and PHPStan level 4 passed. |
+| PASS | [8 Node tests](evidence/node90.txt), PHPUnit 10 tests and 81 assertions, [90 registry probes](evidence/registry.txt) and [205 PHP checks plus 90 insert/round-trip/duplicate/delete scenarios](evidence/sources.txt). Public source checks cover absent, malformed, failing and revoked providers. |
+| PASS | Chrome [editor and frontend image annotations](evidence/pins.txt), [post category filtering and carousel](evidence/portfolio.txt), [author and taxonomy rules](evidence/routes.txt), [WordPress source aliases](evidence/sources.txt). Chrome, Firefox and WebKit [mobile collection](evidence/collection.txt). Real WebM playback verified in Chrome. |
+| PASS | [Customer login, order history, coupon lifecycle](evidence/order.txt), [native Checkout Block](evidence/block.txt) and [mobile capture](screenshots/block.png). No gateway transaction. [Parallel renderer](performance.md) measured at the 88-type checkpoint, before the final route and native source additions. |
+| FAIL | WooCommerce 11.4.1 first activation on an empty database without the isolated helper can query the missing attribute table. Reproduced independently of Builder. No core modification. |
+| BLOCKED | Independent accessibility, localization and security acceptance, live provider and payment certification, trusted reference runtime. |
+| NOT_RUN | Individual reference behavior comparisons, full assistive technology and minimum-version matrices, long-running traffic and concurrent writes, disaster recovery, real shipping and tax lookup, live refunds and Checkout Block order submission. |
+| NOT_IMPLEMENTED | Eight unmapped reference paths include Google Maps, Lottie, two gateway widgets and four Facebook integrations. Other gaps include component versioning, a visual query and item template editor, form inbox and uploads, fine-grained permissions, migration and external clients. See the matrix for all tracked families. |
+
 ### Combined 88-type checkpoint
 
 - PASS — [196 PHP checks and 88 editor operation sequences](evidence/behavior-combined.txt), [registry](evidence/registry.txt), [mobile browsers](evidence/collection.txt), [capture](screenshots/collection.png), [8 Node tests](evidence/combined-node.txt), PHPUnit 9 tests and 74 assertions, PHPCS and PHPStan level 4. LTR and RTL behavior tests used a fresh disposable SQLite site and Chrome 159.
