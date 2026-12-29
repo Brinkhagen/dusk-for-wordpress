@@ -1,0 +1,5 @@
+WordPress 7.2 PHP 8.3.38 190 checks
+85 engine insert, JSON, duplicate, delete cases
+Chromium 158.0.8127.0
+PASS ltr 1280
+PASS rtl 390

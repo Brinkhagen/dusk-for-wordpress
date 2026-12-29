@@ -56,6 +56,14 @@ export const kinds = [
   "tabs",
   "slides",
   "pricing",
+  "playlist",
+  "megamenu",
+  "portfolio",
+  "readmore",
+  "sharelinks",
+  "maplink",
+  "categoryimage",
+  "paylink",
   "carousel",
   "spacer",
   "stars",
@@ -269,7 +277,7 @@ export type Options = {
   duration?: number;
   delay?: number;
   motion?: "none" | "rise" | "lift" | "fade" | "zoom" | "reveal";
-  trigger?: "click" | "delay" | "scroll";
+  trigger?: "click" | "delay" | "scroll" | "exit";
   once?: boolean;
   global?: boolean;
   steps?: boolean;

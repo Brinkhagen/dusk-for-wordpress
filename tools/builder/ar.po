@@ -21,6 +21,12 @@ msgstr "أقسام قابلة للطي"
 msgid "Add field"
 msgstr "إضافة حقل"
 
+msgid "Additional text"
+msgstr "نص إضافي"
+
+msgid "Address for OpenStreetMap"
+msgstr "عنوان البحث في OpenStreetMap"
+
 msgid "After three seconds"
 msgstr "بعد ثلاث ثوانٍ"
 
@@ -350,6 +356,12 @@ msgstr "لون التمييز العام"
 msgid "Grid gap"
 msgstr "فجوة الشبكة"
 
+msgid "Group | label | destination, one per line (up to 12)"
+msgstr "المجموعة | التسمية | الوجهة، رابط في كل سطر (حتى 12)"
+
+msgid "HTTPS payment link from Stripe or PayPal"
+msgstr "رابط دفع HTTPS من Stripe أو PayPal"
+
 msgid "Halfway down the page"
 msgstr "عند الوصول إلى منتصف الصفحة"
 
@@ -371,6 +383,9 @@ msgstr "عنوان"
 
 msgid "Height in pixels (0–500)"
 msgstr "الارتفاع بالبكسل (0–500)"
+
+msgid "Hosted payment link"
+msgstr "رابط دفع مستضاف"
 
 msgid "Icon box"
 msgstr "صندوق أيقونة"
@@ -465,6 +480,9 @@ msgstr "قائمة"
 msgid "Long text"
 msgstr "نص طويل"
 
+msgid "Mega menu"
+msgstr "قائمة موسعة"
+
 msgid "Menu anchor"
 msgstr "مرساة القائمة"
 
@@ -558,6 +576,9 @@ msgstr "فتح المنشئ"
 msgid "Open dialog"
 msgstr "فتح مربع الحوار"
 
+msgid "Open map"
+msgstr "فتح الخريطة"
+
 msgid "Optional questions, one per line (up to six)"
 msgstr "أسئلة اختيارية، سؤال في كل سطر (ستة على الأكثر)"
 
@@ -606,6 +627,9 @@ msgstr "نافذة منبثقة"
 msgid "Post navigation"
 msgstr "التنقل بين المقالات"
 
+msgid "Post portfolio"
+msgstr "معرض المقالات"
+
 msgid "Post text"
 msgstr "نص المقالة"
 
@@ -635,6 +659,12 @@ msgstr "معرّف المنتج (فارغ للمنتج الحالي)"
 
 msgid "Product attributes"
 msgstr "سمات المنتج"
+
+msgid "Product category ID"
+msgstr "معرّف فئة المنتج"
+
+msgid "Product category image"
+msgstr "صورة فئة المنتج"
 
 msgid "Product details and reviews"
 msgstr "تفاصيل المنتج والمراجعات"
@@ -687,6 +717,9 @@ msgstr "سؤال"
 
 msgid "Quote"
 msgstr "اقتباس"
+
+msgid "Read more"
+msgstr "اقرأ المزيد"
 
 msgid "Reading progress"
 msgstr "تقدم القراءة"
@@ -763,6 +796,9 @@ msgstr "البحث في الطبقات"
 msgid "Seasonal collection"
 msgstr "المجموعة الموسمية"
 
+msgid "Select up to 20 videos."
+msgstr "اختر حتى 20 فيديو."
+
 msgid "Send message"
 msgstr "إرسال الرسالة"
 
@@ -772,6 +808,9 @@ msgstr "خط مذيّل"
 msgid "Settings"
 msgstr "الإعدادات"
 
+msgid "Share this post"
+msgstr "مشاركة المقال"
+
 msgid "Shopping cart"
 msgstr "سلة التسوق"
 
@@ -780,6 +819,9 @@ msgstr "وصف قصير"
 
 msgid "Shorten the image captions."
 msgstr "اختصر تسميات الصور."
+
+msgid "Shorten the video captions."
+msgstr "اختصر أوصاف الفيديو."
 
 msgid "Show when"
 msgstr "إظهار عندما"
@@ -969,6 +1011,12 @@ msgstr "قيمة"
 msgid "Video"
 msgstr "فيديو"
 
+msgid "Video ID | caption, one per line (up to 20)"
+msgstr "معرّف الفيديو | الوصف، فيديو في كل سطر (حتى 20)"
+
+msgid "Video playlist"
+msgstr "قائمة تشغيل الفيديو"
+
 msgid "View cart"
 msgstr "عرض السلة"
 
@@ -980,6 +1028,9 @@ msgstr "الظهور"
 
 msgid "We bring design and technology together."
 msgstr "نجمع بين التصميم والتقنية."
+
+msgid "When the pointer leaves the top edge"
+msgstr "عند خروج المؤشر من الحافة العلوية"
 
 msgid "WordPress permissions"
 msgstr "صلاحيات ووردبريس"

@@ -64,17 +64,20 @@ function valid( $doc ): bool {
 		}
 		$seen[ $row['id'] ] = true;
 		$cost              += match ( $row['type'] ) {
-			'drawer', 'profilelinks', 'contactlinks', 'contents', 'reading', 'social', 'announcement', 'tabs', 'slides', 'pricing', 'carousel', 'sitemap', 'postnav', 'archivetext', 'archiveheading', 'logo', 'countdown', 'counter', 'related', 'upsells', 'productexcerpt', 'producttabs', 'attributes'=>10, 'component'=>50, 'posts', 'products', 'nav', 'search', 'contact', 'modal', 'results', 'gallery', 'body', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'featured', 'author', 'categories', 'tags', 'breadcrumb', 'excerpt' => 10,
+			'drawer', 'profilelinks', 'contactlinks', 'contents', 'reading', 'social', 'announcement', 'tabs', 'slides', 'pricing', 'playlist', 'megamenu', 'portfolio', 'readmore', 'sharelinks', 'maplink', 'categoryimage', 'paylink', 'carousel', 'sitemap', 'postnav', 'archivetext', 'archiveheading', 'logo', 'countdown', 'counter', 'related', 'upsells', 'productexcerpt', 'producttabs', 'attributes'=>10, 'component'=>50, 'posts', 'products', 'nav', 'search', 'contact', 'modal', 'results', 'gallery', 'body', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'featured', 'author', 'categories', 'tags', 'breadcrumb', 'excerpt' => 10,
 			'image', 'video', 'audio' => 1,
 			default => 0,
 		};
 		if ( $cost > 200 ) {
 			return false;
 		}
-		if ( ! in_array( $row['type'], array( 'stack', 'grid', 'heading', 'text', 'quote', 'button', 'image', 'list', 'details', 'popup', 'rule', 'title', 'site', 'posts', 'products', 'search', 'video', 'audio', 'progress', 'code', 'date', 'nav', 'contact', 'field', 'rich', 'author', 'excerpt', 'featured', 'body', 'results', 'modal', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'cartlink', 'accordion', 'testimonial', 'notice', 'table', 'breadcrumb', 'tags', 'categories', 'gallery', 'component', 'cart', 'checkout', 'myaccount', 'drawer', 'profilelinks', 'contactlinks', 'contents', 'reading', 'social', 'announcement', 'tabs', 'slides', 'pricing', 'carousel', 'spacer', 'stars', 'counter', 'countdown', 'logo', 'archiveheading', 'archivetext', 'postnav', 'sitemap', 'anchor', 'iconbox', 'related', 'upsells', 'productexcerpt', 'producttabs', 'attributes' ), true ) || ! in_array( $row['align'], array( 'start', 'center', 'end' ), true ) || ! in_array( $row['tone'], array( 'plain', 'ink', 'tint', 'accent', 'aurora' ), true ) || ! in_array( $row['show'], array( 'all', 'wide', 'small' ), true ) ) {
+		if ( ! in_array( $row['type'], array( 'stack', 'grid', 'heading', 'text', 'quote', 'button', 'image', 'list', 'details', 'popup', 'rule', 'title', 'site', 'posts', 'products', 'search', 'video', 'audio', 'progress', 'code', 'date', 'nav', 'contact', 'field', 'rich', 'author', 'excerpt', 'featured', 'body', 'results', 'modal', 'price', 'stock', 'productimage', 'rating', 'sku', 'buy', 'cartlink', 'accordion', 'testimonial', 'notice', 'table', 'breadcrumb', 'tags', 'categories', 'gallery', 'component', 'cart', 'checkout', 'myaccount', 'drawer', 'profilelinks', 'contactlinks', 'contents', 'reading', 'social', 'announcement', 'tabs', 'slides', 'pricing', 'playlist', 'megamenu', 'portfolio', 'readmore', 'sharelinks', 'maplink', 'categoryimage', 'paylink', 'carousel', 'spacer', 'stars', 'counter', 'countdown', 'logo', 'archiveheading', 'archivetext', 'postnav', 'sitemap', 'anchor', 'iconbox', 'related', 'upsells', 'productexcerpt', 'producttabs', 'attributes' ), true ) || ! in_array( $row['align'], array( 'start', 'center', 'end' ), true ) || ! in_array( $row['tone'], array( 'plain', 'ink', 'tint', 'accent', 'aurora' ), true ) || ! in_array( $row['show'], array( 'all', 'wide', 'small' ), true ) ) {
 			return false;
 		}
 		if ( in_array( $row['type'], array( 'drawer', 'profilelinks', 'contactlinks', 'social', 'announcement' ), true ) && null === destinations( $row['extra'], 'contactlinks' === $row['type'] ) ) {
+			return false;
+		}
+		if ( ! extension_valid( $row ) ) {
 			return false;
 		}
 		if ( 'contact' === $row['type'] && ( count( questions( $row ) ) > 6 || strlen( $row['extra'] ) > 512 ) ) {
@@ -128,20 +131,32 @@ function listing( string $type, string $filter, array $options = array() ): stri
 		);
 	} else {
 		$query['post_type'] = 'nav' === $type ? 'page' : 'post';
-		if ( 'posts' === $type && $filter ) {
+		if ( in_array( $type, array( 'posts', 'portfolio' ), true ) && $filter ) {
 			$query['category_name'] = sanitize_title( $filter );
 		}
 		$items = get_posts( $query );
 	}
-	$html = '<ul>';
+	$html = 'portfolio' === $type ? '<div class="db-gallery">' : '<ul>';
 	foreach ( $items as $item ) {
 		$id = 'products' === $type ? $item->get_id() : $item->ID;
 		if ( ! is_post_publicly_viewable( $id ) || get_post_field( 'post_password', $id ) ) {
 			continue;
 		}
+		if ( 'portfolio' === $type ) {
+			$image = leaf(
+				array(
+					'type'  => 'image',
+					'text'  => '',
+					'extra' => (string) get_post_thumbnail_id( $id ),
+				),
+				$id
+			);
+			$html .= '<article><a href="' . esc_url( get_permalink( $id ) ) . '">' . $image . '<h3>' . esc_html( get_the_title( $id ) ) . '</h3></a></article>';
+			continue;
+		}
 		$html .= '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></li>';
 	}
-	return $html . '</ul>';
+	return $html . ( 'portfolio' === $type ? '</div>' : '</ul>' );
 }
 
 /**
@@ -154,6 +169,15 @@ function leaf( array $row, int $page ): string {
 	$label = esc_html( $row['text'] );
 	$extra = esc_html( $row['extra'] );
 	switch ( $row['type'] ) {
+		case 'playlist':
+		case 'megamenu':
+		case 'portfolio':
+		case 'readmore':
+		case 'sharelinks':
+		case 'maplink':
+		case 'categoryimage':
+		case 'paylink':
+			return extension_markup( $row, $page );
 		case 'reading':
 			interactions();
 			return '<progress data-db-reading max="100" value="0" aria-label="' . esc_attr( $row['text'] ) . '"></progress>';

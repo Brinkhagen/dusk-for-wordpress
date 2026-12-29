@@ -63,6 +63,14 @@
     "tabs",
     "slides",
     "pricing",
+    "playlist",
+    "megamenu",
+    "portfolio",
+    "readmore",
+    "sharelinks",
+    "maplink",
+    "categoryimage",
+    "paylink",
     "carousel",
     "spacer",
     "stars",
@@ -394,7 +402,7 @@
           [key]: Number(e.target.value)
         })
       }
-    ))), ["products", "posts", "nav"].includes(row.type) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, __("Item limit", "dusk-builder"), " \xB7 ", opt.limit ?? 6, /* @__PURE__ */ React.createElement(
+    ))), ["products", "posts", "portfolio", "nav"].includes(row.type) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, __("Item limit", "dusk-builder"), " \xB7 ", opt.limit ?? 6, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "range",
@@ -562,6 +570,7 @@
       },
       /* @__PURE__ */ React.createElement("option", { value: "click" }, __("On click", "dusk-builder")),
       /* @__PURE__ */ React.createElement("option", { value: "delay" }, __("After three seconds", "dusk-builder")),
+      /* @__PURE__ */ React.createElement("option", { value: "exit" }, __("When the pointer leaves the top edge", "dusk-builder")),
       /* @__PURE__ */ React.createElement("option", { value: "scroll" }, __("Halfway down the page", "dusk-builder"))
     )), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
       "input",
@@ -921,6 +930,14 @@
     tabs: __2("Tabs", "dusk-builder"),
     slides: __2("Text slides", "dusk-builder"),
     pricing: __2("Price list", "dusk-builder"),
+    playlist: __2("Video playlist", "dusk-builder"),
+    megamenu: __2("Mega menu", "dusk-builder"),
+    portfolio: __2("Post portfolio", "dusk-builder"),
+    readmore: __2("Read more", "dusk-builder"),
+    sharelinks: __2("Share this post", "dusk-builder"),
+    maplink: __2("Open map", "dusk-builder"),
+    categoryimage: __2("Product category image", "dusk-builder"),
+    paylink: __2("Hosted payment link", "dusk-builder"),
     carousel: __2("Image carousel", "dusk-builder"),
     spacer: __2("Spacer", "dusk-builder"),
     stars: __2("Star rating", "dusk-builder"),
@@ -1132,6 +1149,14 @@
             announcement: "heading",
             tabs: "layers",
             producttabs: "layers",
+            playlist: "video",
+            megamenu: "nav",
+            portfolio: "grid",
+            readmore: "details",
+            sharelinks: "site",
+            maplink: "site",
+            categoryimage: "image",
+            paylink: "button",
             carousel: "image",
             slides: "video",
             pricing: "list",
@@ -1604,9 +1629,11 @@
     }
     function media() {
       if (!row || !wp.media) return;
-      const multiple = ["gallery", "carousel"].includes(row.type);
+      const multiple = ["gallery", "carousel", "playlist"].includes(row.type);
       const frame = wp.media({
-        library: { type: multiple ? "image" : row.type },
+        library: {
+          type: row.type === "playlist" ? "video" : multiple ? "image" : row.type
+        },
         multiple
       });
       frame.on("select", () => {
@@ -1614,6 +1641,8 @@
         const selection = frame.state().get("selection");
         if (!multiple) return patch({ extra: String(selection.first().id) });
         const photos = selection.toJSON();
+        if (row.type === "playlist" && photos.length > 20)
+          return setStatus(__2("Select up to 20 videos.", "dusk-builder"));
         if (photos.length > (row.type === "gallery" ? 10 : 20))
           return setStatus(
             __2(
@@ -1625,7 +1654,9 @@
           (p) => p.id + "|" + (p.caption || p.alt || "").replace(/[\n\r]/g, " ")
         ).join("\n");
         if (new TextEncoder().encode(extra).length > 8192)
-          return setStatus(__2("Shorten the image captions.", "dusk-builder"));
+          return setStatus(
+            row.type === "playlist" ? __2("Shorten the video captions.", "dusk-builder") : __2("Shorten the image captions.", "dusk-builder")
+          );
         patch({ extra });
       });
       frame.open();
@@ -2078,6 +2109,14 @@
             "tabs",
             "slides",
             "pricing",
+            "playlist",
+            "megamenu",
+            "portfolio",
+            "readmore",
+            "sharelinks",
+            "maplink",
+            "categoryimage",
+            "paylink",
             "carousel",
             "spacer",
             "stars",
@@ -2278,9 +2317,14 @@
           value: row.text,
           onChange: (e) => patch({ text: e.target.value })
         }
-      )), ["image", "video", "audio", "gallery", "carousel"].includes(
-        row.type
-      ) && typeof wp.media === "function" && /* @__PURE__ */ React2.createElement("button", { onClick: media }, __2("Choose media", "dusk-builder"), " ", row.extra), [
+      )), [
+        "image",
+        "video",
+        "audio",
+        "gallery",
+        "carousel",
+        "playlist"
+      ].includes(row.type) && typeof wp.media === "function" && /* @__PURE__ */ React2.createElement("button", { onClick: media }, __2("Choose media", "dusk-builder"), " ", row.extra), [
         "button",
         "posts",
         "products",
@@ -2293,6 +2337,13 @@
         "tabs",
         "slides",
         "pricing",
+        "playlist",
+        "megamenu",
+        "readmore",
+        "maplink",
+        "categoryimage",
+        "paylink",
+        "portfolio",
         "carousel",
         "spacer",
         "stars",
@@ -2346,7 +2397,16 @@
       ), row.type === "contactlinks" && /* @__PURE__ */ React2.createElement("small", null, __2(
         "Contact links also accept tel: and mailto:",
         "dusk-builder"
-      ))) : row.type === "carousel" ? __2("Image ID | caption, one per line", "dusk-builder") : row.type === "countdown" ? __2("Site time (YYYY-MM-DD HH:mm)", "dusk-builder") : row.type === "anchor" ? __2("Anchor suffix for #db-anchor-", "dusk-builder") : row.type === "stars" ? __2("Stars (0\u20135)", "dusk-builder") : row.type === "spacer" ? __2("Height in pixels (0\u2013500)", "dusk-builder") : row.type === "counter" ? __2("Target number", "dusk-builder") : row.type === "iconbox" ? __2("Symbol", "dusk-builder") : row.type === "gallery" ? __2("Image IDs separated by commas", "dusk-builder") : [
+      ))) : row.type === "playlist" ? __2(
+        "Video ID | caption, one per line (up to 20)",
+        "dusk-builder"
+      ) : row.type === "megamenu" ? __2(
+        "Group | label | destination, one per line (up to 12)",
+        "dusk-builder"
+      ) : row.type === "readmore" ? __2("Additional text", "dusk-builder") : row.type === "maplink" ? __2("Address for OpenStreetMap", "dusk-builder") : row.type === "categoryimage" ? __2("Product category ID", "dusk-builder") : row.type === "paylink" ? __2(
+        "HTTPS payment link from Stripe or PayPal",
+        "dusk-builder"
+      ) : row.type === "carousel" ? __2("Image ID | caption, one per line", "dusk-builder") : row.type === "countdown" ? __2("Site time (YYYY-MM-DD HH:mm)", "dusk-builder") : row.type === "anchor" ? __2("Anchor suffix for #db-anchor-", "dusk-builder") : row.type === "stars" ? __2("Stars (0\u20135)", "dusk-builder") : row.type === "spacer" ? __2("Height in pixels (0\u2013500)", "dusk-builder") : row.type === "counter" ? __2("Target number", "dusk-builder") : row.type === "iconbox" ? __2("Symbol", "dusk-builder") : row.type === "gallery" ? __2("Image IDs separated by commas", "dusk-builder") : [
         "accordion",
         "table",
         "slides",
@@ -2355,7 +2415,7 @@
       ].includes(row.type) ? __2("One pair per line, separated by |", "dusk-builder") : row.type === "contact" ? __2(
         "Optional questions, one per line (up to six)",
         "dusk-builder"
-      ) : row.type === "field" ? __2("Public key allowed by the site", "dusk-builder") : row.type === "button" ? __2("Link (HTTPS or /path)", "dusk-builder") : row.type === "posts" || row.type === "products" ? __2("Category slug", "dusk-builder") : row.type === "progress" ? __2("Percentage", "dusk-builder") : __2("Details", "dusk-builder"), row.type === "field" ? /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement(
+      ) : row.type === "field" ? __2("Public key allowed by the site", "dusk-builder") : row.type === "button" ? __2("Link (HTTPS or /path)", "dusk-builder") : row.type === "posts" || row.type === "portfolio" || row.type === "products" ? __2("Category slug", "dusk-builder") : row.type === "progress" ? __2("Percentage", "dusk-builder") : __2("Details", "dusk-builder"), row.type === "field" ? /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement(
         "input",
         {
           type: "text",

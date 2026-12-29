@@ -252,3 +252,156 @@ function heading_links( array $rows ): array {
 	}
 	return $items;
 }
+
+/**
+ * Parse a bounded set of menu groups using the shared destination policy.
+ *
+ * @param string $raw Group, title and target per line.
+ */
+function menu_groups( string $raw ): ?array {
+	$groups = array();
+	$count  = 0;
+	foreach ( explode( "\n", $raw ) as $line ) {
+		if ( '' === trim( $line ) ) {
+			continue;
+		}
+		list($group, $entry) = array_pad( explode( '|', $line, 2 ), 2, '' );
+		$group               = trim( $group );
+		$link                = destinations( $entry, false );
+		if ( ! $link || '' === $group || strlen( $group ) > 160 || ++$count > 12 ) {
+			return null;
+		}
+		$groups[ $group ][] = $link[0];
+	}
+	return $groups;
+}
+
+/**
+ * Empty configuration is allowed during insertion.
+ *
+ * @param array $row Layout element.
+ */
+function extension_valid( array $row ): bool {
+	$raw = $row['extra'];
+	if ( '' === $raw ) {
+		return true;
+	}
+	switch ( $row['type'] ) {
+		case 'megamenu':
+			return null !== menu_groups( $raw );
+		case 'paylink':
+			return (bool) preg_match( '~^https://(?:buy\.stripe\.com/[a-zA-Z0-9_-]+|www\.paypal\.com/ncp/payment/[A-Z0-9]+)$~D', $raw );
+		case 'categoryimage':
+			return (bool) preg_match( '/^[1-9][0-9]{0,17}$/D', $raw );
+		case 'maplink':
+			return strlen( $raw ) <= 512;
+		case 'playlist':
+			$lines = explode( "\n", trim( $raw ) );
+			if ( count( $lines ) > 20 ) {
+				return false;
+			}
+			foreach ( $lines as $line ) {
+				if ( ! preg_match( '/^[1-9][0-9]{0,17}(?: *\|[^\r\n]*)?$/D', trim( $line ) ) ) {
+					return false;
+				}
+			}
+			return true;
+		default:
+			return true;
+	}
+}
+
+/**
+ * Local disclosures, media, post projections and explicit outbound links.
+ *
+ * @param array $row Layout element.
+ * @param int   $page Current post.
+ */
+function extension_markup( array $row, int $page ): string {
+	$raw   = $row['extra'];
+	$title = esc_html( $row['text'] );
+	if ( ! extension_valid( $row ) ) {
+		return '';
+	}
+	switch ( $row['type'] ) {
+		case 'portfolio':
+			return listing( 'portfolio', $raw, $row['opts'] ?? array() );
+		case 'readmore':
+			if ( '' !== trim( $raw ) ) {
+				return '<details><summary>' . $title . '</summary><p>' . nl2br( esc_html( $raw ) ) . '</p></details>';
+			}
+			if ( ! $page || ! is_post_publicly_viewable( $page ) || get_post_field( 'post_password', $page ) ) {
+				return '';
+			}
+			return '<a class="db-link" href="' . esc_url( get_permalink( $page ) . '#more-' . $page ) . '">' . $title . '</a>';
+		case 'sharelinks':
+			if ( ! $page || ! is_post_publicly_viewable( $page ) || get_post_field( 'post_password', $page ) ) {
+				return '';
+			}
+			$url = rawurlencode( get_permalink( $page ) );
+			return '<nav class="db-destinations" aria-label="' . esc_attr( $row['text'] ) . '"><a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ) . '">LinkedIn</a><a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . $url ) . '">Facebook</a></nav>';
+	}
+	if ( '' === trim( $raw ) ) {
+		return '';
+	}
+	switch ( $row['type'] ) {
+		case 'paylink':
+		case 'maplink':
+			$url = 'maplink' === $row['type'] ? 'https://www.openstreetmap.org/search?query=' . rawurlencode( trim( $raw ) ) : $raw;
+			return '<a class="db-link" rel="noreferrer" href="' . esc_url( $url ) . '">' . $title . '</a>';
+		case 'categoryimage':
+			if ( ! taxonomy_exists( 'product_cat' ) || ! term_exists( (int) $raw, 'product_cat' ) ) {
+				return '';
+			}
+			$media = get_term_meta( (int) $raw, 'thumbnail_id', true );
+			if ( ! is_numeric( $media ) ) {
+				return '';
+			}
+			return leaf(
+				array(
+					'type'  => 'image',
+					'text'  => $row['text'],
+					'extra' => (string) $media,
+				),
+				$page
+			);
+		case 'megamenu':
+			$html = '<nav aria-label="' . esc_attr( $row['text'] ) . '"><details><summary>' . $title . '</summary><div class="db-gallery">';
+			foreach ( menu_groups( $raw ) as $name => $links ) {
+				$html .= '<section><h3>' . esc_html( (string) $name ) . '</h3><ul>';
+				foreach ( $links as $link ) {
+					$html .= '<li><a href="' . esc_url( $link[1] ) . '">' . esc_html( $link[0] ) . '</a></li>';
+				}
+				$html .= '</ul></section>';
+			}
+			return $html . '</div></details></nav>';
+		case 'playlist':
+			$buttons = '';
+			$items   = '';
+			foreach ( explode( "\n", trim( $raw ) ) as $line ) {
+				list($id, $caption) = array_map( 'trim', array_pad( explode( '|', $line, 2 ), 2, '' ) );
+				$video               = leaf(
+					array(
+						'type'  => 'video',
+						'text'  => $caption,
+						'extra' => $id,
+					),
+					$page
+				);
+				if ( ! $video ) {
+					continue;
+				}
+				$key      = esc_attr( wp_unique_id( 'db-video-' ) );
+				$name     = esc_html( '' === $caption ? get_the_title( (int) $id ) : $caption );
+				$name     = '' === $name ? esc_html( $id ) : $name;
+				$buttons .= '<button type="button" id="' . $key . '-control" aria-controls="' . $key . '">' . $name . '</button>';
+				$items   .= '<figure id="' . $key . '">' . str_replace( 'preload="metadata"', 'preload="none"', $video ) . '<figcaption>' . $name . '</figcaption></figure>';
+			}
+			if ( '' === $items ) {
+				return '';
+			}
+			interactions();
+			return '<h3>' . $title . '</h3><div hidden data-db-tabs data-db-playlist aria-label="' . esc_attr( $row['text'] ) . '">' . $buttons . '</div><div class="db-panels">' . $items . '</div>';
+	}
+	return '';
+}

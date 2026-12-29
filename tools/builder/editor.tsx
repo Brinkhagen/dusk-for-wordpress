@@ -87,6 +87,14 @@ const names: Record<Kind, string> = {
   tabs: __("Tabs", "dusk-builder"),
   slides: __("Text slides", "dusk-builder"),
   pricing: __("Price list", "dusk-builder"),
+  playlist: __("Video playlist", "dusk-builder"),
+  megamenu: __("Mega menu", "dusk-builder"),
+  portfolio: __("Post portfolio", "dusk-builder"),
+  readmore: __("Read more", "dusk-builder"),
+  sharelinks: __("Share this post", "dusk-builder"),
+  maplink: __("Open map", "dusk-builder"),
+  categoryimage: __("Product category image", "dusk-builder"),
+  paylink: __("Hosted payment link", "dusk-builder"),
   carousel: __("Image carousel", "dusk-builder"),
   spacer: __("Spacer", "dusk-builder"),
   stars: __("Star rating", "dusk-builder"),
@@ -302,6 +310,14 @@ function Icon({ name }: { name: keyof typeof glyphs | Kind }) {
                 announcement: "heading",
                 tabs: "layers",
                 producttabs: "layers",
+                playlist: "video",
+                megamenu: "nav",
+                portfolio: "grid",
+                readmore: "details",
+                sharelinks: "site",
+                maplink: "site",
+                categoryimage: "image",
+                paylink: "button",
                 carousel: "image",
                 slides: "video",
                 pricing: "list",
@@ -974,9 +990,11 @@ function App({ data }: { data: State }) {
   }
   function media() {
     if (!row || !wp.media) return;
-    const multiple = ["gallery", "carousel"].includes(row.type);
+    const multiple = ["gallery", "carousel", "playlist"].includes(row.type);
     const frame = wp.media({
-      library: { type: multiple ? "image" : row.type },
+      library: {
+        type: row.type === "playlist" ? "video" : multiple ? "image" : row.type,
+      },
       multiple,
     });
     frame.on("select", () => {
@@ -984,6 +1002,8 @@ function App({ data }: { data: State }) {
       const selection = frame.state().get("selection");
       if (!multiple) return patch({ extra: String(selection.first().id) });
       const photos = selection.toJSON();
+      if (row.type === "playlist" && photos.length > 20)
+        return setStatus(__("Select up to 20 videos.", "dusk-builder"));
       if (photos.length > (row.type === "gallery" ? 10 : 20))
         return setStatus(
           __(
@@ -1003,7 +1023,11 @@ function App({ data }: { data: State }) {
               )
               .join("\n");
       if (new TextEncoder().encode(extra).length > 8192)
-        return setStatus(__("Shorten the image captions.", "dusk-builder"));
+        return setStatus(
+          row.type === "playlist"
+            ? __("Shorten the video captions.", "dusk-builder")
+            : __("Shorten the image captions.", "dusk-builder"),
+        );
       patch({ extra });
     });
     frame.open();
@@ -1580,6 +1604,14 @@ function App({ data }: { data: State }) {
                       "tabs",
                       "slides",
                       "pricing",
+                      "playlist",
+                      "megamenu",
+                      "portfolio",
+                      "readmore",
+                      "sharelinks",
+                      "maplink",
+                      "categoryimage",
+                      "paylink",
                       "carousel",
                       "spacer",
                       "stars",
@@ -1864,9 +1896,14 @@ function App({ data }: { data: State }) {
                   />
                 </label>
               )}
-              {["image", "video", "audio", "gallery", "carousel"].includes(
-                row.type,
-              ) &&
+              {[
+                "image",
+                "video",
+                "audio",
+                "gallery",
+                "carousel",
+                "playlist",
+              ].includes(row.type) &&
                 typeof wp.media === "function" && (
                   <button onClick={media}>
                     {__("Choose media", "dusk-builder")} {row.extra}
@@ -1885,6 +1922,13 @@ function App({ data }: { data: State }) {
                 "tabs",
                 "slides",
                 "pricing",
+                "playlist",
+                "megamenu",
+                "readmore",
+                "maplink",
+                "categoryimage",
+                "paylink",
+                "portfolio",
                 "carousel",
                 "spacer",
                 "stars",
@@ -1953,6 +1997,27 @@ function App({ data }: { data: State }) {
                         </small>
                       )}
                     </>
+                  ) : row.type === "playlist" ? (
+                    __(
+                      "Video ID | caption, one per line (up to 20)",
+                      "dusk-builder",
+                    )
+                  ) : row.type === "megamenu" ? (
+                    __(
+                      "Group | label | destination, one per line (up to 12)",
+                      "dusk-builder",
+                    )
+                  ) : row.type === "readmore" ? (
+                    __("Additional text", "dusk-builder")
+                  ) : row.type === "maplink" ? (
+                    __("Address for OpenStreetMap", "dusk-builder")
+                  ) : row.type === "categoryimage" ? (
+                    __("Product category ID", "dusk-builder")
+                  ) : row.type === "paylink" ? (
+                    __(
+                      "HTTPS payment link from Stripe or PayPal",
+                      "dusk-builder",
+                    )
                   ) : row.type === "carousel" ? (
                     __("Image ID | caption, one per line", "dusk-builder")
                   ) : row.type === "countdown" ? (
@@ -1986,7 +2051,9 @@ function App({ data }: { data: State }) {
                     __("Public key allowed by the site", "dusk-builder")
                   ) : row.type === "button" ? (
                     __("Link (HTTPS or /path)", "dusk-builder")
-                  ) : row.type === "posts" || row.type === "products" ? (
+                  ) : row.type === "posts" ||
+                    row.type === "portfolio" ||
+                    row.type === "products" ? (
                     __("Category slug", "dusk-builder")
                   ) : row.type === "progress" ? (
                     __("Percentage", "dusk-builder")

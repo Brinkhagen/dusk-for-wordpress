@@ -21,6 +21,12 @@ msgstr "Akkordeon"
 msgid "Add field"
 msgstr "Feld hinzufügen"
 
+msgid "Additional text"
+msgstr "Weiterer Text"
+
+msgid "Address for OpenStreetMap"
+msgstr "Adresse für OpenStreetMap"
+
 msgid "After three seconds"
 msgstr "Nach drei Sekunden"
 
@@ -354,6 +360,12 @@ msgstr "Globale Akzentfarbe"
 msgid "Grid gap"
 msgstr "Rasterabstand"
 
+msgid "Group | label | destination, one per line (up to 12)"
+msgstr "Gruppe | Beschriftung | Ziel, ein Link je Zeile (max. 12)"
+
+msgid "HTTPS payment link from Stripe or PayPal"
+msgstr "HTTPS-Zahlungslink von Stripe oder PayPal"
+
 msgid "Halfway down the page"
 msgstr "Auf halber Seitenhöhe"
 
@@ -375,6 +387,9 @@ msgstr "Überschrift"
 
 msgid "Height in pixels (0–500)"
 msgstr "Höhe in Pixeln (0–500)"
+
+msgid "Hosted payment link"
+msgstr "Externer Zahlungslink"
 
 msgid "Icon box"
 msgstr "Symbolbox"
@@ -468,6 +483,9 @@ msgstr "Liste"
 
 msgid "Long text"
 msgstr "Mehrzeiliger Text"
+
+msgid "Mega menu"
+msgstr "Mega-Menü"
 
 msgid "Menu anchor"
 msgstr "Menüanker"
@@ -563,6 +581,9 @@ msgstr "Builder öffnen"
 msgid "Open dialog"
 msgstr "Dialog öffnen"
 
+msgid "Open map"
+msgstr "Karte öffnen"
+
 msgid "Optional questions, one per line (up to six)"
 msgstr "Optionale Fragen, eine pro Zeile (bis zu sechs)"
 
@@ -611,6 +632,9 @@ msgstr "Einblendung"
 msgid "Post navigation"
 msgstr "Beitragsnavigation"
 
+msgid "Post portfolio"
+msgstr "Beitragsportfolio"
+
 msgid "Post text"
 msgstr "Beitragstext"
 
@@ -640,6 +664,12 @@ msgstr "Produkt-ID (leer für aktuelles Produkt)"
 
 msgid "Product attributes"
 msgstr "Produkteigenschaften"
+
+msgid "Product category ID"
+msgstr "Produktkategorie-ID"
+
+msgid "Product category image"
+msgstr "Produktkategoriebild"
 
 msgid "Product details and reviews"
 msgstr "Produktdetails und Bewertungen"
@@ -692,6 +722,9 @@ msgstr "Frage"
 
 msgid "Quote"
 msgstr "Zitat"
+
+msgid "Read more"
+msgstr "Weiterlesen"
 
 msgid "Reading progress"
 msgstr "Lesefortschritt"
@@ -768,6 +801,9 @@ msgstr "Ebenen durchsuchen"
 msgid "Seasonal collection"
 msgstr "Saisonkollektion"
 
+msgid "Select up to 20 videos."
+msgstr "Wähle bis zu 20 Videos aus."
+
 msgid "Send message"
 msgstr "Nachricht senden"
 
@@ -777,6 +813,9 @@ msgstr "Serifenschrift"
 msgid "Settings"
 msgstr "Einstellungen"
 
+msgid "Share this post"
+msgstr "Beitrag teilen"
+
 msgid "Shopping cart"
 msgstr "Warenkorb"
 
@@ -785,6 +824,9 @@ msgstr "Kurzbeschreibung"
 
 msgid "Shorten the image captions."
 msgstr "Bildunterschriften kürzen."
+
+msgid "Shorten the video captions."
+msgstr "Kürze die Videobeschriftungen."
 
 msgid "Show when"
 msgstr "Anzeigen, wenn"
@@ -975,6 +1017,12 @@ msgstr "Wert"
 msgid "Video"
 msgstr "Video"
 
+msgid "Video ID | caption, one per line (up to 20)"
+msgstr "Video-ID | Beschriftung, eine Zeile pro Video (max. 20)"
+
+msgid "Video playlist"
+msgstr "Video-Playlist"
+
 msgid "View cart"
 msgstr "Warenkorb ansehen"
 
@@ -986,6 +1034,9 @@ msgstr "Sichtbarkeit"
 
 msgid "We bring design and technology together."
 msgstr "Wir verbinden Design und Technologie."
+
+msgid "When the pointer leaves the top edge"
+msgstr "Beim Verlassen des oberen Fensterrands"
 
 msgid "WordPress permissions"
 msgstr "WordPress-Rechte"

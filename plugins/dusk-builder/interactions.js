@@ -29,6 +29,19 @@
       trigger.focus({ preventScroll: true }),
     );
     if (dialog.dataset.trigger === "delay") setTimeout(() => open(false), 3000);
+    if (dialog.dataset.trigger === "exit") {
+      const leave = (event) => {
+        if (
+          event.pointerType !== "mouse" ||
+          event.clientY > 0 ||
+          event.relatedTarget
+        )
+          return;
+        document.documentElement.removeEventListener("pointerleave", leave);
+        open(false);
+      };
+      document.documentElement.addEventListener("pointerleave", leave);
+    }
     if (dialog.dataset.trigger === "scroll") {
       const check = () => {
         if (
@@ -159,6 +172,8 @@
     function show(n) {
       active = (n + panels.length) % panels.length;
       panels.forEach((p, i) => {
+        if (i !== active && !p.hidden && bar.hasAttribute("data-db-playlist"))
+          p.querySelector("video")?.pause();
         p.hidden = i !== active;
         if (tabs) {
           buttons[i].setAttribute("aria-selected", String(!p.hidden));

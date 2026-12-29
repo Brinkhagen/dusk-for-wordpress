@@ -2,6 +2,26 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Widget follow-up
+
+[Console output](evidence/behavior.txt) from a disposable WordPress Playground 7.2 site with PHP 8.3.38, SQLite and synthetic data. The PHP fixture ran after WordPress bootstrap with Builder loaded. Browser checks used the actual generated HTML and interactions.js in isolated Playwright pages with outbound requests aborted. No live provider, media decoding or full installed editor exercise in this follow-up.
+
+- PASS — 190 PHP checks. Each of 85 engine defaults accepted and each corresponding out-of-range phone spacing rejected. Ten malformed widget inputs rejected and ten visibility, store, trigger, fragment and layout checks passed.
+- PASS — 85 editor insert, JSON round-trip, duplicate identity and delete cases. Chromium 158 at 1280 LTR and 390 RTL passed the [behavior suite](behavior.mjs). Additional checks include rich text filtering, table, accordion, price rows, gallery, anchors, post limits, progress, stars, spacer, contents, reduced motion and horizontal overflow.
+- PASS — strict TypeScript and esbuild, catalog generation with 339 source, German and Arabic entries. No linguistic sign-off.
+- BLOCKED — original private per-path crosswalk and clean comparison runtime unavailable. The 22 and 134 counts remain historical. No parity claims.
+- NOT_RUN — prior package, static, shop, Firefox and WebKit results below apply to earlier code only. Rebuild and recheck before release.
+
+To reproduce from tools/builder after npm ci and npm run build, use a fresh disposable UTC WordPress site without WooCommerce, with Builder active. Never run on an existing site. The fixture writes posts, media metadata and taxonomy records. Define DUSK_BUILDER_LAB as true and DUSK_BUILDER_ROWS as the absolute path of the generated rows JSON in the disposable PHP environment. Discard the site afterwards.
+
+```sh
+node behavior.mjs --rows > /tmp/rows.json
+wp --path=/path/to/lab eval-file behavior.php > /tmp/rendered.json
+CHROME=/path/to/chromium node behavior.mjs /tmp/rendered.json
+```
+
+### Previous alpha.4 evidence
+
 Tested code [4946a5c](https://github.com/Brinkhagen/dusk-for-wordpress/commit/4946a5cc176f8f20ab0db121ec402c1efc29ad93). Evidence files are excerpts from local command output with account and host details omitted. All sites and checkout data were disposable. The [functional matrix](coverage.md) describes the scope of each family. No independent approval, release or production deployment.
 
 | Status | Check | Evidence and limits |

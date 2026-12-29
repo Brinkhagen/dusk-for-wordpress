@@ -288,7 +288,7 @@ export function Inspector({
             />
           </label>
         ))}
-      {["products", "posts", "nav"].includes(row.type) && (
+      {["products", "posts", "portfolio", "nav"].includes(row.type) && (
         <>
           <label>
             {__("Item limit", "dusk-builder")} · {opt.limit ?? 6}
@@ -567,6 +567,9 @@ export function Inspector({
               <option value="click">{__("On click", "dusk-builder")}</option>
               <option value="delay">
                 {__("After three seconds", "dusk-builder")}
+              </option>
+              <option value="exit">
+                {__("When the pointer leaves the top edge", "dusk-builder")}
               </option>
               <option value="scroll">
                 {__("Halfway down the page", "dusk-builder")}
