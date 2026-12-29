@@ -156,3 +156,9 @@ With local inbox delivery off, choose the alias under Form webhook. The site dis
 The request contains version 1, an event UUID and data with page, id, reply, message and visible answers (index, label, value). Verify X-Dusk-Signature as sha256= followed by the lowercase hexadecimal HMAC-SHA256 of X-Dusk-Time, a dot and the exact raw body. Use the shared secret, constant-time comparison, a short timestamp window and event deduplication. Retrying the form creates a new event.
 
 Run webhook.mjs with the inbox lab setup and webhook-fixture.php installed as a temporary MU plugin on the disposable site. Define DUSK_BUILDER_LAB true and set DUSK_HOOK_TEST=yes for that test server. This checks the WordPress HTTP boundary, including the signature, without contacting any provider. PHPStan scans must include the core time constants MINUTE_IN_SECONDS, HOUR_IN_SECONDS and DAY_IN_SECONDS.
+
+### Component revisions
+
+A linked layout follows the published source until Pin published version is selected. Only editors who can edit the source and publish pages may create a pin. The server snapshots the current published layout into protected source metadata keyed by the layout digest. Repeated pins of identical content reuse the same record. Metadata remains available while other pages use the snapshot and is removed with permanent source deletion. The renderer suppresses a linked revision while its source is private, password protected or detached. Dynamic data and global styles remain live. Update pinned version takes a new snapshot. Follow live changes removes the reference. Detach as editable copy uses the selected revision and creates independent rows.
+
+Run node versions.mjs with the isolated target.mjs setup. It creates a source, changes publication and visibility, and verifies the resulting public parent after each editor action.

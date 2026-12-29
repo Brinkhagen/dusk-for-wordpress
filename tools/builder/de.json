@@ -372,5 +372,10 @@
   "Form webhook": "Formular-Webhook",
   "Default delivery": "Standardzustellung",
   "Unavailable destination": "Ziel nicht verfügbar",
-  "Your answers will be forwarded to an external service.": "Ihre Antworten werden an einen externen Dienst weitergeleitet."
+  "Your answers will be forwarded to an external service.": "Ihre Antworten werden an einen externen Dienst weitergeleitet.",
+  "Could not pin this layout. Check publishing rights and the public source.": "Fixieren fehlgeschlagen. Veröffentlichungsrechte und öffentliche Quelle prüfen.",
+  "Pinned version": "Fixierte Version",
+  "Update pinned version": "Fixierte Version aktualisieren",
+  "Pin published version": "Veröffentlichte Version fixieren",
+  "Follow live changes": "Änderungen übernehmen"
 }

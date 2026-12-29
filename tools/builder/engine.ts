@@ -288,6 +288,7 @@ export type Options = {
   trigger?: "click" | "delay" | "scroll" | "exit";
   once?: boolean;
   global?: boolean;
+  revisionKey?: string;
   webhook?: string;
   inbox?: boolean;
   steps?: boolean;

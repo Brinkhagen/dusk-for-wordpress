@@ -217,6 +217,10 @@ msgstr ""
 msgid "Could not load this page. Reload to retry."
 msgstr ""
 
+msgid ""
+"Could not pin this layout. Check publishing rights and the public source."
+msgstr ""
+
 msgid "Could not send your message. Check the fields or try again later."
 msgstr ""
 
@@ -380,6 +384,9 @@ msgid "Float panel"
 msgstr ""
 
 msgid "Focus mode"
+msgstr ""
+
+msgid "Follow live changes"
 msgstr ""
 
 msgid "Font size"
@@ -697,6 +704,12 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Phone"
+msgstr ""
+
+msgid "Pin published version"
+msgstr ""
+
+msgid "Pinned version"
 msgstr ""
 
 msgid "Popover"
@@ -1074,6 +1087,9 @@ msgid "Untitled"
 msgstr ""
 
 msgid "Up to 540 px"
+msgstr ""
+
+msgid "Update pinned version"
 msgstr ""
 
 msgid "Update section"

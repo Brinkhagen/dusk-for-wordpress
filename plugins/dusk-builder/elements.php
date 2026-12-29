@@ -48,6 +48,7 @@ function options_valid( $opts ): bool {
 			'tabletSpace', 'phoneSpace'=>is_int( $v ) && $v >= 0 && $v <= 128,
 			'duration'=>is_int( $v ) && $v >= 100 && $v <= 2000, 'delay'=>is_int( $v ) && $v >= 0 && $v <= 3000, 'motion'=>in_array( $v, array( 'none', 'rise', 'fade', 'lift', 'zoom', 'reveal' ), true ),
 			'trigger'=>in_array( $v, array( 'click', 'delay', 'scroll', 'exit' ), true ),
+			'revisionKey'=>is_string( $v ) && ( '' === $v || preg_match( '/^[a-f0-9]{64}$/D', $v ) ),
 			'webhook'=>is_string( $v ) && ( '' === $v || preg_match( '/^[a-z][a-z0-9_-]{0,63}$/D', $v ) ),
 			'pins'=>pins_valid( $v ),
 			'cyclePosts', 'filterCategories', 'inbox', 'steps', 'once', 'global'=>is_bool( $v ),

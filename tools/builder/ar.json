@@ -372,5 +372,10 @@
   "Form webhook": "خطاف ويب للنموذج",
   "Default delivery": "الإرسال الافتراضي",
   "Unavailable destination": "الوجهة غير متاحة",
-  "Your answers will be forwarded to an external service.": "ستتم إحالة إجاباتك إلى خدمة خارجية."
+  "Your answers will be forwarded to an external service.": "ستتم إحالة إجاباتك إلى خدمة خارجية.",
+  "Could not pin this layout. Check publishing rights and the public source.": "تعذّر تثبيت التخطيط. تحقق من صلاحيات النشر والمصدر العام.",
+  "Pinned version": "النسخة المثبتة",
+  "Update pinned version": "تحديث النسخة المثبتة",
+  "Pin published version": "تثبيت النسخة المنشورة",
+  "Follow live changes": "متابعة التغييرات المباشرة"
 }

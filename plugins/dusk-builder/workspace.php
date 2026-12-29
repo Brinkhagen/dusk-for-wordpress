@@ -178,13 +178,20 @@ add_action(
 /**
  * Return only a reusable public snapshot.
  *
- * @param int $source Page ID.
+ * @param int    $source Page ID.
+ * @param string $revision Frozen version key, or blank for live.
  */
-function component_layout( int $source ): ?array {
+function component_layout( int $source, string $revision = '' ): ?array {
 	if ( ! public_source( $source ) ) {
 		return null;
 	}
 	$layout = get_option( 'dusk_builder_' . $source )['live'] ?? null;
+	if ( '' !== $revision ) {
+		if ( ! $layout || ! preg_match( '/^[a-f0-9]{64}$/D', $revision ) ) {
+			return null;
+		}
+		$layout = get_post_meta( $source, '_dusk_component_' . $revision, true );
+	}
 	if ( ! $layout || ! valid( $layout ) || empty( $layout['rows'] ) || count( $layout['rows'] ) > 150 || array_intersect( array_column( $layout['rows'], 'type' ), array_merge( NATIVE_SLOTS, array( 'component', 'contact', 'results' ) ) ) ) {
 		return null;
 	}
@@ -203,8 +210,45 @@ add_action(
 					return editable( (int) $request->get_url_params()['source'] );
 				},
 				'callback'            => static function ( $request ) {
-					$layout = component_layout( (int) $request->get_url_params()['source'] );
+					$revision = $request->get_param( 'version' ) ?? '';
+					if ( ! is_string( $revision ) ) {
+						return problem( 400 );
+					}
+					$layout = component_layout( (int) $request->get_url_params()['source'], $revision );
 					return $layout ? new \WP_REST_Response( $layout, 200, array( 'Cache-Control' => 'private, no-store' ) ) : problem( 404 );
+				},
+			)
+		);
+	}
+);
+
+/** Freeze only the published source. Clients never supply snapshot content. */
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'dusk-builder/v1',
+			'/components/(?P<source>[1-9][0-9]*)/versions',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => static function ( $request ) {
+					return current_user_can( 'publish_pages' ) && allowed( 'publish' ) && editable( (int) $request->get_url_params()['source'] );
+				},
+				'callback'            => static function ( $request ) {
+					$source = (int) $request->get_url_params()['source'];
+					$layout = component_layout( $source );
+					if ( ! $layout ) {
+						return problem( 404 );
+					}
+					$revision = hash( 'sha256', wp_json_encode( $layout ) );
+					$key = '_dusk_component_' . $revision;
+					if ( ! metadata_exists( 'post', $source, $key ) ) {
+						add_post_meta( $source, $key, wp_slash( $layout ), true );
+					}
+					if ( get_post_meta( $source, $key, true ) !== $layout ) {
+						return problem( 500 );
+					}
+					return new \WP_REST_Response( array( 'version' => $revision ), 200, array( 'Cache-Control' => 'private, no-store' ) );
 				},
 			)
 		);

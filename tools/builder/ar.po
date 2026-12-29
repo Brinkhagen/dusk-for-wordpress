@@ -219,6 +219,10 @@ msgstr "نصف قطر الزوايا"
 msgid "Could not load this page. Reload to retry."
 msgstr "تعذر تحميل الصفحة. أعد التحميل للمحاولة مجددًا."
 
+msgid ""
+"Could not pin this layout. Check publishing rights and the public source."
+msgstr "تعذّر تثبيت التخطيط. تحقق من صلاحيات النشر والمصدر العام."
+
 msgid "Could not send your message. Check the fields or try again later."
 msgstr "تعذر إرسال الرسالة. تحقق من الحقول أو حاول لاحقًا."
 
@@ -383,6 +387,9 @@ msgstr "تعويم اللوحة"
 
 msgid "Focus mode"
 msgstr "وضع التركيز"
+
+msgid "Follow live changes"
+msgstr "متابعة التغييرات المباشرة"
 
 msgid "Font size"
 msgstr "حجم الخط"
@@ -702,6 +709,12 @@ msgstr "النسبة المئوية"
 
 msgid "Phone"
 msgstr "الهاتف"
+
+msgid "Pin published version"
+msgstr "تثبيت النسخة المنشورة"
+
+msgid "Pinned version"
+msgstr "النسخة المثبتة"
 
 msgid "Popover"
 msgstr "نافذة منبثقة"
@@ -1081,6 +1094,9 @@ msgstr "بلا عنوان"
 
 msgid "Up to 540 px"
 msgstr "حتى 540 بكسل"
+
+msgid "Update pinned version"
+msgstr "تحديث النسخة المثبتة"
 
 msgid "Update section"
 msgstr "تحديث القسم"

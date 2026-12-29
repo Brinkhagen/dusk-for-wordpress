@@ -773,6 +773,29 @@ function App({ data }: { data: State }) {
     [doc.rows],
   );
   const row = doc.rows[index.get(selected) ?? -1];
+  async function freezeComponent() {
+    if (
+      !row ||
+      row.type !== "component" ||
+      !/^[1-9]\d*$/.test(row.extra) ||
+      Number(row.extra) === c.id
+    )
+      return;
+    try {
+      const data = await wp.apiFetch<{ version: string }>({
+        path: "/dusk-builder/v1/components/" + row.extra + "/versions",
+        method: "POST",
+      });
+      if (timeline.current === f) option({ revisionKey: data.version });
+    } catch {
+      setStatus(
+        __(
+          "Could not pin this layout. Check publishing rights and the public source.",
+          "dusk-builder",
+        ),
+      );
+    }
+  }
   async function localizeComponent() {
     if (
       !row ||
@@ -783,7 +806,10 @@ function App({ data }: { data: State }) {
       return;
     try {
       const source = await wp.apiFetch<Layout>({
-        path: "/dusk-builder/v1/components/" + row.extra,
+        path:
+          "/dusk-builder/v1/components/" +
+          row.extra +
+          (row.opts?.revisionKey ? "?version=" + row.opts.revisionKey : ""),
       });
       if (timeline.current !== f) return;
       const next = paste(f, source);
@@ -2149,15 +2175,50 @@ function App({ data }: { data: State }) {
                   ) : (
                     <textarea
                       value={row.extra}
-                      onChange={(e) => patch({ extra: e.target.value })}
+                      onChange={(e) =>
+                        patch(
+                          row.type === "component"
+                            ? {
+                                extra: e.target.value,
+                                opts: { ...row.opts, revisionKey: "" },
+                              }
+                            : { extra: e.target.value },
+                        )
+                      }
                     />
                   )}
                 </label>
               )}
               {row.type === "component" && (
-                <button onClick={localizeComponent}>
-                  {__("Detach as editable copy", "dusk-builder")}
-                </button>
+                <section className="db-options">
+                  {row.opts?.revisionKey && (
+                    <p>
+                      {__("Pinned version", "dusk-builder")} ·{" "}
+                      <code>{row.opts.revisionKey.slice(0, 12)}</code>
+                    </p>
+                  )}
+                  {c.publish && (
+                    <button
+                      disabled={
+                        !/^[1-9]\d*$/.test(row.extra) ||
+                        Number(row.extra) === c.id
+                      }
+                      onClick={freezeComponent}
+                    >
+                      {row.opts?.revisionKey
+                        ? __("Update pinned version", "dusk-builder")
+                        : __("Pin published version", "dusk-builder")}
+                    </button>
+                  )}
+                  {row.opts?.revisionKey && (
+                    <button onClick={() => option({ revisionKey: "" })}>
+                      {__("Follow live changes", "dusk-builder")}
+                    </button>
+                  )}
+                  <button onClick={localizeComponent}>
+                    {__("Detach as editable copy", "dusk-builder")}
+                  </button>
+                </section>
               )}
               {(row.type === "sidebar" || row.type === "shortcode") && (
                 <label>

@@ -1562,12 +1562,30 @@
       [doc.rows]
     );
     const row = doc.rows[index.get(selected) ?? -1];
+    async function freezeComponent() {
+      if (!row || row.type !== "component" || !/^[1-9]\d*$/.test(row.extra) || Number(row.extra) === c.id)
+        return;
+      try {
+        const data2 = await wp.apiFetch({
+          path: "/dusk-builder/v1/components/" + row.extra + "/versions",
+          method: "POST"
+        });
+        if (timeline.current === f) option({ revisionKey: data2.version });
+      } catch {
+        setStatus(
+          __2(
+            "Could not pin this layout. Check publishing rights and the public source.",
+            "dusk-builder"
+          )
+        );
+      }
+    }
     async function localizeComponent() {
       if (!row || row.type !== "component" || !/^\d+$/.test(row.extra) || Number(row.extra) === c.id)
         return;
       try {
         const source = await wp.apiFetch({
-          path: "/dusk-builder/v1/components/" + row.extra
+          path: "/dusk-builder/v1/components/" + row.extra + (row.opts?.revisionKey ? "?version=" + row.opts.revisionKey : "")
         });
         if (timeline.current !== f) return;
         const next = paste(f, source);
@@ -2597,9 +2615,21 @@
         "textarea",
         {
           value: row.extra,
-          onChange: (e) => patch({ extra: e.target.value })
+          onChange: (e) => patch(
+            row.type === "component" ? {
+              extra: e.target.value,
+              opts: { ...row.opts, revisionKey: "" }
+            } : { extra: e.target.value }
+          )
         }
-      )), row.type === "component" && /* @__PURE__ */ React2.createElement("button", { onClick: localizeComponent }, __2("Detach as editable copy", "dusk-builder")), (row.type === "sidebar" || row.type === "shortcode") && /* @__PURE__ */ React2.createElement("label", null, names[row.type], /* @__PURE__ */ React2.createElement(
+      )), row.type === "component" && /* @__PURE__ */ React2.createElement("section", { className: "db-options" }, row.opts?.revisionKey && /* @__PURE__ */ React2.createElement("p", null, __2("Pinned version", "dusk-builder"), " \xB7", " ", /* @__PURE__ */ React2.createElement("code", null, row.opts.revisionKey.slice(0, 12))), c.publish && /* @__PURE__ */ React2.createElement(
+        "button",
+        {
+          disabled: !/^[1-9]\d*$/.test(row.extra) || Number(row.extra) === c.id,
+          onClick: freezeComponent
+        },
+        row.opts?.revisionKey ? __2("Update pinned version", "dusk-builder") : __2("Pin published version", "dusk-builder")
+      ), row.opts?.revisionKey && /* @__PURE__ */ React2.createElement("button", { onClick: () => option({ revisionKey: "" }) }, __2("Follow live changes", "dusk-builder")), /* @__PURE__ */ React2.createElement("button", { onClick: localizeComponent }, __2("Detach as editable copy", "dusk-builder"))), (row.type === "sidebar" || row.type === "shortcode") && /* @__PURE__ */ React2.createElement("label", null, names[row.type], /* @__PURE__ */ React2.createElement(
         "select",
         {
           value: row.extra,

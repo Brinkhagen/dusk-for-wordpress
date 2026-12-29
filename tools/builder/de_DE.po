@@ -221,6 +221,12 @@ msgstr "Eckenradius"
 msgid "Could not load this page. Reload to retry."
 msgstr "Seite konnte nicht geladen werden. Lade sie erneut."
 
+msgid ""
+"Could not pin this layout. Check publishing rights and the public source."
+msgstr ""
+"Fixieren fehlgeschlagen. Veröffentlichungsrechte und öffentliche Quelle "
+"prüfen."
+
 msgid "Could not send your message. Check the fields or try again later."
 msgstr ""
 "Deine Nachricht konnte nicht gesendet werden. Prüfe die Felder oder versuche"
@@ -387,6 +393,9 @@ msgstr "Bedienfeld lösen"
 
 msgid "Focus mode"
 msgstr "Fokusmodus"
+
+msgid "Follow live changes"
+msgstr "Änderungen übernehmen"
 
 msgid "Font size"
 msgstr "Schriftgröße"
@@ -707,6 +716,12 @@ msgstr "Prozentsatz"
 
 msgid "Phone"
 msgstr "Smartphone"
+
+msgid "Pin published version"
+msgstr "Veröffentlichte Version fixieren"
+
+msgid "Pinned version"
+msgstr "Fixierte Version"
 
 msgid "Popover"
 msgstr "Einblendung"
@@ -1087,6 +1102,9 @@ msgstr "Ohne Titel"
 
 msgid "Up to 540 px"
 msgstr "Bis 540 px"
+
+msgid "Update pinned version"
+msgstr "Fixierte Version aktualisieren"
 
 msgid "Update section"
 msgstr "Bereich aktualisieren"

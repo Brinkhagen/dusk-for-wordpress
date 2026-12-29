@@ -261,7 +261,7 @@ function leaf( array $row, int $page ): string {
 			if ( ! $source || $source === $page || ! public_source( $source ) ) {
 				return '';
 			}
-			$layout = component_layout( $source );
+			$layout = component_layout( $source, $row['opts']['revisionKey'] ?? '' );
 			return $layout ? render_layout( $layout, $source ) : '';
 		case 'modal':
 			return modal_markup( $row );
