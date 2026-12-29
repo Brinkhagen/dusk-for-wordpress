@@ -398,3 +398,7 @@ if (count($comments)!==2 || (int)$comments[1]->comment_parent!==(int)$comments[0
     $post->post_content!==wp_get_attachment_url($aid)) exit(1);
 '
 echo "Extended network import, author binding, comment threads, fields and image integrity passed"
+
+if [ "$2" = latest ]; then
+  bash "$here/tests/compatibility.sh" "$work" "$here"
+fi

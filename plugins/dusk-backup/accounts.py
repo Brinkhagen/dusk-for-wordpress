@@ -32,6 +32,8 @@ def supervise(folder,alias,vault,redirect):
         os.environ.update(DUSK_CLIENT_ID=record['client'],DUSK_CLIENT_SECRET=record.get('secret',''))
         grant=Grant(provider,grantfile)
     identity=[provider,alias,record['namespace'],redirect,record.get('client'),record.get('endpoint'),record.get('bucket')]
+    if provider=='azure':
+        identity.append(record['key'])
     status=vault/('account-'+alias+'.status')
     request=vault/('account-'+alias+'.request')
     transfer=vault/('remote-'+alias+'.request')

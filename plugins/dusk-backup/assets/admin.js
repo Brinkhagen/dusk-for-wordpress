@@ -255,7 +255,7 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
     zone.classList.toggle('over',type==='dragover');
     if(type==='drop')upload(e.dataTransfer.files[0]);
 });
-const providers={drive:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',aws:'Amazon S3',r2:'Cloudflare R2',spaces:'DigitalOcean Spaces',dreamobjects:'DreamObjects',gcs:'Google Cloud Storage',wasabi:'Wasabi',b2:'Backblaze B2',vultr:'Vultr',s3:'S3'};
+const providers={drive:'Google Drive',dropbox:'Dropbox',onedrive:'OneDrive',aws:'Amazon S3',azure:'Azure Blob Storage',r2:'Cloudflare R2',spaces:'DigitalOcean Spaces',dreamobjects:'DreamObjects',gcs:'Google Cloud Storage',wasabi:'Wasabi',b2:'Backblaze B2',vultr:'Vultr',s3:'S3'};
 function accounts(){
     if(!data.accounts?.length)return '';
     const actions={
@@ -304,6 +304,7 @@ function showProvider(){
     app.querySelector('#command').textContent='python3 configure.py /private/profiles --lang '+(de?'de':'en')+' --provider '+provider;
     app.querySelector('#requirements').textContent=['drive','dropbox','onedrive'].includes(provider)
         ?t(__('Enter your client ID and authorize access in the browser. Register this redirect URL','dusk-backup'),'Gib deine Client-ID ein und autorisiere den Zugriff im Browser. Registriere diese Weiterleitungsadresse')+' · http://127.0.0.1:53687/callback'
+        :provider==='azure'?t(__('Enter the storage account, container and account key in the private editor. Install rclone on both hosts.','dusk-backup'),'Gib Speicherkonto, Container und Kontoschlüssel im privaten Editor ein. Installiere rclone auf beiden Rechnern.')
         :t(__('Provide the bucket, region, HTTPS endpoint and access keys. Install rclone on both hosts.','dusk-backup'),'Gib Bucket, Region, HTTPS-Endpunkt und Zugangsschlüssel an. Installiere rclone auf beiden Rechnern.');
 }
 app.addEventListener('change',e=>{if(e.target.id==='provider')showProvider()});

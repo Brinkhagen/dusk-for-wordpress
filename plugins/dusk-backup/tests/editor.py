@@ -44,4 +44,6 @@ for language in ('en','de'):
         assert record['provider']==provider
         assert ('client' in record and 'secret' in record)==(provider in configure.AUTH)
         assert ('password' in record and 'endpoint' in record)==(provider in configure.PROVIDERS)
+        if provider=='azure':
+            assert {'key','password','bucket'}<=record.keys() and not {'endpoint','token','region'} & record.keys()
     print(language,'editor forms passed',len(records))

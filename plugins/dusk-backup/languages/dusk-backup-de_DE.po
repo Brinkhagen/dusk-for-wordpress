@@ -353,7 +353,7 @@ msgstr[0] "Backup"
 msgstr[1] "Backups"
 
 #: assets/admin.js:118
-#: assets/admin.js:467
+#: assets/admin.js:468
 msgid "Close"
 msgstr "Schließen"
 
@@ -398,7 +398,7 @@ msgid "Next"
 msgstr "Weiter"
 
 #: assets/admin.js:164
-#: assets/admin.js:355
+#: assets/admin.js:356
 msgid "Recovery points"
 msgstr "Wiederherstellungspunkte"
 
@@ -411,7 +411,7 @@ msgid "entries"
 msgstr "Einträge"
 
 #: assets/admin.js:168
-#: assets/admin.js:383
+#: assets/admin.js:384
 msgid "reused"
 msgstr "wiederverwendet"
 
@@ -600,154 +600,158 @@ msgid "Enter your client ID and authorize access in the browser. Register this r
 msgstr "Gib deine Client-ID ein und autorisiere den Zugriff im Browser. Registriere diese Weiterleitungsadresse"
 
 #: assets/admin.js:307
+msgid "Enter the storage account, container and account key in the private editor. Install rclone on both hosts."
+msgstr "Gib Speicherkonto, Container und Kontoschlüssel im privaten Editor ein. Installiere rclone auf beiden Rechnern."
+
+#: assets/admin.js:308
 msgid "Provide the bucket, region, HTTPS endpoint and access keys. Install rclone on both hosts."
 msgstr "Gib Bucket, Region, HTTPS-Endpunkt und Zugangsschlüssel an. Installiere rclone auf beiden Rechnern."
 
-#: assets/admin.js:323
+#: assets/admin.js:324
 msgid "Last contact"
 msgstr "Letzter Kontakt"
 
-#: assets/admin.js:327
+#: assets/admin.js:328
 msgid "Local encrypted archive"
 msgstr "Lokales verschlüsseltes Archiv"
 
-#: assets/admin.js:327
+#: assets/admin.js:328
 msgid "Only encrypted archives can be sent."
 msgstr "Nur verschlüsselte Archive können übertragen werden."
 
-#: assets/admin.js:328
+#: assets/admin.js:329
 msgid "Remote recovery points"
 msgstr "Externe Wiederherstellungspunkte"
 
-#: assets/admin.js:329
+#: assets/admin.js:330
 msgid "No remote snapshots listed."
 msgstr "Keine externen Sicherungen gefunden."
 
-#: assets/admin.js:332
+#: assets/admin.js:333
 msgid "External storage"
 msgstr "Externer Speicher"
 
-#: assets/admin.js:332
+#: assets/admin.js:333
 msgid "Fetching an archive adds it to local storage without restoring the site."
 msgstr "Der Abruf legt das Archiv lokal ab und verändert die Website nicht."
 
-#: assets/admin.js:332
+#: assets/admin.js:333
 msgid "No worker connected. Run the storage worker from the recovery kit on this host. Keep provider credentials outside WordPress."
 msgstr "Kein Dienst verbunden. Starte den Speicherdienst aus dem Wiederherstellungspaket auf diesem Server. Bewahre die Zugangsdaten außerhalb von WordPress auf."
 
-#: assets/admin.js:337
+#: assets/admin.js:338
 msgid "Already stored locally"
 msgstr "Bereits lokal gespeichert"
 
-#: assets/admin.js:344
+#: assets/admin.js:345
 msgid "Local storage"
 msgstr "Lokaler Speicher"
 
-#: assets/admin.js:345
+#: assets/admin.js:346
 msgid "available"
 msgstr "verfügbar"
 
-#: assets/admin.js:349
+#: assets/admin.js:350
 msgid "Set up encrypted backups"
 msgstr "Verschlüsselte Backups einrichten"
 
-#: assets/admin.js:350
+#: assets/admin.js:351
 msgid "Create a private folder next to this site. Confirm that no website, alias or public file share exposes this path."
 msgstr "Erstelle einen privaten Ordner neben dieser Website. Prüfe, dass keine Website, kein Alias und keine öffentliche Freigabe auf diesen Pfad verweist."
 
-#: assets/admin.js:352
+#: assets/admin.js:353
 msgid "Keep separate, protected copies of archive.secret and auth.key. You will need them for recovery."
 msgstr "Bewahre archive.secret und auth.key getrennt und geschützt auf. Du brauchst beide zur Wiederherstellung."
 
-#: assets/admin.js:353
+#: assets/admin.js:354
 msgid "Confirm private location and set up"
 msgstr "Privaten Speicherort bestätigen und einrichten"
 
-#: assets/admin.js:356
+#: assets/admin.js:357
 msgid "Last backup"
 msgstr "Letztes Backup"
 
-#: assets/admin.js:357
+#: assets/admin.js:358
 msgid "Next backup"
 msgstr "Nächstes Backup"
 
-#: assets/admin.js:361
+#: assets/admin.js:362
 msgid "No recorded jobs."
 msgstr "Noch keine Einträge."
 
-#: assets/admin.js:363
+#: assets/admin.js:364
 msgid "Store archive.secret and auth.key separately from your backups."
 msgstr "Bewahre archive.secret und auth.key getrennt von deinen Backups auf."
 
-#: assets/admin.js:363
-#: assets/admin.js:368
+#: assets/admin.js:364
+#: assets/admin.js:369
 msgid "Unencrypted"
 msgstr "Unverschlüsselt"
 
-#: assets/admin.js:366
+#: assets/admin.js:367
 msgid "Use WordPress language"
 msgstr "WordPress-Sprache verwenden"
 
-#: assets/admin.js:366
+#: assets/admin.js:367
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: assets/admin.js:369
+#: assets/admin.js:370
 msgid "Reload"
 msgstr "Neu laden"
 
-#: assets/admin.js:370
+#: assets/admin.js:371
 msgid "Staging · WordPress mail and outbound HTTP blocked · Search indexing disabled"
 msgstr "Staging · WordPress-E-Mails und ausgehende HTTP-Anfragen blockiert · Suchmaschinenindexierung deaktiviert"
 
-#: assets/admin.js:371
+#: assets/admin.js:372
 msgid "Network administration · Backups and restores affect all sites in this network."
 msgstr "Netzwerkverwaltung · Sicherungen und Wiederherstellungen betreffen alle Websites dieses Netzwerks."
 
-#: assets/admin.js:372
+#: assets/admin.js:373
 msgid "Resume the approved asset transfer with WP-CLI."
 msgstr "Setze die freigegebene Dateiübertragung mit WP-CLI fort."
 
-#: assets/admin.js:372
+#: assets/admin.js:373
 msgid "Restart verified restore"
 msgstr "Geprüfte Wiederherstellung neu starten"
 
-#: assets/admin.js:383
+#: assets/admin.js:384
 msgid "Paused after three attempts"
 msgstr "Nach drei Versuchen pausiert"
 
-#: assets/admin.js:387
+#: assets/admin.js:388
 msgid "Processing…"
 msgstr "In Bearbeitung…"
 
-#: assets/admin.js:387
+#: assets/admin.js:388
 msgid "Processing"
 msgstr "In Bearbeitung"
 
-#: assets/admin.js:424
+#: assets/admin.js:425
 msgid "Remove the local grant? Revoke access separately with the provider."
 msgstr "Lokale Freigabe entfernen? Widerrufe den Zugriff zusätzlich beim Anbieter."
 
-#: assets/admin.js:434
+#: assets/admin.js:435
 msgid "Delete this schedule and keep its existing backups?"
 msgstr "Zeitplan löschen und vorhandene Backups behalten?"
 
-#: assets/admin.js:450
+#: assets/admin.js:451
 msgid "Overwrite this site again using the original restore point?"
 msgstr "Diese Website erneut mit dem ursprünglichen Wiederherstellungspunkt überschreiben?"
 
-#: assets/admin.js:454
+#: assets/admin.js:455
 msgid "Discard this unfinished backup?"
 msgstr "Unfertige Sicherung verwerfen?"
 
-#: assets/admin.js:469
+#: assets/admin.js:470
 msgid "Existing data will be overwritten after a safety backup. Additional files remain."
 msgstr "Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten."
 
-#: assets/admin.js:469
+#: assets/admin.js:470
 msgid "Permanently remove this archive?"
 msgstr "Dieses Archiv endgültig löschen?"
 
-#: assets/admin.js:470
+#: assets/admin.js:471
 msgid "I confirm this action"
 msgstr "Ich bestätige diesen Vorgang"

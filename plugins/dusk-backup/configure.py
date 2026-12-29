@@ -7,11 +7,11 @@ import re
 import threading
 import webbrowser
 from cloud import AUTH, Cloud, Grant, private_file
-from objectstore import Bucket, PROVIDERS
+from objectstore import Azure, Bucket, PROVIDERS
 from storage import require
 from worker import run
 
-NAMES={'drive':'Google Drive','dropbox':'Dropbox','onedrive':'OneDrive','aws':'Amazon S3',
+NAMES={'drive':'Google Drive','dropbox':'Dropbox','onedrive':'OneDrive','aws':'Amazon S3','azure':'Azure Blob Storage',
        'r2':'Cloudflare R2','spaces':'DigitalOcean Spaces','dreamobjects':'DreamObjects',
        'gcs':'Google Cloud Storage','wasabi':'Wasabi','b2':'Backblaze B2','vultr':'Vultr','s3':'S3'}
 FIELDS={'alias':('Destination name','Zielname'),'namespace':('Folder','Ordner'),
@@ -39,6 +39,9 @@ def connect(folder,record,launch=None):
             grant.connect(launch)
         require(grant.record,'authorization required')
         return kind+':'+namespace,Cloud(grant,namespace),str(path)
+    if kind=='azure':
+        backend=Azure(record['bucket'],namespace,record['key'],record['password'])
+        return 'azure:'+record['bucket']+'/'+namespace,backend,backend.endpoint
     require(kind in PROVIDERS,'unsupported provider')
     os.environ.update(DUSK_S3_ENDPOINT=record['endpoint'],DUSK_S3_KEY=record['key'],
                       DUSK_S3_SECRET=record['password'],DUSK_S3_REGION=record['region'],
@@ -97,11 +100,16 @@ def editor(folder,lang,provider):
         return list(NAMES)[choice.current()]
     def select(event=None):
         oauth=kind() in AUTH
+        azure=kind()=='azure'
+        for field,title in {'bucket':('Container','Container'),'key':('Storage account','Speicherkonto'),'password':('Account key','Kontoschlüssel')}.items():
+            rows[field][0].configure(text=tr(*(title if azure else FIELDS[field])))
         for key,pair in rows.items():
             visible=key in ('alias','namespace') or (key in ('client','secret'))==oauth
+            if azure:
+                visible=key in ('alias','namespace','bucket','key','password')
             for widget in pair:
                 widget.grid() if visible else widget.grid_remove()
-        toggle.grid_remove() if oauth else toggle.grid()
+        toggle.grid_remove() if oauth or azure else toggle.grid()
         note.configure(text=tr('Use a new name. Private credentials are saved here','Neuen Namen verwenden. Zugangsdaten werden hier privat gespeichert')+' · '+str(folder))
         button.configure(text=tr('Authorize in browser','Im Browser autorisieren') if oauth else tr('Test and save','Testen und speichern'))
     def submit():
