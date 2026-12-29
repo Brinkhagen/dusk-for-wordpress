@@ -85,3 +85,7 @@ Use a disposable shop at http://127.0.0.1:8920 with WP_HTTP_BLOCK_EXTERNAL enabl
 ### Public collection regression
 
 On the disposable WordPress site, generate two silent local WebM samples named skyblue.webm and teal.webm in the WP-CLI working directory, for example with ffmpeg -f lavfi -i color=c=teal:s=320x180:d=2 -c:v libvpx -an teal.webm. Use the numeric result of wp eval-file collection-test.php as PAGE and set BASE to the loopback origin and CHROME to the Chrome executable. Run node collection.mjs with Playwright Firefox and WebKit installed. This writes collection.png in the working directory. The test publishes two pages and imports both attachments.
+
+### Checkout Block on a disposable shop
+
+Use the order regression environment with a classic assigned DUSK checkout and the original WooCommerce checkout block page still at slug checkout. Record the original woocommerce_checkout_page_id. Set DUSK_BLOCK_LAB=1, then set it to the JSON output of wp eval-file block-test.php. Temporarily assign the returned id as woocommerce_checkout_page_id. Run node block.mjs and restore the original option in a finally clause. The test stops before submitting a purchase.
