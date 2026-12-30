@@ -112,7 +112,7 @@ def install():
         wp('config','set','DUSK_BACKUP_STAGE','true','--raw')
         wp('dusk-backup','stage','--archive='+str(args.archive.resolve()),'--yes')
         from stage import register
-        register(args.site,args.vault,args.url,db,args.sha256)
+        register(args.site,args.vault,args.url,db,args.sha256,meta['origin'])
     else:
         wp('eval-file',str(kit/'import.php'))
     print('Restored. Keep access closed while reviewing users, permissions, server rules, caches and cron.')

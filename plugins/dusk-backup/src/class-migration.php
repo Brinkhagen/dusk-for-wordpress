@@ -16,6 +16,12 @@ final class Migration {
 	 */
 	private array $map = array();
 
+	/** @var int[] Distinct source lengths, longest first. */
+	private array $lengths = array();
+
+	/** @var string Candidate URL schemes and filesystem roots. */
+	private string $starts;
+
 	/**
 	 * Construct an origin-to-target mapping.
 	 *
@@ -34,6 +40,9 @@ final class Migration {
 			Vault::check( $next && isset( $route[0], $route[1] ), 'network' );
 			$from               = strstr( $source['home'], '://', true ) . '://' . $route[0] . $route[1];
 			$to                 = strstr( $target['home'], '://', true ) . '://' . $next[0] . $next[1];
+			$from = rtrim( $from, '/' );
+			$to   = rtrim( $to, '/' );
+			Vault::check( ! isset( $this->map[ $from ] ) || $this->map[ $from ] === $to, 'network' );
 			$this->map[ $from ] = $to;
 			$this->map[ str_replace( '/', '\/', $from ) ] = str_replace( '/', '\/', $to );
 		}
@@ -48,6 +57,10 @@ final class Migration {
 				$this->map[ str_replace( '\\', '/', $from ) ] = str_replace( '\\', '/', $to );
 			}
 		}
+		$this->lengths = array_unique( array_map( 'strlen', array_keys( $this->map ) ) );
+		rsort( $this->lengths, SORT_NUMERIC );
+		$roots = array( $source['root'], str_replace( '\\', '/', $source['root'] ), str_replace( '/', '\/', $source['root'] ) );
+		$this->starts = '~https?:|' . implode( '|', array_map( fn( $path ) => preg_quote( $path, '~' ), $roots ) ) . '~';
 		foreach ( array( $source, $target ) as $origin ) {
 			Vault::check( ! empty( $origin['prefix'] ) && preg_match( '/^[a-zA-Z0-9_]+$/D', $origin['prefix'] ), 'origin' );
 		}
@@ -99,6 +112,32 @@ final class Migration {
 		return $row;
 	}
 
+	/** Match complete authorities and route segments without rewriting adjacent sites. */
+	private function replace_paths( string $value ): string {
+		$output = '';
+		$offset = 0;
+		while ( preg_match( $this->starts, $value, $match, PREG_OFFSET_CAPTURE, $offset ) ) {
+			$pos     = $match[0][1];
+			$output .= substr( $value, $offset, $pos - $offset );
+			foreach ( $this->lengths as $length ) {
+				$key = substr( $value, $pos, $length );
+				if ( ! isset( $this->map[ $key ] ) ) {
+					continue;
+				}
+				$end = $pos + strlen( $key );
+				if ( isset( $value[ $end ] ) && ! str_contains( "/\\?#\"'<> \t\r\n),;]}", $value[ $end ] ) ) {
+					continue;
+				}
+				$output .= $this->map[ $key ];
+				$offset  = $end;
+				continue 2;
+			}
+			$output .= $match[0][0];
+			$offset  = $pos + strlen( $match[0][0] );
+		}
+		return $output . substr( $value, $offset );
+	}
+
 	/**
 	 * Handle nested serialized values, including double serialization.
 	 *
@@ -114,7 +153,7 @@ final class Migration {
 			return $value;
 		}
 		if ( ! preg_match( '/^(?:a|O|s|C):[0-9]+:/D', $value ) ) {
-			return strtr( $value, $this->map );
+			return $this->replace_paths( $value );
 		}
 		$offset = 0;
 		$result = $this->token( $value, $offset, $depth );

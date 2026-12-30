@@ -67,10 +67,11 @@ def verify_db(site,record,action='check'):
         input=json.dumps(dict(owner=record,operation=action)),text=True,stdout=subprocess.PIPE,check=True,cwd=site)
     return json.loads(result.stdout)
 
-def register(site,vault,url,database,baseline):
+def register(site,vault,url,database,baseline,origin):
     require(not (vault/'stage.owner').exists(),'already managed')
     record=dict(root=str(site),vault=str(vault),url=url,database=database,baseline=baseline,
             config=digest(site/'wp-config.php'),inode=site.stat().st_ino,device=site.stat().st_dev,
+            source={name:origin[name] for name in ('home','site','prefix')},
             retired=False,identity=secrets.token_hex(32))
     record['tables']=verify_db(site,record,'register')
     publish(vault,record)
@@ -196,6 +197,10 @@ def manage(vault,operation,confirm,archive=None,sha=None,remove_tables=None,host
             meta=json.loads(source.comment)
             require(meta.get('format')==1 and meta.get('mode')=='full' and not meta.get('stage') and
                     not meta.get('network') and meta['origin']['home']!=record['url'],'invalid refresh source')
+        # Older signed registrations acquire an origin on their first explicitly pinned refresh.
+        origin={name:meta['origin'][name] for name in ('home','site','prefix')}
+        require(record.get('source',origin)==origin,'stage source installation changed')
+        record['source']=origin
         if record.get('identity'):
             record['refresh']=sha
             publish(vault,record)

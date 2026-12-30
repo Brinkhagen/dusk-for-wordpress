@@ -225,6 +225,14 @@ echo json_encode($v->run('scheduled',['mode'=>'files']));
         item.catalog.unlink()
         item.fetch()
         assert item.package.read_bytes()==saved
+        item.catalog.unlink()
+        item.package.write_bytes(b'other')
+        reject(item.fetch)
+        assert not item.catalog.exists() and item.package.read_bytes()==b'other'
+        item.package.write_bytes(saved)
+        info=item.package.stat()
+        item.fetch()
+        assert item.catalog.exists() and item.package.stat().st_ino==info.st_ino
         item.delete()
 
         assert not server.objects
@@ -262,6 +270,10 @@ $v->dispatch('archive',$argv[3],$argv[4]);
         dispatch('fetch')
         worker.run(vault,alias,target,backend)
         assert item.package.read_bytes()==saved
+        item.catalog.unlink()
+        dispatch('fetch')
+        worker.run(vault,alias,target,backend)
+        assert item.catalog.exists() and item.package.read_bytes()==saved
         item.delete()
         import configure
         profile=dict(provider=provider,alias=provider,namespace='demo',client='fixture',secret='')

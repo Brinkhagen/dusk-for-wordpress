@@ -96,7 +96,17 @@ class Remote:
             self.download(Path(temp))
 
     def fetch(self):
-        require(not self.package.exists() and not self.catalog.exists(), 'refusing local overwrite')
+        require(not self.catalog.exists() and not self.catalog.is_symlink() and not self.package.is_symlink(),
+                'refusing local overwrite')
+        if self.package.exists():
+            # A previous process may have died between the two exclusive hard links.
+            with tempfile.TemporaryDirectory(dir=self.root) as temp:
+                catalog=Path(temp)/'metadata'
+                meta=self.read_catalog(catalog)
+                require(self.package.is_file() and self.package.stat().st_size==meta['size']
+                        and digest(self.package)==meta['sha256'], 'refusing local overwrite')
+                os.link(catalog,self.catalog)
+            return
         with tempfile.TemporaryDirectory(dir=self.root) as temp:
             catalog, package = self.download(Path(temp))
             os.link(package, self.package)

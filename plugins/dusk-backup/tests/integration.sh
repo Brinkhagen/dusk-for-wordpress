@@ -155,6 +155,21 @@ if (getenv('DUSK_STAGE_KILL')==='disposable') {
     });
 }
 PHP
+python3 - "$work/transfer" <<'PY'
+from pathlib import Path
+from zipfile import ZipFile
+import shutil,json,sys
+folder=Path(sys.argv[1])
+shutil.copyfile(folder/'package.zip',folder/'other-source.zip')
+with ZipFile(folder/'other-source.zip','a') as z:
+    meta=json.loads(z.comment)
+    meta['origin']['home']='https://different.example'
+    z.comment=json.dumps(meta).encode()
+PY
+other="$work/transfer/other-source.zip"
+if "${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$other" --sha256 "$(sha256sum "$other" | cut -d' ' -f1)" >"$work/refusal" 2>&1; then exit 1; fi
+grep -F 'stage source installation changed' "$work/refusal"
+test ! -e "$work/staged-private/restore.intent"
 if DUSK_STAGE_KILL=disposable "${stage_tool[@]}" refresh --confirm-origin https://stage.example --archive "$work/transfer/package.zip" --sha256 "$(cat "$work/transfer/digest")"; then exit 1; fi
 test -s "$work/staged-private/restore.intent"
 "${stage_tool[@]}" status | grep 'refresh pending'
