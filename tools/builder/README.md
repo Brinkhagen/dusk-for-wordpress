@@ -192,3 +192,5 @@ Run node migration.mjs with the same environment as versions.mjs on an isolated 
 The block-test.php fixture now creates a zero-price virtual product. Run block.mjs only with the isolated checkout clone as the active checkout page, guest orders enabled, US billing defaults, outbound mail disabled and external HTTP blocked. It places one real local test order via the Checkout Block. Restore the original checkout option in a finally block.
 
 In a Products query, add Purchase action to insert the native product add-to-cart link, text and accessible description at the selected position. WooCommerce determines whether the link adds a product or opens its details. The catalog.mjs test checks the resulting product ID and quantity through the guest Store API.
+
+For draft-race.mjs use the policy-race.mjs environment and PAGE set to the ID of a newly published empty page without a DUSK option. Four WP-CLI processes synchronize at the option read on three successive revisions. Use a fresh page for conflict.mjs with the same browser environment as migration.mjs. Its two editor tabs deliberately conflict and it checks the export of unsaved changes and guest output.

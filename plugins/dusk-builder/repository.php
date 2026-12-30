@@ -102,15 +102,21 @@ function handle( \WP_REST_Request $request ) {
 			$state['live'] = 'publish' === $op ? $doc : null;
 		}
 		if ( null === $previous ) {
+			// A simultaneous first save can win the unique key. Check the stored record below.
+			$suppressed = $wpdb->suppress_errors();
+			try {
 		 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Unique insert only. add_option can overwrite a concurrent winner.
-			$changed = $wpdb->insert(
-				$wpdb->options,
-				array(
-					'option_name'  => $key,
-					'option_value' => maybe_serialize( $state ),
-					'autoload'     => 'off',
-				)
-			);
+				$changed = $wpdb->insert(
+					$wpdb->options,
+					array(
+						'option_name'  => $key,
+						'option_value' => maybe_serialize( $state ),
+						'autoload'     => 'off',
+					)
+				);
+			} finally {
+				$wpdb->suppress_errors( $suppressed );
+			}
 			wp_cache_delete( 'notoptions', 'options' );
 		} else {
 	 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic comparison unavailable in update_option. Evict below.
@@ -125,6 +131,9 @@ function handle( \WP_REST_Request $request ) {
 		}
 		wp_cache_delete( $key, 'options' );
 		if ( 1 !== $changed ) {
+			if ( null === $previous && null !== get_option( $key, null ) ) {
+				return problem( 409 );
+			}
 			return problem( false === $changed ? 500 : 409 );
 		}
 		if ( 'draft' !== $op ) {
