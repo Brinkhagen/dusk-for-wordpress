@@ -88,6 +88,9 @@ msgstr "الأرشيفات"
 msgid "Article layout"
 msgstr "تخطيط المقالة"
 
+msgid "Assign local image"
+msgstr "تعيين صورة محلية"
+
 msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
 msgstr "مرفق (JPEG أو PNG أو PDF، حتى 1 ميبيبايت)"
 
@@ -141,6 +144,9 @@ msgstr "مسار التنقل"
 
 msgid "Button"
 msgstr "زر"
+
+msgid "Cancel"
+msgstr "إلغاء"
 
 msgid ""
 "Cannot copy this component. Check source permissions and layout limits."
@@ -518,6 +524,9 @@ msgstr "استيراد JSON"
 msgid "Import rejected. Check file size, version and fields."
 msgstr "رُفض الاستيراد. تحقق من حجم الملف والإصدار والحقول."
 
+msgid "Imported rows"
+msgstr "الصفوف المستوردة"
+
 msgid "In stock"
 msgstr "متوفر"
 
@@ -614,6 +623,9 @@ msgstr "الرسالة"
 msgid "Midnight"
 msgstr "منتصف الليل"
 
+msgid "Migration review"
+msgstr "مراجعة الترحيل"
+
 msgid "Modal dialog"
 msgstr "مربع حوار مشروط"
 
@@ -703,6 +715,13 @@ msgstr "سؤال واحد في كل خطوة"
 
 msgid "Only sources approved by this site can be displayed."
 msgstr "يمكن عرض المصادر التي اعتمدها هذا الموقع فقط."
+
+msgid ""
+"Only structure, plain text, buttons and reassigned images transfer. Styles, "
+"actions and dynamic settings are discarded."
+msgstr ""
+"يتم نقل البنية والنص العادي والأزرار والصور المعاد تعيينها فقط. تُحذف "
+"الأنماط والإجراءات والإعدادات الديناميكية."
 
 msgid "Open builder"
 msgstr "فتح المنشئ"
@@ -1056,6 +1075,9 @@ msgstr "خريطة الموقع"
 msgid "Skip results"
 msgstr "تخطي النتائج"
 
+msgid "Skipped widgets"
+msgstr "العناصر المتخطاة"
+
 msgid "Social links"
 msgstr "روابط التواصل"
 
@@ -1199,6 +1221,9 @@ msgstr "تحديث القسم"
 
 msgid "Upsells"
 msgstr "منتجات بديلة أعلى قيمة"
+
+msgid "Use converted layout"
+msgstr "استخدام التخطيط المحول"
 
 msgid ""
 "Use one top-level slot on its assigned WooCommerce page. Keep the original "

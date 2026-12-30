@@ -182,3 +182,9 @@ Run attachment.mjs and optional.mjs on separate disposable installations with th
 Under Library → Site design and roles set a baseline and independent restrictions per role for private library access, copying linked layouts, creating versions, removing live layouts and template assignments. Restrictions combine across roles. Administrators retain access. Core capabilities and object permissions still apply. The copy setting restricts the snapshot endpoint, not access to public page content. The removal setting restricts detachment, not normal editing. Policy writes compare the previous option value atomically.
 
 Run roles.mjs on an isolated fresh site with English admin credentials and a published blank PAGE. It creates a separate editor and changes that site's policy. For policy-race.mjs set PHP, WP and WP_ROOT to local absolute paths, LAB to a WP-CLI bootstrap defining DUSK_BUILDER_LAB true and selecting the disposable database. Use separate clean installations for workspace-test.php, whose draft-only fixture assumes personal library access.
+
+### Import review
+
+Library → Import JSON accepts native layout version 1 or a content array with section, column, container and widget nodes. Foreign headings, text-editor content (plain text), buttons and images are converted locally. The review lists skipped widget paths and requires a WordPress image selection for every image. Review all links and text before replacing a draft. No remote media is fetched. This is a lossy conversion, not a site backup. Native exports still refer to local IDs.
+
+Run node migration.mjs with the same environment as versions.mjs on an isolated English WordPress site with one public PNG in Media Library and a disposable published PAGE. The script replaces the page layout. npm test covers malformed nodes, image IDs, depth and size.

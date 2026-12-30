@@ -207,3 +207,26 @@ test("bulk duplication rejects costly output, oversized payloads and native stor
     textFrame,
   );
 });
+
+import { convert } from "./migration.ts";
+test("Bound foreign content and never trust attachment IDs", () => {
+  const img = {
+    elType: "widget",
+    widgetType: "image",
+    settings: { image: { id: 99, url: "https://remote.invalid/x?secret" } },
+  };
+  const parse = (content) => convert({ content }, base.accent);
+  const result = parse([img]);
+  assert.equal(result.doc.rows[0].extra, "");
+  assert.doesNotMatch(JSON.stringify(result), /secret|remote.invalid/);
+  let elements = [img];
+  for (let i = 0; i < 9; i++) elements = [{ elType: "container", elements }];
+  for (const invalid of [
+    elements,
+    Array(3001).fill(img),
+    [null],
+    {},
+    [{ elType: "section" }],
+  ])
+    assert.throws(() => parse(invalid));
+});

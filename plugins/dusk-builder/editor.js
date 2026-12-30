@@ -4,131 +4,6 @@
   var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-  // query.tsx
-  var React = wp.element;
-  var { __ } = wp.i18n;
-  function QueryDesigner({
-    row,
-    change
-  }) {
-    const opt = row.opts ?? {}, shop = row.type === "products";
-    const fields = opt.cardFields ?? (row.type === "portfolio" ? ["image", "title"] : ["title"]);
-    const labels2 = {
-      title: __("Title", "dusk-builder"),
-      excerpt: __("Excerpt", "dusk-builder"),
-      author: __("Author", "dusk-builder"),
-      image: __("Featured image", "dusk-builder"),
-      date: __("Publication date", "dusk-builder"),
-      categories: __("Categories", "dusk-builder"),
-      price: __("Price", "dusk-builder"),
-      stock: __("Stock", "dusk-builder")
-    };
-    const allowed = shop ? ["title", "image", "excerpt", "price", "stock"] : ["title", "image", "excerpt", "author", "date", "categories"];
-    function move(i, by) {
-      const next = fields.slice();
-      next.splice(i + by, 0, ...next.splice(i, 1));
-      change({ cardFields: next });
-    }
-    return /* @__PURE__ */ React.createElement("section", { className: "db-options" }, /* @__PURE__ */ React.createElement("h3", null, __("Query designer", "dusk-builder")), row.type === "posts" && /* @__PURE__ */ React.createElement("label", null, __("Content source", "dusk-builder"), /* @__PURE__ */ React.createElement(
-      "select",
-      {
-        value: opt.querySource ?? "post",
-        onChange: (e) => change({ querySource: e.target.value })
-      },
-      /* @__PURE__ */ React.createElement("option", { value: "post" }, __("Posts", "dusk-builder")),
-      /* @__PURE__ */ React.createElement("option", { value: "page" }, __("Pages", "dusk-builder"))
-    )), shop && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "checkbox",
-        checked: !!opt.onlyFeatured,
-        onChange: (e) => change({ onlyFeatured: e.target.checked })
-      }
-    ), __("Featured products only", "dusk-builder")), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "checkbox",
-        checked: !!opt.onlyAvailable,
-        onChange: (e) => change({ onlyAvailable: e.target.checked })
-      }
-    ), __("In-stock products only", "dusk-builder"))), !shop && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, __("Search phrase", "dusk-builder"), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "text",
-        maxLength: 100,
-        value: opt.querySearch ?? "",
-        onChange: (e) => change({ querySearch: e.target.value })
-      }
-    )), /* @__PURE__ */ React.createElement("label", null, __("Author ID", "dusk-builder"), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "number",
-        min: 0,
-        max: 2147483647,
-        value: opt.queryAuthor || "",
-        onChange: (e) => change({
-          queryAuthor: Math.max(
-            0,
-            Math.min(2147483647, Math.trunc(Number(e.target.value)))
-          )
-        })
-      }
-    )), (row.type === "portfolio" || opt.querySource !== "page") && /* @__PURE__ */ React.createElement("label", null, __("Tag slug", "dusk-builder"), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "text",
-        maxLength: 100,
-        value: opt.queryTag ?? "",
-        onChange: (e) => change({ queryTag: e.target.value })
-      }
-    ))), /* @__PURE__ */ React.createElement("label", null, __("Skip results", "dusk-builder"), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        type: "number",
-        min: 0,
-        max: 500,
-        value: opt.queryOffset || "",
-        onChange: (e) => change({
-          queryOffset: Math.max(
-            0,
-            Math.min(500, Math.trunc(Number(e.target.value)))
-          )
-        })
-      }
-    )), /* @__PURE__ */ React.createElement("h3", null, __("Result template", "dusk-builder")), fields.map((field, i) => /* @__PURE__ */ React.createElement("fieldset", { key: field }, /* @__PURE__ */ React.createElement("legend", null, i + 1, " \xB7 ", labels2[field]), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        "aria-label": __("Move up", "dusk-builder") + " " + labels2[field],
-        disabled: !i,
-        onClick: () => move(i, -1)
-      },
-      "\u2191"
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        "aria-label": __("Move down", "dusk-builder") + " " + labels2[field],
-        disabled: i === fields.length - 1,
-        onClick: () => move(i, 1)
-      },
-      "\u2193"
-    ), field !== "title" && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        "aria-label": __("Remove", "dusk-builder") + " " + labels2[field],
-        onClick: () => change({ cardFields: fields.filter((f) => f !== field) })
-      },
-      "\xD7"
-    ))), allowed.filter((key) => !fields.includes(key)).map((key) => /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        key,
-        onClick: () => change({ cardFields: [...fields, key] })
-      },
-      "+ ",
-      labels2[key]
-    )));
-  }
-
   // engine.ts
   var kinds = [
     "stack",
@@ -469,6 +344,200 @@
     }));
     rows.splice(i < 0 ? rows.length : end(rows, i), 0, ...copy);
     return { doc: { ...f.doc, rows }, selected: copy[0].id };
+  }
+
+  // migration.ts
+  function record(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) throw Error();
+    return v;
+  }
+  function plain(v) {
+    if (typeof v !== "string") return "";
+    const entities = {
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      nbsp: " ",
+      "#39": "'"
+    };
+    return v.replace(
+      /<[^<>]*>/g,
+      (tag) => /^<(br\b|\/p\b|\/li\b)/i.test(tag) ? "\n" : ""
+    ).replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, k) => entities[k]).trim();
+  }
+  function convert(input, accent) {
+    const rows = [], skipped = [], images = [];
+    let count = 0;
+    function walk(list, depth, parent) {
+      if (!Array.isArray(list)) throw Error();
+      list.forEach((value, i) => {
+        if (++count > 3e3 || depth > 8) throw Error();
+        const node = record(value), path2 = parent + (i + 1), type = node.elType;
+        if (type === "section" || type === "column" || type === "container") {
+          const start = rows.length;
+          rows.push(create(type === "section" ? "grid" : "stack", "", depth));
+          walk(node.elements, depth + 1, path2 + ".");
+          if (rows.length === start + 1) rows.pop();
+          return;
+        }
+        if (type !== "widget" || typeof node.widgetType !== "string")
+          throw Error();
+        const kind = node.widgetType;
+        const omit = () => skipped.push(path2 + " \xB7 " + kind.slice(0, 80));
+        if (!["heading", "text-editor", "button", "image"].includes(kind))
+          return omit();
+        const s = record(node.settings);
+        if (kind === "image") {
+          const image = record(s.image), row = create("image", plain(image.alt), depth);
+          images.push({
+            id: row.id,
+            label: path2 + " \xB7 " + (typeof image.url === "string" ? image.url.split(/[?#]/)[0].split("/").pop()?.slice(0, 100) || kind : kind)
+          });
+          rows.push(row);
+          return;
+        }
+        const text = plain(
+          kind === "heading" ? s.title : kind === "button" ? s.text : s.editor
+        );
+        if (!text) return omit();
+        if (kind === "button") {
+          const url = s.link ? record(s.link).url : null;
+          if (typeof url !== "string" || !/^(https:\/\/[^\s\\]+|\/(?![\/\\])[^\s\\]*|#[\w-]+)$/i.test(url))
+            return omit();
+          rows.push({ ...create("button", text, depth), extra: url });
+        } else
+          rows.push(create(kind === "heading" ? "heading" : "text", text, depth));
+      });
+    }
+    walk(record(input).content, 0, "");
+    const doc = { version: 1, accent, rows };
+    return { doc, skipped, images };
+  }
+
+  // query.tsx
+  var React = wp.element;
+  var { __ } = wp.i18n;
+  function QueryDesigner({
+    row,
+    change
+  }) {
+    const opt = row.opts ?? {}, shop = row.type === "products";
+    const fields = opt.cardFields ?? (row.type === "portfolio" ? ["image", "title"] : ["title"]);
+    const labels2 = {
+      title: __("Title", "dusk-builder"),
+      excerpt: __("Excerpt", "dusk-builder"),
+      author: __("Author", "dusk-builder"),
+      image: __("Featured image", "dusk-builder"),
+      date: __("Publication date", "dusk-builder"),
+      categories: __("Categories", "dusk-builder"),
+      price: __("Price", "dusk-builder"),
+      stock: __("Stock", "dusk-builder")
+    };
+    const allowed = shop ? ["title", "image", "excerpt", "price", "stock"] : ["title", "image", "excerpt", "author", "date", "categories"];
+    function move(i, by) {
+      const next = fields.slice();
+      next.splice(i + by, 0, ...next.splice(i, 1));
+      change({ cardFields: next });
+    }
+    return /* @__PURE__ */ React.createElement("section", { className: "db-options" }, /* @__PURE__ */ React.createElement("h3", null, __("Query designer", "dusk-builder")), row.type === "posts" && /* @__PURE__ */ React.createElement("label", null, __("Content source", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: opt.querySource ?? "post",
+        onChange: (e) => change({ querySource: e.target.value })
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "post" }, __("Posts", "dusk-builder")),
+      /* @__PURE__ */ React.createElement("option", { value: "page" }, __("Pages", "dusk-builder"))
+    )), shop && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: !!opt.onlyFeatured,
+        onChange: (e) => change({ onlyFeatured: e.target.checked })
+      }
+    ), __("Featured products only", "dusk-builder")), /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: !!opt.onlyAvailable,
+        onChange: (e) => change({ onlyAvailable: e.target.checked })
+      }
+    ), __("In-stock products only", "dusk-builder"))), !shop && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", null, __("Search phrase", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "text",
+        maxLength: 100,
+        value: opt.querySearch ?? "",
+        onChange: (e) => change({ querySearch: e.target.value })
+      }
+    )), /* @__PURE__ */ React.createElement("label", null, __("Author ID", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "number",
+        min: 0,
+        max: 2147483647,
+        value: opt.queryAuthor || "",
+        onChange: (e) => change({
+          queryAuthor: Math.max(
+            0,
+            Math.min(2147483647, Math.trunc(Number(e.target.value)))
+          )
+        })
+      }
+    )), (row.type === "portfolio" || opt.querySource !== "page") && /* @__PURE__ */ React.createElement("label", null, __("Tag slug", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "text",
+        maxLength: 100,
+        value: opt.queryTag ?? "",
+        onChange: (e) => change({ queryTag: e.target.value })
+      }
+    ))), /* @__PURE__ */ React.createElement("label", null, __("Skip results", "dusk-builder"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "number",
+        min: 0,
+        max: 500,
+        value: opt.queryOffset || "",
+        onChange: (e) => change({
+          queryOffset: Math.max(
+            0,
+            Math.min(500, Math.trunc(Number(e.target.value)))
+          )
+        })
+      }
+    )), /* @__PURE__ */ React.createElement("h3", null, __("Result template", "dusk-builder")), fields.map((field, i) => /* @__PURE__ */ React.createElement("fieldset", { key: field }, /* @__PURE__ */ React.createElement("legend", null, i + 1, " \xB7 ", labels2[field]), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        "aria-label": __("Move up", "dusk-builder") + " " + labels2[field],
+        disabled: !i,
+        onClick: () => move(i, -1)
+      },
+      "\u2191"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        "aria-label": __("Move down", "dusk-builder") + " " + labels2[field],
+        disabled: i === fields.length - 1,
+        onClick: () => move(i, 1)
+      },
+      "\u2193"
+    ), field !== "title" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        "aria-label": __("Remove", "dusk-builder") + " " + labels2[field],
+        onClick: () => change({ cardFields: fields.filter((f) => f !== field) })
+      },
+      "\xD7"
+    ))), allowed.filter((key) => !fields.includes(key)).map((key) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key,
+        onClick: () => change({ cardFields: [...fields, key] })
+      },
+      "+ ",
+      labels2[key]
+    )));
   }
 
   // workspace.tsx
@@ -2283,11 +2352,38 @@
         setStatus(__3("Invalid layout or unavailable preview.", "dusk-builder"));
       }
     }
-    async function load(file) {
+    const [review, setReview] = useState2(null);
+    useEffect2(() => setReview(null), [f]);
+    function assign(id) {
+      if (!wp.media || !review) return;
+      const frame = wp.media({ library: { type: "image" }, multiple: false });
+      frame.on("select", () => {
+        const extra = String(frame.state().get("selection").first().id);
+        setReview(
+          (current) => current === review ? {
+            ...review,
+            doc: {
+              ...review.doc,
+              rows: review.doc.rows.map(
+                (r) => r.id === id ? { ...r, extra } : r
+              )
+            }
+          } : current
+        );
+      });
+      frame.open();
+    }
+    async function load(file, converted = false) {
+      if (!converted) setReview(null);
       const original = timeline.current;
       try {
         if (file.size > 1e6) throw Error();
         const parsed = JSON.parse(await file.text());
+        if (!("rows" in parsed)) {
+          const result = convert(parsed, original.doc.accent);
+          if (original === timeline.current) setReview(result);
+          return;
+        }
         if (!Array.isArray(parsed.rows)) throw Error();
         await check(parsed);
         if (original === timeline.current && confirm(__3("Replace the draft with this layout?", "dusk-builder")))
@@ -2696,7 +2792,22 @@
             e.target.value = "";
           }
         }
-      )), /* @__PURE__ */ React3.createElement("h2", null, __3("Previous layouts", "dusk-builder")), history.map((item, i) => /* @__PURE__ */ React3.createElement("button", { key: i, onClick: () => replace(item.doc) }, new Date(item.time * 1e3).toLocaleString(
+      )), review && /* @__PURE__ */ React3.createElement("section", { "aria-live": "polite" }, /* @__PURE__ */ React3.createElement("h3", null, __3("Migration review", "dusk-builder")), /* @__PURE__ */ React3.createElement("p", null, __3(
+        "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.",
+        "dusk-builder"
+      )), /* @__PURE__ */ React3.createElement("details", null, /* @__PURE__ */ React3.createElement("summary", null, __3("Imported rows", "dusk-builder"), " (", review.doc.rows.length, ")"), /* @__PURE__ */ React3.createElement("ol", null, review.doc.rows.map((r) => /* @__PURE__ */ React3.createElement("li", { key: r.id }, r.type, " ", r.text.slice(0, 100), " ", r.type === "button" && r.extra)))), /* @__PURE__ */ React3.createElement("p", null, __3("Skipped widgets", "dusk-builder"), " (", review.skipped.length, ")"), review.skipped.map((item) => /* @__PURE__ */ React3.createElement("div", { key: item }, item)), review.images.map(({ id, label }) => /* @__PURE__ */ React3.createElement("button", { key: id, onClick: () => assign(id) }, __3("Assign local image", "dusk-builder"), " ", label, " ", review.doc.rows.find((r) => r.id === id)?.extra)), /* @__PURE__ */ React3.createElement(
+        "button",
+        {
+          disabled: !review.doc.rows.length || review.doc.rows.some(
+            (r) => r.type === "image" && !r.extra
+          ),
+          onClick: () => load(
+            new File([JSON.stringify(review.doc)], "layout.json"),
+            true
+          )
+        },
+        __3("Use converted layout", "dusk-builder")
+      ), /* @__PURE__ */ React3.createElement("button", { onClick: () => setReview(null) }, __3("Cancel", "dusk-builder"))), /* @__PURE__ */ React3.createElement("h2", null, __3("Previous layouts", "dusk-builder")), history.map((item, i) => /* @__PURE__ */ React3.createElement("button", { key: i, onClick: () => replace(item.doc) }, new Date(item.time * 1e3).toLocaleString(
         document.documentElement.lang
       ))), attached && c.publish && c.permissions.detach && /* @__PURE__ */ React3.createElement(
         "button",

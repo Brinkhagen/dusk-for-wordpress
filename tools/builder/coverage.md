@@ -4,6 +4,7 @@ The plugin registers 90 kinds including layout containers, data sources and nati
 
 | Area | PASS evidence | NOT_RUN or BLOCKED | NOT_IMPLEMENTED |
 |---|---|---|---|
+| Migration | [Review, local media reassignment, cancel, conversion, native JSON round trip and published mobile output](evidence/migration.txt) | NOT_RUN real customer exports and cross-site migration | Foreign styles, dynamic bindings, actions, unsupported widget families and native media bundles |
 | Editor | Studio insertion, direct edit, focus, shortcuts, context duplicate, floating and folding panels, keyboard spacing, drag and JSON in browser.mjs | NOT_RUN touch, long-session restore and independent device testing | Per-side margin handles and fully live dynamic preview |
 | Layers | [Installed WordPress navigator](evidence/layers-browser.txt): multi-selection, keyboard tree navigation across pages, fold/expand, bulk duplicate/delete, single-step undo, REST save and guest-rendered output. [Engine tests](evidence/layers-node.txt) cover subtree deduplication, atomic caps, stale IDs, render cost, payload size and store slots. [Pressure probe](evidence/layers-pressure.json) | NOT_RUN manual screen reader review, independent real touch devices, Firefox/WebKit for this change | Bulk move/copy/paste and canvas multi-selection |
 | Structure | Stack, grid, responsive CSS with 1–6 columns, 3,000-row cap and depth eight in registry and engine tests | NOT_RUN deeply nested visual matrix | User-defined breakpoints and virtualization |

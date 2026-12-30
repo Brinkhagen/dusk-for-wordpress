@@ -88,6 +88,9 @@ msgstr "Archive"
 msgid "Article layout"
 msgstr "Artikelvorlage"
 
+msgid "Assign local image"
+msgstr "Lokales Bild zuordnen"
+
 msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
 msgstr "Anhang (JPEG, PNG oder PDF, bis 1 MiB)"
 
@@ -141,6 +144,9 @@ msgstr "Brotkrumennavigation"
 
 msgid "Button"
 msgstr "Schaltfläche"
+
+msgid "Cancel"
+msgstr "Abbrechen"
 
 msgid ""
 "Cannot copy this component. Check source permissions and layout limits."
@@ -526,6 +532,9 @@ msgstr "JSON importieren"
 msgid "Import rejected. Check file size, version and fields."
 msgstr "Import abgelehnt. Prüfe Dateigröße, Version und Felder."
 
+msgid "Imported rows"
+msgstr "Importierte Zeilen"
+
 msgid "In stock"
 msgstr "Vorrätig"
 
@@ -622,6 +631,9 @@ msgstr "Nachricht"
 msgid "Midnight"
 msgstr "Mitternacht"
 
+msgid "Migration review"
+msgstr "Migrationsvorschau"
+
 msgid "Modal dialog"
 msgstr "Dialogfenster"
 
@@ -712,6 +724,13 @@ msgstr "Eine Frage pro Schritt"
 
 msgid "Only sources approved by this site can be displayed."
 msgstr "Nur von dieser Website freigegebene Quellen sind verfügbar."
+
+msgid ""
+"Only structure, plain text, buttons and reassigned images transfer. Styles, "
+"actions and dynamic settings are discarded."
+msgstr ""
+"Nur Struktur, Klartext, Schaltflächen und neu zugeordnete Bilder werden "
+"übernommen. Stile, Aktionen und dynamische Einstellungen entfallen."
 
 msgid "Open builder"
 msgstr "Builder öffnen"
@@ -1065,6 +1084,9 @@ msgstr "Sitemap"
 msgid "Skip results"
 msgstr "Treffer überspringen"
 
+msgid "Skipped widgets"
+msgstr "Ausgelassene Widgets"
+
 msgid "Social links"
 msgstr "Soziale Netzwerke"
 
@@ -1209,6 +1231,9 @@ msgstr "Bereich aktualisieren"
 
 msgid "Upsells"
 msgstr "Höherwertige Alternativen"
+
+msgid "Use converted layout"
+msgstr "Konvertiertes Layout übernehmen"
 
 msgid ""
 "Use one top-level slot on its assigned WooCommerce page. Keep the original "

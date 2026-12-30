@@ -409,5 +409,12 @@
   "Block copying linked layouts": "Kopieren verknüpfter Layouts sperren",
   "Block creating pinned versions": "Fixieren von Versionen sperren",
   "Block removing live layouts": "Entfernen veröffentlichter Layouts sperren",
-  "Block template assignments": "Vorlagenzuordnung sperren"
+  "Block template assignments": "Vorlagenzuordnung sperren",
+  "Migration review": "Migrationsvorschau",
+  "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.": "Nur Struktur, Klartext, Schaltflächen und neu zugeordnete Bilder werden übernommen. Stile, Aktionen und dynamische Einstellungen entfallen.",
+  "Imported rows": "Importierte Zeilen",
+  "Skipped widgets": "Ausgelassene Widgets",
+  "Assign local image": "Lokales Bild zuordnen",
+  "Use converted layout": "Konvertiertes Layout übernehmen",
+  "Cancel": "Abbrechen"
 }

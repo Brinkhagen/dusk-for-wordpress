@@ -1,3 +1,4 @@
+import { convert } from "./migration.ts";
 import {
   Dock,
   SpaceGrip,
@@ -1054,11 +1055,40 @@ function App({ data }: { data: State }) {
       setStatus(__("Invalid layout or unavailable preview.", "dusk-builder"));
     }
   }
-  async function load(file: File) {
+  const [review, setReview] = useState<ReturnType<typeof convert> | null>(null);
+  useEffect(() => setReview(null), [f]);
+  function assign(id: string) {
+    if (!wp.media || !review) return;
+    const frame = wp.media({ library: { type: "image" }, multiple: false });
+    frame.on("select", () => {
+      const extra = String(frame.state().get("selection").first().id);
+      setReview((current) =>
+        current === review
+          ? {
+              ...review,
+              doc: {
+                ...review.doc,
+                rows: review.doc.rows.map((r) =>
+                  r.id === id ? { ...r, extra } : r,
+                ),
+              },
+            }
+          : current,
+      );
+    });
+    frame.open();
+  }
+  async function load(file: File, converted = false) {
+    if (!converted) setReview(null);
     const original = timeline.current;
     try {
       if (file.size > 1000000) throw Error();
       const parsed: Layout = JSON.parse(await file.text());
+      if (!("rows" in parsed)) {
+        const result = convert(parsed, original.doc.accent);
+        if (original === timeline.current) setReview(result);
+        return;
+      }
       if (!Array.isArray(parsed.rows)) throw Error();
       await check(parsed);
       if (
@@ -1586,6 +1616,63 @@ function App({ data }: { data: State }) {
                   }}
                 />
               </label>
+              {review && (
+                <section aria-live="polite">
+                  <h3>{__("Migration review", "dusk-builder")}</h3>
+                  <p>
+                    {__(
+                      "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.",
+                      "dusk-builder",
+                    )}
+                  </p>
+                  <details>
+                    <summary>
+                      {__("Imported rows", "dusk-builder")} (
+                      {review.doc.rows.length})
+                    </summary>
+                    <ol>
+                      {review.doc.rows.map((r) => (
+                        <li key={r.id}>
+                          {r.type} {r.text.slice(0, 100)}{" "}
+                          {r.type === "button" && r.extra}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                  <p>
+                    {__("Skipped widgets", "dusk-builder")} (
+                    {review.skipped.length})
+                  </p>
+                  {review.skipped.map((item) => (
+                    <div key={item}>{item}</div>
+                  ))}
+                  {review.images.map(({ id, label }) => (
+                    <button key={id} onClick={() => assign(id)}>
+                      {__("Assign local image", "dusk-builder")} {label}{" "}
+                      {review.doc.rows.find((r) => r.id === id)?.extra}
+                    </button>
+                  ))}
+                  <button
+                    disabled={
+                      !review.doc.rows.length ||
+                      review.doc.rows.some(
+                        (r) => r.type === "image" && !r.extra,
+                      )
+                    }
+                    onClick={() =>
+                      load(
+                        new File([JSON.stringify(review.doc)], "layout.json"),
+                        true,
+                      )
+                    }
+                  >
+                    {__("Use converted layout", "dusk-builder")}
+                  </button>
+                  <button onClick={() => setReview(null)}>
+                    {__("Cancel", "dusk-builder")}
+                  </button>
+                </section>
+              )}
               <h2>{__("Previous layouts", "dusk-builder")}</h2>
               {history.map((item, i) => (
                 <button key={i} onClick={() => replace(item.doc)}>
