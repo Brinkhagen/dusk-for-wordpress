@@ -190,3 +190,5 @@ Library → Import JSON accepts native layout version 1 or a content array with 
 Run node migration.mjs with the same environment as versions.mjs on an isolated English WordPress site with one public PNG in Media Library and a disposable published PAGE. The script replaces the page layout. npm test covers malformed nodes, image IDs, depth and size.
 
 The block-test.php fixture now creates a zero-price virtual product. Run block.mjs only with the isolated checkout clone as the active checkout page, guest orders enabled, US billing defaults, outbound mail disabled and external HTTP blocked. It places one real local test order via the Checkout Block. Restore the original checkout option in a finally block.
+
+In a Products query, add Purchase action to insert the native product add-to-cart link, text and accessible description at the selected position. WooCommerce determines whether the link adds a product or opens its details. The catalog.mjs test checks the resulting product ID and quantity through the guest Store API.

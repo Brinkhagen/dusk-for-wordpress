@@ -1,0 +1,2 @@
+PASS ordered purchase action, accessible product label and native Store API guest cart with exactly one matching line
+PASS 159.0.8154.113 WooCommerce catalog category, featured + in-stock controls, hidden exclusion, native price, stock and excerpt at 390px

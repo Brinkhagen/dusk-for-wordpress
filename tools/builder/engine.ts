@@ -429,6 +429,7 @@ export type Options = {
     | "categories"
     | "price"
     | "stock"
+    | "purchase"
   )[];
   limit?: number;
   pins?: { x: number; y: number; note: string }[];

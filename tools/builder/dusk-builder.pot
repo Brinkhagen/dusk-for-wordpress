@@ -878,6 +878,9 @@ msgstr ""
 msgid "Publication date"
 msgstr ""
 
+msgid "Purchase action"
+msgstr ""
+
 msgid "Purchase button"
 msgstr ""
 

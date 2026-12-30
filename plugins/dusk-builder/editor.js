@@ -432,9 +432,10 @@
       date: __("Publication date", "dusk-builder"),
       categories: __("Categories", "dusk-builder"),
       price: __("Price", "dusk-builder"),
+      purchase: __("Purchase action", "dusk-builder"),
       stock: __("Stock", "dusk-builder")
     };
-    const allowed = shop ? ["title", "image", "excerpt", "price", "stock"] : ["title", "image", "excerpt", "author", "date", "categories"];
+    const allowed = shop ? ["title", "image", "excerpt", "price", "stock", "purchase"] : ["title", "image", "excerpt", "author", "date", "categories"];
     function move(i, by) {
       const next = fields.slice();
       next.splice(i + by, 0, ...next.splice(i, 1));

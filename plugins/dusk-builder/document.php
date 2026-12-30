@@ -521,6 +521,14 @@ function result_card( int $id, array $fields, $product = null ): string {
 			case 'categories':
 				$html .= '<p>' . esc_html( implode( ', ', wp_list_pluck( get_the_category( $id ), 'name' ) ) ) . '</p>';
 				break;
+			case 'purchase':
+				if ( $product ) {
+					$target = esc_url( $product->add_to_cart_url() );
+					if ( $target ) {
+						$html .= '<a class="button" rel="nofollow" aria-label="' . esc_attr( wp_strip_all_tags( $product->add_to_cart_description() ) ) . '" href="' . $target . '">' . esc_html( $product->add_to_cart_text() ) . '</a>';
+					}
+				}
+				break;
 			case 'price':
 				if ( $product ) {
 					$html .= '<p>' . wp_kses_post( $product->get_price_html() ) . '</p>';

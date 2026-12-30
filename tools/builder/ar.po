@@ -886,6 +886,9 @@ msgstr ""
 msgid "Publication date"
 msgstr "تاريخ النشر"
 
+msgid "Purchase action"
+msgstr "إجراء الشراء"
+
 msgid "Purchase button"
 msgstr "زر الشراء"
 

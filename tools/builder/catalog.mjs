@@ -43,12 +43,15 @@ try {
     .locator(".db-palette button")
     .filter({ hasText: /^Products$/ })
     .click();
-  await root.getByRole("textbox",{name:"Category slug"}).fill(process.env.GROUP);
+  await root
+    .getByRole("textbox", { name: "Category slug" })
+    .fill(process.env.GROUP);
   await root.getByRole("checkbox", { name: "Featured products only" }).check();
   await root.getByRole("checkbox", { name: "In-stock products only" }).check();
   await button("+ Price").click();
   await button("+ Stock").click();
   await button("+ Excerpt").click();
+  await button("+ Purchase action").click();
   await apply();
   const items = guest.locator(".db-products li");
   assert.deepEqual(await items.locator("h3").allTextContents(), ["Linen"]);
@@ -64,6 +67,25 @@ try {
     "Linen",
   ]);
   await guest.screenshot({ path: "catalog.png" });
+  const action = items
+    .filter({ hasText: "Linen" })
+    .locator('a[rel="nofollow"]');
+  assert.match(await action.getAttribute("aria-label"), /Linen/);
+  const target = new URL(await action.getAttribute("href"), BASE);
+  assert.equal(target.origin, BASE);
+  const product = Number(target.searchParams.get("add-to-cart"));
+  assert.ok(product > 0);
+  await action.click();
+  await guest.waitForLoadState("domcontentloaded");
+  const cart = await guest.request.get(BASE + "/?rest_route=/wc/store/v1/cart");
+  assert.ok(cart.ok());
+  assert.deepEqual(
+    (await cart.json()).items.map((i) => [i.id, i.quantity]),
+    [[product, 1]],
+  );
+  console.log(
+    "PASS ordered purchase action, accessible product label and native Store API guest cart with exactly one matching line",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS",

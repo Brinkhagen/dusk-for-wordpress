@@ -26,10 +26,11 @@ export function QueryDesigner({
     date: __("Publication date", "dusk-builder"),
     categories: __("Categories", "dusk-builder"),
     price: __("Price", "dusk-builder"),
+    purchase: __("Purchase action", "dusk-builder"),
     stock: __("Stock", "dusk-builder"),
   };
   const allowed: Field[] = shop
-    ? ["title", "image", "excerpt", "price", "stock"]
+    ? ["title", "image", "excerpt", "price", "stock", "purchase"]
     : ["title", "image", "excerpt", "author", "date", "categories"];
   function move(i: number, by: number) {
     const next = fields.slice();
