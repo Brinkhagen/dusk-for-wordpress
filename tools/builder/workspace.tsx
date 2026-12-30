@@ -32,6 +32,7 @@ export type Policy = {
   font?: "inherit" | "serif" | "system-ui" | "monospace";
   gap: number;
   roles: Record<string, string>;
+  denied?: Record<string, string[]>;
 };
 export type Slot =
   "header" | "footer" | "single" | "archive" | "search" | "error" | "product";
@@ -120,26 +121,56 @@ export function Design({
       {Object.entries(roles)
         .filter(([role]) => role !== "administrator")
         .map(([role, label]) => (
-          <label key={role}>
-            {label}
-            <select
-              value={state.roles[role] ?? "native"}
-              onChange={(e) =>
-                set({
-                  ...state,
-                  roles: { ...state.roles, [role]: e.target.value },
-                })
-              }
-            >
-              <option value="native">
-                {__("WordPress permissions", "dusk-builder")}
-              </option>
-              <option value="draft">{__("Draft only", "dusk-builder")}</option>
-              <option value="off">
-                {__("No builder access", "dusk-builder")}
-              </option>
-            </select>
-          </label>
+          <fieldset key={role}>
+            <legend>{label}</legend>
+            <label>
+              {label}
+              <select
+                value={state.roles[role] ?? "native"}
+                onChange={(e) =>
+                  set({
+                    ...state,
+                    roles: { ...state.roles, [role]: e.target.value },
+                  })
+                }
+              >
+                <option value="native">
+                  {__("WordPress permissions", "dusk-builder")}
+                </option>
+                <option value="draft">
+                  {__("Draft only", "dusk-builder")}
+                </option>
+                <option value="off">
+                  {__("No builder access", "dusk-builder")}
+                </option>
+              </select>
+            </label>
+            {state.roles[role] !== "off" &&
+              Object.entries({
+                library: __("Block personal library", "dusk-builder"),
+                copy: __("Block copying linked layouts", "dusk-builder"),
+                versions: __("Block creating pinned versions", "dusk-builder"),
+                detach: __("Block removing live layouts", "dusk-builder"),
+                sections: __("Block template assignments", "dusk-builder"),
+              }).map(([key, title]) => (
+                <label key={key}>
+                  <input
+                    type="checkbox"
+                    checked={state.denied?.[role]?.includes(key) ?? false}
+                    onChange={(e) => {
+                      const next = new Set(state.denied?.[role] ?? []);
+                      if (e.target.checked) next.add(key);
+                      else next.delete(key);
+                      set({
+                        ...state,
+                        denied: { ...state.denied, [role]: [...next] },
+                      });
+                    }}
+                  />
+                  {title}
+                </label>
+              ))}
+          </fieldset>
         ))}
       <button onClick={save}>{__("Save site settings", "dusk-builder")}</button>
       <p role="status">{msg}</p>

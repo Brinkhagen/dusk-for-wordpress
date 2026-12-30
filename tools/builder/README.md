@@ -176,3 +176,9 @@ Enable local inbox delivery, then select optional or required attachment. Each s
 Type checks do not scan for malware. Treat downloads as untrusted. Monitor database size, rate limits, backups and cron. Do not enable uploads where the site's scanning or retention requirements are unmet.
 
 Run attachment.mjs and optional.mjs on separate disposable installations with the target.mjs setup. Set DUSK_BUILDER_LAB true for the WP-CLI process and run wp eval-file files-test.php on the optional.mjs installation to verify non-autoloaded storage and deletion by the privacy hook.
+
+### Role restrictions
+
+Under Library → Site design and roles set a baseline and independent restrictions per role for private library access, copying linked layouts, creating versions, removing live layouts and template assignments. Restrictions combine across roles. Administrators retain access. Core capabilities and object permissions still apply. The copy setting restricts the snapshot endpoint, not access to public page content. The removal setting restricts detachment, not normal editing. Policy writes compare the previous option value atomically.
+
+Run roles.mjs on an isolated fresh site with English admin credentials and a published blank PAGE. It creates a separate editor and changes that site's policy. For policy-race.mjs set PHP, WP and WP_ROOT to local absolute paths, LAB to a WP-CLI bootstrap defining DUSK_BUILDER_LAB true and selecting the disposable database. Use separate clean installations for workspace-test.php, whose draft-only fixture assumes personal library access.

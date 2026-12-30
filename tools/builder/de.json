@@ -404,5 +404,10 @@
   "Private attachment": "Privater Anhang",
   "Optional": "Optional",
   "Attachment (JPEG, PNG or PDF, up to 1 MiB)": "Anhang (JPEG, PNG oder PDF, bis 1 MiB)",
-  "Download attachment": "Anhang herunterladen"
+  "Download attachment": "Anhang herunterladen",
+  "Block personal library": "Persönliche Bibliothek sperren",
+  "Block copying linked layouts": "Kopieren verknüpfter Layouts sperren",
+  "Block creating pinned versions": "Fixieren von Versionen sperren",
+  "Block removing live layouts": "Entfernen veröffentlichter Layouts sperren",
+  "Block template assignments": "Vorlagenzuordnung sperren"
 }

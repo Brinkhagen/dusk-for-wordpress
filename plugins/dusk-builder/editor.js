@@ -533,7 +533,7 @@
     ))), /* @__PURE__ */ React2.createElement("p", null, __2(
       "Restrictions only. Site administrators retain access.",
       "dusk-builder"
-    )), Object.entries(roles).filter(([role]) => role !== "administrator").map(([role, label]) => /* @__PURE__ */ React2.createElement("label", { key: role }, label, /* @__PURE__ */ React2.createElement(
+    )), Object.entries(roles).filter(([role]) => role !== "administrator").map(([role, label]) => /* @__PURE__ */ React2.createElement("fieldset", { key: role }, /* @__PURE__ */ React2.createElement("legend", null, label), /* @__PURE__ */ React2.createElement("label", null, label, /* @__PURE__ */ React2.createElement(
       "select",
       {
         value: state.roles[role] ?? "native",
@@ -545,7 +545,28 @@
       /* @__PURE__ */ React2.createElement("option", { value: "native" }, __2("WordPress permissions", "dusk-builder")),
       /* @__PURE__ */ React2.createElement("option", { value: "draft" }, __2("Draft only", "dusk-builder")),
       /* @__PURE__ */ React2.createElement("option", { value: "off" }, __2("No builder access", "dusk-builder"))
-    ))), /* @__PURE__ */ React2.createElement("button", { onClick: save }, __2("Save site settings", "dusk-builder")), /* @__PURE__ */ React2.createElement("p", { role: "status" }, msg));
+    )), state.roles[role] !== "off" && Object.entries({
+      library: __2("Block personal library", "dusk-builder"),
+      copy: __2("Block copying linked layouts", "dusk-builder"),
+      versions: __2("Block creating pinned versions", "dusk-builder"),
+      detach: __2("Block removing live layouts", "dusk-builder"),
+      sections: __2("Block template assignments", "dusk-builder")
+    }).map(([key, title]) => /* @__PURE__ */ React2.createElement("label", { key }, /* @__PURE__ */ React2.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: state.denied?.[role]?.includes(key) ?? false,
+        onChange: (e) => {
+          const next = new Set(state.denied?.[role] ?? []);
+          if (e.target.checked) next.add(key);
+          else next.delete(key);
+          set({
+            ...state,
+            denied: { ...state.denied, [role]: [...next] }
+          });
+        }
+      }
+    ), title)))), /* @__PURE__ */ React2.createElement("button", { onClick: save }, __2("Save site settings", "dusk-builder")), /* @__PURE__ */ React2.createElement("p", { role: "status" }, msg));
   }
   function Library({
     frame,
@@ -2541,7 +2562,7 @@
         },
         /* @__PURE__ */ React3.createElement(Icon, { name: v }),
         views[v]
-      ))), panel === "files" ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, /* @__PURE__ */ React3.createElement(Library, { frame: f, commit }), c.policy && /* @__PURE__ */ React3.createElement(
+      ))), panel === "files" ? /* @__PURE__ */ React3.createElement(React3.Fragment, null, c.permissions.library && /* @__PURE__ */ React3.createElement(Library, { frame: f, commit }), c.policy && /* @__PURE__ */ React3.createElement(
         Design,
         {
           initial: c.policy,
@@ -2677,7 +2698,7 @@
         }
       )), /* @__PURE__ */ React3.createElement("h2", null, __3("Previous layouts", "dusk-builder")), history.map((item, i) => /* @__PURE__ */ React3.createElement("button", { key: i, onClick: () => replace(item.doc) }, new Date(item.time * 1e3).toLocaleString(
         document.documentElement.lang
-      ))), attached && c.publish && /* @__PURE__ */ React3.createElement(
+      ))), attached && c.publish && c.permissions.detach && /* @__PURE__ */ React3.createElement(
         "button",
         {
           disabled: busy,
@@ -3103,14 +3124,14 @@
             } : { extra: e.target.value }
           )
         }
-      )), row.type === "component" && /* @__PURE__ */ React3.createElement("section", { className: "db-options" }, row.opts?.revisionKey && /* @__PURE__ */ React3.createElement("p", null, __3("Pinned version", "dusk-builder"), " \xB7", " ", /* @__PURE__ */ React3.createElement("code", null, row.opts.revisionKey.slice(0, 12))), c.publish && /* @__PURE__ */ React3.createElement(
+      )), row.type === "component" && /* @__PURE__ */ React3.createElement("section", { className: "db-options" }, row.opts?.revisionKey && /* @__PURE__ */ React3.createElement("p", null, __3("Pinned version", "dusk-builder"), " \xB7", " ", /* @__PURE__ */ React3.createElement("code", null, row.opts.revisionKey.slice(0, 12))), c.publish && c.permissions.versions && /* @__PURE__ */ React3.createElement(
         "button",
         {
           disabled: !/^[1-9]\d*$/.test(row.extra) || Number(row.extra) === c.id,
           onClick: freezeComponent
         },
         row.opts?.revisionKey ? __3("Update pinned version", "dusk-builder") : __3("Pin published version", "dusk-builder")
-      ), row.opts?.revisionKey && /* @__PURE__ */ React3.createElement("button", { onClick: () => option({ revisionKey: "" }) }, __3("Follow live changes", "dusk-builder")), /* @__PURE__ */ React3.createElement("button", { onClick: localizeComponent }, __3("Detach as editable copy", "dusk-builder"))), (row.type === "sidebar" || row.type === "shortcode") && /* @__PURE__ */ React3.createElement("label", null, names[row.type], /* @__PURE__ */ React3.createElement(
+      ), row.opts?.revisionKey && /* @__PURE__ */ React3.createElement("button", { onClick: () => option({ revisionKey: "" }) }, __3("Follow live changes", "dusk-builder")), c.permissions.copy && /* @__PURE__ */ React3.createElement("button", { onClick: localizeComponent }, __3("Detach as editable copy", "dusk-builder"))), (row.type === "sidebar" || row.type === "shortcode") && /* @__PURE__ */ React3.createElement("label", null, names[row.type], /* @__PURE__ */ React3.createElement(
         "select",
         {
           value: row.extra,

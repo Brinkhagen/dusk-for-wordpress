@@ -32,10 +32,11 @@ function allowed( string $operation ): bool {
 	if ( current_user_can( 'manage_options' ) ) {
 		return true;
 	}
-	$rules = policy()['roles'];
+	$current = policy();
+	$rules   = $current['roles'];
 	foreach ( wp_get_current_user()->roles as $role ) {
 		$rule = $rules[ $role ] ?? 'native';
-		if ( 'off' === $rule || ( 'draft' === $rule && 'edit' !== $operation ) ) {
+		if ( 'off' === $rule || ( 'draft' === $rule && in_array( $operation, array( 'publish', 'sections', 'versions', 'detach' ), true ) ) || in_array( $operation, $current['denied'][ $role ] ?? array(), true ) ) {
 			return false;
 		}
 	}
@@ -48,8 +49,11 @@ function allowed( string $operation ): bool {
  * @param \WP_REST_Request $request Proposed settings.
  */
 function configure( \WP_REST_Request $request ) {
-	$value = $request->get_json_params();
-	$old   = policy();
+	global $wpdb;
+	$key      = 'dusk_builder_policy';
+	$previous = get_option( $key, null );
+	$value    = $request->get_json_params();
+	$old      = $previous ?? policy();
 	if ( ( $value['rev'] ?? null ) !== $old['rev'] ) {
 		return problem( 409 );
 	}
@@ -69,7 +73,22 @@ function configure( \WP_REST_Request $request ) {
 			return problem( 400 );
 		}
 	}
+	$denied = $value['denied'] ?? ( $old['denied'] ?? array() );
+	if ( ! is_array( $denied ) ) {
+		return problem( 400 );
+	}
+	foreach ( $denied as $role => $actions ) {
+		if ( ! is_string( $role ) || ! get_role( $role ) || ! is_array( $actions ) || ! array_is_list( $actions ) || count( $actions ) > 5 ) {
+			return problem( 400 );
+		}
+		foreach ( $actions as $action ) {
+			if ( ! in_array( $action, array( 'library', 'sections', 'versions', 'detach', 'copy' ), true ) ) {
+				return problem( 400 );
+			}
+		}
+	}
 	$next = array(
+		'denied' => $denied,
 		'rev'    => $old['rev'] + 1,
 		'color'  => $value['color'],
 		'font'   => $value['font'] ?? 'inherit',
@@ -77,7 +96,33 @@ function configure( \WP_REST_Request $request ) {
 		'radius' => $value['radius'],
 		'roles'  => $value['roles'],
 	);
-	return update_option( 'dusk_builder_policy', $next, false ) ? $next : problem( 500 );
+	if ( null === $previous ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- The first writer must win the unique option name.
+		$changed = $wpdb->insert(
+			$wpdb->options,
+			array(
+				'option_name'  => $key,
+				'option_value' => maybe_serialize( $next ),
+				'autoload'     => 'off',
+			)
+		);
+		wp_cache_delete( 'notoptions', 'options' );
+	} else {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic comparison of the last stored revision.
+		$changed = $wpdb->update(
+			$wpdb->options,
+			array( 'option_value' => maybe_serialize( $next ) ),
+			array(
+				'option_name'  => $key,
+				'option_value' => maybe_serialize( $previous ),
+			)
+		);
+	}
+	wp_cache_delete( $key, 'options' );
+	if ( 1 !== $changed ) {
+		return null === $previous || 0 === $changed ? problem( 409 ) : problem( 500 );
+	}
+	return $next;
 }
 
 /** Per-blog, per-account snapshots. Never exposed as public shortcodes. */
@@ -157,7 +202,7 @@ add_action(
 				'methods'             => 'GET, POST',
 				'callback'            => __NAMESPACE__ . '\library',
 				'permission_callback' => static function () {
-					return current_user_can( 'edit_pages' ) && allowed( 'edit' );
+					return current_user_can( 'edit_pages' ) && allowed( 'edit' ) && allowed( 'library' );
 				},
 			)
 		);
@@ -207,7 +252,7 @@ add_action(
 			array(
 				'methods'             => 'GET',
 				'permission_callback' => static function ( $request ) {
-					return editable( (int) $request->get_url_params()['source'] );
+					return allowed( 'copy' ) && editable( (int) $request->get_url_params()['source'] );
 				},
 				'callback'            => static function ( $request ) {
 					$revision = $request->get_param( 'version' ) ?? '';
@@ -232,7 +277,7 @@ add_action(
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => static function ( $request ) {
-					return current_user_can( 'publish_pages' ) && allowed( 'publish' ) && editable( (int) $request->get_url_params()['source'] );
+					return current_user_can( 'publish_pages' ) && allowed( 'publish' ) && allowed( 'versions' ) && editable( (int) $request->get_url_params()['source'] );
 				},
 				'callback'            => static function ( $request ) {
 					$source = (int) $request->get_url_params()['source'];

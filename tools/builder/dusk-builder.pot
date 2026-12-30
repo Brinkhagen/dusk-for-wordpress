@@ -119,6 +119,21 @@ msgstr ""
 msgid "Beside billing details"
 msgstr ""
 
+msgid "Block copying linked layouts"
+msgstr ""
+
+msgid "Block creating pinned versions"
+msgstr ""
+
+msgid "Block personal library"
+msgstr ""
+
+msgid "Block removing live layouts"
+msgstr ""
+
+msgid "Block template assignments"
+msgstr ""
+
 msgid "Breadcrumbs"
 msgstr ""
 

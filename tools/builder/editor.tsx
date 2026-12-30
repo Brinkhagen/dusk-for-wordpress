@@ -62,6 +62,7 @@ declare const duskConfig: {
   site: string;
   id: number;
   publish: boolean;
+  permissions: Record<"library" | "copy" | "detach" | "versions", boolean>;
   publicPage: boolean;
   fieldKeys: string[];
   sources: Record<"sidebar" | "shortcode", string[]>;
@@ -1420,7 +1421,7 @@ function App({ data }: { data: State }) {
           </div>
           {panel === "files" ? (
             <>
-              <Library frame={f} commit={commit} />
+              {c.permissions.library && <Library frame={f} commit={commit} />}
               {c.policy && (
                 <Design
                   initial={c.policy}
@@ -1593,7 +1594,7 @@ function App({ data }: { data: State }) {
                   )}
                 </button>
               ))}
-              {attached && c.publish && (
+              {attached && c.publish && c.permissions.detach && (
                 <button
                   disabled={busy}
                   onClick={() => {
@@ -2203,7 +2204,7 @@ function App({ data }: { data: State }) {
                       <code>{row.opts.revisionKey.slice(0, 12)}</code>
                     </p>
                   )}
-                  {c.publish && (
+                  {c.publish && c.permissions.versions && (
                     <button
                       disabled={
                         !/^[1-9]\d*$/.test(row.extra) ||
@@ -2221,9 +2222,11 @@ function App({ data }: { data: State }) {
                       {__("Follow live changes", "dusk-builder")}
                     </button>
                   )}
-                  <button onClick={localizeComponent}>
-                    {__("Detach as editable copy", "dusk-builder")}
-                  </button>
+                  {c.permissions.copy && (
+                    <button onClick={localizeComponent}>
+                      {__("Detach as editable copy", "dusk-builder")}
+                    </button>
+                  )}
                 </section>
               )}
               {(row.type === "sidebar" || row.type === "shortcode") && (

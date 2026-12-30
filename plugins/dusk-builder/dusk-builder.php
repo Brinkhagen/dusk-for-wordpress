@@ -79,17 +79,29 @@ function assets(): void {
 		'dusk-builder',
 		'window.duskConfig=' . wp_json_encode(
 			array(
-				'id'         => $id,
-				'sources'    => array(
+				'id'          => $id,
+				'sources'     => array(
 					'sidebar'   => array_keys( public_sources( 'sidebar', $id ) ),
 					'shortcode' => array_keys( public_sources( 'shortcode', $id ) ),
 				),
-				'webhooks'   => array_keys( form_destinations( $id ) ),
-				'fieldKeys'  => field_keys( $id ),
-				'tokens'     => array_diff_key( policy(), array( 'roles' => true ) ),
-				'policy'     => current_user_can( 'manage_options' ) ? policy() : null,
-				'roles'      => current_user_can( 'manage_options' ) ? array_map( 'translate_user_role', wp_roles()->get_names() ) : array(),
-				'sections'   => current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' ) && allowed( 'publish' ) ? array(
+				'webhooks'    => array_keys( form_destinations( $id ) ),
+				'fieldKeys'   => field_keys( $id ),
+				'tokens'      => array_diff_key(
+					policy(),
+					array(
+						'roles'  => true,
+						'denied' => true,
+					)
+				),
+				'policy'      => current_user_can( 'manage_options' ) ? policy() : null,
+				'roles'       => current_user_can( 'manage_options' ) ? array_map( 'translate_user_role', wp_roles()->get_names() ) : array(),
+				'permissions' => array(
+					'library'  => allowed( 'library' ),
+					'versions' => allowed( 'versions' ),
+					'detach'   => allowed( 'detach' ),
+					'copy'     => allowed( 'copy' ),
+				),
+				'sections'    => allowed( 'sections' ) && current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' ) && allowed( 'publish' ) ? array(
 					'header'  => section_info( 'header' ),
 					'footer'  => section_info( 'footer' ),
 					'single'  => section_info( 'single' ),
@@ -98,13 +110,13 @@ function assets(): void {
 					'error'   => section_info( 'error' ),
 					'product' => section_info( 'product' ),
 				) : null,
-				'title'      => get_the_title( $id ),
-				'home'       => admin_url( 'admin.php?page=dusk-builder' ),
-				'logo'       => plugins_url( 'logo.svg', __FILE__ ),
-				'publish'    => current_user_can( 'publish_pages' ) && allowed( 'publish' ),
-				'publicPage' => 'publish' === get_post_status( $id ),
-				'view'       => get_permalink( $id ),
-				'site'       => get_bloginfo( 'name' ),
+				'title'       => get_the_title( $id ),
+				'home'        => admin_url( 'admin.php?page=dusk-builder' ),
+				'logo'        => plugins_url( 'logo.svg', __FILE__ ),
+				'publish'     => current_user_can( 'publish_pages' ) && allowed( 'publish' ),
+				'publicPage'  => 'publish' === get_post_status( $id ),
+				'view'        => get_permalink( $id ),
+				'site'        => get_bloginfo( 'name' ),
 			),
 			JSON_HEX_TAG | JSON_HEX_AMP
 		) . ';',

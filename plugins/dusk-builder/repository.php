@@ -74,6 +74,9 @@ function handle( \WP_REST_Request $request ) {
 		if ( 'preview' === $op ) {
 			return new \WP_REST_Response( array( 'html' => render_layout( $doc, $id ) ), 200, array( 'Cache-Control' => 'private, no-store' ) );
 		}
+		if ( 'detach' === $op && ! allowed( 'detach' ) ) {
+			return problem( 403 );
+		}
 		if ( 'draft' !== $op && ( ! current_user_can( 'publish_pages' ) || ! allowed( 'publish' ) ) ) {
 			return problem( 403 );
 		}

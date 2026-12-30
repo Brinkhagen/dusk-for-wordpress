@@ -19,11 +19,11 @@ The plugin registers 90 kinds including layout containers, data sources and nati
 | Components | Linked public component, private source exclusion, editable copy endpoint, personal templates and shortcode. Seven starter layouts in source | [Pin, update, detach and resume live updates](evidence/versions.txt) passed. NOT_RUN all starter combinations | Parameter overrides and dependency graph |
 | Theme | Additive header/footer and single, home/archive, search, 404 and product replacements. Tested [author, category and tag intersections and exclusions](evidence/routes.txt), assignment, fallback and native variation page | NOT_RUN broader themes, taxonomy permutations and multiple cache layers | Full header/footer replacement, competing rule priority chains and custom post type designer |
 | Persistence | Shared draft, autosave, conflicts, preview, publication, restore and layout history. Browser and WP-CLI fixtures | NOT_RUN simultaneous writers, disk pressure and data recovery | Offline edits, merging and collaborative presence |
-| Access | Admin restrictions, native, draft-only and disabled, stale policy, subscriber denial and object restrictions | NOT_RUN all custom role combinations | Per-action grants and serialized concurrent policy writes |
+| Access | [Five per-role restrictions and four-writer race](evidence/roles.txt), native, draft-only and disabled, stale policy, subscriber denial and object restrictions | NOT_RUN all custom role combinations and network-wide races | Per-page delegation beyond core capabilities |
 | Integrations | [Approved shortcode aliases and active widget areas](evidence/sources.txt), WordPress, WooCommerce, local actions, public fields and versioned form provider fixtures | BLOCKED live external services and version certification | AI Bridge, Backup, Doctor, SEO, Media, Hub and MCP workflows |
 | Extension SDK | Typed properties and bounded manifests tested locally | NOT_RUN provider conflict matrix | Third-party widget and asset registration |
 | Migration | Schema 1 draft round trip and invalid input rejection | BLOCKED comparison against a clean authorized runtime | Third-party format migration, loss report, inert review and portable media |
-| Languages | 406 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
+| Languages | 411 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
 
 ## Follow-up behavior coverage
 

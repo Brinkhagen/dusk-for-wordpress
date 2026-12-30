@@ -18,7 +18,7 @@ add_action(
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => static function () {
-					return allowed( 'publish' ) && current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' );
+					return allowed( 'publish' ) && allowed( 'sections' ) && current_user_can( 'edit_theme_options' ) && current_user_can( 'publish_pages' );
 				},
 				'callback'            => __NAMESPACE__ . '\assign_section',
 			)

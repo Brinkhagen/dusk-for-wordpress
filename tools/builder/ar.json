@@ -404,5 +404,10 @@
   "Private attachment": "مرفق خاص",
   "Optional": "اختياري",
   "Attachment (JPEG, PNG or PDF, up to 1 MiB)": "مرفق (JPEG أو PNG أو PDF، حتى 1 ميبيبايت)",
-  "Download attachment": "تنزيل المرفق"
+  "Download attachment": "تنزيل المرفق",
+  "Block personal library": "حظر المكتبة الشخصية",
+  "Block copying linked layouts": "منع نسخ التخطيطات المرتبطة",
+  "Block creating pinned versions": "منع تثبيت النسخ",
+  "Block removing live layouts": "منع إزالة التخطيطات المنشورة",
+  "Block template assignments": "منع تعيين القوالب"
 }

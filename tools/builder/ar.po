@@ -121,6 +121,21 @@ msgstr "أسفل تفاصيل الفاتورة"
 msgid "Beside billing details"
 msgstr "بجانب تفاصيل الفاتورة"
 
+msgid "Block copying linked layouts"
+msgstr "منع نسخ التخطيطات المرتبطة"
+
+msgid "Block creating pinned versions"
+msgstr "منع تثبيت النسخ"
+
+msgid "Block personal library"
+msgstr "حظر المكتبة الشخصية"
+
+msgid "Block removing live layouts"
+msgstr "منع إزالة التخطيطات المنشورة"
+
+msgid "Block template assignments"
+msgstr "منع تعيين القوالب"
+
 msgid "Breadcrumbs"
 msgstr "مسار التنقل"
 

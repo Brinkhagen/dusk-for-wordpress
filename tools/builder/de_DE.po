@@ -121,6 +121,21 @@ msgstr "Unter den Rechnungsdetails"
 msgid "Beside billing details"
 msgstr "Neben den Rechnungsdetails"
 
+msgid "Block copying linked layouts"
+msgstr "Kopieren verknüpfter Layouts sperren"
+
+msgid "Block creating pinned versions"
+msgstr "Fixieren von Versionen sperren"
+
+msgid "Block personal library"
+msgstr "Persönliche Bibliothek sperren"
+
+msgid "Block removing live layouts"
+msgstr "Entfernen veröffentlichter Layouts sperren"
+
+msgid "Block template assignments"
+msgstr "Vorlagenzuordnung sperren"
+
 msgid "Breadcrumbs"
 msgstr "Brotkrumennavigation"
 
