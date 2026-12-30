@@ -86,6 +86,12 @@ final class Plugin {
 		}
 		try {
 			Schedules::arm( $plan );
+			if ( 'database' !== $plan['mode'] ) {
+				$plan['kind'] = 'scheduled';
+				self::vault()->worker( 'queue', $plan );
+				self::reschedule( true );
+				return;
+			}
 			$result  = self::vault()->run( 'scheduled', $plan );
 			$message = __( 'Verified ZIP', 'dusk-backup' ) . ' • SHA-256 ' . $result['sha256'];
 		} catch ( \Throwable $e ) {
@@ -93,6 +99,29 @@ final class Plugin {
 		}
 		if ( ! empty( $plan['mail'] ) ) {
 			wp_mail( get_option( 'admin_email' ), 'DUSK Backup', $message );
+		}
+	}
+
+	/** Replace the watchdog after committing a batch. */
+	private static function reschedule( bool $pending ): void {
+		delete_option( 'dusk_backup_attempts' );
+		wp_clear_scheduled_hook( 'dusk_backup_step' );
+		if ( $pending ) {
+			Vault::check( true === wp_schedule_single_event( time() + 5, 'dusk_backup_step' ), 'schedule' );
+		}
+	}
+
+	/** Notify the originating schedule only after verified publication. */
+	private static function completed( array $item ): void {
+		if ( ! isset( $item['id'] ) ) {
+			return;
+		}
+		do_action( 'dusk_backup_completed', $item['kind'], $item );
+		if ( 'scheduled' === $item['kind'] ) {
+			$plan = Schedules::profiles()[ $item['profile'] ] ?? array();
+			if ( ! empty( $plan['mail'] ) ) {
+				wp_mail( get_option( 'admin_email' ), 'DUSK Backup', __( 'Verified ZIP', 'dusk-backup' ) . ' • SHA-256 ' . $item['sha256'] );
+			}
 		}
 	}
 
@@ -110,13 +139,8 @@ final class Plugin {
 		wp_schedule_single_event( time() + 300, 'dusk_backup_step' );
 		try {
 			$item = self::vault()->worker( 'step' );
-			delete_option( 'dusk_backup_attempts' );
-			wp_clear_scheduled_hook( 'dusk_backup_step' );
-			if ( isset( $item['state'] ) ) {
-				wp_schedule_single_event( time() + 5, 'dusk_backup_step' );
-			} elseif ( isset( $item['id'] ) ) {
-				do_action( 'dusk_backup_completed', 'create', $item );
-			}
+			self::reschedule( isset( $item['state'] ) );
+			self::completed( $item );
 		} catch ( \Throwable $failure ) {
 			// A later event retries the last committed checkpoint up to three times.
 			do_action( 'dusk_backup_worker_error', $attempts + 1 );
@@ -162,6 +186,7 @@ final class Plugin {
 					'mode'     => $request['mode'] ?? 'full',
 					'id'       => (string) $request['id'],
 					'parent'   => (string) $request['parent'],
+					'task'     => (string) $request['task'],
 					'resume'   => true === $request['resume'],
 					'keep'     => absint( $request['keep'] ),
 					'hours'    => max( 1, absint( $request['hours'] ) ),
@@ -207,13 +232,8 @@ final class Plugin {
 					$saved = Schedules::save( $args, 'remove_plan' === $action );
 				} elseif ( in_array( $action, array( 'queue', 'step', 'cancel' ), true ) ) {
 					$item = $vault->worker( $action, $args );
-					delete_option( 'dusk_backup_attempts' );
-					wp_clear_scheduled_hook( 'dusk_backup_step' );
-					if ( 'cancel' !== $action && isset( $item['state'] ) ) {
-						Vault::check( true === wp_schedule_single_event( time() + 2, 'dusk_backup_step' ), 'schedule' );
-					} elseif ( isset( $item['id'] ) ) {
-						do_action( 'dusk_backup_completed', 'create', $item );
-					}
+					self::reschedule( isset( $item['state'] ) );
+					self::completed( $item );
 				} else {
 					Vault::check( in_array( $action, array( 'create', 'verify', 'delete', 'restore' ), true ), 'mode' );
 					if ( in_array( $action, array( 'restore', 'delete' ), true ) ) {

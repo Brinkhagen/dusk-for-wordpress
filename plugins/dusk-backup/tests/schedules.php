@@ -28,4 +28,21 @@ foreach([$a,$b] as $id){
     Vault::check($call($delete+['confirm'=>$id])->get_status()===200 && !wp_next_scheduled('dusk_backup_tick',[$id]),'delete');
 }
 Vault::check(count($items)===count(Dusk\Backup\Plugin::vault()->status()['items']),'preserve archives');
+$third=$call(['name'=>'Worker','mode'=>'files','exclude'=>"wp-admin\nwp-includes\nwp-content"]+$base);
+Vault::check(200===$third->get_status(),'file schedule');
+$c=$third->get_data()['saved'];
+foreach ([1,2] as $cycle) {
+    do_action('dusk_backup_tick',$c);
+    $active=Dusk\Backup\Plugin::vault();
+    Vault::check($active->status()['pending'] && wp_next_scheduled('dusk_backup_step'),'armed file batch');
+    for ($i=0;$i<12 && $active->status()['pending'];++$i) {
+        wp_clear_scheduled_hook('dusk_backup_step');
+        do_action('dusk_backup_step');
+    }
+    $points=array_filter($active->status()['items'],fn($i)=>($i['profile']??'')===$c);
+    Vault::check(!$active->status()['pending'] && count($points)===1 && reset($points)['kind']==='scheduled','file retention');
+    $active->run('verify',reset($points));
+}
+Vault::check($call(['action'=>'remove_plan','profile'=>$c,'confirm'=>$c])->get_status()===200,'remove file plan');
+echo "Scheduled file queue and independent retention passed.\n";
 echo "Independent schedule events, validation, rotation and removal passed.\n";

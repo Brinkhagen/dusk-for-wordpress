@@ -54,6 +54,24 @@ try {
         }
         Vault::check(count($small->status()['items'])===1 && !glob($limited.'/*.rows') && !glob($limited.'/*.part'),'partial publication');
         $small->run('verify',$small->status()['items'][0]);
+        $folder=dirname(DUSK_BACKUP_DIR).'/limited-files';
+        mkdir($folder,0700);
+        file_put_contents($folder.'/data',random_bytes(1048576));
+        $batch=new Vault($folder,$limited);
+        $batch->worker('queue',['mode'=>'files']);
+        file_put_contents($limited.'/reserved',str_repeat('x',disk_free_space($limited)-1048576));
+        try {
+            $batch->worker('step');
+            throw new RuntimeException('Unexpected limited batch success');
+        } catch (Throwable $error) {
+            Vault::check($error->getMessage()==='space','file budget');
+        }
+        Vault::check($batch->status()['pending'] && count($batch->status()['items'])===1,'preserved queue');
+        unlink($limited.'/reserved');
+        $resumed=$batch->worker('step');
+        $batch->run('verify',$resumed);
+        Vault::check(count($batch->status()['items'])===2,'capacity recovery');
+        echo "File queue recovered after space was returned.\n";
         echo "Real limited filesystem write failure, cleanup and prior archive verification passed.\n";
     }
     $vault=Plugin::vault();

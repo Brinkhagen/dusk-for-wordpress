@@ -35,6 +35,7 @@ jobs:
           php tests/changes.php
           php tests/calendar.php
           python3 tests/interruption.py
+          python3 tests/batches.py
           python3 tests/cloud.py
           php tests/migration.php
           php tests/queue.php

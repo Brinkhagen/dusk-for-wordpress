@@ -25,6 +25,12 @@ unlink($root.'/1');
 file_put_contents($root.'/2','changed');
 file_put_contents($root.'/extra','new');
 $vault->worker('queue',['mode'=>'files','parent'=>$original['id']]);
+try {
+    (new Vault($root,$store,null,'different-key'))->worker('step');
+    throw new RuntimeException('worker accepted changed key');
+} catch (RuntimeException $error) {
+    Vault::check($error->getMessage()==='key','changed worker credentials');
+}
 putenv('DUSK_WORKER_DIR='.$dir);
 $proc = proc_open([PHP_BINARY,__FILE__],[0=>STDIN,1=>STDOUT,2=>STDERR],$pipes);
 $status=proc_close($proc);

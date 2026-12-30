@@ -381,7 +381,7 @@ function progress() {
     const job=data?.job, l=labels();
     if(data?.pending && !active) {
         const part=job?.total ? Math.floor(100*job.count/job.total) : 0;
-        app.querySelector('#job').innerHTML=`<section><header><b>${data.attempts>=3?t(__('Paused after three attempts','dusk-backup'),'Nach drei Versuchen pausiert'):l.queue} · ${part}%</b><div class="actions">${button('step',l.step)}${button('cancel',l.cancel)}</div></header><progress aria-label="${l.queue}" value="${part}" max="100"></progress><small>${job?.count||0} / ${job?.total||'—'} · ${job?.reused||0} ${t(__('reused','dusk-backup'),'wiederverwendet')}</small></section>`;
+        app.querySelector('#job').innerHTML=`<section><header><b>${data.attempts>=3?t(__('Paused after three attempts','dusk-backup'),'Nach drei Versuchen pausiert'):l[job?.state]||l.queue} · ${part}%</b><div class="actions">${button('step',l.step)}${button('cancel',l.cancel)}</div></header><progress aria-label="${l.queue}" value="${part}" max="100"></progress><small>${job?.count||0} / ${job?.total||'—'} · ${job?.reused||0} ${t(__('reused','dusk-backup'),'wiederverwendet')}</small></section>`;
         return;
     }
     const running=!data?.recovery && job && !['done','error','cancelled'].includes(job.state);
@@ -394,13 +394,27 @@ async function request(payload) {
     if(!res.ok) throw new Error(String(result.code).replace('dusk_backup_',''));
     return result;
 }
-async function load(payload) {
+// Foreground mode still commits each batch separately. Closing the tab leaves WP-Cron armed.
+async function follow(task) {
+    while(data?.pending && data.job?.task===task && !document.hidden) {
+        await new Promise(resolve=>setTimeout(resolve,250));
+        if(active || fault || !data?.pending || data.job?.task!==task || app.querySelector('dialog')?.open)return;
+        await load({action:'step',task});
+    }
+}
+async function load(payload,foreground=false) {
     if(active) return;
     active=true;
     fault=notice='';
     progress();
     try {
+        if(['step','cancel'].includes(payload?.action) && data?.job?.task)payload.task=data.job.task;
         data=await request(payload);
+        if(!data.pending)delete sessionStorage.duskForeground;
+        else if(data.job?.task && (foreground || (!payload && sessionStorage.duskForeground===data.job.task && data.attempts<3))){
+            sessionStorage.duskForeground=data.job.task;
+            follow(data.job.task);
+        }
         if(data.saved!=null)profile=data.saved;
         if(payload?.action==='dispatch')notice=labels().queued;
         if(payload && !['dispatch','setup','queue','step','cancel'].includes(payload.action)) notice=labels()[payload.action]+' · '+labels().done;
@@ -451,7 +465,7 @@ app.addEventListener('click',e=>{
         if(confirm(t(__('Overwrite this site again using the original restore point?','dusk-backup'),'Diese Website erneut mit dem ursprünglichen Wiederherstellungspunkt überschreiben?')))return load({action:'restore',id,mode,confirm:id,resume:true});
         return;
     }
-    if(a==='step')return load({action:a});
+    if(a==='step')return load({action:a},true);
     if(a==='cancel'){if(confirm(t(__('Discard this unfinished backup?','dusk-backup'),'Unfertige Sicherung verwerfen?')))return load({action:a});return;}
     if(a==='download'){
         active=true;
@@ -487,8 +501,8 @@ app.addEventListener('submit',e=>{
     const f=e.target;
     app.querySelector('dialog').close();
     const values=Object.fromEntries(new FormData(f));
-    const action=f.dataset.task==='create' && values.worker && values.mode!=='database'?'queue':f.dataset.task;
-    load({action,id:f.dataset.id,...values});
+    const action=f.dataset.task==='create' && values.mode!=='database'?'queue':f.dataset.task;
+    load({action,id:f.dataset.id,...values},action==='queue' && !values.worker);
 });
 setInterval(async()=>{
     if(!data || data.setup || document.hidden || (active && tab==='migration')) return;
