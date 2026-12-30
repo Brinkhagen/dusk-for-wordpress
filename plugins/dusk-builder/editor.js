@@ -367,52 +367,94 @@
     ).replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, k) => entities[k]).trim();
   }
   function convert(input, accent) {
-    const rows = [], skipped = [], images = [];
+    const rows = [], skipped = [], mapped = [], images = [];
     let count = 0;
     function walk(list, depth, parent) {
       if (!Array.isArray(list)) throw Error();
       list.forEach((value, i) => {
         if (++count > 3e3 || depth > 8) throw Error();
         const node = record(value), path2 = parent + (i + 1), type = node.elType;
+        const source = typeof node.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(node.id) ? node.id : path2;
         if (type === "section" || type === "column" || type === "container") {
           const start = rows.length;
           rows.push(create(type === "section" ? "grid" : "stack", "", depth));
           walk(node.elements, depth + 1, path2 + ".");
           if (rows.length === start + 1) rows.pop();
+          else
+            mapped.push({
+              path: path2,
+              source,
+              row: rows[start].id,
+              ignored: Object.keys(node.settings ?? {})
+            });
           return;
         }
         if (type !== "widget" || typeof node.widgetType !== "string")
           throw Error();
         const kind = node.widgetType;
-        const omit = () => skipped.push(path2 + " \xB7 " + kind.slice(0, 80));
+        const omit = (reason) => skipped.push({ path: path2, source, kind: kind.slice(0, 80), reason });
         if (!["heading", "text-editor", "button", "image"].includes(kind))
-          return omit();
-        const s = record(node.settings);
+          return omit("unsupported");
+        const s = record(
+          Array.isArray(node.settings) && !node.settings.length ? {} : node.settings ?? {}
+        );
+        if (s.__dynamic__ && Object.keys(s.__dynamic__).length)
+          return omit("dynamic");
+        function add(row) {
+          const used = new Set(
+            kind === "image" ? ["image"] : kind === "button" ? ["text", "link"] : kind === "heading" ? ["title"] : ["editor"]
+          );
+          if (s.align === "center" || s.align === "start" || s.align === "end") {
+            row.align = s.align;
+            used.add("align");
+          }
+          if (kind !== "image") {
+            for (const [suffix, prop] of [
+              ["", "size"],
+              ["_tablet", "tablet"],
+              ["_mobile", "phone"]
+            ]) {
+              const key = "typography_font_size" + suffix, v = s[key];
+              if (!v || typeof v !== "object" || Array.isArray(v)) continue;
+              const { unit, size } = record(v);
+              if (unit === "px" && typeof size === "number" && Number.isInteger(size) && size >= 10 && size <= 128) {
+                row[prop] = size;
+                used.add(key);
+              }
+            }
+          }
+          mapped.push({
+            path: path2,
+            source,
+            row: row.id,
+            ignored: Object.keys(s).filter((k) => !used.has(k))
+          });
+          rows.push(row);
+        }
         if (kind === "image") {
           const image = record(s.image), row = create("image", plain(image.alt), depth);
           images.push({
             id: row.id,
             label: path2 + " \xB7 " + (typeof image.url === "string" ? image.url.split(/[?#]/)[0].split("/").pop()?.slice(0, 100) || kind : kind)
           });
-          rows.push(row);
+          add(row);
           return;
         }
         const text = plain(
           kind === "heading" ? s.title : kind === "button" ? s.text : s.editor
         );
-        if (!text) return omit();
+        if (!text) return omit("empty");
         if (kind === "button") {
           const url = s.link ? record(s.link).url : null;
           if (typeof url !== "string" || !/^(https:\/\/[^\s\\]+|\/(?![\/\\])[^\s\\]*|#[\w-]+)$/i.test(url))
-            return omit();
-          rows.push({ ...create("button", text, depth), extra: url });
-        } else
-          rows.push(create(kind === "heading" ? "heading" : "text", text, depth));
+            return omit("link");
+          add({ ...create("button", text, depth), extra: url });
+        } else add(create(kind === "heading" ? "heading" : "text", text, depth));
       });
     }
     walk(record(input).content, 0, "");
     const doc = { version: 1, accent, rows };
-    return { doc, skipped, images };
+    return { doc, skipped, images, mapped };
   }
 
   // query.tsx
@@ -1747,12 +1789,12 @@
       ]
     };
   }
-  function saveFile(doc) {
+  function saveFile(doc, prefix = "dusk-") {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
       new Blob([JSON.stringify(doc)], { type: "application/json" })
     );
-    a.download = "dusk-" + c.id + ".json";
+    a.download = prefix + c.id + ".json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   }
@@ -2794,9 +2836,27 @@
           }
         }
       )), review && /* @__PURE__ */ React3.createElement("section", { "aria-live": "polite" }, /* @__PURE__ */ React3.createElement("h3", null, __3("Migration review", "dusk-builder")), /* @__PURE__ */ React3.createElement("p", null, __3(
-        "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.",
+        "Structure, plain text, buttons, reassigned images, logical alignment and supported pixel sizes transfer. Other styles, actions and dynamic content are omitted.",
         "dusk-builder"
-      )), /* @__PURE__ */ React3.createElement("details", null, /* @__PURE__ */ React3.createElement("summary", null, __3("Imported rows", "dusk-builder"), " (", review.doc.rows.length, ")"), /* @__PURE__ */ React3.createElement("ol", null, review.doc.rows.map((r) => /* @__PURE__ */ React3.createElement("li", { key: r.id }, r.type, " ", r.text.slice(0, 100), " ", r.type === "button" && r.extra)))), /* @__PURE__ */ React3.createElement("p", null, __3("Skipped widgets", "dusk-builder"), " (", review.skipped.length, ")"), review.skipped.map((item) => /* @__PURE__ */ React3.createElement("div", { key: item }, item)), review.images.map(({ id, label }) => /* @__PURE__ */ React3.createElement("button", { key: id, onClick: () => assign(id) }, __3("Assign local image", "dusk-builder"), " ", label, " ", review.doc.rows.find((r) => r.id === id)?.extra)), /* @__PURE__ */ React3.createElement(
+      )), /* @__PURE__ */ React3.createElement("details", null, /* @__PURE__ */ React3.createElement("summary", null, __3("Imported rows", "dusk-builder"), " (", review.doc.rows.length, ")"), /* @__PURE__ */ React3.createElement("ol", null, review.doc.rows.map((r) => /* @__PURE__ */ React3.createElement("li", { key: r.id }, r.type, " ", r.text.slice(0, 100), " ", r.type === "button" && r.extra)))), /* @__PURE__ */ React3.createElement("p", null, __3("Skipped widgets", "dusk-builder"), " (", review.skipped.length, ")"), review.skipped.map((item) => /* @__PURE__ */ React3.createElement("div", { key: item.path }, item.source, " \xB7 ", item.kind, " \xB7", " ", {
+        unsupported: __3("Unsupported widget", "dusk-builder"),
+        link: __3("Invalid destination", "dusk-builder"),
+        empty: __3("Missing text", "dusk-builder"),
+        dynamic: __3("Dynamic binding", "dusk-builder")
+      }[item.reason])), /* @__PURE__ */ React3.createElement(
+        "button",
+        {
+          onClick: () => saveFile(
+            {
+              version: 1,
+              mapped: review.mapped,
+              skipped: review.skipped
+            },
+            "dusk-review-"
+          )
+        },
+        __3("Download migration report", "dusk-builder")
+      ), review.images.map(({ id, label }) => /* @__PURE__ */ React3.createElement("button", { key: id, onClick: () => assign(id) }, __3("Assign local image", "dusk-builder"), " ", label, " ", review.doc.rows.find((r) => r.id === id)?.extra)), /* @__PURE__ */ React3.createElement(
         "button",
         {
           disabled: !review.doc.rows.length || review.doc.rows.some(

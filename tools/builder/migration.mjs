@@ -53,7 +53,19 @@ try {
       {
         elType: "container",
         elements: [
-          widget("heading", { title: "Migrated &amp; verified" }),
+          {
+            id: "heading1",
+            ...widget("heading", {
+              title: "Migrated &amp; verified",
+              align: "center",
+              typography_font_size_mobile: { unit: "px", size: 26 },
+              shadow: "secret",
+            }),
+          },
+          widget("heading", {
+            title: "Hidden",
+            __dynamic__: { title: "secret" },
+          }),
           widget("text-editor", {
             editor:
               '<p>First line</p><img src="https://remote.invalid/no">Second line',
@@ -85,7 +97,23 @@ try {
   const use = button("Use converted layout");
   await use.waitFor();
   assert.ok(await use.isDisabled());
-  await root.getByText("Skipped widgets (2)").waitFor();
+  await root.getByText("Skipped widgets (3)").waitFor();
+  const [report] = await Promise.all([
+    page.waitForEvent("download"),
+    button("Download migration report").click(),
+  ]);
+  const raw = await (
+    await import("node:fs/promises")
+  ).readFile(await report.path(), "utf8");
+  assert.doesNotMatch(raw, /secret|remote.invalid|javascript:|<script/);
+  const review = JSON.parse(raw);
+  assert.deepEqual(
+    review.skipped.map((s) => s.reason),
+    ["dynamic", "link", "unsupported"],
+  );
+  assert.deepEqual(review.mapped.find((s) => s.source === "heading1").ignored, [
+    "shadow",
+  ]);
   await root.getByText(/Assign local image/).click();
   await page.getByRole("tab", { name: "Media Library" }).click();
   await page.locator(".attachments .attachment").first().click();
@@ -119,7 +147,16 @@ try {
   const confirm = page.waitForEvent("dialog");
   await input.setInputFiles(await file.path());
   await (await confirm).accept();
+  assert.equal(json.rows[1].phone, 26);
+  assert.equal(json.rows[1].align, "center");
   await apply();
+  assert.equal(
+    await guest
+      .getByText("Migrated & verified", { exact: true })
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSize),
+    "26px",
+  );
   await guest
     .getByText("Migrated & verified", { exact: true })
     .first()
@@ -144,7 +181,7 @@ try {
   assert.match(await guest.locator("body").innerText(), /Second line/);
   assert.deepEqual(blocked, []);
   console.log(
-    "PASS migration: 5 rows, 2 omissions, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px",
+    "PASS migration: 5 rows, 3 omissions with reason codes, value-free loss report, 26px mobile size, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px",
   );
 
   assert.deepEqual(errors, []);

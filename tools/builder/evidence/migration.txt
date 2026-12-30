@@ -1,1 +1,1 @@
-PASS migration: 5 rows, 2 omissions, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px
+PASS migration: 5 rows, 3 omissions with reason codes, value-free loss report, 26px mobile size, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px

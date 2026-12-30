@@ -185,7 +185,7 @@ Run roles.mjs on an isolated fresh site with English admin credentials and a pub
 
 ### Import review
 
-Library → Import JSON accepts native layout version 1 or a content array with section, column, container and widget nodes. Foreign headings, text-editor content (plain text), buttons and images are converted locally. The review lists skipped widget paths and requires a WordPress image selection for every image. Review all links and text before replacing a draft. No remote media is fetched. This is a lossy conversion, not a site backup. Native exports still refer to local IDs.
+Library → Import JSON accepts native layout version 1 or a content array with section, column, container and widget nodes. Foreign headings, text-editor content (plain text), buttons and images are converted locally. The review maps logical alignment and whole pixel typography (10–128, desktop, tablet and phone). Download the local JSON report before applying. It lists source IDs or paths, destination row IDs, ignored top-level setting names and omission reasons without storing setting values. Keep the original file for manual recovery of nested settings. The review lists skipped widget paths and requires a WordPress image selection for every image. Review all links and text before replacing a draft. No remote media is fetched. This is a lossy conversion, not a site backup. Native exports still refer to local IDs.
 
 Run node migration.mjs with the same environment as versions.mjs on an isolated English WordPress site with one public PNG in Media Library and a disposable published PAGE. The script replaces the page layout. npm test covers malformed nodes, image IDs, depth and size.
 

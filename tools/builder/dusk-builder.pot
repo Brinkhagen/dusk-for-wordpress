@@ -332,6 +332,9 @@ msgstr ""
 msgid "Download attachment"
 msgstr ""
 
+msgid "Download migration report"
+msgstr ""
+
 msgid "Draft only"
 msgstr ""
 
@@ -351,6 +354,9 @@ msgid "Duration in milliseconds"
 msgstr ""
 
 msgid "Dynamic"
+msgstr ""
+
+msgid "Dynamic binding"
 msgstr ""
 
 msgid "Edit on canvas"
@@ -541,6 +547,9 @@ msgstr ""
 msgid "Interactive"
 msgstr ""
 
+msgid "Invalid destination"
+msgstr ""
+
 msgid "Invalid layout or unavailable preview."
 msgstr ""
 
@@ -620,6 +629,9 @@ msgid "Midnight"
 msgstr ""
 
 msgid "Migration review"
+msgstr ""
+
+msgid "Missing text"
 msgstr ""
 
 msgid "Modal dialog"
@@ -710,11 +722,6 @@ msgid "One question per step"
 msgstr ""
 
 msgid "Only sources approved by this site can be displayed."
-msgstr ""
-
-msgid ""
-"Only structure, plain text, buttons and reassigned images transfer. Styles, "
-"actions and dynamic settings are discarded."
 msgstr ""
 
 msgid "Open builder"
@@ -1103,6 +1110,12 @@ msgstr ""
 msgid "Stock"
 msgstr ""
 
+msgid ""
+"Structure, plain text, buttons, reassigned images, logical alignment and "
+"supported pixel sizes transfer. Other styles, actions and dynamic content "
+"are omitted."
+msgstr ""
+
 msgid "Studio layout"
 msgstr ""
 
@@ -1200,6 +1213,9 @@ msgid "Undo"
 msgstr ""
 
 msgid "Unnest"
+msgstr ""
+
+msgid "Unsupported widget"
 msgstr ""
 
 msgid "Untitled"

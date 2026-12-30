@@ -411,11 +411,16 @@
   "Block removing live layouts": "Entfernen veröffentlichter Layouts sperren",
   "Block template assignments": "Vorlagenzuordnung sperren",
   "Migration review": "Migrationsvorschau",
-  "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.": "Nur Struktur, Klartext, Schaltflächen und neu zugeordnete Bilder werden übernommen. Stile, Aktionen und dynamische Einstellungen entfallen.",
   "Imported rows": "Importierte Zeilen",
   "Skipped widgets": "Ausgelassene Widgets",
   "Assign local image": "Lokales Bild zuordnen",
   "Use converted layout": "Konvertiertes Layout übernehmen",
   "Cancel": "Abbrechen",
-  "Purchase action": "Kaufaktion"
+  "Purchase action": "Kaufaktion",
+  "Structure, plain text, buttons, reassigned images, logical alignment and supported pixel sizes transfer. Other styles, actions and dynamic content are omitted.": "Struktur, Klartext, Schaltflächen, neu zugeordnete Bilder, logische Ausrichtung und unterstützte Pixelgrößen werden übernommen. Andere Stile, Aktionen und dynamische Inhalte entfallen.",
+  "Download migration report": "Migrationsbericht herunterladen",
+  "Dynamic binding": "Dynamische Bindung",
+  "Missing text": "Fehlender Text",
+  "Invalid destination": "Ungültiges Ziel",
+  "Unsupported widget": "Nicht unterstütztes Widget"
 }

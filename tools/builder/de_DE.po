@@ -342,6 +342,9 @@ msgstr "Ist ungleich"
 msgid "Download attachment"
 msgstr "Anhang herunterladen"
 
+msgid "Download migration report"
+msgstr "Migrationsbericht herunterladen"
+
 msgid "Draft only"
 msgstr "Nur Entwürfe"
 
@@ -362,6 +365,9 @@ msgstr "Dauer in Millisekunden"
 
 msgid "Dynamic"
 msgstr "Dynamisch"
+
+msgid "Dynamic binding"
+msgstr "Dynamische Bindung"
 
 msgid "Edit on canvas"
 msgstr "Direkt bearbeiten"
@@ -553,6 +559,9 @@ msgstr "Kopie einfügen"
 msgid "Interactive"
 msgstr "Interaktiv"
 
+msgid "Invalid destination"
+msgstr "Ungültiges Ziel"
+
 msgid "Invalid layout or unavailable preview."
 msgstr "Ungültiges Layout oder Vorschau nicht verfügbar."
 
@@ -633,6 +642,9 @@ msgstr "Mitternacht"
 
 msgid "Migration review"
 msgstr "Migrationsvorschau"
+
+msgid "Missing text"
+msgstr "Fehlender Text"
 
 msgid "Modal dialog"
 msgstr "Dialogfenster"
@@ -724,13 +736,6 @@ msgstr "Eine Frage pro Schritt"
 
 msgid "Only sources approved by this site can be displayed."
 msgstr "Nur von dieser Website freigegebene Quellen sind verfügbar."
-
-msgid ""
-"Only structure, plain text, buttons and reassigned images transfer. Styles, "
-"actions and dynamic settings are discarded."
-msgstr ""
-"Nur Struktur, Klartext, Schaltflächen und neu zugeordnete Bilder werden "
-"übernommen. Stile, Aktionen und dynamische Einstellungen entfallen."
 
 msgid "Open builder"
 msgstr "Builder öffnen"
@@ -1120,6 +1125,15 @@ msgstr "Angeheftete Mitteilung"
 msgid "Stock"
 msgstr "Bestand"
 
+msgid ""
+"Structure, plain text, buttons, reassigned images, logical alignment and "
+"supported pixel sizes transfer. Other styles, actions and dynamic content "
+"are omitted."
+msgstr ""
+"Struktur, Klartext, Schaltflächen, neu zugeordnete Bilder, logische "
+"Ausrichtung und unterstützte Pixelgrößen werden übernommen. Andere Stile, "
+"Aktionen und dynamische Inhalte entfallen."
+
 msgid "Studio layout"
 msgstr "Studiolayout"
 
@@ -1219,6 +1233,9 @@ msgstr "Rückgängig"
 
 msgid "Unnest"
 msgstr "Ausrücken"
+
+msgid "Unsupported widget"
+msgstr "Nicht unterstütztes Widget"
 
 msgid "Untitled"
 msgstr "Ohne Titel"

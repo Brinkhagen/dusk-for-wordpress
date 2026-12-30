@@ -411,11 +411,16 @@
   "Block removing live layouts": "منع إزالة التخطيطات المنشورة",
   "Block template assignments": "منع تعيين القوالب",
   "Migration review": "مراجعة الترحيل",
-  "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.": "يتم نقل البنية والنص العادي والأزرار والصور المعاد تعيينها فقط. تُحذف الأنماط والإجراءات والإعدادات الديناميكية.",
   "Imported rows": "الصفوف المستوردة",
   "Skipped widgets": "العناصر المتخطاة",
   "Assign local image": "تعيين صورة محلية",
   "Use converted layout": "استخدام التخطيط المحول",
   "Cancel": "إلغاء",
-  "Purchase action": "إجراء الشراء"
+  "Purchase action": "إجراء الشراء",
+  "Structure, plain text, buttons, reassigned images, logical alignment and supported pixel sizes transfer. Other styles, actions and dynamic content are omitted.": "يتم نقل البنية والنص والأزرار والصور المعينة والمحاذاة المنطقية وأحجام البكسل المدعومة. تُستبعد بقية الأنماط والإجراءات والمحتوى الديناميكي.",
+  "Download migration report": "تنزيل تقرير الترحيل",
+  "Dynamic binding": "ارتباط ديناميكي",
+  "Missing text": "نص مفقود",
+  "Invalid destination": "وجهة غير صالحة",
+  "Unsupported widget": "عنصر غير مدعوم"
 }

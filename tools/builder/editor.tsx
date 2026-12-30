@@ -219,12 +219,12 @@ function starter(): Layout {
     ],
   };
 }
-function saveFile(doc: Layout) {
+function saveFile(doc: unknown, prefix = "dusk-") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(doc)], { type: "application/json" }),
   );
-  a.download = "dusk-" + c.id + ".json";
+  a.download = prefix + c.id + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -1621,7 +1621,7 @@ function App({ data }: { data: State }) {
                   <h3>{__("Migration review", "dusk-builder")}</h3>
                   <p>
                     {__(
-                      "Only structure, plain text, buttons and reassigned images transfer. Styles, actions and dynamic settings are discarded.",
+                      "Structure, plain text, buttons, reassigned images, logical alignment and supported pixel sizes transfer. Other styles, actions and dynamic content are omitted.",
                       "dusk-builder",
                     )}
                   </p>
@@ -1644,8 +1644,32 @@ function App({ data }: { data: State }) {
                     {review.skipped.length})
                   </p>
                   {review.skipped.map((item) => (
-                    <div key={item}>{item}</div>
+                    <div key={item.path}>
+                      {item.source} · {item.kind} ·{" "}
+                      {
+                        {
+                          unsupported: __("Unsupported widget", "dusk-builder"),
+                          link: __("Invalid destination", "dusk-builder"),
+                          empty: __("Missing text", "dusk-builder"),
+                          dynamic: __("Dynamic binding", "dusk-builder"),
+                        }[item.reason]
+                      }
+                    </div>
                   ))}
+                  <button
+                    onClick={() =>
+                      saveFile(
+                        {
+                          version: 1,
+                          mapped: review.mapped,
+                          skipped: review.skipped,
+                        },
+                        "dusk-review-",
+                      )
+                    }
+                  >
+                    {__("Download migration report", "dusk-builder")}
+                  </button>
                   {review.images.map(({ id, label }) => (
                     <button key={id} onClick={() => assign(id)}>
                       {__("Assign local image", "dusk-builder")} {label}{" "}

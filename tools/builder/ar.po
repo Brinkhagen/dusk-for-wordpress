@@ -334,6 +334,9 @@ msgstr "لا يساوي"
 msgid "Download attachment"
 msgstr "تنزيل المرفق"
 
+msgid "Download migration report"
+msgstr "تنزيل تقرير الترحيل"
+
 msgid "Draft only"
 msgstr "مسودة فقط"
 
@@ -354,6 +357,9 @@ msgstr "المدة بالمللي ثانية"
 
 msgid "Dynamic"
 msgstr "ديناميكي"
+
+msgid "Dynamic binding"
+msgstr "ارتباط ديناميكي"
 
 msgid "Edit on canvas"
 msgstr "تحرير على اللوحة"
@@ -545,6 +551,9 @@ msgstr "إدراج نسخة"
 msgid "Interactive"
 msgstr "تفاعلي"
 
+msgid "Invalid destination"
+msgstr "وجهة غير صالحة"
+
 msgid "Invalid layout or unavailable preview."
 msgstr "تخطيط غير صالح أو معاينة غير متاحة."
 
@@ -625,6 +634,9 @@ msgstr "منتصف الليل"
 
 msgid "Migration review"
 msgstr "مراجعة الترحيل"
+
+msgid "Missing text"
+msgstr "نص مفقود"
 
 msgid "Modal dialog"
 msgstr "مربع حوار مشروط"
@@ -715,13 +727,6 @@ msgstr "سؤال واحد في كل خطوة"
 
 msgid "Only sources approved by this site can be displayed."
 msgstr "يمكن عرض المصادر التي اعتمدها هذا الموقع فقط."
-
-msgid ""
-"Only structure, plain text, buttons and reassigned images transfer. Styles, "
-"actions and dynamic settings are discarded."
-msgstr ""
-"يتم نقل البنية والنص العادي والأزرار والصور المعاد تعيينها فقط. تُحذف "
-"الأنماط والإجراءات والإعدادات الديناميكية."
 
 msgid "Open builder"
 msgstr "فتح المنشئ"
@@ -1111,6 +1116,14 @@ msgstr "إعلان مثبت"
 msgid "Stock"
 msgstr "المخزون"
 
+msgid ""
+"Structure, plain text, buttons, reassigned images, logical alignment and "
+"supported pixel sizes transfer. Other styles, actions and dynamic content "
+"are omitted."
+msgstr ""
+"يتم نقل البنية والنص والأزرار والصور المعينة والمحاذاة المنطقية وأحجام "
+"البكسل المدعومة. تُستبعد بقية الأنماط والإجراءات والمحتوى الديناميكي."
+
 msgid "Studio layout"
 msgstr "تخطيط الاستوديو"
 
@@ -1209,6 +1222,9 @@ msgstr "تراجع"
 
 msgid "Unnest"
 msgstr "إخراج من التداخل"
+
+msgid "Unsupported widget"
+msgstr "عنصر غير مدعوم"
 
 msgid "Untitled"
 msgstr "بلا عنوان"
