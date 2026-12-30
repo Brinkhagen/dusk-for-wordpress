@@ -1156,12 +1156,46 @@ body:has(.db-app) #wpcontent {
   text-align: start;
   min-width: 0;
 }
-.db-layer button:last-child {
+.db-layer-choice {
   flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  padding: 7px 5px;
+  text-align: start;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.db-layer-choice:hover,
+.db-layer-choice[aria-selected="true"] {
+  color: var(--violet);
+  background: var(--active);
+  border-color: var(--violet);
+}
+.db-layer-tools p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.db-layer-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.db-layer-tools > div button {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+.db-layer-hint {
+  font-size: 12px;
 }
 .db-layer small {
   display: block;
-  opacity: 0.8;
+  color: inherit;
 }
 .db-context,
 .db-demo {

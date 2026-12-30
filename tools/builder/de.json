@@ -377,5 +377,11 @@
   "Pinned version": "Fixierte Version",
   "Update pinned version": "Fixierte Version aktualisieren",
   "Pin published version": "Veröffentlichte Version fixieren",
-  "Follow live changes": "Änderungen übernehmen"
+  "Follow live changes": "Änderungen übernehmen",
+  "Group operations include child layers.": "Gruppenaktionen umfassen untergeordnete Ebenen.",
+  "Multi-select": "Mehrfachauswahl",
+  "Select one layer to move, copy or paste.": "Zum Verschieben, Kopieren oder Einfügen eine Ebene auswählen.",
+  "Selected layers": "Ausgewählte Ebenen",
+  "Selection includes hidden layers.": "Die Auswahl enthält ausgeblendete Ebenen.",
+  "Cannot duplicate these layers. Check document limits and store slots.": "Diese Ebenen können nicht dupliziert werden. Dokumentgrenzen und Shop-Platzhalter prüfen."
 }

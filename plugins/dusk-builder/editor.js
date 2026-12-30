@@ -173,6 +173,117 @@
     );
     return { doc: { ...doc, rows }, selected };
   }
+  var dynamicKinds = /* @__PURE__ */ new Set([
+    "drawer",
+    "profilelinks",
+    "contactlinks",
+    "contents",
+    "reading",
+    "social",
+    "announcement",
+    "tabs",
+    "slides",
+    "pricing",
+    "sidebar",
+    "shortcode",
+    "flip",
+    "curve",
+    "markup",
+    "playlist",
+    "megamenu",
+    "portfolio",
+    "readmore",
+    "sharelinks",
+    "maplink",
+    "categoryimage",
+    "paylink",
+    "carousel",
+    "sitemap",
+    "postnav",
+    "archivetext",
+    "archiveheading",
+    "logo",
+    "countdown",
+    "counter",
+    "related",
+    "upsells",
+    "productexcerpt",
+    "producttabs",
+    "attributes",
+    "posts",
+    "products",
+    "nav",
+    "search",
+    "contact",
+    "modal",
+    "results",
+    "gallery",
+    "body",
+    "price",
+    "stock",
+    "productimage",
+    "rating",
+    "sku",
+    "buy",
+    "featured",
+    "author",
+    "categories",
+    "tags",
+    "breadcrumb",
+    "excerpt"
+  ]);
+  var nativeStoreSlots = /* @__PURE__ */ new Set(["cart", "checkout", "myaccount"]);
+  var rowCost = (r) => r.type === "component" ? 50 : dynamicKinds.has(r.type) ? 10 : ["image", "video", "audio"].includes(r.type) ? 1 : 0;
+  function bulkCommand(frame, ids, action) {
+    const { doc } = frame;
+    const rows = doc.rows;
+    const ranges = [];
+    let count = 0;
+    let additionalCost = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (!ids.has(rows[i].id)) continue;
+      const stop = end(rows, i);
+      ranges.push({ start: i, stop });
+      count += stop - i;
+      if (action === "duplicate") {
+        for (let j = i; j < stop; j++) {
+          if (nativeStoreSlots.has(rows[j].type)) return frame;
+          additionalCost += rowCost(rows[j]);
+        }
+      }
+      i = stop - 1;
+    }
+    if (!count || action === "duplicate" && (rows.length + count > 3e3 || rows.reduce((cost, row) => cost + rowCost(row), 0) + additionalCost > 200))
+      return frame;
+    const result = [];
+    let cursor = 0;
+    let selected = "";
+    for (const { start, stop } of ranges) {
+      result.push(...rows.slice(cursor, start));
+      if (action === "duplicate") {
+        const copy = rows.slice(start, stop).map((r) => ({
+          ...r,
+          id: crypto.randomUUID()
+        }));
+        result.push(...rows.slice(start, stop), ...copy);
+        if (!selected) selected = copy[0].id;
+      }
+      cursor = stop;
+    }
+    result.push(...rows.slice(cursor));
+    if (action === "delete")
+      selected = result[Math.min(ranges[0].start, result.length - 1)]?.id ?? "";
+    const next = { ...doc, rows: result };
+    if (action === "duplicate" && new TextEncoder().encode(
+      JSON.stringify({
+        op: "draft",
+        doc: next,
+        rev: Number.MAX_SAFE_INTEGER
+      })
+    ).length > 1048576)
+      return frame;
+    return { doc: next, selected };
+  }
   function insert(f, row) {
     const rows = f.doc.rows.slice(), index = rows.findIndex((r) => r.id === f.selected);
     if (rows.length >= 3e3) return f;
@@ -750,23 +861,193 @@
       }
     ))));
   }
+  function visibleLayers(rows, names2, query, fold) {
+    let hidden = Infinity;
+    const searchTerm = query.toLowerCase();
+    return rows.filter((r) => {
+      if (searchTerm)
+        return [names2[r.type], r.text, r.opts?.name].join(" ").toLowerCase().includes(searchTerm);
+      if (r.depth > hidden) return false;
+      hidden = fold.has(r.id) ? r.depth : Infinity;
+      return true;
+    });
+  }
   function Layers({
     frame,
     names: names2,
-    pick
+    pick,
+    bulk
   }) {
-    const [query, search] = useState(""), [fold, set] = useState(/* @__PURE__ */ new Set()), [page, go] = useState(0);
-    const rows = React.useMemo(() => {
-      let hidden = Infinity;
-      return frame.doc.rows.filter((r) => {
-        if (query)
-          return [names2[r.type], r.text, r.opts?.name].join(" ").toLowerCase().includes(query.toLowerCase());
-        if (r.depth > hidden) return false;
-        hidden = fold.has(r.id) ? r.depth : Infinity;
-        return true;
-      });
-    }, [frame.doc, query, fold]);
+    const [query, search] = useState(""), [fold, set] = useState(/* @__PURE__ */ new Set()), [page, go] = useState(0), [marked, mark] = useState(/* @__PURE__ */ new Set()), [focusId, setFocusId] = useState(frame.selected), [notice, setNotice] = useState(""), [multi, setMulti] = useState(false);
+    const anchor = useRef(frame.selected);
+    const pending = useRef("");
+    const tree = useRef(null);
+    const ids = React.useMemo(
+      () => new Set(frame.doc.rows.map((r) => r.id)),
+      [frame.doc.rows]
+    );
+    const selected = React.useMemo(
+      () => new Set(
+        marked.has(frame.selected) ? [...marked].filter((id) => ids.has(id)) : ids.has(frame.selected) ? [frame.selected] : []
+      ),
+      [marked, frame.selected, ids]
+    );
+    const rows = React.useMemo(
+      () => visibleLayers(frame.doc.rows, names2, query, fold),
+      [frame.doc.rows, query, fold, names2]
+    );
+    const visibleIds = React.useMemo(
+      () => new Set(rows.map((r) => r.id)),
+      [rows]
+    );
     const offset = Math.min(page, Math.max(0, Math.ceil(rows.length / 60) - 1));
+    const visible = rows.slice(offset * 60, offset * 60 + 60);
+    const tabbable = visible.find((r) => r.id === focusId)?.id ?? visible.find((r) => r.id === frame.selected)?.id ?? visible[0]?.id;
+    const hiddenSelection = [...selected].some((id) => !visibleIds.has(id));
+    useEffect(() => {
+      if (!pending.current) return;
+      const item = Array.from(
+        tree.current?.querySelectorAll("[data-layer-id]") ?? []
+      ).find((button) => button.dataset.layerId === pending.current);
+      if (item) {
+        pending.current = "";
+        item.focus();
+      }
+    }, [offset, focusId, rows]);
+    function focusAt(index) {
+      const row = rows[index];
+      if (!row) return;
+      pending.current = row.id;
+      setFocusId(row.id);
+      go(Math.floor(index / 60));
+      const item = Array.from(
+        tree.current?.querySelectorAll("[data-layer-id]") ?? []
+      ).find((button) => button.dataset.layerId === row.id);
+      if (item) {
+        pending.current = "";
+        item.focus();
+      }
+    }
+    function choose(id, extend = false, toggle = false) {
+      setNotice("");
+      let next = /* @__PURE__ */ new Set([id]);
+      if (extend) {
+        const start = rows.findIndex((r) => r.id === anchor.current);
+        const stop = rows.findIndex((r) => r.id === id);
+        if (start >= 0 && stop >= 0)
+          next = new Set(
+            rows.slice(Math.min(start, stop), Math.max(start, stop) + 1).map((r) => r.id)
+          );
+        else anchor.current = id;
+      } else {
+        anchor.current = id;
+        if (toggle) {
+          next = new Set(selected);
+          if (next.has(id) && next.size > 1) next.delete(id);
+          else next.add(id);
+        }
+      }
+      mark(next);
+      pick(next.has(id) ? id : [...next][next.size - 1]);
+    }
+    function toggleGroup(r) {
+      const next = new Set(fold);
+      if (next.has(r.id)) next.delete(r.id);
+      else next.add(r.id);
+      set(next);
+    }
+    function operate(action, keyboard2 = false) {
+      if (!selected.size) return;
+      const next = bulk(selected, action);
+      if (next === frame) {
+        setNotice(
+          __(
+            "Cannot duplicate these layers. Check document limits and store slots.",
+            "dusk-builder"
+          )
+        );
+        return;
+      }
+      mark(new Set(next.selected ? [next.selected] : []));
+      anchor.current = next.selected;
+      setNotice("");
+      if (keyboard2) {
+        const survivors = visibleLayers(next.doc.rows, names2, query, fold);
+        const position = survivors.findIndex((r) => r.id === next.selected);
+        const target = survivors[position < 0 ? Math.min(offset * 60, survivors.length - 1) : position];
+        if (target) {
+          pending.current = target.id;
+          setFocusId(target.id);
+          go(Math.floor(survivors.indexOf(target) / 60));
+        } else tree.current?.focus();
+      }
+    }
+    function keyboard(e, r) {
+      const modifier = e.ctrlKey || e.metaKey;
+      const index = rows.findIndex((row) => row.id === r.id);
+      let next = index;
+      switch (e.key) {
+        case "ArrowUp":
+        case "ArrowDown":
+          if (e.altKey || modifier) return;
+          next += e.key === "ArrowUp" ? -1 : 1;
+          break;
+        case "Home":
+        case "End":
+          if (modifier || e.altKey) return;
+          next = e.key === "Home" ? 0 : rows.length - 1;
+          break;
+        case "ArrowRight":
+        case "ArrowLeft":
+          if (modifier || e.altKey || query) return;
+          if (e.key === "ArrowRight") {
+            if (container(r) && fold.has(r.id)) toggleGroup(r);
+            else if (rows[index + 1]?.depth > r.depth) next++;
+          } else if (container(r) && !fold.has(r.id)) toggleGroup(r);
+          else {
+            for (let i = index - 1; i >= 0; i--)
+              if (rows[i].depth < r.depth) {
+                next = i;
+                break;
+              }
+          }
+          break;
+        case " ":
+          choose(r.id, e.shiftKey, !e.shiftKey);
+          break;
+        case "Enter":
+          choose(r.id);
+          break;
+        case "Escape":
+          choose(r.id);
+          setMulti(false);
+          break;
+        case "Delete":
+          if (modifier || e.altKey) return;
+          operate("delete", true);
+          break;
+        case "a":
+        case "A":
+          if (!modifier) return;
+          mark(new Set(rows.map((row) => row.id)));
+          anchor.current = r.id;
+          pick(r.id);
+          break;
+        case "d":
+        case "D":
+          if (!modifier) return;
+          operate("duplicate", true);
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (next !== index && rows[next]) {
+        focusAt(next);
+        if (e.shiftKey) choose(rows[next].id, true);
+      }
+    }
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", null, __("Outline", "dusk-builder")), /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -779,38 +1060,93 @@
           go(0);
         }
       }
-    ), rows.slice(offset * 60, offset * 60 + 60).map((r) => /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "db-layer-tools" }, /* @__PURE__ */ React.createElement("p", { role: "status" }, __("Selected layers", "dusk-builder"), ": ", selected.size, hiddenSelection && /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", __("Selection includes hidden layers.", "dusk-builder"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        "aria-pressed": multi,
+        onClick: () => {
+          setMulti(!multi);
+          if (multi) {
+            mark(new Set(frame.selected ? [frame.selected] : []));
+            anchor.current = frame.selected;
+          }
+        }
+      },
+      __("Multi-select", "dusk-builder")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        disabled: !selected.size,
+        onClick: () => operate("duplicate")
+      },
+      __("Duplicate", "dusk-builder")
+    ), /* @__PURE__ */ React.createElement("button", { disabled: !selected.size, onClick: () => operate("delete") }, __("Delete", "dusk-builder"))), /* @__PURE__ */ React.createElement("p", { className: "db-layer-hint" }, __("Group operations include child layers.", "dusk-builder")), notice && /* @__PURE__ */ React.createElement("p", { role: "alert" }, notice)), /* @__PURE__ */ React.createElement(
       "div",
       {
-        className: "db-layer",
-        key: r.id,
-        style: { paddingInlineStart: r.depth * 10 }
+        ref: tree,
+        role: "tree",
+        "aria-label": __("Outline", "dusk-builder"),
+        "aria-multiselectable": "true",
+        tabIndex: visible.length ? -1 : 0
       },
-      container(r) && !query && /* @__PURE__ */ React.createElement(
-        "button",
+      visible.map((r) => /* @__PURE__ */ React.createElement(
+        "div",
         {
-          "aria-label": __("Toggle group", "dusk-builder"),
-          "aria-expanded": !fold.has(r.id),
-          onClick: () => {
-            const copy = new Set(fold);
-            if (copy.has(r.id)) copy.delete(r.id);
-            else copy.add(r.id);
-            set(copy);
-          }
+          className: "db-layer",
+          key: r.id,
+          role: "presentation",
+          style: { paddingInlineStart: query ? 0 : r.depth * 10 }
         },
-        fold.has(r.id) ? "\u25B8" : "\u25BE"
-      ),
-      /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          "aria-pressed": r.id === frame.selected,
-          onClick: () => pick(r.id)
-        },
-        r.opts?.name || names2[r.type],
-        " ",
-        /* @__PURE__ */ React.createElement("small", null, r.text.slice(0, 26))
-      )
-    )), rows.length > 60 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { disabled: !offset, onClick: () => go(offset - 1) }, __("Previous", "dusk-builder")), " ", offset + 1, " / ", Math.ceil(rows.length / 60), " ", /* @__PURE__ */ React.createElement(
+        container(r) && !query && /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            "aria-label": __("Toggle group", "dusk-builder"),
+            "aria-hidden": "true",
+            tabIndex: -1,
+            onMouseDown: (e) => e.preventDefault(),
+            onClick: () => {
+              toggleGroup(r);
+              focusAt(rows.findIndex((row) => row.id === r.id));
+            }
+          },
+          fold.has(r.id) ? "\u25B8" : "\u25BE"
+        ),
+        /* @__PURE__ */ React.createElement(
+          "div",
+          {
+            className: "db-layer-choice",
+            role: "treeitem",
+            "data-layer-id": r.id,
+            tabIndex: r.id === tabbable ? 0 : -1,
+            "aria-level": query ? 1 : r.depth + 1,
+            "aria-expanded": container(r) && !query ? !fold.has(r.id) : void 0,
+            "aria-selected": selected.has(r.id),
+            onFocus: () => setFocusId(r.id),
+            onClick: (e) => {
+              e.currentTarget.focus();
+              choose(r.id, e.shiftKey, multi || e.ctrlKey || e.metaKey);
+            },
+            onKeyDown: (e) => {
+              if (selected.size > 1 && (e.altKey && e.key.startsWith("Arrow") || (e.ctrlKey || e.metaKey) && ["c", "v"].includes(e.key.toLowerCase()))) {
+                e.preventDefault();
+                e.stopPropagation();
+                setNotice(
+                  __(
+                    "Select one layer to move, copy or paste.",
+                    "dusk-builder"
+                  )
+                );
+                return;
+              }
+              keyboard(e, r);
+            }
+          },
+          r.opts?.name || names2[r.type],
+          " ",
+          /* @__PURE__ */ React.createElement("small", null, r.text.slice(0, 26))
+        )
+      ))
+    ), rows.length > 60 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { disabled: !offset, onClick: () => go(offset - 1) }, __("Previous", "dusk-builder")), " ", offset + 1, " / ", Math.ceil(rows.length / 60), " ", /* @__PURE__ */ React.createElement(
       "button",
       {
         disabled: offset * 60 + 60 >= rows.length,
@@ -2227,8 +2563,13 @@
         {
           frame: f,
           names,
+          bulk: (ids, action) => {
+            const next = bulkCommand(timeline.current, ids, action);
+            commit(next);
+            return next;
+          },
           pick: (id) => {
-            timeline.current = { ...f, selected: id };
+            timeline.current = { ...timeline.current, selected: id };
             setFrame(timeline.current);
             requestAnimationFrame(
               () => document.querySelector('[data-row="' + id + '"]')?.scrollIntoView({ block: "center" })

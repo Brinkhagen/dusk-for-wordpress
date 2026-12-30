@@ -13,6 +13,7 @@ import {
   create,
   container,
   command,
+  bulkCommand,
   insert,
   kinds,
   Timeline,
@@ -1627,8 +1628,13 @@ function App({ data }: { data: State }) {
             <Layers
               frame={f}
               names={names}
+              bulk={(ids, action) => {
+                const next = bulkCommand(timeline.current, ids, action);
+                commit(next);
+                return next;
+              }}
               pick={(id) => {
-                timeline.current = { ...f, selected: id };
+                timeline.current = { ...timeline.current, selected: id };
                 setFrame(timeline.current);
                 requestAnimationFrame(() =>
                   document

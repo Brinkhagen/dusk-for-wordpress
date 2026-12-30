@@ -2,6 +2,32 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Layer navigator checkpoint (after 492ebd0)
+
+This checkpoint covers the layer navigator and its shared TypeScript operations. The existing alpha version, WordPress PHP implementation, registry and branding are unchanged.
+
+| Status | Evidence |
+|---|---|
+| PASS | [12 engine tests](evidence/layers-node.txt): subtree deduplication, atomic delete/duplicate, one-step undo/redo, stale IDs, 3,000-row cap, render-cost and REST payload limits and native store slot refusal. |
+| PASS | [Installed WordPress browser](evidence/layers-browser.txt): WordPress 6.8.3, PHP 8.3 via Playground CLI 3.1.73 / SQLite, Chromium 158.0.8127.0. Collapse, expand, parent/child focus, modifier selection, Shift range, keyboard bulk actions, REST persistence and guest rendering. Home/End across 125 layers, select-all, hidden selection notice, pointer selection mode and 390px viewport. |
+| PASS | Guest REST denied (401), malformed duplicate IDs rejected (400) without changing the saved revision, and native checkout slot duplication refused in the editor. No WooCommerce installation or payment service was used for this checkpoint. |
+| PASS | Scoped axe scan of the outline in light and dark modes, no uncaught browser errors. [Desktop](screenshots/layers-multi-desktop.png) and [mobile-sized](screenshots/layers-multi-mobile.png) captures. Initial selected-label contrast failure was corrected and the browser suite repeated. |
+| PASS | [Engine pressure](evidence/layers-pressure.json): 100 duplications of 1,500 to 3,000 rows and 100 deletions. p95 respectively 10.966 ms and 0.139 ms. Local in-process measurements, not public-render or HTTP throughput. |
+| PASS | Strict TypeScript, identical repeated esbuild output, POT and German/Arabic catalog generation (385 entries each), two identical 20-file ZIPs, SHA-256 `8e2918b0dce840296e78e6cd786a48fd6fdcb7b343446f43f624f5044e00a709`. |
+| NOT_RUN | New Firefox/WebKit, physical touch, assistive-technology and locale runtime checks. Existing WooCommerce, Plugin Check, PHPStan, PHPCS and PHPUnit evidence is from previous checkpoints; not rerun here. |
+| BLOCKED | Private comparison ZIP and clean reference runtime unavailable, independent acceptance still outstanding. |
+
+Reproduce from `tools/builder` with the locked dependencies and a **fresh local** WordPress installation with Builder active, a published test page and an administrator test user. No customer data. Set BASE, PAGE, LOGIN, PASS, OUT and CHROME as for browser.mjs. The fixture writes a synthetic draft and publishes only the disposable local page; it blocks external browser requests. Run:
+
+```sh
+npm run build
+npm test
+node --experimental-strip-types layers-pressure.mjs
+node --experimental-strip-types layers.mjs
+```
+
+This is not a release or parity sign-off. The subsequent historical report is retained for previously tested functionality.
+
 ### Current technical checkpoint
 
 Code [6b3a7fe](https://github.com/Brinkhagen/dusk-for-wordpress/commit/6b3a7fe9f9156fc965050b7027f4745ccf232666). Findings are cumulative. Each row describes its own scope. Earlier browser fixtures were retained for unchanged features. [Current functional matrix](coverage.md).

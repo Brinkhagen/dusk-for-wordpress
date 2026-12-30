@@ -211,6 +211,143 @@ export function command(
   );
   return { doc: { ...doc, rows }, selected };
 }
+// Mirror the document cost ceiling in document.php for bulk editing.
+const dynamicKinds = new Set<Kind>([
+  "drawer",
+  "profilelinks",
+  "contactlinks",
+  "contents",
+  "reading",
+  "social",
+  "announcement",
+  "tabs",
+  "slides",
+  "pricing",
+  "sidebar",
+  "shortcode",
+  "flip",
+  "curve",
+  "markup",
+  "playlist",
+  "megamenu",
+  "portfolio",
+  "readmore",
+  "sharelinks",
+  "maplink",
+  "categoryimage",
+  "paylink",
+  "carousel",
+  "sitemap",
+  "postnav",
+  "archivetext",
+  "archiveheading",
+  "logo",
+  "countdown",
+  "counter",
+  "related",
+  "upsells",
+  "productexcerpt",
+  "producttabs",
+  "attributes",
+  "posts",
+  "products",
+  "nav",
+  "search",
+  "contact",
+  "modal",
+  "results",
+  "gallery",
+  "body",
+  "price",
+  "stock",
+  "productimage",
+  "rating",
+  "sku",
+  "buy",
+  "featured",
+  "author",
+  "categories",
+  "tags",
+  "breadcrumb",
+  "excerpt",
+]);
+const nativeStoreSlots = new Set<Kind>(["cart", "checkout", "myaccount"]);
+const rowCost = (r: Row) =>
+  r.type === "component"
+    ? 50
+    : dynamicKinds.has(r.type)
+      ? 10
+      : ["image", "video", "audio"].includes(r.type)
+        ? 1
+        : 0;
+
+// A selection may contain both a container and its children. Operate on
+// disjoint roots so each subtree is copied or removed exactly once.
+export function bulkCommand(
+  frame: Frame,
+  ids: ReadonlySet<string>,
+  action: "duplicate" | "delete",
+): Frame {
+  const { doc } = frame;
+  const rows = doc.rows;
+  const ranges: { start: number; stop: number }[] = [];
+  let count = 0;
+  let additionalCost = 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (!ids.has(rows[i].id)) continue;
+    const stop = end(rows, i);
+    ranges.push({ start: i, stop });
+    count += stop - i;
+    if (action === "duplicate") {
+      for (let j = i; j < stop; j++) {
+        if (nativeStoreSlots.has(rows[j].type)) return frame;
+        additionalCost += rowCost(rows[j]);
+      }
+    }
+    i = stop - 1;
+  }
+  if (
+    !count ||
+    (action === "duplicate" &&
+      (rows.length + count > 3000 ||
+        rows.reduce((cost, row) => cost + rowCost(row), 0) + additionalCost >
+          200))
+  )
+    return frame;
+
+  const result: Row[] = [];
+  let cursor = 0;
+  let selected = "";
+  for (const { start, stop } of ranges) {
+    result.push(...rows.slice(cursor, start));
+    if (action === "duplicate") {
+      const copy = rows.slice(start, stop).map((r) => ({
+        ...r,
+        id: crypto.randomUUID(),
+      }));
+      result.push(...rows.slice(start, stop), ...copy);
+      if (!selected) selected = copy[0].id;
+    }
+    cursor = stop;
+  }
+  result.push(...rows.slice(cursor));
+  if (action === "delete")
+    selected = result[Math.min(ranges[0].start, result.length - 1)]?.id ?? "";
+  const next = { ...doc, rows: result };
+  // Allow for the REST draft envelope and a safely bounded revision number.
+  if (
+    action === "duplicate" &&
+    new TextEncoder().encode(
+      JSON.stringify({
+        op: "draft",
+        doc: next,
+        rev: Number.MAX_SAFE_INTEGER,
+      }),
+    ).length > 1048576
+  )
+    return frame;
+  return { doc: next, selected };
+}
 export function insert(f: Frame, row: Row) {
   const rows = f.doc.rows.slice(),
     index = rows.findIndex((r) => r.id === f.selected);

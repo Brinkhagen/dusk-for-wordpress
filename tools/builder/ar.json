@@ -377,5 +377,11 @@
   "Pinned version": "النسخة المثبتة",
   "Update pinned version": "تحديث النسخة المثبتة",
   "Pin published version": "تثبيت النسخة المنشورة",
-  "Follow live changes": "متابعة التغييرات المباشرة"
+  "Follow live changes": "متابعة التغييرات المباشرة",
+  "Group operations include child layers.": "تشمل عمليات المجموعات الطبقات الفرعية.",
+  "Multi-select": "تحديد متعدد",
+  "Select one layer to move, copy or paste.": "حدد طبقة واحدة للنقل أو النسخ أو اللصق.",
+  "Selected layers": "الطبقات المحددة",
+  "Selection includes hidden layers.": "يتضمن التحديد طبقات مخفية.",
+  "Cannot duplicate these layers. Check document limits and store slots.": "لا يمكن تكرار هذه الطبقات. تحقق من حدود المستند ومواضع المتجر."
 }

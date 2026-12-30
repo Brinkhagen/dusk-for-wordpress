@@ -820,32 +820,237 @@ export function Inspector({
     </>
   );
 }
+function visibleLayers(
+  rows: Row[],
+  names: Record<Kind, string>,
+  query: string,
+  fold: ReadonlySet<string>,
+) {
+  let hidden = Infinity;
+  const searchTerm = query.toLowerCase();
+  return rows.filter((r) => {
+    if (searchTerm)
+      return [names[r.type], r.text, r.opts?.name]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchTerm);
+    if (r.depth > hidden) return false;
+    hidden = fold.has(r.id) ? r.depth : Infinity;
+    return true;
+  });
+}
 export function Layers({
   frame,
   names,
   pick,
+  bulk,
 }: {
   frame: Frame;
   names: Record<Kind, string>;
   pick: (id: string) => void;
+  bulk: (ids: ReadonlySet<string>, action: "duplicate" | "delete") => Frame;
 }) {
   const [query, search] = useState(""),
     [fold, set] = useState<Set<string>>(new Set()),
-    [page, go] = useState(0);
-  const rows = React.useMemo(() => {
-    let hidden = Infinity;
-    return frame.doc.rows.filter((r) => {
-      if (query)
-        return [names[r.type], r.text, r.opts?.name]
-          .join(" ")
-          .toLowerCase()
-          .includes(query.toLowerCase());
-      if (r.depth > hidden) return false;
-      hidden = fold.has(r.id) ? r.depth : Infinity;
-      return true;
-    });
-  }, [frame.doc, query, fold]);
+    [page, go] = useState(0),
+    [marked, mark] = useState<Set<string>>(new Set()),
+    [focusId, setFocusId] = useState(frame.selected),
+    [notice, setNotice] = useState(""),
+    [multi, setMulti] = useState(false);
+  const anchor = useRef(frame.selected);
+  const pending = useRef("");
+  const tree = useRef<HTMLDivElement>(null);
+  const ids = React.useMemo(
+    () => new Set(frame.doc.rows.map((r) => r.id)),
+    [frame.doc.rows],
+  );
+  // Canvas selections, history navigation and removed rows must not leave
+  // invisible stale identifiers in a later destructive operation.
+  const selected = React.useMemo(
+    () =>
+      new Set(
+        marked.has(frame.selected)
+          ? [...marked].filter((id) => ids.has(id))
+          : ids.has(frame.selected)
+            ? [frame.selected]
+            : [],
+      ),
+    [marked, frame.selected, ids],
+  );
+  const rows = React.useMemo(
+    () => visibleLayers(frame.doc.rows, names, query, fold),
+    [frame.doc.rows, query, fold, names],
+  );
+  const visibleIds = React.useMemo(
+    () => new Set(rows.map((r) => r.id)),
+    [rows],
+  );
   const offset = Math.min(page, Math.max(0, Math.ceil(rows.length / 60) - 1));
+  const visible = rows.slice(offset * 60, offset * 60 + 60);
+  const tabbable =
+    visible.find((r) => r.id === focusId)?.id ??
+    visible.find((r) => r.id === frame.selected)?.id ??
+    visible[0]?.id;
+  const hiddenSelection = [...selected].some((id) => !visibleIds.has(id));
+
+  useEffect(() => {
+    if (!pending.current) return;
+    const item = Array.from(
+      tree.current?.querySelectorAll<HTMLElement>("[data-layer-id]") ?? [],
+    ).find((button) => button.dataset.layerId === pending.current);
+    if (item) {
+      pending.current = "";
+      item.focus();
+    }
+  }, [offset, focusId, rows]);
+
+  function focusAt(index: number) {
+    const row = rows[index];
+    if (!row) return;
+    pending.current = row.id;
+    setFocusId(row.id);
+    go(Math.floor(index / 60));
+    // The row may already be rendered, including when a key is repeated.
+    const item = Array.from(
+      tree.current?.querySelectorAll<HTMLElement>("[data-layer-id]") ?? [],
+    ).find((button) => button.dataset.layerId === row.id);
+    if (item) {
+      pending.current = "";
+      item.focus();
+    }
+  }
+
+  function choose(id: string, extend = false, toggle = false) {
+    setNotice("");
+    let next = new Set([id]);
+    if (extend) {
+      const start = rows.findIndex((r) => r.id === anchor.current);
+      const stop = rows.findIndex((r) => r.id === id);
+      if (start >= 0 && stop >= 0)
+        next = new Set(
+          rows
+            .slice(Math.min(start, stop), Math.max(start, stop) + 1)
+            .map((r) => r.id),
+        );
+      else anchor.current = id;
+    } else {
+      anchor.current = id;
+      if (toggle) {
+        next = new Set(selected);
+        if (next.has(id) && next.size > 1) next.delete(id);
+        else next.add(id);
+      }
+    }
+    mark(next);
+    pick(next.has(id) ? id : [...next][next.size - 1]);
+  }
+
+  function toggleGroup(r: Row) {
+    const next = new Set(fold);
+    if (next.has(r.id)) next.delete(r.id);
+    else next.add(r.id);
+    set(next);
+  }
+
+  function operate(action: "duplicate" | "delete", keyboard = false) {
+    if (!selected.size) return;
+    const next = bulk(selected, action);
+    if (next === frame) {
+      setNotice(
+        __(
+          "Cannot duplicate these layers. Check document limits and store slots.",
+          "dusk-builder",
+        ),
+      );
+      return;
+    }
+    mark(new Set(next.selected ? [next.selected] : []));
+    anchor.current = next.selected;
+    setNotice("");
+    if (keyboard) {
+      // Retain a meaningful focus target even if the operated row disappeared
+      // or the result is on another page or hidden by a folded group.
+      const survivors = visibleLayers(next.doc.rows, names, query, fold);
+      const position = survivors.findIndex((r) => r.id === next.selected);
+      const target =
+        survivors[
+          position < 0 ? Math.min(offset * 60, survivors.length - 1) : position
+        ];
+      if (target) {
+        pending.current = target.id;
+        setFocusId(target.id);
+        go(Math.floor(survivors.indexOf(target) / 60));
+      } else tree.current?.focus();
+    }
+  }
+
+  function keyboard(e: React.KeyboardEvent<HTMLDivElement>, r: Row) {
+    const modifier = e.ctrlKey || e.metaKey;
+    const index = rows.findIndex((row) => row.id === r.id);
+    let next = index;
+    switch (e.key) {
+      case "ArrowUp":
+      case "ArrowDown":
+        if (e.altKey || modifier) return;
+        next += e.key === "ArrowUp" ? -1 : 1;
+        break;
+      case "Home":
+      case "End":
+        if (modifier || e.altKey) return;
+        next = e.key === "Home" ? 0 : rows.length - 1;
+        break;
+      case "ArrowRight":
+      case "ArrowLeft":
+        if (modifier || e.altKey || query) return;
+        if (e.key === "ArrowRight") {
+          if (container(r) && fold.has(r.id)) toggleGroup(r);
+          else if (rows[index + 1]?.depth > r.depth) next++;
+        } else if (container(r) && !fold.has(r.id)) toggleGroup(r);
+        else {
+          for (let i = index - 1; i >= 0; i--)
+            if (rows[i].depth < r.depth) {
+              next = i;
+              break;
+            }
+        }
+        break;
+      case " ":
+        choose(r.id, e.shiftKey, !e.shiftKey);
+        break;
+      case "Enter":
+        choose(r.id);
+        break;
+      case "Escape":
+        choose(r.id);
+        setMulti(false);
+        break;
+      case "Delete":
+        if (modifier || e.altKey) return;
+        operate("delete", true);
+        break;
+      case "a":
+      case "A":
+        if (!modifier) return;
+        mark(new Set(rows.map((row) => row.id)));
+        anchor.current = r.id;
+        pick(r.id);
+        break;
+      case "d":
+      case "D":
+        if (!modifier) return;
+        operate("duplicate", true);
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    if (next !== index && rows[next]) {
+      focusAt(next);
+      if (e.shiftKey) choose(rows[next].id, true);
+    }
+  }
+
   return (
     <>
       <h2>{__("Outline", "dusk-builder")}</h2>
@@ -859,34 +1064,110 @@ export function Layers({
           go(0);
         }}
       />
-      {rows.slice(offset * 60, offset * 60 + 60).map((r) => (
-        <div
-          className="db-layer"
-          key={r.id}
-          style={{ paddingInlineStart: r.depth * 10 }}
-        >
-          {container(r) && !query && (
-            <button
-              aria-label={__("Toggle group", "dusk-builder")}
-              aria-expanded={!fold.has(r.id)}
-              onClick={() => {
-                const copy = new Set(fold);
-                if (copy.has(r.id)) copy.delete(r.id);
-                else copy.add(r.id);
-                set(copy);
-              }}
-            >
-              {fold.has(r.id) ? "▸" : "▾"}
-            </button>
+      <div className="db-layer-tools">
+        <p role="status">
+          {__("Selected layers", "dusk-builder")}: {selected.size}
+          {hiddenSelection && (
+            <> · {__("Selection includes hidden layers.", "dusk-builder")}</>
           )}
+        </p>
+        <div>
           <button
-            aria-pressed={r.id === frame.selected}
-            onClick={() => pick(r.id)}
+            aria-pressed={multi}
+            onClick={() => {
+              setMulti(!multi);
+              if (multi) {
+                mark(new Set(frame.selected ? [frame.selected] : []));
+                anchor.current = frame.selected;
+              }
+            }}
           >
-            {r.opts?.name || names[r.type]} <small>{r.text.slice(0, 26)}</small>
+            {__("Multi-select", "dusk-builder")}
+          </button>
+          <button
+            disabled={!selected.size}
+            onClick={() => operate("duplicate")}
+          >
+            {__("Duplicate", "dusk-builder")}
+          </button>
+          <button disabled={!selected.size} onClick={() => operate("delete")}>
+            {__("Delete", "dusk-builder")}
           </button>
         </div>
-      ))}
+        <p className="db-layer-hint">
+          {__("Group operations include child layers.", "dusk-builder")}
+        </p>
+        {notice && <p role="alert">{notice}</p>}
+      </div>
+      <div
+        ref={tree}
+        role="tree"
+        aria-label={__("Outline", "dusk-builder")}
+        aria-multiselectable="true"
+        tabIndex={visible.length ? -1 : 0}
+      >
+        {visible.map((r) => (
+          <div
+            className="db-layer"
+            key={r.id}
+            role="presentation"
+            style={{ paddingInlineStart: query ? 0 : r.depth * 10 }}
+          >
+            {container(r) && !query && (
+              <button
+                aria-label={__("Toggle group", "dusk-builder")}
+                aria-hidden="true"
+                tabIndex={-1}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  toggleGroup(r);
+                  focusAt(rows.findIndex((row) => row.id === r.id));
+                }}
+              >
+                {fold.has(r.id) ? "▸" : "▾"}
+              </button>
+            )}
+            <div
+              className="db-layer-choice"
+              role="treeitem"
+              data-layer-id={r.id}
+              tabIndex={r.id === tabbable ? 0 : -1}
+              aria-level={query ? 1 : r.depth + 1}
+              aria-expanded={
+                container(r) && !query ? !fold.has(r.id) : undefined
+              }
+              aria-selected={selected.has(r.id)}
+              onFocus={() => setFocusId(r.id)}
+              onClick={(e) => {
+                e.currentTarget.focus();
+                choose(r.id, e.shiftKey, multi || e.ctrlKey || e.metaKey);
+              }}
+              onKeyDown={(e) => {
+                if (
+                  selected.size > 1 &&
+                  ((e.altKey && e.key.startsWith("Arrow")) ||
+                    ((e.ctrlKey || e.metaKey) &&
+                      ["c", "v"].includes(e.key.toLowerCase())))
+                ) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setNotice(
+                    __(
+                      "Select one layer to move, copy or paste.",
+                      "dusk-builder",
+                    ),
+                  );
+                  return;
+                }
+                keyboard(e, r);
+              }}
+            >
+              {r.opts?.name || names[r.type]}{" "}
+              <small>{r.text.slice(0, 26)}</small>
+            </div>
+          </div>
+        ))}
+      </div>
       {rows.length > 60 && (
         <div>
           <button disabled={!offset} onClick={() => go(offset - 1)}>

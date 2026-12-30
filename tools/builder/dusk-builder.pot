@@ -123,6 +123,9 @@ msgid ""
 "Cannot copy this component. Check source permissions and layout limits."
 msgstr ""
 
+msgid "Cannot duplicate these layers. Check document limits and store slots."
+msgstr ""
+
 msgid "Cannot save. Check your permissions and reload."
 msgstr ""
 
@@ -422,6 +425,9 @@ msgstr ""
 msgid "Grid gap"
 msgstr ""
 
+msgid "Group operations include child layers."
+msgstr ""
+
 msgid "Group | label | destination, one per line (up to 12)"
 msgstr ""
 
@@ -584,6 +590,9 @@ msgid "Move panel"
 msgstr ""
 
 msgid "Move up"
+msgstr ""
+
+msgid "Multi-select"
 msgstr ""
 
 msgid "My templates"
@@ -897,7 +906,16 @@ msgstr ""
 msgid "Select a public source"
 msgstr ""
 
+msgid "Select one layer to move, copy or paste."
+msgstr ""
+
 msgid "Select up to 20 videos."
+msgstr ""
+
+msgid "Selected layers"
+msgstr ""
+
+msgid "Selection includes hidden layers."
 msgstr ""
 
 msgid "Send message"

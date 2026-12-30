@@ -125,6 +125,11 @@ msgid ""
 "Cannot copy this component. Check source permissions and layout limits."
 msgstr "Kopieren fehlgeschlagen. Berechtigungen und Layoutgrenzen prüfen."
 
+msgid "Cannot duplicate these layers. Check document limits and store slots."
+msgstr ""
+"Diese Ebenen können nicht dupliziert werden. Dokumentgrenzen und Shop-"
+"Platzhalter prüfen."
+
 msgid "Cannot save. Check your permissions and reload."
 msgstr "Speichern fehlgeschlagen. Prüfe deine Rechte und lade die Seite neu."
 
@@ -430,6 +435,9 @@ msgstr "Globale Akzentfarbe"
 msgid "Grid gap"
 msgstr "Rasterabstand"
 
+msgid "Group operations include child layers."
+msgstr "Gruppenaktionen umfassen untergeordnete Ebenen."
+
 msgid "Group | label | destination, one per line (up to 12)"
 msgstr "Gruppe | Beschriftung | Ziel, ein Link je Zeile (max. 12)"
 
@@ -595,6 +603,9 @@ msgstr "Bedienfeld verschieben"
 
 msgid "Move up"
 msgstr "Nach oben"
+
+msgid "Multi-select"
+msgstr "Mehrfachauswahl"
 
 msgid "My templates"
 msgstr "Meine Vorlagen"
@@ -910,8 +921,17 @@ msgstr "Saisonkollektion"
 msgid "Select a public source"
 msgstr "Öffentliche Quelle wählen"
 
+msgid "Select one layer to move, copy or paste."
+msgstr "Zum Verschieben, Kopieren oder Einfügen eine Ebene auswählen."
+
 msgid "Select up to 20 videos."
 msgstr "Wähle bis zu 20 Videos aus."
+
+msgid "Selected layers"
+msgstr "Ausgewählte Ebenen"
+
+msgid "Selection includes hidden layers."
+msgstr "Die Auswahl enthält ausgeblendete Ebenen."
 
 msgid "Send message"
 msgstr "Nachricht senden"

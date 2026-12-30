@@ -1,0 +1,24 @@
+
+> dusk-builder-tools@1.0.0-alpha.4 test
+> node --experimental-strip-types test.mjs
+
+✔ duplicate whole group with distinct identifiers (2.715928ms)
+✔ reject self nesting and preserve subtree ordering (0.587332ms)
+✔ keyboard and drag use the same parent rules (0.41911ms)
+✔ undo, redo, branch and typing coalescing (0.536521ms)
+✔ stress limit (13.656506ms)
+✔ selection templates rebase descendants and preserve immutable options (0.787372ms)
+✔ over-depth copies leave the original document unchanged (0.329085ms)
+✔ seeded command sequence preserves tree shape, history and IDs (72.282656ms)
+✔ bulk duplication deduplicates selected children and preserves distinct subtrees (1.128996ms)
+✔ bulk deletion is atomic, ignores stale IDs and supports one-step undo and redo (0.371459ms)
+✔ bulk operations honor the document cap without partial duplication (6.218032ms)
+✔ bulk duplication rejects costly output, oversized payloads and native store slots (11.359018ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.885361

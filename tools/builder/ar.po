@@ -125,6 +125,9 @@ msgid ""
 "Cannot copy this component. Check source permissions and layout limits."
 msgstr "تعذر نسخ المكوّن. تحقق من صلاحيات المصدر وحدود التخطيط."
 
+msgid "Cannot duplicate these layers. Check document limits and store slots."
+msgstr "لا يمكن تكرار هذه الطبقات. تحقق من حدود المستند ومواضع المتجر."
+
 msgid "Cannot save. Check your permissions and reload."
 msgstr "تعذر الحفظ. تحقق من صلاحياتك وأعد التحميل."
 
@@ -424,6 +427,9 @@ msgstr "لون التمييز العام"
 msgid "Grid gap"
 msgstr "فجوة الشبكة"
 
+msgid "Group operations include child layers."
+msgstr "تشمل عمليات المجموعات الطبقات الفرعية."
+
 msgid "Group | label | destination, one per line (up to 12)"
 msgstr "المجموعة | التسمية | الوجهة، رابط في كل سطر (حتى 12)"
 
@@ -589,6 +595,9 @@ msgstr "تحريك اللوحة"
 
 msgid "Move up"
 msgstr "تحريك لأعلى"
+
+msgid "Multi-select"
+msgstr "تحديد متعدد"
 
 msgid "My templates"
 msgstr "قوالبي"
@@ -903,8 +912,17 @@ msgstr "المجموعة الموسمية"
 msgid "Select a public source"
 msgstr "اختر مصدرًا عامًا"
 
+msgid "Select one layer to move, copy or paste."
+msgstr "حدد طبقة واحدة للنقل أو النسخ أو اللصق."
+
 msgid "Select up to 20 videos."
 msgstr "اختر حتى 20 فيديو."
+
+msgid "Selected layers"
+msgstr "الطبقات المحددة"
+
+msgid "Selection includes hidden layers."
+msgstr "يتضمن التحديد طبقات مخفية."
 
 msgid "Send message"
 msgstr "إرسال الرسالة"

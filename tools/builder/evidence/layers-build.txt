@@ -1,0 +1,4 @@
+TypeScript and esbuild: PASS (repeat SHA matched)
+Source, German and Arabic catalogs: 385 entries each. Linguistic review not performed.
+Reproducible 20-file ZIP:
+8e2918b0dce840296e78e6cd786a48fd6fdcb7b343446f43f624f5044e00a709  dusk-builder-1.0.0-alpha.4.zip

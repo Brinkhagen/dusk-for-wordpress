@@ -4,8 +4,8 @@ The plugin registers 90 kinds including layout containers, data sources and nati
 
 | Area | PASS evidence | NOT_RUN or BLOCKED | NOT_IMPLEMENTED |
 |---|---|---|---|
-| Editor | Studio insertion, direct edit, focus, shortcuts, context duplicate, floating and folding panels, keyboard spacing, drag and JSON in browser.mjs | NOT_RUN touch, long-session restore and independent device testing | Multiselect, per-side margin handles and fully live dynamic preview |
-| Layers | Outline fold in Chrome, nested movement and 2,500 seeded commands in test.mjs | NOT_RUN manual screen reader review | Full keyboard tree and bulk operations |
+| Editor | Studio insertion, direct edit, focus, shortcuts, context duplicate, floating and folding panels, keyboard spacing, drag and JSON in browser.mjs | NOT_RUN touch, long-session restore and independent device testing | Per-side margin handles and fully live dynamic preview |
+| Layers | [Installed WordPress navigator](evidence/layers-browser.txt): multi-selection, keyboard tree navigation across pages, fold/expand, bulk duplicate/delete, single-step undo, REST save and guest-rendered output. [Engine tests](evidence/layers-node.txt) cover subtree deduplication, atomic caps, stale IDs, render cost, payload size and store slots. [Pressure probe](evidence/layers-pressure.json) | NOT_RUN manual screen reader review, independent real touch devices, Firefox/WebKit for this change | Bulk move/copy/paste and canvas multi-selection |
 | Structure | Stack, grid, responsive CSS with 1–6 columns, 3,000-row cap and depth eight in registry and engine tests | NOT_RUN deeply nested visual matrix | User-defined breakpoints and virtualization |
 | Content | Schema fixtures for heading, text, quote, button, list, rule, code, rich, testimonial, notice, table, pricing, spacer, stars, counter, countdown and icon box. [Mobile browser checks](evidence/collection.txt) cover curved SVG text, a keyboard-operated disclosure card with flip transition, filtered HTML, share links and a public read-more target. Real table cells and sanitized hostile text checked | NOT_RUN all individual controls and timed countdown expiry | Rich toolbar and SVG icon editor |
 | Media | [Image hotspots](evidence/pins.txt) with up to 12 bounded notes, percentage coordinates, escaped public popovers and keyboard interaction. Native image, video, audio, gallery and carousel schemas. Two local image attachments loaded and second caption verified in Chrome. [Playlist](screenshots/collection.png) selection in three engines, automatic advance in Chrome | NOT_RUN gallery selection UI across browsers | Media remapping |
@@ -23,7 +23,7 @@ The plugin registers 90 kinds including layout containers, data sources and nati
 | Integrations | [Approved shortcode aliases and active widget areas](evidence/sources.txt), WordPress, WooCommerce, local actions, public fields and versioned form provider fixtures | BLOCKED live external services and version certification | AI Bridge, Backup, Doctor, SEO, Media, Hub and MCP workflows |
 | Extension SDK | Typed properties and bounded manifests tested locally | NOT_RUN provider conflict matrix | Third-party widget and asset registration |
 | Migration | Schema 1 draft round trip and invalid input rejection | BLOCKED comparison against a clean authorized runtime | Third-party format migration, loss report, inert review and portable media |
-| Languages | 379 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
+| Languages | 385 source messages with German and Arabic catalogs. Previous build tested German editing, Arabic RTL and English mobile captures | BLOCKED independent language review. NOT_RUN all other locales | Additional bundled translations |
 
 ## Follow-up behavior coverage
 

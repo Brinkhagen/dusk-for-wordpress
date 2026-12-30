@@ -2,6 +2,8 @@
 
 ## 1.0.0-alpha.4
 
+* Added keyboard navigation and multiple selection in the layer outline, explicit selection mode for pointer/touch, cross-page traversal and atomic bulk duplicate/delete with one undo step. Duplications protect the document row, render-cost and REST payload limits and refuse duplicated native store slots.
+
 * Expanded the registry to 77 types including store page slots, product tabs, tabs, slides, image carousels, contents links, reading progress, side navigation and contact controls.
 * Added ordered form dependencies, a local forms transport, section filters, responsive column counts, bounded post and product ordering, detached component copies and shared typefaces.
 * Added three starter layouts, animation timing, desktop panel memory, an Arabic catalog and RTL fixes.
