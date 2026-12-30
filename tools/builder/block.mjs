@@ -43,6 +43,39 @@ try {
   );
   assert.deepEqual(errors, []);
   await page.screenshot({ path: "block.png" });
+  for (const [key, val] of Object.entries({
+    first_name: "Studio",
+    last_name: "Tester",
+    address_1: "100 Market St",
+    city: "San Francisco",
+    postcode: "94105",
+  })) {
+    await block.locator("#billing-" + key).fill(val, { timeout: 4000 });
+  }
+  await block.locator("#billing-state").selectOption("CA", { timeout: 4000 });
+  const purchase = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      decodeURIComponent(r.url()).includes("/wc/store/v1/checkout"),
+    { timeout: 20000 },
+  );
+  await block
+    .locator(".wc-block-components-checkout-place-order-button")
+    .click();
+  const response = await purchase;
+  assert.ok(response.ok(), String(response.status()));
+  const result = await response.json();
+  assert.ok(result.order_id > 0);
+  assert.equal(result.payment_result.payment_status, "success");
+  await page.waitForURL(/order-received/, { timeout: 20000 });
+  await page
+    .locator(
+      ".woocommerce-order-received,.woocommerce-thankyou-order-received,.wp-block-woocommerce-order-confirmation-status",
+    )
+    .first()
+    .waitFor({ timeout: 8000 });
+  assert.deepEqual(errors, []);
+  console.log("PASS free order accepted by Store API and order received page");
   console.log(
     "PASS",
     browser.version(),

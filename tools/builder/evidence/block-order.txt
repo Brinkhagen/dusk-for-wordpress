@@ -1,0 +1,2 @@
+PASS free order accepted by Store API and order received page
+PASS 159.0.8154.113 native Checkout Block, single DUSK slot, product, email retained at 390px, no document overflow

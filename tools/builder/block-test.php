@@ -27,7 +27,7 @@ if ( ! $copy_id ) {
 }
 $sample = new WC_Product_Simple();
 $sample->set_name( 'Studio Block Notebook' );
-$sample->set_regular_price( '10' );
+$sample->set_regular_price( '0' );
 $sample->set_virtual( true );
 $sample->set_status( 'publish' );
 $sample->save();
