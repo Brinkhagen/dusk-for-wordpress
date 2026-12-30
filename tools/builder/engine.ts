@@ -444,6 +444,7 @@ export type Options = {
   global?: boolean;
   revisionKey?: string;
   webhook?: string;
+  attachment?: "off" | "optional" | "required";
   inbox?: boolean;
   steps?: boolean;
   fields?: Field[];

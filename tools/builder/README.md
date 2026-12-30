@@ -168,3 +168,11 @@ Run node versions.mjs with the isolated target.mjs setup. It creates a source, c
 Use Recent posts, Post portfolio or Products. Compose a result template by adding fields and moving them around the linked title. The query returns at most 24 results with up to 500 skipped. Post and page searches support author and text. Post queries also support category and tag. Use native product category, stock and featured filters for the store. Hidden products and protected entries are excluded.
 
 Run query.mjs with the target.mjs setup. On the disposable WooCommerce shop at port 8920 run wp eval-file catalog-test.php, assign its slug output to GROUP, and run catalog.mjs as an English administrator with a new public PAGE. Both tests publish fixture layouts. [Editor](screenshots/query.png) and [mobile product result](screenshots/catalog.png).
+
+### Private form attachments
+
+Enable local inbox delivery, then select optional or required attachment. Each submission accepts one JPEG, PNG or PDF up to 1 MiB. PHP Fileinfo is required. Image dimensions are limited to 25 million pixels. PHP upload and request limits still apply. The private file is stored as a separate non-autoloaded database option. No public media URL or original client filename is retained. Download through the administrator inbox. WordPress privacy erasure, permanent message deletion and scheduled expiration remove the file as well. Text privacy exports do not include the binary. Provide requested file copies through the administrator download after verifying the requester.
+
+Type checks do not scan for malware. Treat downloads as untrusted. Monitor database size, rate limits, backups and cron. Do not enable uploads where the site's scanning or retention requirements are unmet.
+
+Run attachment.mjs and optional.mjs on separate disposable installations with the target.mjs setup. Set DUSK_BUILDER_LAB true for the WP-CLI process and run wp eval-file files-test.php on the optional.mjs installation to verify non-autoloaded storage and deletion by the privacy hook.

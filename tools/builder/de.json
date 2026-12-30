@@ -400,5 +400,9 @@
   "In stock": "Vorrätig",
   "Out of stock": "Nicht vorrätig",
   "Featured products only": "Nur hervorgehobene Produkte",
-  "In-stock products only": "Nur vorrätige Produkte"
+  "In-stock products only": "Nur vorrätige Produkte",
+  "Private attachment": "Privater Anhang",
+  "Optional": "Optional",
+  "Attachment (JPEG, PNG or PDF, up to 1 MiB)": "Anhang (JPEG, PNG oder PDF, bis 1 MiB)",
+  "Download attachment": "Anhang herunterladen"
 }

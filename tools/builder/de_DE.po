@@ -88,6 +88,9 @@ msgstr "Archive"
 msgid "Article layout"
 msgstr "Artikelvorlage"
 
+msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
+msgstr "Anhang (JPEG, PNG oder PDF, bis 1 MiB)"
+
 msgid "Audio"
 msgstr "Audio"
 
@@ -314,6 +317,9 @@ msgstr "Bedienfeld andocken"
 
 msgid "Does not equal"
 msgstr "Ist ungleich"
+
+msgid "Download attachment"
+msgstr "Anhang herunterladen"
 
 msgid "Draft only"
 msgstr "Nur Entwürfe"
@@ -701,6 +707,9 @@ msgstr "Dialog öffnen"
 msgid "Open map"
 msgstr "Karte öffnen"
 
+msgid "Optional"
+msgstr "Optional"
+
 msgid "Optional questions, one per line (up to six)"
 msgstr "Optionale Fragen, eine pro Zeile (bis zu sechs)"
 
@@ -790,6 +799,9 @@ msgstr "Preis"
 
 msgid "Price list"
 msgstr "Preisliste"
+
+msgid "Private attachment"
+msgstr "Privater Anhang"
 
 msgid "Product"
 msgstr "Produkt"

@@ -400,5 +400,9 @@
   "In stock": "متوفر",
   "Out of stock": "نفد المخزون",
   "Featured products only": "المنتجات المميزة فقط",
-  "In-stock products only": "المنتجات المتوفرة فقط"
+  "In-stock products only": "المنتجات المتوفرة فقط",
+  "Private attachment": "مرفق خاص",
+  "Optional": "اختياري",
+  "Attachment (JPEG, PNG or PDF, up to 1 MiB)": "مرفق (JPEG أو PNG أو PDF، حتى 1 ميبيبايت)",
+  "Download attachment": "تنزيل المرفق"
 }

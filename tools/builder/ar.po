@@ -88,6 +88,9 @@ msgstr "الأرشيفات"
 msgid "Article layout"
 msgstr "تخطيط المقالة"
 
+msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
+msgstr "مرفق (JPEG أو PNG أو PDF، حتى 1 ميبيبايت)"
+
 msgid "Audio"
 msgstr "صوت"
 
@@ -306,6 +309,9 @@ msgstr "تثبيت اللوحة"
 
 msgid "Does not equal"
 msgstr "لا يساوي"
+
+msgid "Download attachment"
+msgstr "تنزيل المرفق"
 
 msgid "Draft only"
 msgstr "مسودة فقط"
@@ -692,6 +698,9 @@ msgstr "فتح مربع الحوار"
 msgid "Open map"
 msgstr "فتح الخريطة"
 
+msgid "Optional"
+msgstr "اختياري"
+
 msgid "Optional questions, one per line (up to six)"
 msgstr "أسئلة اختيارية، سؤال في كل سطر (ستة على الأكثر)"
 
@@ -781,6 +790,9 @@ msgstr "السعر"
 
 msgid "Price list"
 msgstr "قائمة الأسعار"
+
+msgid "Private attachment"
+msgstr "مرفق خاص"
 
 msgid "Product"
 msgstr "المنتج"

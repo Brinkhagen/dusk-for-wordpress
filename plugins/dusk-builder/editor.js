@@ -777,7 +777,11 @@
       {
         type: "checkbox",
         checked: !!opt.inbox,
-        onChange: (e) => change({ inbox: e.target.checked, webhook: "" })
+        onChange: (e) => change({
+          inbox: e.target.checked,
+          webhook: "",
+          attachment: "off"
+        })
       }
     ), __2("Deliver to the local inbox only", "dusk-builder")), !opt.inbox && (duskConfig.webhooks.length > 0 || opt.webhook) && /* @__PURE__ */ React2.createElement("label", null, __2("Form webhook", "dusk-builder"), /* @__PURE__ */ React2.createElement(
       "select",
@@ -788,6 +792,17 @@
       /* @__PURE__ */ React2.createElement("option", { value: "" }, __2("Default delivery", "dusk-builder")),
       opt.webhook && !duskConfig.webhooks.includes(opt.webhook) && /* @__PURE__ */ React2.createElement("option", { value: opt.webhook, disabled: true }, __2("Unavailable destination", "dusk-builder")),
       duskConfig.webhooks.map((name) => /* @__PURE__ */ React2.createElement("option", { key: name, value: name }, name))
+    )), opt.inbox && /* @__PURE__ */ React2.createElement("label", null, __2("Private attachment", "dusk-builder"), /* @__PURE__ */ React2.createElement(
+      "select",
+      {
+        value: opt.attachment ?? "off",
+        onChange: (e) => change({
+          attachment: e.target.value
+        })
+      },
+      /* @__PURE__ */ React2.createElement("option", { value: "off" }, __2("Off", "dusk-builder")),
+      /* @__PURE__ */ React2.createElement("option", { value: "optional" }, __2("Optional", "dusk-builder")),
+      /* @__PURE__ */ React2.createElement("option", { value: "required" }, __2("Required", "dusk-builder"))
     )), opt.inbox && /* @__PURE__ */ React2.createElement("small", null, __2(
       "Administrators can read messages for 30 days. Email and external delivery are disabled.",
       "dusk-builder"

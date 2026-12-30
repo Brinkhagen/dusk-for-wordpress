@@ -86,6 +86,9 @@ msgstr ""
 msgid "Article layout"
 msgstr ""
 
+msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
+msgstr ""
+
 msgid "Audio"
 msgstr ""
 
@@ -303,6 +306,9 @@ msgid "Dock panel"
 msgstr ""
 
 msgid "Does not equal"
+msgstr ""
+
+msgid "Download attachment"
 msgstr ""
 
 msgid "Draft only"
@@ -688,6 +694,9 @@ msgstr ""
 msgid "Open map"
 msgstr ""
 
+msgid "Optional"
+msgstr ""
+
 msgid "Optional questions, one per line (up to six)"
 msgstr ""
 
@@ -776,6 +785,9 @@ msgid "Price"
 msgstr ""
 
 msgid "Price list"
+msgstr ""
+
+msgid "Private attachment"
 msgstr ""
 
 msgid "Product"

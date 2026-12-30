@@ -26,7 +26,8 @@ function questions( array $row ): array {
  */
 function contact( array $row, int $page ): string {
 	$id    = $row['id'];
-	$html  = '<form class="db-contact" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post"><fieldset><legend>' . esc_html( $row['text'] ) . '</legend>';
+	$mode  = $row['opts']['attachment'] ?? 'off';
+	$html  = '<form class="db-contact"' . ( 'off' !== $mode ? ' enctype="multipart/form-data"' : '' ) . ' action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post"><fieldset><legend>' . esc_html( $row['text'] ) . '</legend>';
 	$html .= '<input type="hidden" name="action" value="dusk_builder_contact"><input type="hidden" name="source" value="' . $page . '"><input type="hidden" name="element" value="' . esc_attr( $id ) . '">';
 	$html .= '<input type="hidden" name="_dusk_token" value="' . esc_attr( wp_create_nonce( 'dusk_builder_contact_' . $page . '_' . $id ) ) . '">';
 	$html .= '<label hidden>' . esc_html__( 'Leave this field empty', 'dusk-builder' ) . '<input type="text" name="website_check" tabindex="-1" autocomplete="off"></label>';
@@ -39,6 +40,9 @@ function contact( array $row, int $page ): string {
 		foreach ( questions( $row ) as $index => $question ) {
 			$html .= '<label>' . esc_html( $question ) . '<input type="text" maxlength="150" name="answer_' . $index . '"></label>';
 		}
+	}
+	if ( 'off' !== $mode ) {
+		$html .= '<label>' . esc_html__( 'Attachment (JPEG, PNG or PDF, up to 1 MiB)', 'dusk-builder' ) . ( 'required' === $mode ? ' *' : '' ) . '<input type="file" name="dusk_file" accept=".jpg,.jpeg,.png,.pdf"' . ( 'required' === $mode ? ' required' : '' ) . '></label>';
 	}
 	$html .= '<label>' . esc_html__( 'Message', 'dusk-builder' ) . '<textarea name="message" maxlength="2000" required></textarea></label>';
 	if ( ! empty( $row['opts']['steps'] ) ) {
@@ -58,8 +62,9 @@ function contact( array $row, int $page ): string {
  *
  * @param array  $input Unslashed request.
  * @param string $address Direct client address.
+ * @param array  $files Uploaded files.
  */
-function deliver( array $input, string $address ): int {
+function deliver( array $input, string $address, array $files = array() ): int {
 	foreach ( $input as $value ) {
 		if ( ! is_string( $value ) || strlen( $value ) > 8000 ) {
 			return 400;
@@ -110,9 +115,13 @@ function deliver( array $input, string $address ): int {
 		if ( $count >= 3 ) {
 			return 429;
 		}
+		$upload = inbox_attachment( $files, $row['opts']['attachment'] ?? 'off' );
+		if ( false === $upload ) {
+			return 400;
+		}
 		set_transient( $bucket, $count + 1, 10 * MINUTE_IN_SECONDS );
 		if ( ! empty( $row['opts']['inbox'] ) ) {
-			return save_message( $reply, $body . "\n" . $message ) ? 200 : 503;
+			return save_message( $reply, $body . "\n" . $message, $upload ) ? 200 : 503;
 		}
 		try {
 			if ( ! empty( $row['opts']['webhook'] ) ) {
@@ -156,11 +165,12 @@ function deliver( array $input, string $address ): int {
 
 /** Front controller for signed, page-bound contact submissions. */
 function submit_contact(): void {
-	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || absint( wp_unslash( $_SERVER['CONTENT_LENGTH'] ?? 0 ) ) > 65536 ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Size guard only. No file read before the scoped nonce check in deliver().
+	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || absint( wp_unslash( $_SERVER['CONTENT_LENGTH'] ?? 0 ) ) > ( empty( $_FILES ) ? 65536 : 1114112 ) ) {
 		wp_die( esc_html__( 'Invalid request.', 'dusk-builder' ), '', array( 'response' => 400 ) );
 	}
  // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate the scoped nonce and each typed field in deliver().
-	$status = deliver( wp_unslash( $_POST ), sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ) );
+	$status = deliver( wp_unslash( $_POST ), sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ), $_FILES );
 	wp_die(
 		200 === $status ? esc_html__( 'Thank you. Your message was accepted.', 'dusk-builder' ) : esc_html__( 'Could not send your message. Check the fields or try again later.', 'dusk-builder' ),
 		'',

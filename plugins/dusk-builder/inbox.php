@@ -37,8 +37,9 @@ add_action(
  *
  * @param string $address Sender email.
  * @param string $body Plain text response.
+ * @param array  $file Validated private attachment.
  */
-function save_message( string $address, string $body ): bool {
+function save_message( string $address, string $body, array $file = array() ): bool {
 	$id = wp_insert_post(
 		array(
 			'post_type'      => INBOX_TYPE,
@@ -53,6 +54,10 @@ function save_message( string $address, string $body ): bool {
 		return false;
 	}
 	if ( ! add_post_meta( $id, '_dusk_sender', wp_slash( $address ), true ) || ! add_post_meta( $id, '_dusk_body', wp_slash( $body ), true ) ) {
+		wp_delete_post( $id, true );
+		return false;
+	}
+	if ( $file && ( ! add_option( 'dusk_private_file_' . $id, $file['data'], '', false ) || ! add_post_meta( $id, '_dusk_ext', $file['ext'], true ) ) ) {
 		wp_delete_post( $id, true );
 		return false;
 	}
@@ -128,6 +133,9 @@ function inbox_screen(): void {
 		echo '<div class="card"><details><summary>' . esc_html( get_the_date( 'Y-m-d H:i', $id ) . ' · ' . get_post_meta( $id, '_dusk_sender', true ) ) . '</summary><p dir="auto">' . nl2br( esc_html( get_post_meta( $id, '_dusk_body', true ) ) ) . '</p></details>';
 		echo '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post"><input type="hidden" name="action" value="dusk_inbox"><input type="hidden" name="entry" value="' . (int) $id . '">';
 		wp_nonce_field( 'dusk_inbox_' . $id );
+		if ( get_post_meta( $id, '_dusk_ext', true ) ) {
+			echo '<button class="button" name="task" value="download">' . esc_html__( 'Download attachment', 'dusk-builder' ) . '</button>';
+		}
 		echo '<button class="button" name="task" value="' . ( $read ? 'unread' : 'read' ) . '">' . ( $read ? esc_html__( 'Mark unread', 'dusk-builder' ) : esc_html__( 'Mark read', 'dusk-builder' ) ) . '</button>';
 		echo '<details><summary>' . esc_html__( 'Delete', 'dusk-builder' ) . '</summary><button class="button" name="task" value="delete">' . esc_html__( 'Delete permanently', 'dusk-builder' ) . '</button></details></form></div>';
 	}
@@ -152,6 +160,9 @@ add_action(
 			wp_die( '', '', array( 'response' => 403 ) );
 		}
 		$task = sanitize_key( wp_unslash( $_POST['task'] ?? '' ) );
+		if ( 'download' === $task ) {
+			download_inbox_file( $id );
+		}
 		if ( 'delete' === $task ) {
 			wp_delete_post( $id, true );
 		} elseif ( in_array( $task, array( 'read', 'unread' ), true ) ) {
@@ -246,4 +257,98 @@ add_filter(
 		);
 		return $providers;
 	}
+);
+
+/**
+ * Validate the actual PHP multipart upload, independent of client MIME headers.
+ *
+ * @param array  $files PHP files.
+ * @param string $mode Field policy.
+ * @return array|false
+ */
+function inbox_attachment( array $files, string $mode ) {
+	if ( ! $files ) {
+		return 'required' === $mode ? false : array();
+	}
+	if ( 'off' === $mode || array( 'dusk_file' ) !== array_keys( $files ) || ! is_array( $files['dusk_file'] ) ) {
+		return false;
+	}
+	$file = $files['dusk_file'];
+	if ( UPLOAD_ERR_NO_FILE === ( $file['error'] ?? null ) && 'optional' === $mode ) {
+		return array();
+	}
+	$path = $file['tmp_name'] ?? null;
+	if ( UPLOAD_ERR_OK !== ( $file['error'] ?? null ) || ! is_string( $path ) || ! is_uploaded_file( $path ) || ! is_string( $file['name'] ?? null ) || ! function_exists( 'finfo_open' ) ) {
+		return false;
+	}
+	$size = filesize( $path );
+	if ( ! $size || $size > 1048576 ) {
+		return false;
+	}
+	$ext   = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
+	$types = array(
+		'jpg'  => 'image/jpeg',
+		'jpeg' => 'image/jpeg',
+		'png'  => 'image/png',
+		'pdf'  => 'application/pdf',
+	);
+	if ( ! isset( $types[ $ext ] ) || ( new \finfo( FILEINFO_MIME_TYPE ) )->file( $path ) !== $types[ $ext ] ) {
+		return false;
+	}
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Verified local PHP upload, bounded read.
+	$data = file_get_contents( $path, false, null, 0, 1048577 );
+	if ( false === $data || strlen( $data ) !== $size ) {
+		return false;
+	}
+	if ( 'pdf' === $ext ) {
+		if ( ! str_starts_with( $data, '%PDF-' ) || ! str_ends_with( rtrim( $data ), '%%EOF' ) ) {
+			return false;
+		}
+	} else {
+		$dimensions = wp_getimagesize( $path );
+		if ( ! $dimensions || $dimensions[0] * $dimensions[1] > 25000000 || $dimensions['mime'] !== $types[ $ext ] ) {
+			return false;
+		}
+	}
+	return array(
+		'ext'  => $ext,
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Store binary uploads in a non-autoloaded text option.
+		'data' => base64_encode( $data ),
+	);
+}
+
+/**
+ * Called only by the authenticated nonce-checked inbox action.
+ *
+ * @param int $id Private message.
+ */
+function download_inbox_file( int $id ): void {
+	$ext = get_post_meta( $id, '_dusk_ext', true );
+	if ( 'private' !== get_post_status( $id ) || ! in_array( $ext, array( 'pdf', 'png', 'jpeg', 'jpg' ), true ) || (int) get_post_time( 'U', true, $id ) <= time() - 30 * DAY_IN_SECONDS ) {
+		wp_die( '', '', array( 'response' => 404 ) );
+	}
+	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Recover attachment bytes for authenticated download only.
+	$bytes = base64_decode( get_option( 'dusk_private_file_' . $id, '' ), true );
+	if ( ! $bytes ) {
+		wp_die( '', '', array( 'response' => 404 ) );
+	}
+	nocache_headers();
+	header( 'Content-Type: application/octet-stream' );
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'Content-Disposition: attachment; filename="dusk-' . $id . '.' . $ext . '"' );
+	header( 'Content-Length: ' . strlen( $bytes ) );
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Exact binary stream with forced attachment headers.
+	echo $bytes;
+	exit;
+}
+
+add_action(
+	'before_delete_post',
+	static function ( $id, $entry ) {
+		if ( INBOX_TYPE === $entry->post_type ) {
+			delete_option( 'dusk_private_file_' . $id );
+		}
+	},
+	10,
+	2
 );

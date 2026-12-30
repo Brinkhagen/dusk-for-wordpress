@@ -490,7 +490,13 @@ export function Inspector({
             <input
               type="checkbox"
               checked={!!opt.inbox}
-              onChange={(e) => change({ inbox: e.target.checked, webhook: "" })}
+              onChange={(e) =>
+                change({
+                  inbox: e.target.checked,
+                  webhook: "",
+                  attachment: "off",
+                })
+              }
             />
             {__("Deliver to the local inbox only", "dusk-builder")}
           </label>
@@ -514,6 +520,27 @@ export function Inspector({
                     {name}
                   </option>
                 ))}
+              </select>
+            </label>
+          )}
+          {opt.inbox && (
+            <label>
+              {__("Private attachment", "dusk-builder")}
+              <select
+                value={opt.attachment ?? "off"}
+                onChange={(e) =>
+                  change({
+                    attachment: e.target.value as Options["attachment"],
+                  })
+                }
+              >
+                <option value="off">{__("Off", "dusk-builder")}</option>
+                <option value="optional">
+                  {__("Optional", "dusk-builder")}
+                </option>
+                <option value="required">
+                  {__("Required", "dusk-builder")}
+                </option>
               </select>
             </label>
           )}
