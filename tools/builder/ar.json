@@ -383,5 +383,22 @@
   "Select one layer to move, copy or paste.": "حدد طبقة واحدة للنقل أو النسخ أو اللصق.",
   "Selected layers": "الطبقات المحددة",
   "Selection includes hidden layers.": "يتضمن التحديد طبقات مخفية.",
-  "Cannot duplicate these layers. Check document limits and store slots.": "لا يمكن تكرار هذه الطبقات. تحقق من حدود المستند ومواضع المتجر."
+  "Cannot duplicate these layers. Check document limits and store slots.": "لا يمكن تكرار هذه الطبقات. تحقق من حدود المستند ومواضع المتجر.",
+  "Query designer": "مصمم الاستعلامات",
+  "Content source": "مصدر المحتوى",
+  "Title": "العنوان",
+  "Publication date": "تاريخ النشر",
+  "Price": "السعر",
+  "Stock": "المخزون",
+  "Posts": "المقالات",
+  "Search phrase": "عبارة البحث",
+  "Author ID": "معرّف الكاتب",
+  "Tag slug": "الاسم اللطيف للوسم",
+  "Skip results": "تخطي النتائج",
+  "Result template": "قالب النتائج",
+  "Remove": "إزالة",
+  "In stock": "متوفر",
+  "Out of stock": "نفد المخزون",
+  "Featured products only": "المنتجات المميزة فقط",
+  "In-stock products only": "المنتجات المتوفرة فقط"
 }

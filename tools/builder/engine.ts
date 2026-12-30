@@ -413,6 +413,23 @@ export type Options = {
   columns?: number;
   tabletColumns?: number;
   phoneColumns?: number;
+  onlyFeatured?: boolean;
+  onlyAvailable?: boolean;
+  querySearch?: string;
+  queryTag?: string;
+  queryOffset?: number;
+  queryAuthor?: number;
+  querySource?: "post" | "page";
+  cardFields?: (
+    | "title"
+    | "excerpt"
+    | "date"
+    | "author"
+    | "image"
+    | "categories"
+    | "price"
+    | "stock"
+  )[];
   limit?: number;
   pins?: { x: number; y: number; note: string }[];
   filterCategories?: boolean;

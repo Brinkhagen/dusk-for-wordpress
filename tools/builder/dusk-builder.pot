@@ -95,6 +95,9 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
+msgid "Author ID"
+msgstr ""
+
 msgid "Author IDs"
 msgstr ""
 
@@ -209,6 +212,9 @@ msgid "Contact links also accept tel: and mailto:"
 msgstr ""
 
 msgid "Content"
+msgstr ""
+
+msgid "Content source"
 msgstr ""
 
 msgid "Copy"
@@ -371,6 +377,9 @@ msgstr ""
 msgid "Featured image"
 msgstr ""
 
+msgid "Featured products only"
+msgstr ""
+
 msgid "Field type"
 msgstr ""
 
@@ -482,6 +491,12 @@ msgid "Import JSON"
 msgstr ""
 
 msgid "Import rejected. Check file size, version and fields."
+msgstr ""
+
+msgid "In stock"
+msgstr ""
+
+msgid "In-stock products only"
 msgstr ""
 
 msgid "Include post or page IDs"
@@ -685,6 +700,9 @@ msgstr ""
 msgid "Our studio"
 msgstr ""
 
+msgid "Out of stock"
+msgstr ""
+
 msgid "Outline"
 msgstr ""
 
@@ -733,6 +751,9 @@ msgstr ""
 msgid "Post text"
 msgstr ""
 
+msgid "Posts"
+msgstr ""
+
 msgid "Preview"
 msgstr ""
 
@@ -749,6 +770,9 @@ msgid "Previous slide"
 msgstr ""
 
 msgid "Previous step"
+msgstr ""
+
+msgid "Price"
 msgstr ""
 
 msgid "Price list"
@@ -807,7 +831,13 @@ msgid ""
 "forms)"
 msgstr ""
 
+msgid "Publication date"
+msgstr ""
+
 msgid "Purchase button"
+msgstr ""
+
+msgid "Query designer"
 msgstr ""
 
 msgid "Query results"
@@ -837,6 +867,9 @@ msgstr ""
 msgid "Related products"
 msgstr ""
 
+msgid "Remove"
+msgstr ""
+
 msgid "Remove field"
 msgstr ""
 
@@ -856,6 +889,9 @@ msgid "Restore original content"
 msgstr ""
 
 msgid "Restrictions only. Site administrators retain access."
+msgstr ""
+
+msgid "Result template"
 msgstr ""
 
 msgid "Reuse the active public layout"
@@ -898,6 +934,9 @@ msgid "Search"
 msgstr ""
 
 msgid "Search layers"
+msgstr ""
+
+msgid "Search phrase"
 msgstr ""
 
 msgid "Seasonal collection"
@@ -981,6 +1020,9 @@ msgstr ""
 msgid "Sitemap"
 msgstr ""
 
+msgid "Skip results"
+msgstr ""
+
 msgid "Social links"
 msgstr ""
 
@@ -1006,6 +1048,9 @@ msgid "Start with a layout"
 msgstr ""
 
 msgid "Sticky announcement"
+msgstr ""
+
+msgid "Stock"
 msgstr ""
 
 msgid "Studio layout"
@@ -1039,6 +1084,9 @@ msgid "Tabs"
 msgstr ""
 
 msgid "Tag IDs"
+msgstr ""
+
+msgid "Tag slug"
 msgstr ""
 
 msgid "Tags"
@@ -1078,6 +1126,9 @@ msgid "Theme default"
 msgstr ""
 
 msgid "This site stores your answers locally for 30 days."
+msgstr ""
+
+msgid "Title"
 msgstr ""
 
 msgid "Toggle group"

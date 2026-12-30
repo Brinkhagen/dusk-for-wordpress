@@ -1,3 +1,4 @@
+import { QueryDesigner } from "./query.tsx";
 import {
   create,
   fragment,
@@ -399,6 +400,9 @@ export function Inspector({
             />
           </label>
         ))}
+      {["posts", "portfolio", "products"].includes(row.type) && (
+        <QueryDesigner row={row} change={change} />
+      )}
       {row.type === "portfolio" && (
         <>
           <label>

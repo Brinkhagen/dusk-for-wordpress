@@ -97,6 +97,9 @@ msgstr "Aurora"
 msgid "Author"
 msgstr "Autor"
 
+msgid "Author ID"
+msgstr "Autor-ID"
+
 msgid "Author IDs"
 msgstr "Autoren-IDs"
 
@@ -216,6 +219,9 @@ msgstr "Kontaktlinks unterstützen auch tel: und mailto:"
 
 msgid "Content"
 msgstr "Inhalt"
+
+msgid "Content source"
+msgstr "Inhaltsquelle"
 
 msgid "Copy"
 msgstr "Kopieren"
@@ -381,6 +387,9 @@ msgstr "Einblenden"
 msgid "Featured image"
 msgstr "Beitragsbild"
 
+msgid "Featured products only"
+msgstr "Nur hervorgehobene Produkte"
+
 msgid "Field type"
 msgstr "Feldtyp"
 
@@ -495,6 +504,12 @@ msgstr "JSON importieren"
 
 msgid "Import rejected. Check file size, version and fields."
 msgstr "Import abgelehnt. Prüfe Dateigröße, Version und Felder."
+
+msgid "In stock"
+msgstr "Vorrätig"
+
+msgid "In-stock products only"
+msgstr "Nur vorrätige Produkte"
 
 msgid "Include post or page IDs"
 msgstr "Beitrags- oder Seiten-IDs einschließen"
@@ -698,6 +713,9 @@ msgstr "Originalinhalt aktiv"
 msgid "Our studio"
 msgstr "Unser Studio"
 
+msgid "Out of stock"
+msgstr "Nicht vorrätig"
+
 msgid "Outline"
 msgstr "Struktur"
 
@@ -746,6 +764,9 @@ msgstr "Beitragsportfolio"
 msgid "Post text"
 msgstr "Beitragstext"
 
+msgid "Posts"
+msgstr "Beiträge"
+
 msgid "Preview"
 msgstr "Vorschau"
 
@@ -763,6 +784,9 @@ msgstr "Vorherige Folie"
 
 msgid "Previous step"
 msgstr "Vorheriger Schritt"
+
+msgid "Price"
+msgstr "Preis"
 
 msgid "Price list"
 msgstr "Preisliste"
@@ -822,8 +846,14 @@ msgstr ""
 "ID der öffentlichen Quellseite (bis zu 150 Elemente, ohne verknüpfte "
 "Layouts, Ergebnisse oder Formulare)"
 
+msgid "Publication date"
+msgstr "Veröffentlichungsdatum"
+
 msgid "Purchase button"
 msgstr "Kaufschaltfläche"
+
+msgid "Query designer"
+msgstr "Abfrage-Designer"
 
 msgid "Query results"
 msgstr "Abfrageergebnisse"
@@ -852,6 +882,9 @@ msgstr "Wiederholen"
 msgid "Related products"
 msgstr "Ähnliche Produkte"
 
+msgid "Remove"
+msgstr "Entfernen"
+
 msgid "Remove field"
 msgstr "Feld entfernen"
 
@@ -872,6 +905,9 @@ msgstr "Original wiederherstellen"
 
 msgid "Restrictions only. Site administrators retain access."
 msgstr "Nur Einschränkungen. Website-Administratoren behalten Zugriff."
+
+msgid "Result template"
+msgstr "Ergebnisvorlage"
 
 msgid "Reuse the active public layout"
 msgstr "Aktives öffentliches Layout wiederverwenden"
@@ -914,6 +950,9 @@ msgstr "Suche"
 
 msgid "Search layers"
 msgstr "Ebenen durchsuchen"
+
+msgid "Search phrase"
+msgstr "Suchbegriff"
 
 msgid "Seasonal collection"
 msgstr "Saisonkollektion"
@@ -996,6 +1035,9 @@ msgstr "Website-Schriftart"
 msgid "Sitemap"
 msgstr "Sitemap"
 
+msgid "Skip results"
+msgstr "Treffer überspringen"
+
 msgid "Social links"
 msgstr "Soziale Netzwerke"
 
@@ -1022,6 +1064,9 @@ msgstr "Mit einem Layout beginnen"
 
 msgid "Sticky announcement"
 msgstr "Angeheftete Mitteilung"
+
+msgid "Stock"
+msgstr "Bestand"
 
 msgid "Studio layout"
 msgstr "Studiolayout"
@@ -1055,6 +1100,9 @@ msgstr "Registerkarten"
 
 msgid "Tag IDs"
 msgstr "Schlagwort-IDs"
+
+msgid "Tag slug"
+msgstr "Schlagwort-Titelform"
 
 msgid "Tags"
 msgstr "Schlagwörter"
@@ -1094,6 +1142,9 @@ msgstr "Theme-Vorgabe"
 
 msgid "This site stores your answers locally for 30 days."
 msgstr "Diese Website speichert Ihre Antworten 30 Tage lang lokal."
+
+msgid "Title"
+msgstr "Titel"
 
 msgid "Toggle group"
 msgstr "Gruppe ein- oder ausklappen"

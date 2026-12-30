@@ -110,6 +110,7 @@ function listing( string $type, string $filter, array $options = array() ): stri
 		'post_status'         => 'publish',
 		'has_password'        => false,
 		'posts_per_page'      => $limit,
+		'offset'              => $options['queryOffset'] ?? 0,
 		'order'               => $order,
 		'orderby'             => $by,
 		'ignore_sticky_posts' => true,
@@ -119,20 +120,40 @@ function listing( string $type, string $filter, array $options = array() ): stri
 		if ( ! function_exists( 'wc_get_products' ) ) {
 			return '';
 		}
-		$items = wc_get_products(
-			array(
-				'limit'      => $limit,
-				'order'      => $order,
-				'orderby'    => $by,
-				'status'     => 'publish',
-				'visibility' => 'visible',
-				'category'   => $filter ? array( sanitize_title( $filter ) ) : array(),
-			)
+		$product_args = array(
+			'limit'      => $limit,
+			'offset'     => $options['queryOffset'] ?? 0,
+			'order'      => $order,
+			'orderby'    => $by,
+			'status'     => 'publish',
+			'visibility' => 'visible',
+			'category'   => $filter ? array( sanitize_title( $filter ) ) : array(),
 		);
+		if ( ! empty( $options['onlyFeatured'] ) ) {
+			$product_args['featured'] = true;
+		}
+		if ( ! empty( $options['onlyAvailable'] ) ) {
+			$product_args['stock_status'] = 'instock';
+		}
+		$items = wc_get_products( $product_args );
 	} else {
 		$query['post_type'] = 'nav' === $type ? 'page' : 'post';
-		if ( in_array( $type, array( 'posts', 'portfolio' ), true ) && $filter ) {
-			$query['category_name'] = sanitize_title( $filter );
+		if ( in_array( $type, array( 'posts', 'portfolio' ), true ) ) {
+			$query['post_type'] = 'posts' === $type ? ( $options['querySource'] ?? 'post' ) : 'post';
+			if ( ! empty( $options['querySearch'] ) ) {
+				$query['s'] = sanitize_text_field( $options['querySearch'] );
+			}
+			if ( ! empty( $options['queryAuthor'] ) ) {
+				$query['author'] = $options['queryAuthor'];
+			}
+			if ( 'post' === $query['post_type'] ) {
+				if ( $filter ) {
+					$query['category_name'] = sanitize_title( $filter );
+				}
+				if ( ! empty( $options['queryTag'] ) ) {
+					$query['tag_slug__in'] = array( sanitize_title( $options['queryTag'] ) );
+				}
+			}
 		}
 		$items = get_posts( $query );
 	}
@@ -140,18 +161,13 @@ function listing( string $type, string $filter, array $options = array() ): stri
 	$html       = 'portfolio' === $type ? '<div class="db-gallery">' : '<ul>';
 	foreach ( $items as $item ) {
 		$id = 'products' === $type ? $item->get_id() : $item->ID;
+		if ( 'products' === $type && ! $item->is_visible() ) {
+			continue;
+		}
 		if ( ! is_post_publicly_viewable( $id ) || get_post_field( 'post_password', $id ) ) {
 			continue;
 		}
 		if ( 'portfolio' === $type ) {
-			$image = leaf(
-				array(
-					'type'  => 'image',
-					'text'  => '',
-					'extra' => (string) get_post_thumbnail_id( $id ),
-				),
-				$id
-			);
 			$terms = array();
 			if ( ! empty( $options['filterCategories'] ) ) {
 				foreach ( get_the_category( $id ) as $category ) {
@@ -159,7 +175,11 @@ function listing( string $type, string $filter, array $options = array() ): stri
 					$categories[ $category->term_id ] = $category->name;
 				}
 			}
-			$html .= '<article data-db-categories="' . esc_attr( implode( ' ', $terms ) ) . '"><a href="' . esc_url( get_permalink( $id ) ) . '">' . $image . '<h3>' . esc_html( get_the_title( $id ) ) . '</h3></a></article>';
+			$html .= '<article data-db-categories="' . esc_attr( implode( ' ', $terms ) ) . '">' . result_card( $id, $options['cardFields'] ?? array( 'image', 'title' ) ) . '</article>';
+			continue;
+		}
+		if ( isset( $options['cardFields'] ) ) {
+			$html .= '<li>' . result_card( $id, $options['cardFields'], 'products' === $type ? $item : null ) . '</li>';
 			continue;
 		}
 		$html .= '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></li>';
@@ -458,4 +478,60 @@ function render_layout( array $doc, int $page, string $native = '' ): string {
 		}
 	}
 	return $html . str_repeat( '</div>', $open + 1 );
+}
+
+/**
+ * Build a bounded card from public fields, without running arbitrary post content.
+ *
+ * @param int         $id Public item.
+ * @param array       $fields Validated order.
+ * @param object|null $product Optional native product.
+ */
+function result_card( int $id, array $fields, $product = null ): string {
+	$html = '';
+	$url  = esc_url( get_permalink( $id ) );
+	foreach ( $fields as $field ) {
+		switch ( $field ) {
+			case 'title':
+				$html .= '<h3><a href="' . $url . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
+				break;
+			case 'image':
+				$html .= leaf(
+					array(
+						'type'  => 'image',
+						'text'  => '',
+						'extra' => (string) get_post_thumbnail_id( $id ),
+					),
+					$id
+				);
+				break;
+			case 'excerpt':
+				$excerpt = get_post_field( 'post_excerpt', $id, 'raw' );
+				if ( '' === $excerpt && ! $product ) {
+					$excerpt = get_post_field( 'post_content', $id, 'raw' );
+				}
+				$html .= '<p>' . esc_html( wp_trim_words( strip_shortcodes( $excerpt ), 32 ) ) . '</p>';
+				break;
+			case 'date':
+				$html .= '<time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time>';
+				break;
+			case 'author':
+				$html .= '<p>' . esc_html( get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $id ) ) ) . '</p>';
+				break;
+			case 'categories':
+				$html .= '<p>' . esc_html( implode( ', ', wp_list_pluck( get_the_category( $id ), 'name' ) ) ) . '</p>';
+				break;
+			case 'price':
+				if ( $product ) {
+					$html .= '<p>' . wp_kses_post( $product->get_price_html() ) . '</p>';
+				}
+				break;
+			case 'stock':
+				if ( $product ) {
+					$html .= '<p>' . esc_html( $product->is_in_stock() ? __( 'In stock', 'dusk-builder' ) : __( 'Out of stock', 'dusk-builder' ) ) . '</p>';
+				}
+				break;
+		}
+	}
+	return $html;
 }

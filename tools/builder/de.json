@@ -383,5 +383,22 @@
   "Select one layer to move, copy or paste.": "Zum Verschieben, Kopieren oder Einfügen eine Ebene auswählen.",
   "Selected layers": "Ausgewählte Ebenen",
   "Selection includes hidden layers.": "Die Auswahl enthält ausgeblendete Ebenen.",
-  "Cannot duplicate these layers. Check document limits and store slots.": "Diese Ebenen können nicht dupliziert werden. Dokumentgrenzen und Shop-Platzhalter prüfen."
+  "Cannot duplicate these layers. Check document limits and store slots.": "Diese Ebenen können nicht dupliziert werden. Dokumentgrenzen und Shop-Platzhalter prüfen.",
+  "Query designer": "Abfrage-Designer",
+  "Content source": "Inhaltsquelle",
+  "Title": "Titel",
+  "Publication date": "Veröffentlichungsdatum",
+  "Price": "Preis",
+  "Stock": "Bestand",
+  "Posts": "Beiträge",
+  "Search phrase": "Suchbegriff",
+  "Author ID": "Autor-ID",
+  "Tag slug": "Schlagwort-Titelform",
+  "Skip results": "Treffer überspringen",
+  "Result template": "Ergebnisvorlage",
+  "Remove": "Entfernen",
+  "In stock": "Vorrätig",
+  "Out of stock": "Nicht vorrätig",
+  "Featured products only": "Nur hervorgehobene Produkte",
+  "In-stock products only": "Nur vorrätige Produkte"
 }

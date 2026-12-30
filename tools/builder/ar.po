@@ -97,6 +97,9 @@ msgstr "الشفق"
 msgid "Author"
 msgstr "الكاتب"
 
+msgid "Author ID"
+msgstr "معرّف الكاتب"
+
 msgid "Author IDs"
 msgstr "معرّفات الكتّاب"
 
@@ -212,6 +215,9 @@ msgstr "تقبل روابط الاتصال أيضًا ‎tel: و‎mailto:"
 
 msgid "Content"
 msgstr "المحتوى"
+
+msgid "Content source"
+msgstr "مصدر المحتوى"
 
 msgid "Copy"
 msgstr "نسخ"
@@ -373,6 +379,9 @@ msgstr "ظهور تدريجي"
 msgid "Featured image"
 msgstr "الصورة البارزة"
 
+msgid "Featured products only"
+msgstr "المنتجات المميزة فقط"
+
 msgid "Field type"
 msgstr "نوع الحقل"
 
@@ -487,6 +496,12 @@ msgstr "استيراد JSON"
 
 msgid "Import rejected. Check file size, version and fields."
 msgstr "رُفض الاستيراد. تحقق من حجم الملف والإصدار والحقول."
+
+msgid "In stock"
+msgstr "متوفر"
+
+msgid "In-stock products only"
+msgstr "المنتجات المتوفرة فقط"
 
 msgid "Include post or page IDs"
 msgstr "تضمين معرّفات المقالات أو الصفحات"
@@ -689,6 +704,9 @@ msgstr "المحتوى الأصلي نشط"
 msgid "Our studio"
 msgstr "استوديونا"
 
+msgid "Out of stock"
+msgstr "نفد المخزون"
+
 msgid "Outline"
 msgstr "البنية"
 
@@ -737,6 +755,9 @@ msgstr "معرض المقالات"
 msgid "Post text"
 msgstr "نص المقالة"
 
+msgid "Posts"
+msgstr "المقالات"
+
 msgid "Preview"
 msgstr "معاينة"
 
@@ -754,6 +775,9 @@ msgstr "الشريحة السابقة"
 
 msgid "Previous step"
 msgstr "الخطوة السابقة"
+
+msgid "Price"
+msgstr "السعر"
 
 msgid "Price list"
 msgstr "قائمة الأسعار"
@@ -813,8 +837,14 @@ msgstr ""
 "معرّف صفحة المصدر العامة (حتى 150 عنصرًا، دون تخطيطات متداخلة أو نتائج أو "
 "نماذج)"
 
+msgid "Publication date"
+msgstr "تاريخ النشر"
+
 msgid "Purchase button"
 msgstr "زر الشراء"
+
+msgid "Query designer"
+msgstr "مصمم الاستعلامات"
 
 msgid "Query results"
 msgstr "نتائج الاستعلام"
@@ -843,6 +873,9 @@ msgstr "إعادة"
 msgid "Related products"
 msgstr "منتجات ذات صلة"
 
+msgid "Remove"
+msgstr "إزالة"
+
 msgid "Remove field"
 msgstr "إزالة الحقل"
 
@@ -863,6 +896,9 @@ msgstr "استعادة المحتوى الأصلي"
 
 msgid "Restrictions only. Site administrators retain access."
 msgstr "قيود فقط. يحتفظ مديرو الموقع بحق الوصول."
+
+msgid "Result template"
+msgstr "قالب النتائج"
 
 msgid "Reuse the active public layout"
 msgstr "إعادة استخدام التخطيط العام النشط"
@@ -905,6 +941,9 @@ msgstr "بحث"
 
 msgid "Search layers"
 msgstr "البحث في الطبقات"
+
+msgid "Search phrase"
+msgstr "عبارة البحث"
 
 msgid "Seasonal collection"
 msgstr "المجموعة الموسمية"
@@ -987,6 +1026,9 @@ msgstr "خط الموقع"
 msgid "Sitemap"
 msgstr "خريطة الموقع"
 
+msgid "Skip results"
+msgstr "تخطي النتائج"
+
 msgid "Social links"
 msgstr "روابط التواصل"
 
@@ -1013,6 +1055,9 @@ msgstr "ابدأ بتخطيط"
 
 msgid "Sticky announcement"
 msgstr "إعلان مثبت"
+
+msgid "Stock"
+msgstr "المخزون"
 
 msgid "Studio layout"
 msgstr "تخطيط الاستوديو"
@@ -1046,6 +1091,9 @@ msgstr "علامات تبويب"
 
 msgid "Tag IDs"
 msgstr "معرّفات الوسوم"
+
+msgid "Tag slug"
+msgstr "الاسم اللطيف للوسم"
 
 msgid "Tags"
 msgstr "الوسوم"
@@ -1085,6 +1133,9 @@ msgstr "الإعداد الافتراضي للقالب"
 
 msgid "This site stores your answers locally for 30 days."
 msgstr "يحتفظ هذا الموقع بإجاباتك محليًا لمدة 30 يومًا."
+
+msgid "Title"
+msgstr "العنوان"
 
 msgid "Toggle group"
 msgstr "تبديل حالة المجموعة"

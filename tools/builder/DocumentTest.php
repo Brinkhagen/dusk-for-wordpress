@@ -212,6 +212,31 @@ final class DocumentTest extends TestCase {
 		}
 	}
 
+	/** Query bounds and fixed card vocabulary are enforced on imports as well. */
+	public function test_query_options(): void {
+		self::assertTrue(
+			DuskBuilder\options_valid(
+				array(
+					'cardFields'  => array( 'excerpt', 'title' ),
+					'queryOffset' => 500,
+				)
+			)
+		);
+		foreach ( array(
+			array( 'queryOffset' => 501 ),
+			array( 'querySource' => 'attachment' ),
+			array( 'queryAuthor' => -1 ),
+			array( 'querySearch' => str_repeat( 'x', 101 ) ),
+			array( 'cardFields' => array( 'excerpt' ) ),
+			array( 'cardFields' => array( 'title', 'title' ) ),
+			array( 'cardFields' => array( 'title', array() ) ),
+			array( 'cardFields' => array( 'title', 'post_password' ) ),
+			array( 'onlyFeatured' => 'yes' ),
+		) as $invalid ) {
+			self::assertFalse( DuskBuilder\options_valid( $invalid ) );
+		}
+	}
+
 	/** Browser limits also apply to direct submissions. */
 	public function test_input_limits(): void {
 		$field = array(

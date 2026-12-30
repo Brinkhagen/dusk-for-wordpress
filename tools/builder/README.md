@@ -162,3 +162,9 @@ Run webhook.mjs with the inbox lab setup and webhook-fixture.php installed as a 
 A linked layout follows the published source until Pin published version is selected. Only editors who can edit the source and publish pages may create a pin. The server snapshots the current published layout into protected source metadata keyed by the layout digest. Repeated pins of identical content reuse the same record. Metadata remains available while other pages use the snapshot and is removed with permanent source deletion. The renderer suppresses a linked revision while its source is private, password protected or detached. Dynamic data and global styles remain live. Update pinned version takes a new snapshot. Follow live changes removes the reference. Detach as editable copy uses the selected revision and creates independent rows.
 
 Run node versions.mjs with the isolated target.mjs setup. It creates a source, changes publication and visibility, and verifies the resulting public parent after each editor action.
+
+### Query and result designer
+
+Use Recent posts, Post portfolio or Products. Compose a result template by adding fields and moving them around the linked title. The query returns at most 24 results with up to 500 skipped. Post and page searches support author and text. Post queries also support category and tag. Use native product category, stock and featured filters for the store. Hidden products and protected entries are excluded.
+
+Run query.mjs with the target.mjs setup. On the disposable WooCommerce shop at port 8920 run wp eval-file catalog-test.php, assign its slug output to GROUP, and run catalog.mjs as an English administrator with a new public PAGE. Both tests publish fixture layouts. [Editor](screenshots/query.png) and [mobile product result](screenshots/catalog.png).
