@@ -140,12 +140,16 @@ export function Design({
                 <option value="draft">
                   {__("Draft only", "dusk-builder")}
                 </option>
+                <option value="preview">
+                  {__("Preview without saving", "dusk-builder")}
+                </option>
                 <option value="off">
                   {__("No builder access", "dusk-builder")}
                 </option>
               </select>
             </label>
             {state.roles[role] !== "off" &&
+              state.roles[role] !== "preview" &&
               Object.entries({
                 library: __("Block personal library", "dusk-builder"),
                 copy: __("Block copying linked layouts", "dusk-builder"),

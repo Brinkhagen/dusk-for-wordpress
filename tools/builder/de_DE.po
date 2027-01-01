@@ -833,6 +833,9 @@ msgstr "Beiträge"
 msgid "Preview"
 msgstr "Vorschau"
 
+msgid "Preview without saving"
+msgstr "Vorschau ohne Speichern"
+
 msgid "Previous"
 msgstr "Zurück"
 

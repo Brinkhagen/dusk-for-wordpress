@@ -36,6 +36,9 @@ function allowed( string $operation ): bool {
 	$rules   = $current['roles'];
 	foreach ( wp_get_current_user()->roles as $role ) {
 		$rule = $rules[ $role ] ?? 'native';
+		if ( 'preview' === $rule && 'edit' !== $operation ) {
+			return false;
+		}
 		if ( 'off' === $rule || ( 'draft' === $rule && in_array( $operation, array( 'publish', 'sections', 'versions', 'detach' ), true ) ) || in_array( $operation, $current['denied'][ $role ] ?? array(), true ) ) {
 			return false;
 		}
@@ -69,7 +72,7 @@ function configure( \WP_REST_Request $request ) {
 		}
 	}
 	foreach ( $value['roles'] as $role => $rule ) {
-		if ( ! get_role( $role ) || ! in_array( $rule, array( 'native', 'draft', 'off' ), true ) ) {
+		if ( ! get_role( $role ) || ! in_array( $rule, array( 'native', 'draft', 'preview', 'off' ), true ) ) {
 			return problem( 400 );
 		}
 	}

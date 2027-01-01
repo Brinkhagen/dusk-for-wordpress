@@ -2,6 +2,10 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Review access after 1d762f9
+
+PASS [two-account policy checks](evidence/review-mode.txt). On the disposable site run roles.mjs, then review.mjs for the same PAGE with EDITOR and EDITOR_PASS set to the created editor credentials. Recheck after the editor changes the canvas. No draft autosave fired during the three-second observation. Direct REST preview succeeded, all three write operations failed with 403, and the previous revision and draft were unchanged. The script restored the previous editor mode. 434 source strings, with German and Arabic catalogs generated. External review remains open.
+
 ### Static migration after b6e98f7
 
 PASS 14 Node tests, TypeScript build and [two Chromium runs](evidence/portable-fields.txt) with the local WordPress site. migration.mjs uses synthetic source data and an existing local media item. Verified ten converted rows after export and reimport, including a 38px spacer, 82 percent progress and four stars. Fractional stars, non-pixel spacers, dynamic settings and out-of-range controls are omitted rather than approximated. Unused keys remain in the downloadable omission report. The query regression repeated author, search, tag, page source, offset and ordering checks. No external reference runtime or customer export was used.

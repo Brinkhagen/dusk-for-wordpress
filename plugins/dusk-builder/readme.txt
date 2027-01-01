@@ -18,9 +18,11 @@ Layouts are local to the site. Deactivation restores theme output and retains la
 
 For reuse, insert [dusk_layout id="123"] with a public source page ID. Theme editors can pin a published snapshot above or below the theme. Remove it separately in Library. Site sections exclude contact forms.
 
-Contact forms pass answers to the site administrator via WordPress mail by default. A trusted local forms adapter can take over delivery. Review its privacy and retention policy before activation. A site-keyed hash of the connection address limits requests for ten minutes. Configure privacy notices and mail handling before collecting information. No message archive is maintained by this plugin.
+Contact forms pass answers to the site administrator via WordPress mail by default. A trusted local forms adapter can take over delivery. Review its privacy and retention policy before activation. A site-keyed hash of the connection address limits requests for ten minutes. Configure privacy notices and mail handling before collecting information. Optional local inbox delivery stores messages and an optional JPEG, PNG or PDF up to 1 MiB in the site database. Administrators can filter by status and attachment, mark up to 20 messages at once, download attachments and delete entries. The inbox hides messages after 30 days. Scheduled deletion requires WordPress cron. Backups can retain older copies.
 
 [Website](https://duskcms.org/) | [Source and build tools](https://github.com/Brinkhagen/dusk-for-wordpress)
+
+The Preview without saving role setting permits local layout experiments and server previews while blocking draft saves and publication. It does not remove access to the underlying WordPress page or prevent local JSON export.
 
 Save selections in your personal site library. Copies remain in a per-user site option until removed. Linked layouts use published source pages. Theme editors can replace single post, archive, search, missing page and product templates with standalone layouts. Turn off each assignment to restore the theme. Test changes on staging first.
 

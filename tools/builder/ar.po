@@ -824,6 +824,9 @@ msgstr "المقالات"
 msgid "Preview"
 msgstr "معاينة"
 
+msgid "Preview without saving"
+msgstr "معاينة دون حفظ"
+
 msgid "Previous"
 msgstr "السابق"
 

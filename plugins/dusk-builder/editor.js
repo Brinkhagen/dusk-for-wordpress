@@ -716,8 +716,9 @@
       },
       /* @__PURE__ */ React2.createElement("option", { value: "native" }, __2("WordPress permissions", "dusk-builder")),
       /* @__PURE__ */ React2.createElement("option", { value: "draft" }, __2("Draft only", "dusk-builder")),
+      /* @__PURE__ */ React2.createElement("option", { value: "preview" }, __2("Preview without saving", "dusk-builder")),
       /* @__PURE__ */ React2.createElement("option", { value: "off" }, __2("No builder access", "dusk-builder"))
-    )), state.roles[role] !== "off" && Object.entries({
+    )), state.roles[role] !== "off" && state.roles[role] !== "preview" && Object.entries({
       library: __2("Block personal library", "dusk-builder"),
       copy: __2("Block copying linked layouts", "dusk-builder"),
       versions: __2("Block creating pinned versions", "dusk-builder"),
@@ -2212,7 +2213,9 @@
     const copied = useRef2(null);
     const [timeline] = useState2(() => new Timeline(data.draft ?? empty));
     const [f, setFrame] = useState2(timeline.current), { doc, selected } = f;
-    const [mode, setMode] = useState2("size"), [appearance, setAppearance] = useState2("system"), [query, setQuery] = useState2(""), [status, setStatus] = useState2(__3("Ready", "dusk-builder")), [busy, setBusy] = useState2(false), [history, setHistory] = useState2(data.history), [attached, setAttached] = useState2(data.attached), [preview, setPreview] = useState2(""), [panel, setPanel] = useState2("add");
+    const [mode, setMode] = useState2("size"), [appearance, setAppearance] = useState2("system"), [query, setQuery] = useState2(""), [status, setStatus] = useState2(
+      c.canSave ? __3("Ready", "dusk-builder") : __3("Preview without saving", "dusk-builder")
+    ), [busy, setBusy] = useState2(false), [history, setHistory] = useState2(data.history), [attached, setAttached] = useState2(data.attached), [preview, setPreview] = useState2(""), [panel, setPanel] = useState2("add");
     const modal = useRef2(null), base = useRef2(data.rev), saved = useRef2(doc), working = useRef2(false), blocked = useRef2(false), firstEdit = useRef2(0);
     const [reschedule, setReschedule] = useState2(0);
     const [typing, setTyping] = useState2(""), [focus, setFocus] = useState2(false);
@@ -2353,7 +2356,7 @@
       commit({ doc: d, selected: d.rows[0]?.id ?? "" });
     }
     async function send(op) {
-      if (working.current || blocked.current) return;
+      if (!c.canSave || working.current || blocked.current) return;
       working.current = true;
       setBusy(true);
       setStatus(__3("Saving\u2026", "dusk-builder"));
@@ -2390,7 +2393,8 @@
       }
     }
     useEffect2(() => {
-      if (saved.current === doc || blocked.current || working.current) return;
+      if (!c.canSave || saved.current === doc || blocked.current || working.current)
+        return;
       if (!firstEdit.current) firstEdit.current = Date.now();
       const timer = setTimeout(
         () => {
@@ -2721,7 +2725,7 @@
           className: "db-tool save",
           title: __3("Save draft", "dusk-builder"),
           "aria-label": __3("Save draft", "dusk-builder"),
-          disabled: busy || blocked.current,
+          disabled: !c.canSave || busy || blocked.current,
           onClick: () => send("draft")
         },
         /* @__PURE__ */ React3.createElement(Icon, { name: "save" }),

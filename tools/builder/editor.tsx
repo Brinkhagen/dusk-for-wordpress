@@ -63,6 +63,7 @@ declare const duskConfig: {
   site: string;
   id: number;
   publish: boolean;
+  canSave: boolean;
   permissions: Record<"library" | "copy" | "detach" | "versions", boolean>;
   publicPage: boolean;
   fieldKeys: string[];
@@ -743,7 +744,11 @@ function App({ data }: { data: State }) {
   const [mode, setMode] = useState<Mode>("size"),
     [appearance, setAppearance] = useState("system"),
     [query, setQuery] = useState(""),
-    [status, setStatus] = useState(__("Ready", "dusk-builder")),
+    [status, setStatus] = useState(
+      c.canSave
+        ? __("Ready", "dusk-builder")
+        : __("Preview without saving", "dusk-builder"),
+    ),
     [busy, setBusy] = useState(false),
     [history, setHistory] = useState(data.history),
     [attached, setAttached] = useState(data.attached),
@@ -913,7 +918,7 @@ function App({ data }: { data: State }) {
     commit({ doc: d, selected: d.rows[0]?.id ?? "" });
   }
   async function send(op: string) {
-    if (working.current || blocked.current) return;
+    if (!c.canSave || working.current || blocked.current) return;
     working.current = true;
     setBusy(true);
     setStatus(__("Saving…", "dusk-builder"));
@@ -959,7 +964,13 @@ function App({ data }: { data: State }) {
     }
   }
   useEffect(() => {
-    if (saved.current === doc || blocked.current || working.current) return;
+    if (
+      !c.canSave ||
+      saved.current === doc ||
+      blocked.current ||
+      working.current
+    )
+      return;
     if (!firstEdit.current) firstEdit.current = Date.now();
     const timer = setTimeout(
       () => {
@@ -1383,7 +1394,7 @@ function App({ data }: { data: State }) {
           className="db-tool save"
           title={__("Save draft", "dusk-builder")}
           aria-label={__("Save draft", "dusk-builder")}
-          disabled={busy || blocked.current}
+          disabled={!c.canSave || busy || blocked.current}
           onClick={() => send("draft")}
         >
           <Icon name="save" />

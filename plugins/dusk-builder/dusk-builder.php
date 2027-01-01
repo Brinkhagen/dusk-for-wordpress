@@ -95,6 +95,7 @@ function assets(): void {
 				),
 				'policy'      => current_user_can( 'manage_options' ) ? policy() : null,
 				'roles'       => current_user_can( 'manage_options' ) ? array_map( 'translate_user_role', wp_roles()->get_names() ) : array(),
+				'canSave'     => allowed( 'save' ),
 				'permissions' => array(
 					'library'  => allowed( 'library' ),
 					'versions' => allowed( 'versions' ),

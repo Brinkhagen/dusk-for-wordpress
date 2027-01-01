@@ -820,6 +820,9 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
+msgid "Preview without saving"
+msgstr ""
+
 msgid "Previous"
 msgstr ""
 
