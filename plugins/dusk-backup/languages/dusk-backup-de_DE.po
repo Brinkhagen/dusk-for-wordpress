@@ -38,47 +38,48 @@ msgstr "BRINKHAGEN"
 msgid "https://brinkhagen.de/"
 msgstr "https://brinkhagen.de/"
 
-#: src/class-plugin.php:90
+#: src/class-plugin.php:96
+#: src/class-plugin.php:123
 msgid "Verified ZIP"
 msgstr "Geprüfte ZIP-Datei"
 
-#: src/class-plugin.php:92
+#: src/class-plugin.php:98
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr "Sicherung fehlgeschlagen. Prüfe DUSK Backup in WordPress."
 
-#: src/class-plugin.php:260
+#: src/class-plugin.php:280
 msgid "Download expired or unavailable."
 msgstr "Download abgelaufen oder nicht verfügbar."
 
-#: src/class-plugin.php:274
+#: src/class-plugin.php:294
 msgid "Archive verification failed."
 msgstr "Archivprüfung fehlgeschlagen."
 
-#: src/class-plugin.php:297
+#: src/class-plugin.php:317
 msgid "Sign in through the staging server over HTTPS."
 msgstr "Melde dich über HTTPS am Staging-Server an."
 
-#: src/class-plugin.php:421
+#: src/class-plugin.php:441
 msgid "DUSK Backup status"
 msgstr "Status von DUSK Backup"
 
-#: src/class-plugin.php:422
+#: src/class-plugin.php:442
 msgid "Read the recovery point count and pending job flag."
 msgstr "Anzahl der Wiederherstellungspunkte und Status ausstehender Aufträge lesen."
 
-#: src/class-plugin.php:433
+#: src/class-plugin.php:453
 msgid "Recovery storage unavailable."
 msgstr "Sicherungsspeicher nicht verfügbar."
 
-#: src/class-plugin.php:460
+#: src/class-plugin.php:480
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/class-plugin.php:569
+#: src/class-plugin.php:589
 msgid "Confirm this operation on the local site"
 msgstr "Diesen Vorgang auf der lokalen Website bestätigen"
 
-#: src/class-plugin.php:589
+#: src/class-plugin.php:609
 msgid "DUSK Backup failed"
 msgstr "DUSK Backup fehlgeschlagen"
 
@@ -353,7 +354,7 @@ msgstr[0] "Backup"
 msgstr[1] "Backups"
 
 #: assets/admin.js:118
-#: assets/admin.js:468
+#: assets/admin.js:482
 msgid "Close"
 msgstr "Schließen"
 
@@ -728,30 +729,30 @@ msgstr "In Bearbeitung…"
 msgid "Processing"
 msgstr "In Bearbeitung"
 
-#: assets/admin.js:425
+#: assets/admin.js:439
 msgid "Remove the local grant? Revoke access separately with the provider."
 msgstr "Lokale Freigabe entfernen? Widerrufe den Zugriff zusätzlich beim Anbieter."
 
-#: assets/admin.js:435
+#: assets/admin.js:449
 msgid "Delete this schedule and keep its existing backups?"
 msgstr "Zeitplan löschen und vorhandene Backups behalten?"
 
-#: assets/admin.js:451
+#: assets/admin.js:465
 msgid "Overwrite this site again using the original restore point?"
 msgstr "Diese Website erneut mit dem ursprünglichen Wiederherstellungspunkt überschreiben?"
 
-#: assets/admin.js:455
+#: assets/admin.js:469
 msgid "Discard this unfinished backup?"
 msgstr "Unfertige Sicherung verwerfen?"
 
-#: assets/admin.js:470
+#: assets/admin.js:484
 msgid "Existing data will be overwritten after a safety backup. Additional files remain."
 msgstr "Vorhandene Daten werden nach einer Sicherheitskopie überschrieben. Zusätzliche Dateien bleiben erhalten."
 
-#: assets/admin.js:470
+#: assets/admin.js:484
 msgid "Permanently remove this archive?"
 msgstr "Dieses Archiv endgültig löschen?"
 
-#: assets/admin.js:471
+#: assets/admin.js:485
 msgid "I confirm this action"
 msgstr "Ich bestätige diesen Vorgang"

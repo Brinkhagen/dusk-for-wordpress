@@ -37,47 +37,48 @@ msgstr ""
 msgid "https://brinkhagen.de/"
 msgstr ""
 
-#: src/class-plugin.php:90
+#: src/class-plugin.php:96
+#: src/class-plugin.php:123
 msgid "Verified ZIP"
 msgstr ""
 
-#: src/class-plugin.php:92
+#: src/class-plugin.php:98
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr ""
 
-#: src/class-plugin.php:260
+#: src/class-plugin.php:280
 msgid "Download expired or unavailable."
 msgstr ""
 
-#: src/class-plugin.php:274
+#: src/class-plugin.php:294
 msgid "Archive verification failed."
 msgstr ""
 
-#: src/class-plugin.php:297
+#: src/class-plugin.php:317
 msgid "Sign in through the staging server over HTTPS."
 msgstr ""
 
-#: src/class-plugin.php:421
+#: src/class-plugin.php:441
 msgid "DUSK Backup status"
 msgstr ""
 
-#: src/class-plugin.php:422
+#: src/class-plugin.php:442
 msgid "Read the recovery point count and pending job flag."
 msgstr ""
 
-#: src/class-plugin.php:433
+#: src/class-plugin.php:453
 msgid "Recovery storage unavailable."
 msgstr ""
 
-#: src/class-plugin.php:460
+#: src/class-plugin.php:480
 msgid "Settings"
 msgstr ""
 
-#: src/class-plugin.php:569
+#: src/class-plugin.php:589
 msgid "Confirm this operation on the local site"
 msgstr ""
 
-#: src/class-plugin.php:589
+#: src/class-plugin.php:609
 msgid "DUSK Backup failed"
 msgstr ""
 
@@ -352,7 +353,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/admin.js:118
-#: assets/admin.js:468
+#: assets/admin.js:482
 msgid "Close"
 msgstr ""
 
@@ -727,30 +728,30 @@ msgstr ""
 msgid "Processing"
 msgstr ""
 
-#: assets/admin.js:425
+#: assets/admin.js:439
 msgid "Remove the local grant? Revoke access separately with the provider."
 msgstr ""
 
-#: assets/admin.js:435
+#: assets/admin.js:449
 msgid "Delete this schedule and keep its existing backups?"
 msgstr ""
 
-#: assets/admin.js:451
+#: assets/admin.js:465
 msgid "Overwrite this site again using the original restore point?"
 msgstr ""
 
-#: assets/admin.js:455
+#: assets/admin.js:469
 msgid "Discard this unfinished backup?"
 msgstr ""
 
-#: assets/admin.js:470
+#: assets/admin.js:484
 msgid "Existing data will be overwritten after a safety backup. Additional files remain."
 msgstr ""
 
-#: assets/admin.js:470
+#: assets/admin.js:484
 msgid "Permanently remove this archive?"
 msgstr ""
 
-#: assets/admin.js:471
+#: assets/admin.js:485
 msgid "I confirm this action"
 msgstr ""
