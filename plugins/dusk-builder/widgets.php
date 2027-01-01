@@ -277,6 +277,70 @@ function menu_groups( string $raw ): ?array {
 }
 
 /**
+ * Compile local Lottie solid layers to an inert drawing list.
+ * Discard names and metadata. No expression engine or asset loader.
+ *
+ * @param string $raw Inline animation.
+ */
+function solid_animation( string $raw ): ?array {
+	$doc = json_decode( $raw, true, 16 );
+	if ( ! is_array( $doc ) || ! empty( $doc['assets'] ) || ! empty( $doc['ddd'] ) || ! is_array( $doc['layers'] ?? null ) || ! array_is_list( $doc['layers'] ) || ! $doc['layers'] || count( $doc['layers'] ) > 16 ) {
+		return null;
+	}
+	foreach ( array( 'w', 'h', 'fr', 'ip', 'op' ) as $key ) {
+		if ( ! is_numeric( $doc[ $key ] ?? null ) || is_string( $doc[ $key ] ) || abs( $doc[ $key ] ) > 10000 ) {
+			return null;
+		}
+	}
+	if ( min( $doc['w'], $doc['h'], $doc['fr'] ) < 1 || max( $doc['w'], $doc['h'] ) > 1024 || $doc['fr'] > 60 || $doc['op'] <= $doc['ip'] || $doc['op'] - $doc['ip'] > 30 * $doc['fr'] ) {
+		return null;
+	}
+	$out = array_intersect_key( $doc, array_flip( array( 'w', 'h', 'fr', 'ip', 'op' ) ) );
+	$out['layers'] = array();
+	foreach ( array_reverse( $doc['layers'] ) as $layer ) {
+		if ( 1 !== ( $layer['ty'] ?? null ) || ! is_array( $layer['ks'] ?? null ) || ! is_string( $layer['sc'] ?? null ) || ! preg_match( '/^#[0-9a-f]{6}$/iD', $layer['sc'] ) || array_intersect( array_keys( $layer ), array( 'parent', 'masksProperties', 'ef', 'tt' ) ) || ! empty( $layer['ddd'] ) || ! empty( $layer['hd'] ) ) {
+			return null;
+		}
+		foreach ( array( 'sw', 'sh', 'ip', 'op' ) as $key ) {
+			if ( ! is_numeric( $layer[ $key ] ?? null ) || is_string( $layer[ $key ] ) || abs( $layer[ $key ] ) > 10000 ) {
+				return null;
+			}
+		}
+		if ( min( $layer['sw'], $layer['sh'] ) <= 0 || $layer['op'] <= $layer['ip'] ) {
+			return null;
+		}
+		$item = array_intersect_key( $layer, array_flip( array( 'sc', 'sw', 'sh', 'ip', 'op' ) ) );
+		foreach ( array( 'p' => array( 0, 0 ), 'a' => array( 0, 0 ), 's' => array( 100, 100 ), 'r' => array( 0 ), 'o' => array( 100 ) ) as $property => $default ) {
+			$track = $layer['ks'][ $property ] ?? array( 'k' => $default );
+			if ( ! is_array( $track ) || isset( $track['x'] ) || ! isset( $track['k'] ) || ! in_array( $track['a'] ?? 0, array( 0, 1 ), true ) ) {
+				return null;
+			}
+			$frames = empty( $track['a'] ) ? array( array( 't' => 0, 's' => (array) $track['k'] ) ) : $track['k'];
+			if ( ! is_array( $frames ) || ! array_is_list( $frames ) || ! $frames || count( $frames ) > 60 ) {
+				return null;
+			}
+			$last = -10001;
+			foreach ( $frames as $frame ) {
+				$t = $frame['t'] ?? null;
+				$v = $frame['s'] ?? null;
+				if ( ! is_numeric( $t ) || is_string( $t ) || abs( $t ) > 10000 || $t <= $last || ! is_array( $v ) || ! array_is_list( $v ) || count( $v ) < count( $default ) || count( $v ) > 3 ) {
+					return null;
+				}
+				foreach ( $v as $number ) {
+					if ( ! is_numeric( $number ) || is_string( $number ) || abs( $number ) > 10000 ) {
+						return null;
+					}
+				}
+				$item[ $property ][] = array( $t, $v, ! empty( $frame['h'] ) );
+				$last = $t;
+			}
+		}
+		$out['layers'][] = $item;
+	}
+	return $out;
+}
+
+/**
  * Empty configuration is allowed during insertion.
  *
  * @param array $row Layout element.
@@ -296,6 +360,8 @@ function extension_valid( array $row ): bool {
 			return (bool) preg_match( '~^https://(?:buy\.stripe\.com/[a-zA-Z0-9_-]+|www\.paypal\.com/ncp/payment/[A-Z0-9]+)$~D', $raw );
 		case 'categoryimage':
 			return (bool) preg_match( '/^[1-9][0-9]{0,17}$/D', $raw );
+		case 'lottie':
+			return null !== solid_animation( $raw );
 		case 'googlemap':
 			return strlen( $raw ) <= 4096 && (bool) preg_match( '~^https://www\.google\.com/maps/embed\?pb=![a-zA-Z0-9!.,%+_:-]+$~D', $raw );
 		case 'fbpage':
@@ -370,6 +436,13 @@ function extension_markup( array $row, int $page ): string {
 		return '';
 	}
 	switch ( $row['type'] ) {
+		case 'lottie':
+			$animation = solid_animation( $raw );
+			if ( ! $animation ) {
+				return '';
+			}
+			interactions();
+			return '<div data-db-solid="' . esc_attr( wp_json_encode( $animation ) ) . '"><canvas role="img" aria-label="' . ( $title ?: esc_attr__( 'Animation', 'dusk-builder' ) ) . '" style="max-width:100%;height:auto" width="' . (int) $animation['w'] . '" height="' . (int) $animation['h'] . '"></canvas><button hidden type="button" class="db-link" data-play="' . esc_attr( __( 'Play animation', 'dusk-builder' ) ) . '" data-pause="' . esc_attr( __( 'Pause animation', 'dusk-builder' ) ) . '"></button></div>';
 		case 'googlemap':
 		case 'fbpage':
 		case 'fbpost':

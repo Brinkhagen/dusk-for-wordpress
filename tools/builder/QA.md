@@ -2,6 +2,12 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Local animation after 6f9a081
+
+[96 registry checks, negative cases and browser results](evidence/solid.txt). Inline JSON uses the existing 8 KiB field cap. Up to 16 solid layers and 60 keyframes per transform track, 1024px per dimension, 60 frames per second and 30 seconds. Supports translation, anchor, scale, rotation and opacity. Timing uses linear interpolation or holds. Easing, masks, shapes, precompositions, parenting, expressions, external images and audio are outside this subset. The compiler sends only numeric tracks and validated colors to the browser. The player starts paused. lottie.mjs measures changed pixels, pause and resume. Provider isolation retested.
+
+The unpacked source checkout triggered Plugin Check on the Git-only .gitattributes file. The two builds from pack.py were identical (SHA-256 19fbfa7a3acf30f7e16f89a26ffc9d700ac58382f9da2fa9fc0f50f17326108c). The installed ZIP passed Plugin Check 2.2.0. local-load.mjs used four clients with 24 requests each to the local public animation fixture. All 96 requests returned HTTP 200 and the same drawing data. This short run does not establish sustained capacity. Node tests 14/14. 448 catalog strings.
+
 ### External embeds after 0843c2b
 
 PASS [95 registry probes and gated provider controls](evidence/embeds.txt). Use embed-test.php in the WP-CLI lab and embeds.mjs on a blank page. The 390px browser test intercepted provider requests. It observed none before activation and exactly one per activated frame. Keyboard removal, public share URL, accessible title, no-referrer attribute, inert markup, escaped label and 32 invalid inputs checked. Only Google Maps embed URLs with the pb parameter and canonical public Facebook page, post or video paths are accepted. External display, provider availability, third-party cookie rules and legal review remain unverified. No external SDK or account keys included. 444 strings generated for the template and two draft translations.

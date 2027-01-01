@@ -71,6 +71,7 @@
     "readmore",
     "sharelinks",
     "maplink",
+    "lottie",
     "googlemap",
     "fbpage",
     "fbpost",
@@ -200,6 +201,7 @@
     "readmore",
     "sharelinks",
     "maplink",
+    "lottie",
     "googlemap",
     "fbpage",
     "fbpost",
@@ -1741,6 +1743,7 @@
     readmore: __3("Read more", "dusk-builder"),
     sharelinks: __3("Share this post", "dusk-builder"),
     maplink: __3("Open map", "dusk-builder"),
+    lottie: __3("Lottie solids", "dusk-builder"),
     googlemap: __3("Google Maps", "dusk-builder"),
     fbpage: __3("Facebook page", "dusk-builder"),
     fbpost: __3("Facebook post", "dusk-builder"),
@@ -1970,6 +1973,7 @@
             readmore: "details",
             sharelinks: "site",
             maplink: "site",
+            lottie: "image",
             googlemap: "site",
             fbpage: "site",
             fbpost: "site",
@@ -3052,6 +3056,7 @@
             "readmore",
             "sharelinks",
             "maplink",
+            "lottie",
             "googlemap",
             "fbpage",
             "fbpost",
@@ -3289,6 +3294,7 @@
         "flip",
         "readmore",
         "maplink",
+        "lottie",
         "googlemap",
         "fbpage",
         "fbpost",
@@ -3357,6 +3363,9 @@
         "dusk-builder"
       ) : row.type === "readmore" ? __3(
         "Additional text or post:ID for a public entry",
+        "dusk-builder"
+      ) : row.type === "lottie" ? __3(
+        "Local Lottie JSON (solid layers, linear or hold keys)",
         "dusk-builder"
       ) : row.type === "googlemap" ? __3("Google Maps embed URL (src only)", "dusk-builder") : ["fbpage", "fbpost", "fbvideo"].includes(row.type) ? __3(
         "Public Facebook URL without tracking parameters",

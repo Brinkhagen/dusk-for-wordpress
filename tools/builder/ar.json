@@ -442,5 +442,9 @@
   "Public Facebook URL without tracking parameters": "رابط فيسبوك عام دون معلمات التتبع",
   "Load Google Maps": "تحميل خرائط Google",
   "Load Facebook content": "تحميل محتوى فيسبوك",
-  "Close external content": "إغلاق المحتوى الخارجي"
+  "Close external content": "إغلاق المحتوى الخارجي",
+  "Lottie solids": "طبقات الألوان في Lottie",
+  "Local Lottie JSON (solid layers, linear or hold keys)": "بيانات Lottie محلية بصيغة JSON (طبقات لونية وإطارات خطية أو ثابتة)",
+  "Play animation": "تشغيل الحركة",
+  "Pause animation": "إيقاف الحركة مؤقتًا"
 }

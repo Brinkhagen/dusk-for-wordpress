@@ -1,4 +1,82 @@
 (() => {
+  for (const host of document.querySelectorAll(".db-lottie [data-db-solid]")) {
+    const canvas = host.querySelector("canvas");
+    const button = host.querySelector("button");
+    if (!canvas || !button) continue;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) continue;
+    let doc;
+    try {
+      doc = JSON.parse(host.dataset.dbSolid);
+    } catch {
+      continue;
+    }
+    const duration = ((doc.op - doc.ip) * 1000) / doc.fr;
+    let elapsed = 0,
+      start = 0,
+      handle = null;
+    function sample(keys, frame) {
+      let i = 0;
+      while (i + 1 < keys.length && keys[i + 1][0] <= frame) i++;
+      const [time, value, hold] = keys[i],
+        next = keys[i + 1];
+      if (!next || hold || frame <= time) return value;
+      const progress = (frame - time) / (next[0] - time);
+      return value.map((v, j) => v + progress * ((next[1][j] ?? v) - v));
+    }
+    function draw(ms) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const frame = doc.ip + (ms * doc.fr) / 1000;
+      for (const layer of doc.layers) {
+        if (frame < layer.ip || frame >= layer.op) continue;
+        const [x, y] = sample(layer.p, frame),
+          [ax, ay] = sample(layer.a, frame),
+          [sx, sy] = sample(layer.s, frame);
+        ctx.save();
+        ctx.globalAlpha = Math.min(
+          1,
+          Math.max(0, sample(layer.o, frame)[0] / 100),
+        );
+        ctx.translate(x, y);
+        ctx.rotate((sample(layer.r, frame)[0] * Math.PI) / 180);
+        ctx.scale(sx / 100, sy / 100);
+        ctx.fillStyle = layer.sc;
+        ctx.fillRect(-ax, -ay, layer.sw, layer.sh);
+        ctx.restore();
+      }
+    }
+    function pause() {
+      if (handle !== null) cancelAnimationFrame(handle);
+      handle = null;
+      button.textContent = button.dataset.play;
+    }
+    function tick(now) {
+      elapsed = Math.max(0, now - start);
+      if (elapsed >= duration || !host.isConnected) {
+        pause();
+        elapsed = 0;
+        draw(0);
+        return;
+      }
+      draw(elapsed);
+      handle = requestAnimationFrame(tick);
+    }
+    button.addEventListener("click", () => {
+      if (handle !== null) {
+        pause();
+        return;
+      }
+      button.textContent = button.dataset.pause;
+      start = performance.now() - elapsed;
+      handle = requestAnimationFrame(tick);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
+    });
+    draw(0);
+    pause();
+    button.hidden = false;
+  }
   for (const button of document.querySelectorAll("button[data-db-embed]")) {
     const url = new URL(button.dataset.dbEmbed, document.baseURI);
     if (!(

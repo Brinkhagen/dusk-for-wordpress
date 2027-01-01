@@ -652,8 +652,15 @@ msgstr "Facebook-Inhalt laden"
 msgid "Load Google Maps"
 msgstr "Google Maps laden"
 
+msgid "Local Lottie JSON (solid layers, linear or hold keys)"
+msgstr ""
+"Lokales Lottie-JSON (Farbflächen, lineare oder gehaltene Schlüsselbilder)"
+
 msgid "Long text"
 msgstr "Mehrzeiliger Text"
+
+msgid "Lottie solids"
+msgstr "Lottie-Farbflächen"
 
 msgid "Mark read"
 msgstr "Als gelesen markieren"
@@ -827,6 +834,9 @@ msgstr "Absatz"
 msgid "Paste"
 msgstr "Einfügen"
 
+msgid "Pause animation"
+msgstr "Animation pausieren"
+
 msgid "Percentage"
 msgstr "Prozentsatz"
 
@@ -838,6 +848,9 @@ msgstr "Veröffentlichte Version fixieren"
 
 msgid "Pinned version"
 msgstr "Fixierte Version"
+
+msgid "Play animation"
+msgstr "Animation abspielen"
 
 msgid "Popover"
 msgstr "Einblendung"

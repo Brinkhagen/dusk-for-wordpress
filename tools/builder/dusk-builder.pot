@@ -640,7 +640,13 @@ msgstr ""
 msgid "Load Google Maps"
 msgstr ""
 
+msgid "Local Lottie JSON (solid layers, linear or hold keys)"
+msgstr ""
+
 msgid "Long text"
+msgstr ""
+
+msgid "Lottie solids"
 msgstr ""
 
 msgid "Mark read"
@@ -814,6 +820,9 @@ msgstr ""
 msgid "Paste"
 msgstr ""
 
+msgid "Pause animation"
+msgstr ""
+
 msgid "Percentage"
 msgstr ""
 
@@ -824,6 +833,9 @@ msgid "Pin published version"
 msgstr ""
 
 msgid "Pinned version"
+msgstr ""
+
+msgid "Play animation"
 msgstr ""
 
 msgid "Popover"

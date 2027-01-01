@@ -100,6 +100,7 @@ const names: Record<Kind, string> = {
   readmore: __("Read more", "dusk-builder"),
   sharelinks: __("Share this post", "dusk-builder"),
   maplink: __("Open map", "dusk-builder"),
+  lottie: __("Lottie solids", "dusk-builder"),
   googlemap: __("Google Maps", "dusk-builder"),
   fbpage: __("Facebook page", "dusk-builder"),
   fbpost: __("Facebook post", "dusk-builder"),
@@ -333,6 +334,7 @@ function Icon({ name }: { name: keyof typeof glyphs | Kind }) {
                 readmore: "details",
                 sharelinks: "site",
                 maplink: "site",
+                lottie: "image",
                 googlemap: "site",
                 fbpage: "site",
                 fbpost: "site",
@@ -1836,6 +1838,7 @@ function App({ data }: { data: State }) {
                       "readmore",
                       "sharelinks",
                       "maplink",
+                      "lottie",
                       "googlemap",
                       "fbpage",
                       "fbpost",
@@ -2163,6 +2166,7 @@ function App({ data }: { data: State }) {
                 "flip",
                 "readmore",
                 "maplink",
+                "lottie",
                 "googlemap",
                 "fbpage",
                 "fbpost",
@@ -2253,6 +2257,11 @@ function App({ data }: { data: State }) {
                   ) : row.type === "readmore" ? (
                     __(
                       "Additional text or post:ID for a public entry",
+                      "dusk-builder",
+                    )
+                  ) : row.type === "lottie" ? (
+                    __(
+                      "Local Lottie JSON (solid layers, linear or hold keys)",
                       "dusk-builder",
                     )
                   ) : row.type === "googlemap" ? (

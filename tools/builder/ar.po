@@ -644,8 +644,14 @@ msgstr "تحميل محتوى فيسبوك"
 msgid "Load Google Maps"
 msgstr "تحميل خرائط Google"
 
+msgid "Local Lottie JSON (solid layers, linear or hold keys)"
+msgstr "بيانات Lottie محلية بصيغة JSON (طبقات لونية وإطارات خطية أو ثابتة)"
+
 msgid "Long text"
 msgstr "نص طويل"
+
+msgid "Lottie solids"
+msgstr "طبقات الألوان في Lottie"
 
 msgid "Mark read"
 msgstr "وضع علامة مقروءة"
@@ -818,6 +824,9 @@ msgstr "فقرة"
 msgid "Paste"
 msgstr "لصق"
 
+msgid "Pause animation"
+msgstr "إيقاف الحركة مؤقتًا"
+
 msgid "Percentage"
 msgstr "النسبة المئوية"
 
@@ -829,6 +838,9 @@ msgstr "تثبيت النسخة المنشورة"
 
 msgid "Pinned version"
 msgstr "النسخة المثبتة"
+
+msgid "Play animation"
+msgstr "تشغيل الحركة"
 
 msgid "Popover"
 msgstr "نافذة منبثقة"
