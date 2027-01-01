@@ -44,6 +44,9 @@ msgstr ""
 msgid "All categories"
 msgstr ""
 
+msgid "All messages"
+msgstr ""
+
 msgid "Allowed declarations"
 msgstr ""
 
@@ -57,6 +60,9 @@ msgid "Anchor suffix for #db-anchor-"
 msgstr ""
 
 msgid "Animation"
+msgstr ""
+
+msgid "Any attachment status"
 msgstr ""
 
 msgid "Appearance"
@@ -419,6 +425,9 @@ msgstr ""
 msgid "Filter displayed posts by category"
 msgstr ""
 
+msgid "Filter messages"
+msgstr ""
+
 msgid "Find an element"
 msgstr ""
 
@@ -611,6 +620,12 @@ msgid "Long text"
 msgstr ""
 
 msgid "Mark read"
+msgstr ""
+
+msgid "Mark selected as read"
+msgstr ""
+
+msgid "Mark selected as unread"
 msgstr ""
 
 msgid "Mark unread"
@@ -901,6 +916,9 @@ msgid "Question"
 msgstr ""
 
 msgid "Quote"
+msgstr ""
+
+msgid "Read"
 msgstr ""
 
 msgid "Read more"
@@ -1215,6 +1233,9 @@ msgstr ""
 msgid "Unnest"
 msgstr ""
 
+msgid "Unread"
+msgstr ""
+
 msgid "Unsupported widget"
 msgstr ""
 
@@ -1280,6 +1301,12 @@ msgid "When the pointer leaves the top edge"
 msgstr ""
 
 msgid "Widget area"
+msgstr ""
+
+msgid "With attachment"
+msgstr ""
+
+msgid "Without attachment"
 msgstr ""
 
 msgid "WordPress permissions"

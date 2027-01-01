@@ -422,5 +422,14 @@
   "Dynamic binding": "ارتباط ديناميكي",
   "Missing text": "نص مفقود",
   "Invalid destination": "وجهة غير صالحة",
-  "Unsupported widget": "عنصر غير مدعوم"
+  "Unsupported widget": "عنصر غير مدعوم",
+  "All messages": "كل الرسائل",
+  "Read": "مقروءة",
+  "Unread": "غير مقروءة",
+  "Any attachment status": "بمرفق أو بدونه",
+  "With attachment": "بمرفق",
+  "Without attachment": "بدون مرفق",
+  "Filter messages": "تصفية الرسائل",
+  "Mark selected as read": "وضع علامة مقروءة على المحدد",
+  "Mark selected as unread": "وضع علامة غير مقروءة على المحدد"
 }

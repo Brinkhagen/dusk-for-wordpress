@@ -2,6 +2,14 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Inbox follow-up after 432a41f
+
+PASS on isolated WordPress 7.2, PHP 8.4.29, SQLite and Chromium 158. Run inbox.mjs on an empty inbox and new page. Then seed inbox-fixture.php using WP-CLI with DUSK_BUILDER_LAB enabled and run inbox-bulk.mjs with separate administrator and subscriber credentials (LOGIN/PASS and SUB_LOGIN/SUB_PASS). Use disposable sites only. [Browser and pressure results](evidence/inbox-bulk.txt).
+
+A filter submission drops paged. Both filters persist across pages. Messages with absent read metadata and those explicitly marked unread match the same filter. Bulk changes require manage_options, a valid nonce and at most 20 current private entries. Every target is checked before writes. This is not a transactional write guarantee. No bulk deletion or download.
+
+PASS 13 Node tests and 400 identical 3,000-row renders across four PHP workers. The measured p95 was 68.25 ms for rendering alone. Sustained HTTP load, independent accessibility review, and private reference comparisons remain open. German and Arabic catalogs generated for 433 strings at this checkpoint, pending linguistic review.
+
 ### Layer navigator checkpoint (after 492ebd0)
 
 This checkpoint covers the layer navigator and its shared TypeScript operations. The existing alpha version, WordPress PHP implementation, registry and branding are unchanged.

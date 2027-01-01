@@ -105,10 +105,12 @@ function inbox_screen(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
-	$page    = max( 1, absint( $_GET['paged'] ?? 1 ) );
-	$entries = new \WP_Query(
-		array(
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only filters.
+	$page   = max( 1, min( 100000, (int) ( $_GET['paged'] ?? 1 ) ) );
+	$status = isset( $_GET['state'] ) && in_array( $_GET['state'], array( 'read', 'unread' ), true ) ? sanitize_key( wp_unslash( $_GET['state'] ) ) : '';
+	$files  = isset( $_GET['files'] ) && in_array( $_GET['files'], array( 'yes', 'no' ), true ) ? sanitize_key( wp_unslash( $_GET['files'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$args = array(
 			'post_type'      => INBOX_TYPE,
 			'post_status'    => 'private',
 			'posts_per_page' => 20,
@@ -121,16 +123,55 @@ function inbox_screen(): void {
 					'after'  => gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS ),
 				),
 			),
-		)
-	);
+		);
+	$filters = array();
+	if ( 'read' === $status ) {
+		$filters[] = array( 'key' => '_dusk_read', 'value' => '1' );
+	} elseif ( 'unread' === $status ) {
+		$filters[] = array(
+			'relation' => 'OR',
+			array( 'key' => '_dusk_read', 'compare' => 'NOT EXISTS' ),
+			array( 'key' => '_dusk_read', 'value' => '0' ),
+		);
+	}
+	if ( $files ) {
+		$filters[] = array( 'key' => '_dusk_ext', 'compare' => 'yes' === $files ? 'EXISTS' : 'NOT EXISTS' );
+	}
+	if ( $filters ) {
+		$args['meta_query'] = $filters;
+	}
+	$entries = new \WP_Query( $args );
+	if ( $page > 1 && ! $entries->posts ) {
+		$page           = 1;
+		$args['paged'] = 1;
+		$entries        = new \WP_Query( $args );
+	}
 	echo '<div class="wrap"><h1>' . esc_html__( 'Form inbox', 'dusk-builder' ) . '</h1>';
+	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="dusk-inbox">';
+	foreach ( array(
+		'state' => array( '' => __( 'All messages', 'dusk-builder' ), 'read' => __( 'Read', 'dusk-builder' ), 'unread' => __( 'Unread', 'dusk-builder' ) ),
+		'files' => array( '' => __( 'Any attachment status', 'dusk-builder' ), 'yes' => __( 'With attachment', 'dusk-builder' ), 'no' => __( 'Without attachment', 'dusk-builder' ) ),
+	) as $key => $choices ) {
+		echo '<select name="' . esc_attr( $key ) . '" aria-label="' . esc_attr( $choices[''] ) . '">';
+		foreach ( $choices as $value => $label ) {
+			echo '<option value="' . esc_attr( $value ) . '"' . selected( 'state' === $key ? $status : $files, $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select> ';
+	}
+	echo '<button class="button">' . esc_html__( 'Filter messages', 'dusk-builder' ) . '</button></form>';
+	if ( $entries->posts ) {
+		echo '<form id="dusk-bulk" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dusk_inbox_bulk">';
+		wp_nonce_field( 'dusk_inbox_bulk', 'dusk_bulk_nonce' );
+		echo '<button class="button" name="task" value="read">' . esc_html__( 'Mark selected as read', 'dusk-builder' ) . '</button> ';
+		echo '<button class="button" name="task" value="unread">' . esc_html__( 'Mark selected as unread', 'dusk-builder' ) . '</button></form>';
+	}
 	if ( ! $entries->posts ) {
 		echo '<p>' . esc_html__( 'No messages.', 'dusk-builder' ) . '</p>';
 	}
 	foreach ( $entries->posts as $entry ) {
 		$id   = $entry->ID;
 		$read = get_post_meta( $id, '_dusk_read', true );
-		echo '<div class="card"><details><summary>' . esc_html( get_the_date( 'Y-m-d H:i', $id ) . ' · ' . get_post_meta( $id, '_dusk_sender', true ) ) . '</summary><p dir="auto">' . nl2br( esc_html( get_post_meta( $id, '_dusk_body', true ) ) ) . '</p></details>';
+		echo '<div class="card"><label><input type="checkbox" form="dusk-bulk" name="entries[]" value="' . (int) $id . '"> ' . esc_html( get_post_meta( $id, '_dusk_sender', true ) ) . ' · ' . ( $read ? esc_html__( 'Read', 'dusk-builder' ) : esc_html__( 'Unread', 'dusk-builder' ) ) . '</label><details><summary>' . esc_html( get_the_date( 'Y-m-d H:i', $id ) . ' · ' . get_post_meta( $id, '_dusk_sender', true ) ) . '</summary><p dir="auto">' . nl2br( esc_html( get_post_meta( $id, '_dusk_body', true ) ) ) . '</p></details>';
 		echo '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post"><input type="hidden" name="action" value="dusk_inbox"><input type="hidden" name="entry" value="' . (int) $id . '">';
 		wp_nonce_field( 'dusk_inbox_' . $id );
 		if ( get_post_meta( $id, '_dusk_ext', true ) ) {
@@ -145,18 +186,55 @@ function inbox_screen(): void {
 				'total'   => $entries->max_num_pages,
 				'current' => $page,
 				'base'    => admin_url( 'admin.php?page=dusk-inbox&paged=%#%' ),
+				'add_args' => array( 'state' => $status, 'files' => $files ),
 			)
 		)
 	);
 	echo '</div>';
 }
 
+/**
+ * Check message scope before any single or batch operation.
+ *
+ * @param int $id Requested message ID.
+ */
+function inbox_available( int $id ): bool {
+	$post = $id ? get_post( $id ) : null;
+	return $post && INBOX_TYPE === $post->post_type && 'private' === $post->post_status
+		&& $post->post_date_gmt > gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
+}
+
+add_action(
+	'admin_post_dusk_inbox_bulk',
+	static function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'dusk_inbox_bulk', 'dusk_bulk_nonce' );
+		$ids  = isset( $_POST['entries'] ) && is_array( $_POST['entries'] ) ? wp_unslash( $_POST['entries'] ) : array();
+		$task = isset( $_POST['task'] ) && is_string( $_POST['task'] ) ? wp_unslash( $_POST['task'] ) : '';
+		if ( ! in_array( $task, array( 'read', 'unread' ), true ) || count( $ids ) > 20 ) {
+			wp_die( '', '', array( 'response' => 400 ) );
+		}
+		foreach ( $ids as $id ) {
+			if ( ! is_string( $id ) || (string) (int) $id !== $id || (int) $id < 1 || ! inbox_available( (int) $id ) ) {
+				wp_die( '', '', array( 'response' => 403 ) );
+			}
+		}
+		foreach ( array_unique( $ids ) as $id ) {
+			update_post_meta( (int) $id, '_dusk_read', 'read' === $task ? '1' : '0' );
+		}
+		wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=dusk-inbox' ) );
+		exit;
+	}
+);
+
 add_action(
 	'admin_post_dusk_inbox',
 	static function () {
 		$id = absint( $_POST['entry'] ?? 0 );
 		check_admin_referer( 'dusk_inbox_' . $id );
-		if ( ! current_user_can( 'manage_options' ) || ! $id || INBOX_TYPE !== get_post_type( $id ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! inbox_available( $id ) ) {
 			wp_die( '', '', array( 'response' => 403 ) );
 		}
 		$task = sanitize_key( wp_unslash( $_POST['task'] ?? '' ) );

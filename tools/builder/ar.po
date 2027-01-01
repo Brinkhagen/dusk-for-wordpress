@@ -46,6 +46,9 @@ msgstr "المحاذاة"
 msgid "All categories"
 msgstr "كل التصنيفات"
 
+msgid "All messages"
+msgstr "كل الرسائل"
+
 msgid "Allowed declarations"
 msgstr "التصريحات المسموح بها"
 
@@ -60,6 +63,9 @@ msgstr "لاحقة الرابط الداخلي ‎#db-anchor-"
 
 msgid "Animation"
 msgstr "الحركة"
+
+msgid "Any attachment status"
+msgstr "بمرفق أو بدونه"
 
 msgid "Appearance"
 msgstr "المظهر"
@@ -421,6 +427,9 @@ msgstr "نوع الحقل"
 msgid "Filter displayed posts by category"
 msgstr "تصفية المقالات المعروضة حسب التصنيف"
 
+msgid "Filter messages"
+msgstr "تصفية الرسائل"
+
 msgid "Find an element"
 msgstr "البحث عن عنصر"
 
@@ -616,6 +625,12 @@ msgstr "نص طويل"
 
 msgid "Mark read"
 msgstr "وضع علامة مقروءة"
+
+msgid "Mark selected as read"
+msgstr "وضع علامة مقروءة على المحدد"
+
+msgid "Mark selected as unread"
+msgstr "وضع علامة غير مقروءة على المحدد"
 
 msgid "Mark unread"
 msgstr "وضع علامة غير مقروءة"
@@ -908,6 +923,9 @@ msgstr "سؤال"
 
 msgid "Quote"
 msgstr "اقتباس"
+
+msgid "Read"
+msgstr "مقروءة"
 
 msgid "Read more"
 msgstr "اقرأ المزيد"
@@ -1223,6 +1241,9 @@ msgstr "تراجع"
 msgid "Unnest"
 msgstr "إخراج من التداخل"
 
+msgid "Unread"
+msgstr "غير مقروءة"
+
 msgid "Unsupported widget"
 msgstr "عنصر غير مدعوم"
 
@@ -1293,6 +1314,12 @@ msgstr "عند خروج المؤشر من الحافة العلوية"
 
 msgid "Widget area"
 msgstr "منطقة الودجات"
+
+msgid "With attachment"
+msgstr "بمرفق"
+
+msgid "Without attachment"
+msgstr "بدون مرفق"
 
 msgid "WordPress permissions"
 msgstr "صلاحيات ووردبريس"

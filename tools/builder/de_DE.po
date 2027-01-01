@@ -46,6 +46,9 @@ msgstr "Ausrichtung"
 msgid "All categories"
 msgstr "Alle Kategorien"
 
+msgid "All messages"
+msgstr "Alle Nachrichten"
+
 msgid "Allowed declarations"
 msgstr "Erlaubte Deklarationen"
 
@@ -60,6 +63,9 @@ msgstr "Ankerzusatz für #db-anchor-"
 
 msgid "Animation"
 msgstr "Animation"
+
+msgid "Any attachment status"
+msgstr "Mit und ohne Anhang"
 
 msgid "Appearance"
 msgstr "Erscheinungsbild"
@@ -429,6 +435,9 @@ msgstr "Feldtyp"
 msgid "Filter displayed posts by category"
 msgstr "Angezeigte Beiträge nach Kategorie filtern"
 
+msgid "Filter messages"
+msgstr "Nachrichten filtern"
+
 msgid "Find an element"
 msgstr "Element suchen"
 
@@ -624,6 +633,12 @@ msgstr "Mehrzeiliger Text"
 
 msgid "Mark read"
 msgstr "Als gelesen markieren"
+
+msgid "Mark selected as read"
+msgstr "Auswahl als gelesen markieren"
+
+msgid "Mark selected as unread"
+msgstr "Auswahl als ungelesen markieren"
 
 msgid "Mark unread"
 msgstr "Als ungelesen markieren"
@@ -917,6 +932,9 @@ msgstr "Frage"
 
 msgid "Quote"
 msgstr "Zitat"
+
+msgid "Read"
+msgstr "Gelesen"
 
 msgid "Read more"
 msgstr "Weiterlesen"
@@ -1234,6 +1252,9 @@ msgstr "Rückgängig"
 msgid "Unnest"
 msgstr "Ausrücken"
 
+msgid "Unread"
+msgstr "Ungelesen"
+
 msgid "Unsupported widget"
 msgstr "Nicht unterstütztes Widget"
 
@@ -1304,6 +1325,12 @@ msgstr "Beim Verlassen des oberen Fensterrands"
 
 msgid "Widget area"
 msgstr "Widget-Bereich"
+
+msgid "With attachment"
+msgstr "Mit Anhang"
+
+msgid "Without attachment"
+msgstr "Ohne Anhang"
 
 msgid "WordPress permissions"
 msgstr "WordPress-Rechte"

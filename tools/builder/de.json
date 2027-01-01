@@ -422,5 +422,14 @@
   "Dynamic binding": "Dynamische Bindung",
   "Missing text": "Fehlender Text",
   "Invalid destination": "Ungültiges Ziel",
-  "Unsupported widget": "Nicht unterstütztes Widget"
+  "Unsupported widget": "Nicht unterstütztes Widget",
+  "All messages": "Alle Nachrichten",
+  "Read": "Gelesen",
+  "Unread": "Ungelesen",
+  "Any attachment status": "Mit und ohne Anhang",
+  "With attachment": "Mit Anhang",
+  "Without attachment": "Ohne Anhang",
+  "Filter messages": "Nachrichten filtern",
+  "Mark selected as read": "Auswahl als gelesen markieren",
+  "Mark selected as unread": "Auswahl als ungelesen markieren"
 }
