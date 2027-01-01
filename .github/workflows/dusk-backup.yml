@@ -1,0 +1,76 @@
+name: DUSK Backup development checks
+on:
+  pull_request:
+    paths:
+      - 'plugins/dusk-backup/**'
+      - '.github/workflows/dusk-backup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, sodium
+          tools: phpunit:11
+          coverage: none
+      - name: PHP syntax checks
+        working-directory: plugins/dusk-backup
+        run: find . -name '*.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Test archive handling and build twice
+        working-directory: plugins/dusk-backup
+        run: |
+          php tests/files.php
+          php tests/changes.php
+          php tests/calendar.php
+          python3 tests/interruption.py
+          python3 tests/batches.py
+          python3 tests/cloud.py
+          php tests/migration.php
+          php tests/queue.php
+          php -d memory_limit=48M tests/limits.php
+          phpunit --do-not-cache-result tests/VaultTest.php
+          node --check assets/admin.js
+          cmp assets/logo.svg ../../branding/logo.svg
+          python3 build.py dist
+          python3 build.py dist/rebuilt
+          cmp dist/*.zip dist/rebuilt/*.zip
+          cd dist
+          sha256sum -c *.sha256
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: mysql:8.4
+            php: '8.4'
+            wordpress: latest
+          - engine: mariadb:11.4
+            php: '8.2'
+            wordpress: '6.5.5'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, sodium, mysqli, pdo_mysql
+          tools: wp-cli
+          coverage: none
+      - name: Verify the packaged plugin in disposable WordPress
+        working-directory: plugins/dusk-backup
+        run: bash tests/integration.sh "${{ matrix.engine }}" "${{ matrix.wordpress }}"

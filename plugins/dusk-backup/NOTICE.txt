@@ -1,0 +1,28 @@
+DUSK Backup
+Copyright 2026 BRINKHAGEN
+SPDX-License-Identifier: GPL-2.0-or-later
+
+Portions of src/class-changes.php are derived from Duplicator Pro 5.3.1.
+Copyright 2011-2026 Snapcreek LLC
+
+Modified by BRINKHAGEN on 2026-12-28. The sorted iterator merge and
+bounded change collector were adapted to verified DUSK ZIP indexes,
+content digests, independent table entries and paged output. Original
+sources and digests are identified in the repository's provenance notes.
+
+The earliest-run selector in src/class-schedules.php is adapted from
+ScheduleProcessor in Duplicator Pro 5.3.1. Copyright 2011-2026 Snapcreek LLC.
+Modified by BRINKHAGEN on 2026-12-28 to query individual WordPress events,
+skip disabled schedules and use a side-effect-free timestamp calculation.
+
+This program is free software. You can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY, without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+for more details. A copy accompanies both packages in LICENSE.
+Free Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston,
+MA 02110-1301 USA.

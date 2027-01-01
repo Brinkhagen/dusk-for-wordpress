@@ -2,11 +2,15 @@
 
 **Backup. Migrate. Restore.**
 
-Status: In development; not available for installation from this repository.
+Status: 1.0.0-dev for isolated testing only. No approved release.
+
+[Development source](../../plugins/dusk-backup/) · [Development issue](https://github.com/Brinkhagen/dusk-for-wordpress/issues/5) · [DUSK CMS website](https://duskcms.org/).
 
 An independent WordPress backup and migration suite with a premium, accessible admin experience and no paid feature gates.
 
-## Planned scope
+See [validation results](../../plugins/dusk-backup/QA.md) and [open requirements](../../plugins/dusk-backup/docs/coverage.md).
+
+## Target scope
 - Full, selective, database and incremental backups; integrity verification and encryption.
 - Resumable backup, migration and restore jobs; large-site workflows without artificial commercial limits.
 - Schedules, retention, recovery points, local and authorized remote storage.
