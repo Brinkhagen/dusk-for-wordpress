@@ -59,7 +59,7 @@ function options_valid( $opts ): bool {
 			'querySearch', 'queryTag'=>is_string( $v ) && fits_input( $v, 100 ),
 			'queryOffset'=>is_int( $v ) && $v >= 0 && $v <= 500,
 			'queryAuthor'=>is_int( $v ) && $v >= 0 && $v <= 2147483647,
-			'cardFields'=>is_array( $v ) && array_is_list( $v ) && count( $v ) <= 8 && in_array( 'title', $v, true ) && count( array_filter( $v, 'is_string' ) ) === count( $v ) && count( array_unique( $v ) ) === count( $v ) && ! array_diff( $v, array( 'title', 'image', 'excerpt', 'author', 'date', 'categories', 'price', 'stock', 'purchase' ) ),
+			'cardFields'=>is_array( $v ) && array_is_list( $v ) && count( $v ) <= 10 && in_array( 'title', $v, true ) && count( array_filter( $v, 'is_string' ) ) === count( $v ) && count( array_unique( $v ) ) === count( $v ) && ! array_diff( $v, array( 'title', 'image', 'excerpt', 'author', 'date', 'categories', 'price', 'stock', 'purchase', 'sku', 'rating', 'tags' ) ),
 			'limit'=>is_int( $v ) && $v >= 1 && $v <= 24,
 			'checkout'=>in_array( $v, array( 'default', 'split', 'stack' ), true ), 'fields'=>fields_valid( $v ),
 			'name'=>is_string( $v ) && strlen( $v ) <= 128,

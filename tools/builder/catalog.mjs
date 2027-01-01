@@ -48,6 +48,11 @@ try {
     .fill(process.env.GROUP);
   await root.getByRole("checkbox", { name: "Featured products only" }).check();
   await root.getByRole("checkbox", { name: "In-stock products only" }).check();
+  await root.getByRole("textbox", { name: "Tag slug" }).fill(process.env.GROUP);
+  await button("+ SKU").click();
+  await button("+ Categories").click();
+  await button("+ Tags").click();
+  await button("+ Product rating").click();
   await button("+ Price").click();
   await button("+ Stock").click();
   await button("+ Excerpt").click();
@@ -58,6 +63,10 @@ try {
   assert.match(await items.innerText(), /42[.,]00/);
   assert.match(await items.innerText(), /In stock/);
   assert.match(await items.innerText(), /Studio sample/);
+  assert.match(await items.locator(".sku").innerText(), /^sku-Linen-/);
+  assert.match(await items.innerText(), /Collection /);
+  assert.match(await items.innerText(), /Series /);
+  assert.equal(await items.locator(".star-rating").count(), 1);
   await root
     .getByRole("checkbox", { name: "Featured products only" })
     .uncheck();
@@ -90,7 +99,7 @@ try {
   console.log(
     "PASS",
     browser.version(),
-    "WooCommerce catalog category, featured + in-stock controls, hidden exclusion, native price, stock and excerpt at 390px",
+    "WooCommerce catalog category + tag, SKU, categories, tags, rating, featured + in-stock controls, hidden exclusion, native price, stock and excerpt at 390px",
   );
 } finally {
   await browser.close();

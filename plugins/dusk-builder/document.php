@@ -129,6 +129,13 @@ function listing( string $type, string $filter, array $options = array() ): stri
 			'visibility' => 'visible',
 			'category'   => $filter ? array( sanitize_title( $filter ) ) : array(),
 		);
+		if ( ! empty( $options['queryTag'] ) ) {
+			$tag = sanitize_title( $options['queryTag'] );
+			if ( '' === $tag ) {
+				return '';
+			}
+			$product_args['tag'] = array( $tag );
+		}
 		if ( ! empty( $options['onlyFeatured'] ) ) {
 			$product_args['featured'] = true;
 		}
@@ -519,7 +526,24 @@ function result_card( int $id, array $fields, $product = null ): string {
 				$html .= '<p>' . esc_html( get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $id ) ) ) . '</p>';
 				break;
 			case 'categories':
-				$html .= '<p>' . esc_html( implode( ', ', wp_list_pluck( get_the_category( $id ), 'name' ) ) ) . '</p>';
+			case 'tags':
+				$taxonomy = $product
+					? ( 'tags' === $field ? 'product_tag' : 'product_cat' )
+					: ( 'tags' === $field ? 'post_tag' : 'category' );
+				$terms = get_the_terms( $id, $taxonomy );
+				if ( $terms && ! is_wp_error( $terms ) ) {
+					$html .= '<p>' . esc_html( implode( ', ', wp_list_pluck( $terms, 'name' ) ) ) . '</p>';
+				}
+				break;
+			case 'sku':
+				if ( $product && wc_product_sku_enabled() && '' !== $product->get_sku() ) {
+					$html .= '<p class="sku">' . esc_html( $product->get_sku() ) . '</p>';
+				}
+				break;
+			case 'rating':
+				if ( $product && wc_review_ratings_enabled() ) {
+					$html .= wp_kses_post( wc_get_rating_html( $product->get_average_rating(), $product->get_rating_count() ) );
+				}
 				break;
 			case 'purchase':
 				if ( $product ) {

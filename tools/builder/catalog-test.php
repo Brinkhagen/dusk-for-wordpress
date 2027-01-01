@@ -12,7 +12,11 @@ $group = wp_insert_term( 'Collection ' . wp_generate_uuid4(), 'product_cat' );
 if ( is_wp_error( $group ) ) {
 	WP_CLI::error( 'Category fixture' );
 }
-foreach ( array( 'Linen', 'Slate', 'Chalk', 'Hidden' ) as $label ) {
+$tag = wp_insert_term( 'Series ' . $group['term_id'], 'product_tag', array( 'slug' => get_term( $group['term_id'] )->slug ) );
+if ( is_wp_error( $tag ) ) {
+	WP_CLI::error( 'Tag fixture' );
+}
+foreach ( array( 'Linen', 'Slate', 'Chalk', 'Hidden', 'Untagged' ) as $label ) {
 	$item = new WC_Product_Simple();
 	$item->set_name( $label );
 	$item->set_status( 'publish' );
@@ -22,6 +26,12 @@ foreach ( array( 'Linen', 'Slate', 'Chalk', 'Hidden' ) as $label ) {
 	$item->set_regular_price( '42' );
 	$item->set_short_description( 'Studio sample' );
 	$item->set_category_ids( array( $group['term_id'] ) );
+	$item->set_sku( 'sku-' . $label . '-' . $group['term_id'] );
+	if ( 'Untagged' !== $label ) {
+		$item->set_tag_ids( array( $tag['term_id'] ) );
+	}
+	$item->set_average_rating( '4.0' );
+	$item->set_rating_counts( array( 4 => 1 ) );
 	$item->save();
 }
 WP_CLI::log( get_term( $group['term_id'] )->slug );

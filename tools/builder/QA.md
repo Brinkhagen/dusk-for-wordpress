@@ -2,6 +2,12 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Catalog and order checks after 427cdb3
+
+[Recorded results](evidence/catalog-fields.txt) on disposable WordPress 7.2, SQLite, PHP 8.4.29, Chromium 158, WooCommerce 11.4.2 via activate-shop.php. The catalog fixture combines category and product tag, stock and featured filters with a hidden and an untagged control. The editor added SKU, rating, product terms and a purchase action. The 390px guest cart contained exactly the selected product once. shop.mjs with FREE_ORDER=1 exercised variations, responsive classic checkout, confirmation and guest account access.
+
+The initial signed-in coupon probe reached the WooCommerce coming-soon screen. Repeated on loopback with store visibility temporarily enabled, then restored. order-test.php and order.mjs passed guest isolation, shipping totals, synthetic tax arithmetic, offline partial refund, account history and coupon removal after reload. No external gateway, carrier or tax service was used. 90 registry probes and 13 Node tests passed. Four independent writers raced on each of three draft revisions and one role policy revision.
+
 ### Inbox follow-up after 432a41f
 
 PASS on isolated WordPress 7.2, PHP 8.4.29, SQLite and Chromium 158. Run inbox.mjs on an empty inbox and new page. Then seed inbox-fixture.php using WP-CLI with DUSK_BUILDER_LAB enabled and run inbox-bulk.mjs with separate administrator and subscriber credentials (LOGIN/PASS and SUB_LOGIN/SUB_PASS). Use disposable sites only. [Browser and pressure results](evidence/inbox-bulk.txt).

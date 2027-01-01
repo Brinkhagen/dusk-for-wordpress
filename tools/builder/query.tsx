@@ -27,11 +27,25 @@ export function QueryDesigner({
     categories: __("Categories", "dusk-builder"),
     price: __("Price", "dusk-builder"),
     purchase: __("Purchase action", "dusk-builder"),
+    sku: __("SKU", "dusk-builder"),
+    rating: __("Product rating", "dusk-builder"),
+    tags: __("Tags", "dusk-builder"),
     stock: __("Stock", "dusk-builder"),
   };
   const allowed: Field[] = shop
-    ? ["title", "image", "excerpt", "price", "stock", "purchase"]
-    : ["title", "image", "excerpt", "author", "date", "categories"];
+    ? [
+        "title",
+        "image",
+        "excerpt",
+        "price",
+        "stock",
+        "purchase",
+        "sku",
+        "rating",
+        "categories",
+        "tags",
+      ]
+    : ["title", "image", "excerpt", "author", "date", "categories", "tags"];
   function move(i: number, by: number) {
     const next = fields.slice();
     next.splice(i + by, 0, ...next.splice(i, 1));
@@ -56,6 +70,15 @@ export function QueryDesigner({
       )}
       {shop && (
         <>
+          <label>
+            {__("Tag slug", "dusk-builder")}
+            <input
+              type="text"
+              maxLength={100}
+              value={opt.queryTag ?? ""}
+              onChange={(e) => change({ queryTag: e.target.value })}
+            />
+          </label>
           <label>
             <input
               type="checkbox"
