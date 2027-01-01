@@ -230,3 +230,47 @@ test("Bound foreign content and never trust attachment IDs", () => {
   ])
     assert.throws(() => parse(invalid));
 });
+
+test("Portable static widgets preserve units, reject lossy numbers and disclose omitted fields", () => {
+  const node = (widgetType, settings) => ({
+    elType: "widget",
+    widgetType,
+    settings,
+  });
+  const data = convert(
+    {
+      content: [
+        node("divider", { color: "private" }),
+        node("spacer", { space: { size: 38, unit: "px" } }),
+        node("blockquote", {
+          blockquote_content: "<em>North</em> &amp; South",
+          author: "omitted",
+        }),
+        node("progress", { title: "Done", percent: { size: 82, unit: "%" } }),
+        node("star-rating", { title: "Score", rating: { size: 4 } }),
+        node("star-rating", { rating: { size: 4.5 } }),
+        node("spacer", { space: { size: 32, unit: "rem" } }),
+        node("progress", { percent: { size: 101 } }),
+        node("star-rating", { rating: { size: 4 }, rating_scale: "10" }),
+        node("divider", { __dynamic__: { color: "private" } }),
+      ],
+    },
+    base.accent,
+  );
+  assert.deepEqual(
+    data.doc.rows.map((r) => [r.type, r.text, r.extra]),
+    [
+      ["rule", "", ""],
+      ["spacer", "", "38"],
+      ["quote", "North & South", ""],
+      ["progress", "Done", "82"],
+      ["stars", "Score", "4"],
+    ],
+  );
+  assert.deepEqual(
+    data.skipped.map((x) => x.reason),
+    ["unsupported", "unsupported", "unsupported", "unsupported", "dynamic"],
+  );
+  assert.deepEqual(data.mapped[2].ignored, ["author"]);
+  assert.doesNotMatch(JSON.stringify(data), /private|omitted/);
+});

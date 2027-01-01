@@ -2,6 +2,10 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### Static migration after b6e98f7
+
+PASS 14 Node tests, TypeScript build and [two Chromium runs](evidence/portable-fields.txt) with the local WordPress site. migration.mjs uses synthetic source data and an existing local media item. Verified ten converted rows after export and reimport, including a 38px spacer, 82 percent progress and four stars. Fractional stars, non-pixel spacers, dynamic settings and out-of-range controls are omitted rather than approximated. Unused keys remain in the downloadable omission report. The query regression repeated author, search, tag, page source, offset and ordering checks. No external reference runtime or customer export was used.
+
 ### Catalog and order checks after 427cdb3
 
 [Recorded results](evidence/catalog-fields.txt) on disposable WordPress 7.2, SQLite, PHP 8.4.29, Chromium 158, WooCommerce 11.4.2 via activate-shop.php. The catalog fixture combines category and product tag, stock and featured filters with a hidden and an untagged control. The editor added SKU, rating, product terms and a purchase action. The 390px guest cart contained exactly the selected product once. shop.mjs with FREE_ORDER=1 exercised variations, responsive classic checkout, confirmation and guest account access.

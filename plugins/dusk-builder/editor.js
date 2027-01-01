@@ -393,17 +393,25 @@
           throw Error();
         const kind = node.widgetType;
         const omit = (reason) => skipped.push({ path: path2, source, kind: kind.slice(0, 80), reason });
-        if (!["heading", "text-editor", "button", "image"].includes(kind))
+        if (![
+          "heading",
+          "text-editor",
+          "button",
+          "image",
+          "divider",
+          "spacer",
+          "blockquote",
+          "star-rating",
+          "progress"
+        ].includes(kind))
           return omit("unsupported");
         const s = record(
           Array.isArray(node.settings) && !node.settings.length ? {} : node.settings ?? {}
         );
         if (s.__dynamic__ && Object.keys(s.__dynamic__).length)
           return omit("dynamic");
-        function add(row) {
-          const used = new Set(
-            kind === "image" ? ["image"] : kind === "button" ? ["text", "link"] : kind === "heading" ? ["title"] : ["editor"]
-          );
+        function add(row, keys) {
+          const used = new Set(keys);
           if (s.align === "center" || s.align === "start" || s.align === "end") {
             row.align = s.align;
             used.add("align");
@@ -431,13 +439,40 @@
           });
           rows.push(row);
         }
+        if (kind === "divider") {
+          add(create("rule", "", depth), []);
+          return;
+        }
+        if (kind === "blockquote") {
+          const quote = plain(s.blockquote_content);
+          if (!quote) return omit("empty");
+          add(create("quote", quote, depth), ["blockquote_content"]);
+          return;
+        }
+        if (kind === "spacer" || kind === "progress" || kind === "star-rating") {
+          const key = kind === "spacer" ? "space" : kind === "progress" ? "percent" : "rating";
+          const setting = s[key];
+          const control = typeof setting === "object" && setting !== null && !Array.isArray(setting) ? record(setting) : {};
+          const amount = control.size;
+          const max = kind === "spacer" ? 500 : kind === "progress" ? 100 : 5;
+          if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0 || amount > max || kind === "spacer" && control.unit !== "px" || kind === "progress" && control.unit !== void 0 && control.unit !== "%" || kind === "star-rating" && s.rating_scale !== void 0 && String(s.rating_scale) !== "5")
+            return omit("unsupported");
+          const row = create(
+            kind === "star-rating" ? "stars" : kind,
+            kind === "spacer" ? "" : plain(s.title),
+            depth
+          );
+          row.extra = String(amount);
+          add(row, kind === "spacer" ? [key] : [key, "title"]);
+          return;
+        }
         if (kind === "image") {
           const image = record(s.image), row = create("image", plain(image.alt), depth);
           images.push({
             id: row.id,
             label: path2 + " \xB7 " + (typeof image.url === "string" ? image.url.split(/[?#]/)[0].split("/").pop()?.slice(0, 100) || kind : kind)
           });
-          add(row);
+          add(row, ["image"]);
           return;
         }
         const text = plain(
@@ -448,8 +483,11 @@
           const url = s.link ? record(s.link).url : null;
           if (typeof url !== "string" || !/^(https:\/\/[^\s\\]+|\/(?![\/\\])[^\s\\]*|#[\w-]+)$/i.test(url))
             return omit("link");
-          add({ ...create("button", text, depth), extra: url });
-        } else add(create(kind === "heading" ? "heading" : "text", text, depth));
+          add({ ...create("button", text, depth), extra: url }, ["text", "link"]);
+        } else
+          add(create(kind === "heading" ? "heading" : "text", text, depth), [
+            kind === "heading" ? "title" : "editor"
+          ]);
       });
     }
     walk(record(input).content, 0, "");

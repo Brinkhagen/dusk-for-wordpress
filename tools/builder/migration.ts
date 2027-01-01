@@ -62,7 +62,19 @@ export function convert(input: unknown, accent: string) {
       const kind = node.widgetType;
       const omit = (reason: (typeof skipped)[number]["reason"]) =>
         skipped.push({ path, source, kind: kind.slice(0, 80), reason });
-      if (!["heading", "text-editor", "button", "image"].includes(kind))
+      if (
+        ![
+          "heading",
+          "text-editor",
+          "button",
+          "image",
+          "divider",
+          "spacer",
+          "blockquote",
+          "star-rating",
+          "progress",
+        ].includes(kind)
+      )
         return omit("unsupported");
       const s = record(
         Array.isArray(node.settings) && !node.settings.length
@@ -71,16 +83,8 @@ export function convert(input: unknown, accent: string) {
       );
       if (s.__dynamic__ && Object.keys(s.__dynamic__).length)
         return omit("dynamic");
-      function add(row: Row) {
-        const used = new Set(
-          kind === "image"
-            ? ["image"]
-            : kind === "button"
-              ? ["text", "link"]
-              : kind === "heading"
-                ? ["title"]
-                : ["editor"],
-        );
+      function add(row: Row, keys: string[]) {
+        const used = new Set(keys);
         if (s.align === "center" || s.align === "start" || s.align === "end") {
           row.align = s.align;
           used.add("align");
@@ -115,6 +119,55 @@ export function convert(input: unknown, accent: string) {
         });
         rows.push(row);
       }
+      if (kind === "divider") {
+        add(create("rule", "", depth), []);
+        return;
+      }
+      if (kind === "blockquote") {
+        const quote = plain(s.blockquote_content);
+        if (!quote) return omit("empty");
+        add(create("quote", quote, depth), ["blockquote_content"]);
+        return;
+      }
+      if (kind === "spacer" || kind === "progress" || kind === "star-rating") {
+        const key =
+          kind === "spacer"
+            ? "space"
+            : kind === "progress"
+              ? "percent"
+              : "rating";
+        const setting = s[key];
+        const control =
+          typeof setting === "object" &&
+          setting !== null &&
+          !Array.isArray(setting)
+            ? record(setting)
+            : {};
+        const amount = control.size;
+        const max = kind === "spacer" ? 500 : kind === "progress" ? 100 : 5;
+        if (
+          typeof amount !== "number" ||
+          !Number.isInteger(amount) ||
+          amount < 0 ||
+          amount > max ||
+          (kind === "spacer" && control.unit !== "px") ||
+          (kind === "progress" &&
+            control.unit !== undefined &&
+            control.unit !== "%") ||
+          (kind === "star-rating" &&
+            s.rating_scale !== undefined &&
+            String(s.rating_scale) !== "5")
+        )
+          return omit("unsupported");
+        const row = create(
+          kind === "star-rating" ? "stars" : kind,
+          kind === "spacer" ? "" : plain(s.title),
+          depth,
+        );
+        row.extra = String(amount);
+        add(row, kind === "spacer" ? [key] : [key, "title"]);
+        return;
+      }
       if (kind === "image") {
         const image = record(s.image),
           row = create("image", plain(image.alt), depth);
@@ -128,7 +181,7 @@ export function convert(input: unknown, accent: string) {
                 kind
               : kind),
         });
-        add(row);
+        add(row, ["image"]);
         return;
       }
       const text = plain(
@@ -142,8 +195,11 @@ export function convert(input: unknown, accent: string) {
           !/^(https:\/\/[^\s\\]+|\/(?![\/\\])[^\s\\]*|#[\w-]+)$/i.test(url)
         )
           return omit("link");
-        add({ ...create("button", text, depth), extra: url });
-      } else add(create(kind === "heading" ? "heading" : "text", text, depth));
+        add({ ...create("button", text, depth), extra: url }, ["text", "link"]);
+      } else
+        add(create(kind === "heading" ? "heading" : "text", text, depth), [
+          kind === "heading" ? "title" : "editor",
+        ]);
     });
   }
   walk(record(input).content, 0, "");

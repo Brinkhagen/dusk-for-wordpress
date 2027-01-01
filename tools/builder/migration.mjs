@@ -82,6 +82,16 @@ try {
             text: "Unsafe",
             link: { url: "javascript:alert(1)" },
           }),
+          widget("divider", {}),
+          widget("blockquote", {
+            blockquote_content: "<strong>North &amp; South</strong>",
+          }),
+          widget("progress", {
+            title: "Progress",
+            percent: { size: 82, unit: "%" },
+          }),
+          widget("star-rating", { rating: { size: 4 } }),
+          widget("spacer", { space: { size: 38, unit: "px" } }),
           widget("html", { html: "<script>throw 1</script>" }),
         ],
       },
@@ -138,7 +148,18 @@ try {
   );
   assert.deepEqual(
     json.rows.map((r) => r.type),
-    ["stack", "heading", "text", "button", "image"],
+    [
+      "stack",
+      "heading",
+      "text",
+      "button",
+      "image",
+      "rule",
+      "quote",
+      "progress",
+      "stars",
+      "spacer",
+    ],
   );
   assert.doesNotMatch(
     JSON.stringify(json),
@@ -179,9 +200,26 @@ try {
       }),
   );
   assert.match(await guest.locator("body").innerText(), /Second line/);
+  assert.equal(
+    await guest.locator(".db-quote blockquote").innerText(),
+    "North & South",
+  );
+  assert.equal(await guest.locator(".db-rule hr").count(), 1);
+  assert.equal(
+    await guest.locator(".db-progress progress").getAttribute("value"),
+    "82",
+  );
+  assert.equal(
+    await guest.locator(".db-stars .screen-reader-text").textContent(),
+    "4/5",
+  );
+  assert.equal(
+    await guest.locator(".db-spacer > div").evaluate((el) => el.offsetHeight),
+    38,
+  );
   assert.deepEqual(blocked, []);
   console.log(
-    "PASS migration: 5 rows, 3 omissions with reason codes, value-free loss report, 26px mobile size, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px",
+    "PASS migration: 10 rows, 3 omissions with reason codes, value-free loss report, 26px mobile size, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px",
   );
 
   assert.deepEqual(errors, []);
