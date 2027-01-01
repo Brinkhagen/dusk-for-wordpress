@@ -2,6 +2,10 @@
 
 ## 1.0.0-alpha.4 — HOLD
 
+### External embeds after 0843c2b
+
+PASS [95 registry probes and gated provider controls](evidence/embeds.txt). Use embed-test.php in the WP-CLI lab and embeds.mjs on a blank page. The 390px browser test intercepted provider requests. It observed none before activation and exactly one per activated frame. Keyboard removal, public share URL, accessible title, no-referrer attribute, inert markup, escaped label and 32 invalid inputs checked. Only Google Maps embed URLs with the pb parameter and canonical public Facebook page, post or video paths are accepted. External display, provider availability, third-party cookie rules and legal review remain unverified. No external SDK or account keys included. 444 strings generated for the template and two draft translations.
+
 ### Review access after 1d762f9
 
 PASS [two-account policy checks](evidence/review-mode.txt). On the disposable site run roles.mjs, then review.mjs for the same PAGE with EDITOR and EDITOR_PASS set to the created editor credentials. Recheck after the editor changes the canvas. No draft autosave fired during the three-second observation. Direct REST preview succeeded, all three write operations failed with 403, and the previous revision and draft were unchanged. The script restored the previous editor mode. 434 source strings, with German and Arabic catalogs generated. External review remains open.

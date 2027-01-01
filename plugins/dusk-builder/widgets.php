@@ -296,6 +296,16 @@ function extension_valid( array $row ): bool {
 			return (bool) preg_match( '~^https://(?:buy\.stripe\.com/[a-zA-Z0-9_-]+|www\.paypal\.com/ncp/payment/[A-Z0-9]+)$~D', $raw );
 		case 'categoryimage':
 			return (bool) preg_match( '/^[1-9][0-9]{0,17}$/D', $raw );
+		case 'googlemap':
+			return strlen( $raw ) <= 4096 && (bool) preg_match( '~^https://www\.google\.com/maps/embed\?pb=![a-zA-Z0-9!.,%+_:-]+$~D', $raw );
+		case 'fbpage':
+			return (bool) preg_match( '~^https://www\.facebook\.com/[a-zA-Z0-9.]{1,100}/?$~D', $raw ) && ! preg_match( '~/(?:\.|\.\.)/?$~D', $raw );
+		case 'fbpost':
+		case 'fbvideo':
+			$segment = 'fbpost' === $row['type'] ? 'posts' : 'videos';
+			return (bool) preg_match( '~^https://www\.facebook\.com/[a-zA-Z0-9][a-zA-Z0-9.]{0,99}/' . $segment . '/[a-zA-Z0-9]{1,160}/?$~D', $raw );
+		case 'fbshare':
+			return false;
 		case 'maplink':
 			return strlen( $raw ) <= 512;
 		case 'playlist':
@@ -344,6 +354,11 @@ function extension_markup( array $row, int $page ): string {
 				return '';
 			}
 			return '<a class="db-link" href="' . esc_url( get_permalink( $page ) . '#more-' . $page ) . '">' . $title . '</a>';
+		case 'fbshare':
+			if ( ! is_post_publicly_viewable( $page ) || '' !== get_post_field( 'post_password', $page ) ) {
+				return '';
+			}
+			return '<a class="db-link" rel="noreferrer" href="' . esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( get_permalink( $page ) ) ) . '">' . ( $title ?: esc_html__( 'Share on Facebook', 'dusk-builder' ) ) . '</a>';
 		case 'sharelinks':
 			if ( ! $page || ! is_post_publicly_viewable( $page ) || get_post_field( 'post_password', $page ) ) {
 				return '';
@@ -355,6 +370,19 @@ function extension_markup( array $row, int $page ): string {
 		return '';
 	}
 	switch ( $row['type'] ) {
+		case 'googlemap':
+		case 'fbpage':
+		case 'fbpost':
+		case 'fbvideo':
+			$map = 'googlemap' === $row['type'];
+			$url = $raw;
+			if ( ! $map ) {
+				$path = array( 'fbpage' => 'page', 'fbpost' => 'post', 'fbvideo' => 'video' );
+				$url  = 'https://www.facebook.com/plugins/' . $path[ $row['type'] ] . '.php?href=' . rawurlencode( $raw );
+			}
+			$load = $map ? __( 'Load Google Maps', 'dusk-builder' ) : __( 'Load Facebook content', 'dusk-builder' );
+			interactions();
+			return '<div><button type="button" class="db-link" data-db-embed="' . esc_url( $url ) . '" aria-expanded="false"><span>' . esc_html( $load ) . '</span><span hidden>' . esc_html__( 'Close external content', 'dusk-builder' ) . '</span></button><p>' . $title . '</p></div>';
 		case 'paylink':
 		case 'maplink':
 			$url = 'maplink' === $row['type'] ? 'https://www.openstreetmap.org/search?query=' . rawurlencode( trim( $raw ) ) : $raw;

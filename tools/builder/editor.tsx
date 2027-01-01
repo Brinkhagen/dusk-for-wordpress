@@ -100,6 +100,11 @@ const names: Record<Kind, string> = {
   readmore: __("Read more", "dusk-builder"),
   sharelinks: __("Share this post", "dusk-builder"),
   maplink: __("Open map", "dusk-builder"),
+  googlemap: __("Google Maps", "dusk-builder"),
+  fbpage: __("Facebook page", "dusk-builder"),
+  fbpost: __("Facebook post", "dusk-builder"),
+  fbvideo: __("Facebook video", "dusk-builder"),
+  fbshare: __("Share on Facebook", "dusk-builder"),
   categoryimage: __("Product category image", "dusk-builder"),
   paylink: __("Hosted payment link", "dusk-builder"),
   carousel: __("Image carousel", "dusk-builder"),
@@ -328,6 +333,11 @@ function Icon({ name }: { name: keyof typeof glyphs | Kind }) {
                 readmore: "details",
                 sharelinks: "site",
                 maplink: "site",
+                googlemap: "site",
+                fbpage: "site",
+                fbpost: "site",
+                fbvideo: "site",
+                fbshare: "site",
                 categoryimage: "image",
                 paylink: "button",
                 carousel: "image",
@@ -1826,6 +1836,11 @@ function App({ data }: { data: State }) {
                       "readmore",
                       "sharelinks",
                       "maplink",
+                      "googlemap",
+                      "fbpage",
+                      "fbpost",
+                      "fbvideo",
+                      "fbshare",
                       "categoryimage",
                       "paylink",
                       "carousel",
@@ -2148,6 +2163,10 @@ function App({ data }: { data: State }) {
                 "flip",
                 "readmore",
                 "maplink",
+                "googlemap",
+                "fbpage",
+                "fbpost",
+                "fbvideo",
                 "categoryimage",
                 "paylink",
                 "portfolio",
@@ -2234,6 +2253,13 @@ function App({ data }: { data: State }) {
                   ) : row.type === "readmore" ? (
                     __(
                       "Additional text or post:ID for a public entry",
+                      "dusk-builder",
+                    )
+                  ) : row.type === "googlemap" ? (
+                    __("Google Maps embed URL (src only)", "dusk-builder")
+                  ) : ["fbpage", "fbpost", "fbvideo"].includes(row.type) ? (
+                    __(
+                      "Public Facebook URL without tracking parameters",
                       "dusk-builder",
                     )
                   ) : row.type === "maplink" ? (

@@ -1,4 +1,38 @@
 (() => {
+  for (const button of document.querySelectorAll("button[data-db-embed]")) {
+    const url = new URL(button.dataset.dbEmbed, document.baseURI);
+    if (!(
+      (url.origin === "https://www.google.com" &&
+        url.pathname === "/maps/embed") ||
+      (url.origin === "https://www.facebook.com" &&
+        /^\/plugins\/(page|post|video)\.php$/.test(url.pathname))
+    ))
+      continue;
+    const [open, close] = button.children;
+    let frame;
+    button.addEventListener("click", () => {
+      if (frame) {
+        frame.remove();
+        frame = null;
+      } else {
+        frame = document.createElement("iframe");
+        frame.title =
+          button.nextElementSibling.textContent.trim() || open.textContent;
+        frame.referrerPolicy = "no-referrer";
+        frame.width = "100%";
+        frame.height = "450";
+        frame.setAttribute(
+          "sandbox",
+          "allow-scripts allow-same-origin allow-popups",
+        );
+        frame.src = url.href;
+        button.parentElement.append(frame);
+      }
+      open.hidden = !!frame;
+      close.hidden = !frame;
+      button.setAttribute("aria-expanded", String(!!frame));
+    });
+  }
   for (const toolbar of document.querySelectorAll("[data-db-portfolio]")) {
     const cards = [...toolbar.nextElementSibling.children];
     if (!cards.length) continue;

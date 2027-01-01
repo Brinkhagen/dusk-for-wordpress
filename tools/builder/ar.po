@@ -209,6 +209,9 @@ msgstr "مدن"
 msgid "Close"
 msgstr "إغلاق"
 
+msgid "Close external content"
+msgstr "إغلاق المحتوى الخارجي"
+
 msgid "Code sample"
 msgstr "مثال برمجي"
 
@@ -412,6 +415,15 @@ msgstr "استكشف المشاريع"
 msgid "Export JSON"
 msgstr "تصدير JSON"
 
+msgid "Facebook page"
+msgstr "صفحة فيسبوك"
+
+msgid "Facebook post"
+msgstr "منشور فيسبوك"
+
+msgid "Facebook video"
+msgstr "فيديو فيسبوك"
+
 msgid "Fade in"
 msgstr "ظهور تدريجي"
 
@@ -474,6 +486,12 @@ msgstr "المعرض"
 
 msgid "Global accent"
 msgstr "لون التمييز العام"
+
+msgid "Google Maps"
+msgstr "خرائط Google"
+
+msgid "Google Maps embed URL (src only)"
+msgstr "رابط تضمين خرائط Google (قيمة src فقط)"
 
 msgid "Grid gap"
 msgstr "فجوة الشبكة"
@@ -619,6 +637,12 @@ msgstr "تخطيط مرتبط"
 
 msgid "List"
 msgstr "قائمة"
+
+msgid "Load Facebook content"
+msgstr "تحميل محتوى فيسبوك"
+
+msgid "Load Google Maps"
+msgstr "تحميل خرائط Google"
 
 msgid "Long text"
 msgstr "نص طويل"
@@ -893,6 +917,9 @@ msgstr "التقدم"
 msgid "Projects"
 msgstr "المشاريع"
 
+msgid "Public Facebook URL without tracking parameters"
+msgstr "رابط فيسبوك عام دون معلمات التتبع"
+
 msgid "Public field"
 msgstr "حقل عام"
 
@@ -1046,6 +1073,9 @@ msgstr "خط مذيّل"
 
 msgid "Settings"
 msgstr "الإعدادات"
+
+msgid "Share on Facebook"
+msgstr "مشاركة على فيسبوك"
 
 msgid "Share this post"
 msgstr "مشاركة المقال"

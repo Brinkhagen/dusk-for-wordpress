@@ -211,6 +211,9 @@ msgstr "Städte"
 msgid "Close"
 msgstr "Schließen"
 
+msgid "Close external content"
+msgstr "Externen Inhalt schließen"
+
 msgid "Code sample"
 msgstr "Codebeispiel"
 
@@ -420,6 +423,15 @@ msgstr "Projekte entdecken"
 msgid "Export JSON"
 msgstr "JSON exportieren"
 
+msgid "Facebook page"
+msgstr "Facebook-Seite"
+
+msgid "Facebook post"
+msgstr "Facebook-Beitrag"
+
+msgid "Facebook video"
+msgstr "Facebook-Video"
+
 msgid "Fade in"
 msgstr "Einblenden"
 
@@ -482,6 +494,12 @@ msgstr "Galerie"
 
 msgid "Global accent"
 msgstr "Globale Akzentfarbe"
+
+msgid "Google Maps"
+msgstr "Google Maps"
+
+msgid "Google Maps embed URL (src only)"
+msgstr "Google-Maps-Einbettungs-URL (nur src)"
 
 msgid "Grid gap"
 msgstr "Rasterabstand"
@@ -627,6 +645,12 @@ msgstr "Verknüpftes Layout"
 
 msgid "List"
 msgstr "Liste"
+
+msgid "Load Facebook content"
+msgstr "Facebook-Inhalt laden"
+
+msgid "Load Google Maps"
+msgstr "Google Maps laden"
 
 msgid "Long text"
 msgstr "Mehrzeiliger Text"
@@ -902,6 +926,9 @@ msgstr "Fortschritt"
 msgid "Projects"
 msgstr "Projekte"
 
+msgid "Public Facebook URL without tracking parameters"
+msgstr "Öffentliche Facebook-URL ohne Tracking-Parameter"
+
 msgid "Public field"
 msgstr "Öffentliches Feld"
 
@@ -1055,6 +1082,9 @@ msgstr "Serifenschrift"
 
 msgid "Settings"
 msgstr "Einstellungen"
+
+msgid "Share on Facebook"
+msgstr "Auf Facebook teilen"
 
 msgid "Share this post"
 msgstr "Beitrag teilen"

@@ -432,5 +432,15 @@
   "Filter messages": "تصفية الرسائل",
   "Mark selected as read": "وضع علامة مقروءة على المحدد",
   "Mark selected as unread": "وضع علامة غير مقروءة على المحدد",
-  "Preview without saving": "معاينة دون حفظ"
+  "Preview without saving": "معاينة دون حفظ",
+  "Google Maps": "خرائط Google",
+  "Facebook page": "صفحة فيسبوك",
+  "Facebook post": "منشور فيسبوك",
+  "Facebook video": "فيديو فيسبوك",
+  "Share on Facebook": "مشاركة على فيسبوك",
+  "Google Maps embed URL (src only)": "رابط تضمين خرائط Google (قيمة src فقط)",
+  "Public Facebook URL without tracking parameters": "رابط فيسبوك عام دون معلمات التتبع",
+  "Load Google Maps": "تحميل خرائط Google",
+  "Load Facebook content": "تحميل محتوى فيسبوك",
+  "Close external content": "إغلاق المحتوى الخارجي"
 }

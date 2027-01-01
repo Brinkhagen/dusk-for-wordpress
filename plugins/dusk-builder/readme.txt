@@ -30,6 +30,13 @@ Administrators can restrict existing roles and set shared design values. Product
 
 For cart, checkout and account layouts, keep the native WooCommerce content on each assigned page. Add one matching element at the top level, visible on all devices. WooCommerce owns the transaction, validation and payment. Column controls target classic checkout. Missing or duplicate slots preserve the original content.
 
+== External services ==
+
+Google Maps accepts a Google Maps embed URL from the iframe src attribute. Facebook page, post and video elements accept public www.facebook.com URLs without query strings. The browser requests the selected content only after the visitor activates its load button. The provider then receives the requested address, network address and browser data and may receive cookies. Closing the frame does not undo that request. Check the site privacy notice and consent requirements before use. The Facebook share link opens a share page with the public permalink.
+
+* Google [Terms](https://policies.google.com/terms) and [Privacy](https://policies.google.com/privacy)
+* Facebook [Terms](https://www.facebook.com/terms.php) and [Privacy](https://www.facebook.com/privacy/policy/)
+
 == Installation ==
 
 1. Upload the dusk-builder ZIP through Plugins.

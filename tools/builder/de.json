@@ -432,5 +432,15 @@
   "Filter messages": "Nachrichten filtern",
   "Mark selected as read": "Auswahl als gelesen markieren",
   "Mark selected as unread": "Auswahl als ungelesen markieren",
-  "Preview without saving": "Vorschau ohne Speichern"
+  "Preview without saving": "Vorschau ohne Speichern",
+  "Google Maps": "Google Maps",
+  "Facebook page": "Facebook-Seite",
+  "Facebook post": "Facebook-Beitrag",
+  "Facebook video": "Facebook-Video",
+  "Share on Facebook": "Auf Facebook teilen",
+  "Google Maps embed URL (src only)": "Google-Maps-Einbettungs-URL (nur src)",
+  "Public Facebook URL without tracking parameters": "Öffentliche Facebook-URL ohne Tracking-Parameter",
+  "Load Google Maps": "Google Maps laden",
+  "Load Facebook content": "Facebook-Inhalt laden",
+  "Close external content": "Externen Inhalt schließen"
 }

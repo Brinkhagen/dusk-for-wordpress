@@ -207,6 +207,9 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+msgid "Close external content"
+msgstr ""
+
 msgid "Code sample"
 msgstr ""
 
@@ -410,6 +413,15 @@ msgstr ""
 msgid "Export JSON"
 msgstr ""
 
+msgid "Facebook page"
+msgstr ""
+
+msgid "Facebook post"
+msgstr ""
+
+msgid "Facebook video"
+msgstr ""
+
 msgid "Fade in"
 msgstr ""
 
@@ -471,6 +483,12 @@ msgid "Gallery"
 msgstr ""
 
 msgid "Global accent"
+msgstr ""
+
+msgid "Google Maps"
+msgstr ""
+
+msgid "Google Maps embed URL (src only)"
 msgstr ""
 
 msgid "Grid gap"
@@ -614,6 +632,12 @@ msgid "Linked layout"
 msgstr ""
 
 msgid "List"
+msgstr ""
+
+msgid "Load Facebook content"
+msgstr ""
+
+msgid "Load Google Maps"
 msgstr ""
 
 msgid "Long text"
@@ -889,6 +913,9 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+msgid "Public Facebook URL without tracking parameters"
+msgstr ""
+
 msgid "Public field"
 msgstr ""
 
@@ -1039,6 +1066,9 @@ msgid "Serif"
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Share on Facebook"
 msgstr ""
 
 msgid "Share this post"
