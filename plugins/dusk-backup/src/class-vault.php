@@ -556,7 +556,7 @@ final class Vault {
 		$lock = new \SplFileObject( $this->dir . 'lock', 'c' );
 		self::check( $lock->flock( LOCK_EX | LOCK_NB ), 'busy' );
 		self::check( ! $this->intent(), 'interrupted' );
-		$job  = $this->dir . 'queue';
+		$job = $this->dir . 'queue';
 		if ( ! empty( $options['task'] ) ) {
 			self::check( is_file( $job ) && $options['task'] === $this->read_task( 'queue' )['id'], 'busy' );
 		}
@@ -642,7 +642,7 @@ final class Vault {
 			}
 			$task['candidate'] = $this->build( $task['mode'], array(), $task['tables'], $task['kind'], $task, $task['profile'] );
 			$task['checked']   = 0;
-			$progress = $this->checkpoint( $task );
+			$progress          = $this->checkpoint( $task );
 			if ( $task['candidate']['count'] > 512 || microtime( true ) - $start > 3 ) {
 				return $progress;
 			}
@@ -658,7 +658,11 @@ final class Vault {
 		return $this->finish( $task, $item );
 	}
 
-	/** Read a signed private checkpoint. */
+	/**
+	 * Read a signed private checkpoint.
+	 *
+	 * @param string $name Checkpoint filename inside the vault.
+	 */
 	private function read_task( string $name ): array {
 		$path = $this->dir . $name;
 		self::check( ! is_link( $path ), 'path' );
@@ -670,19 +674,32 @@ final class Vault {
 		return $data;
 	}
 
-	/** Authenticate metadata before writing it to a private file. */
+	/**
+	 * Authenticate metadata before writing it to a private file.
+	 *
+	 * @param string $name Destination filename inside the vault.
+	 * @param array  $data Metadata to authenticate.
+	 */
 	private function seal( string $name, array $data ): void {
 		$this->save( $name, $data + array( 'mac' => hash_hmac( 'sha256', $this->encode( $data ), $this->key ) ) );
 	}
 
-	/** Overwrite only the older slot so a failed move cannot erase the last commit. */
+	/**
+	 * Overwrite only the older slot so a failed move cannot erase the last commit.
+	 *
+	 * @param array $task Worker state whose sequence number advances.
+	 */
 	private function checkpoint( array &$task ): array {
 		++$task['sequence'];
 		$this->seal( 'batch.' . ( $task['sequence'] % 2 ), $task );
 		return $this->progress( $task );
 	}
 
-	/** Report progress without exposing the private inventory. */
+	/**
+	 * Report progress without exposing the private inventory.
+	 *
+	 * @param array $task Current worker state.
+	 */
 	private function progress( array $task ): array {
 		$progress = array(
 			'state'  => isset( $task['checked'] ) ? 'checking' : ( empty( $task['dirs'] ) ? 'queued' : 'starting' ),
@@ -696,7 +713,12 @@ final class Vault {
 		return $progress;
 	}
 
-	/** Resume a sorted directory listing only if its membership still matches. */
+	/**
+	 * Resume a sorted directory listing only if its membership still matches.
+	 *
+	 * @param array $task  Inventory and directory cursor to update.
+	 * @param float $start Worker start time in seconds.
+	 */
 	private function scan( array &$task, float $start ): void {
 		$left = 1024;
 		while ( $task['dirs'] && $left > 0 && microtime( true ) - $start < 3 ) {
@@ -731,19 +753,30 @@ final class Vault {
 		self::check( $task['dirs'] || $task['paths'], 'path' );
 	}
 
-	/** Resolve a compatible signed incremental base. */
+	/**
+	 * Resolve a compatible signed incremental base.
+	 *
+	 * @param array $task Worker state identifying the parent archive.
+	 */
 	private function parent_item( array $task ): array {
 		$base = array_column( $this->catalog(), null, 'id' )[ $task['parent'] ] ?? null;
 		self::check( $base && 'database' !== $base['mode'] && ! isset( $base['origin'] ) && $task['encrypted'] === $base['encrypted'], 'invalid' );
 		return $base;
 	}
 
-	/** Work on a second ZIP until its complete digest is committed. */
+	/**
+	 * Work on a second ZIP until its complete digest is committed.
+	 *
+	 * @param array $task  Archive state to update after closing the ZIP.
+	 * @param float $start Worker start time in seconds.
+	 */
 	private function append_batch( array &$task, float $start ): void {
 		$this->discard_scratch( $task['id'] );
-		$slot = 'work-' . $task['id'];
-		$next = $slot . ( $slot . '-a.zip' === ( $task['work'] ?? '' ) ? '-b.zip' : '-a.zip' );
-		$work = $this->dir . $next;
+		$slot    = 'work-' . $task['id'];
+		$first   = $slot . '-a.zip';
+		$current = $task['work'] ?? '';
+		$next    = $first === $current ? $slot . '-b.zip' : $first;
+		$work    = $this->dir . $next;
 		self::check( ! is_link( $work ) && ( ! is_file( $work ) || $this->files->delete( $work ) ), 'write' );
 		$reserve = 1048576;
 		if ( isset( $task['work'] ) || '' !== $task['parent'] ) {
@@ -795,7 +828,12 @@ final class Vault {
 		self::check( false !== $task['digest'], 'write' );
 	}
 
-	/** Finish retention and cleanup even after termination just after publication. */
+	/**
+	 * Finish retention and cleanup even after termination just after publication.
+	 *
+	 * @param array $task Worker state with the retention policy.
+	 * @param array $item Published archive metadata.
+	 */
 	private function finish( array $task, array $item ): array {
 		$this->retain( $item, $task['keep'] );
 		$this->record(
@@ -810,7 +848,12 @@ final class Vault {
 		return $item;
 	}
 
-	/** Rotate only verified scheduled points of the same profile. */
+	/**
+	 * Rotate only verified scheduled points of the same profile.
+	 *
+	 * @param array $item Newly published archive metadata.
+	 * @param int   $keep Number of scheduled archives to retain.
+	 */
 	private function retain( array $item, int $keep ): void {
 		if ( 'scheduled' === $item['kind'] && $keep > 0 ) {
 			$scheduled = array_filter( $this->catalog(), fn( $row ) => 'scheduled' === $row['kind'] && ( $row['profile'] ?? '' ) === $item['profile'] && $row['id'] !== $item['id'] );
@@ -820,7 +863,11 @@ final class Vault {
 		}
 	}
 
-	/** Clean up temporary files left by libzip after an interrupted close. */
+	/**
+	 * Clean up temporary files left by libzip after an interrupted close.
+	 *
+	 * @param string $id Archive identifier used to scope temporary filenames.
+	 */
 	private function discard_scratch( string $id ): void {
 		foreach ( array( 'work-' . $id . '-a.zip.', 'work-' . $id . '-b.zip.', $id . '.part.' ) as $prefix ) {
 			foreach ( glob( $this->dir . $prefix . '*' ) as $path ) {

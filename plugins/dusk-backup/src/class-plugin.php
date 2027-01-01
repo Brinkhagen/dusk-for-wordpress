@@ -102,7 +102,11 @@ final class Plugin {
 		}
 	}
 
-	/** Replace the watchdog after committing a batch. */
+	/**
+	 * Replace the watchdog after committing a batch.
+	 *
+	 * @param bool $pending Whether another batch needs to run.
+	 */
 	private static function reschedule( bool $pending ): void {
 		delete_option( 'dusk_backup_attempts' );
 		wp_clear_scheduled_hook( 'dusk_backup_step' );
@@ -111,7 +115,11 @@ final class Plugin {
 		}
 	}
 
-	/** Notify the originating schedule only after verified publication. */
+	/**
+	 * Notify the originating schedule only after verified publication.
+	 *
+	 * @param array $item Verified archive metadata.
+	 */
 	private static function completed( array $item ): void {
 		if ( ! isset( $item['id'] ) ) {
 			return;

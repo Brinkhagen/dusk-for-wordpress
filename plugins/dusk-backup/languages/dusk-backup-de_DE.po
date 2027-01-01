@@ -39,7 +39,7 @@ msgid "https://brinkhagen.de/"
 msgstr "https://brinkhagen.de/"
 
 #: src/class-plugin.php:96
-#: src/class-plugin.php:123
+#: src/class-plugin.php:131
 msgid "Verified ZIP"
 msgstr "Geprüfte ZIP-Datei"
 
@@ -47,39 +47,39 @@ msgstr "Geprüfte ZIP-Datei"
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr "Sicherung fehlgeschlagen. Prüfe DUSK Backup in WordPress."
 
-#: src/class-plugin.php:280
+#: src/class-plugin.php:288
 msgid "Download expired or unavailable."
 msgstr "Download abgelaufen oder nicht verfügbar."
 
-#: src/class-plugin.php:294
+#: src/class-plugin.php:302
 msgid "Archive verification failed."
 msgstr "Archivprüfung fehlgeschlagen."
 
-#: src/class-plugin.php:317
+#: src/class-plugin.php:325
 msgid "Sign in through the staging server over HTTPS."
 msgstr "Melde dich über HTTPS am Staging-Server an."
 
-#: src/class-plugin.php:441
+#: src/class-plugin.php:449
 msgid "DUSK Backup status"
 msgstr "Status von DUSK Backup"
 
-#: src/class-plugin.php:442
+#: src/class-plugin.php:450
 msgid "Read the recovery point count and pending job flag."
 msgstr "Anzahl der Wiederherstellungspunkte und Status ausstehender Aufträge lesen."
 
-#: src/class-plugin.php:453
+#: src/class-plugin.php:461
 msgid "Recovery storage unavailable."
 msgstr "Sicherungsspeicher nicht verfügbar."
 
-#: src/class-plugin.php:480
+#: src/class-plugin.php:488
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/class-plugin.php:589
+#: src/class-plugin.php:597
 msgid "Confirm this operation on the local site"
 msgstr "Diesen Vorgang auf der lokalen Website bestätigen"
 
-#: src/class-plugin.php:609
+#: src/class-plugin.php:617
 msgid "DUSK Backup failed"
 msgstr "DUSK Backup fehlgeschlagen"
 

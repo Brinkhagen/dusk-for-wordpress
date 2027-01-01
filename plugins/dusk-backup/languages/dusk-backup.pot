@@ -38,7 +38,7 @@ msgid "https://brinkhagen.de/"
 msgstr ""
 
 #: src/class-plugin.php:96
-#: src/class-plugin.php:123
+#: src/class-plugin.php:131
 msgid "Verified ZIP"
 msgstr ""
 
@@ -46,39 +46,39 @@ msgstr ""
 msgid "Backup failed. Check DUSK Backup in WordPress."
 msgstr ""
 
-#: src/class-plugin.php:280
+#: src/class-plugin.php:288
 msgid "Download expired or unavailable."
 msgstr ""
 
-#: src/class-plugin.php:294
+#: src/class-plugin.php:302
 msgid "Archive verification failed."
 msgstr ""
 
-#: src/class-plugin.php:317
+#: src/class-plugin.php:325
 msgid "Sign in through the staging server over HTTPS."
 msgstr ""
 
-#: src/class-plugin.php:441
+#: src/class-plugin.php:449
 msgid "DUSK Backup status"
 msgstr ""
 
-#: src/class-plugin.php:442
+#: src/class-plugin.php:450
 msgid "Read the recovery point count and pending job flag."
 msgstr ""
 
-#: src/class-plugin.php:453
+#: src/class-plugin.php:461
 msgid "Recovery storage unavailable."
 msgstr ""
 
-#: src/class-plugin.php:480
+#: src/class-plugin.php:488
 msgid "Settings"
 msgstr ""
 
-#: src/class-plugin.php:589
+#: src/class-plugin.php:597
 msgid "Confirm this operation on the local site"
 msgstr ""
 
-#: src/class-plugin.php:609
+#: src/class-plugin.php:617
 msgid "DUSK Backup failed"
 msgstr ""
 

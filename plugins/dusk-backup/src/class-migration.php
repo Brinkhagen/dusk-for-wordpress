@@ -16,10 +16,18 @@ final class Migration {
 	 */
 	private array $map = array();
 
-	/** @var int[] Distinct source lengths, longest first. */
+	/**
+	 * Distinct source lengths, longest first.
+	 *
+	 * @var int[]
+	 */
 	private array $lengths = array();
 
-	/** @var string Candidate URL schemes and filesystem roots. */
+	/**
+	 * Candidate URL schemes and filesystem roots.
+	 *
+	 * @var string
+	 */
 	private string $starts;
 
 	/**
@@ -38,12 +46,12 @@ final class Migration {
 		foreach ( $source['routes'] ?? array() as $id => $route ) {
 			$next = $target['routes'][ $id ] ?? null;
 			Vault::check( $next && isset( $route[0], $route[1] ), 'network' );
-			$from               = strstr( $source['home'], '://', true ) . '://' . $route[0] . $route[1];
-			$to                 = strstr( $target['home'], '://', true ) . '://' . $next[0] . $next[1];
+			$from = strstr( $source['home'], '://', true ) . '://' . $route[0] . $route[1];
+			$to   = strstr( $target['home'], '://', true ) . '://' . $next[0] . $next[1];
 			$from = rtrim( $from, '/' );
 			$to   = rtrim( $to, '/' );
 			Vault::check( ! isset( $this->map[ $from ] ) || $this->map[ $from ] === $to, 'network' );
-			$this->map[ $from ] = $to;
+			$this->map[ $from ]                           = $to;
 			$this->map[ str_replace( '/', '\/', $from ) ] = str_replace( '/', '\/', $to );
 		}
 		foreach ( array( 'home', 'site', 'root' ) as $key ) {
@@ -59,7 +67,7 @@ final class Migration {
 		}
 		$this->lengths = array_unique( array_map( 'strlen', array_keys( $this->map ) ) );
 		rsort( $this->lengths, SORT_NUMERIC );
-		$roots = array( $source['root'], str_replace( '\\', '/', $source['root'] ), str_replace( '/', '\/', $source['root'] ) );
+		$roots        = array( $source['root'], str_replace( '\\', '/', $source['root'] ), str_replace( '/', '\/', $source['root'] ) );
 		$this->starts = '~https?:|' . implode( '|', array_map( fn( $path ) => preg_quote( $path, '~' ), $roots ) ) . '~';
 		foreach ( array( $source, $target ) as $origin ) {
 			Vault::check( ! empty( $origin['prefix'] ) && preg_match( '/^[a-zA-Z0-9_]+$/D', $origin['prefix'] ), 'origin' );
@@ -112,7 +120,11 @@ final class Migration {
 		return $row;
 	}
 
-	/** Match complete authorities and route segments without rewriting adjacent sites. */
+	/**
+	 * Match complete authorities and route segments without rewriting adjacent sites.
+	 *
+	 * @param string $value Text containing source URLs or filesystem paths.
+	 */
 	private function replace_paths( string $value ): string {
 		$output = '';
 		$offset = 0;
