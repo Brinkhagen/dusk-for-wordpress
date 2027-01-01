@@ -1,0 +1,16 @@
+{
+  "node": "v24.24.0",
+  "document": "1500 layers in 300 five-row subtrees; duplicate all to 3000, delete all; immutable original",
+  "duplicate": {
+    "runs": 100,
+    "medianMs": 2.905,
+    "p95Ms": 10.966,
+    "maxMs": 20.165
+  },
+  "delete": {
+    "runs": 100,
+    "medianMs": 0.034,
+    "p95Ms": 0.139,
+    "maxMs": 0.343
+  }
+}

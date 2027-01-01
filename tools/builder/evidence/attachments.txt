@@ -1,0 +1,3 @@
+PASS 159.0.8154.113 required private upload, absent, MIME spoof, size and suffix rejection, 390px PNG, admin nonce, guest denial, identical download, deleted record denied
+PASS 159.0.8154.113 optional attachment, no file, JPEG and PDF byte-for-byte authenticated download
+PASS non-autoloaded private storage, privacy erasure removed messages and files

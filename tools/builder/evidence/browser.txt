@@ -1,0 +1,40 @@
+[chrome]
+DE true
+context, shortcut, padding, panels and outline passed
+inline and focus passed
+save fragment, reuse and remove passed
+drag, keyboard, JSON and nonce passed
+axe []
+single route and fallback passed
+search route and fallback passed
+error route and fallback passed
+archive route and fallback passed
+WordPress attachment carousel passed
+drawer focus, contact protocols, link lists, heading targets and reading progress passed
+chained conditions, keyboard tabs and slides passed
+typed form, modal, accordion and table passed
+passed 159.0.8154.113
+[firefox]
+DE true
+axe []
+passed 162.0.1
+[webkit]
+DE true
+axe []
+passed 27.2
+[rtl]
+DE false
+Arabic RTL catalog active
+overflow 0
+passed 159.0.8154.113
+[en]
+DE false
+overflow 0
+passed 159.0.8154.113
+[bench]
+DE true
+30 262.7000000476837 879 14.099999904632568
+250 267 888 14.100000143051147
+1000 270.5 933 14.099999904632568
+3000 306.2999999523163 1088 17.399999856948853
+passed 159.0.8154.113

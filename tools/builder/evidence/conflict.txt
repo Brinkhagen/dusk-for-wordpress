@@ -1,0 +1,11 @@
+Before fix, SQLite first save returned 200, 500, 500, 500. After fix, SQLite:
+revision 0 [ 409, 409, 409, 200 ]
+revision 1 [ 409, 409, 409, 200 ]
+revision 2 [ 409, 409, 200, 409 ]
+PASS initial insert and two updates, four WP-CLI writers after synchronized reads, winning draft persisted, no live changes
+MySQL 8.4 with WooCommerce active
+revision 0 [ 409, 409, 409, 200 ]
+revision 1 [ 409, 200, 409, 409 ]
+revision 2 [ 409, 409, 409, 200 ]
+PASS initial insert and two updates, four WP-CLI writers after synchronized reads, winning draft persisted, no live changes
+PASS concurrent editor tabs: first draft 200, stale autosave 409, conflict text, local recovery export, winning heading published and losing button absent at 390px

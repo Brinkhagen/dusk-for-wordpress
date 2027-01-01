@@ -1,0 +1,2 @@
+PASS 159.0.8154.113 webhook selection and reload, HTTPS aliases only, URL isolation, disclosure, 390px form, signed sanitized JSON contract, HTTP 202 success and 302/500 failure via pre_http_request
+No external network delivery. The test intercepted the WordPress HTTP request.

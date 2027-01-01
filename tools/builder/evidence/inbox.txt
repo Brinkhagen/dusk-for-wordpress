@@ -1,0 +1,9 @@
+PASS 159.0.8154.113 inbox default off, editor apply and reload, 390px guest submission, disclosure, anonymous denial, sanitized body, read, unread and permanent deletion
+WP-CLI inbox-test.php
+PASS two senders
+PASS sender export isolation
+PASS not publicly readable
+PASS subscriber denied
+PASS selective erasure
+PASS scheduled cleanup
+PASS expired message purged

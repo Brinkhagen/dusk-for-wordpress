@@ -1,0 +1,2 @@
+PASS migration: 10 rows, 3 omissions with reason codes, value-free loss report, 26px mobile size, local library assignment, cancel and confirm, no remote fetch, native JSON round trip, published heading, link, text and image at 390px
+PASS 158.0.8127.0 post query author + search + tag, title order, private and untagged exclusion, template add/reorder/remove, offset persistence and page source at 390px

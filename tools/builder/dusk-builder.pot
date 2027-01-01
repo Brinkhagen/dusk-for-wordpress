@@ -1,0 +1,1367 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DUSK Builder\n"
+"Language: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A space for new ideas"
+msgstr ""
+
+msgid "Above 540 px"
+msgstr ""
+
+msgid "Accent"
+msgstr ""
+
+msgid "Accordion"
+msgstr ""
+
+msgid "Add field"
+msgstr ""
+
+msgid "Add hotspot"
+msgstr ""
+
+msgid "Additional text or post:ID for a public entry"
+msgstr ""
+
+msgid "Address for OpenStreetMap"
+msgstr ""
+
+msgid ""
+"Administrators can read messages for 30 days. Email and external delivery "
+"are disabled."
+msgstr ""
+
+msgid "After three seconds"
+msgstr ""
+
+msgid "Alignment"
+msgstr ""
+
+msgid "All categories"
+msgstr ""
+
+msgid "All messages"
+msgstr ""
+
+msgid "Allowed declarations"
+msgstr ""
+
+msgid "Alternative text"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Anchor suffix for #db-anchor-"
+msgstr ""
+
+msgid "Animation"
+msgstr ""
+
+msgid "Any attachment status"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Apply layout"
+msgstr ""
+
+msgid "Apply site styles and role limits across this site?"
+msgstr ""
+
+msgid "Apply the layout to a public page first."
+msgstr ""
+
+msgid "Approved shortcode"
+msgstr ""
+
+msgid "Archive description"
+msgstr ""
+
+msgid "Archive title"
+msgstr ""
+
+msgid "Archives"
+msgstr ""
+
+msgid "Article layout"
+msgstr ""
+
+msgid "Assign local image"
+msgstr ""
+
+msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
+msgstr ""
+
+msgid "Audio"
+msgstr ""
+
+msgid "Aurora"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Author ID"
+msgstr ""
+
+msgid "Author IDs"
+msgstr ""
+
+msgid "Auto-open once per tab"
+msgstr ""
+
+msgid "Availability"
+msgstr ""
+
+msgid "Back of card"
+msgstr ""
+
+msgid "Below billing details"
+msgstr ""
+
+msgid "Beside billing details"
+msgstr ""
+
+msgid "Block copying linked layouts"
+msgstr ""
+
+msgid "Block creating pinned versions"
+msgstr ""
+
+msgid "Block personal library"
+msgstr ""
+
+msgid "Block removing live layouts"
+msgstr ""
+
+msgid "Block template assignments"
+msgstr ""
+
+msgid "Breadcrumbs"
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid ""
+"Cannot copy this component. Check source permissions and layout limits."
+msgstr ""
+
+msgid "Cannot duplicate these layers. Check document limits and store slots."
+msgstr ""
+
+msgid "Cannot save. Check your permissions and reload."
+msgstr ""
+
+msgid "Cart link"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Category IDs"
+msgstr ""
+
+msgid "Category slug"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Change the site template for this route?"
+msgstr ""
+
+msgid "Checkbox"
+msgstr ""
+
+msgid "Checkout"
+msgstr ""
+
+msgid "Checkout layout"
+msgstr ""
+
+msgid "Choices separated by commas"
+msgstr ""
+
+msgid "Choose an element or explore the studio template."
+msgstr ""
+
+msgid "Choose media"
+msgstr ""
+
+msgid "Cities"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close external content"
+msgstr ""
+
+msgid "Code sample"
+msgstr ""
+
+msgid "Collapse panel"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Commerce"
+msgstr ""
+
+msgid "Comparison"
+msgstr ""
+
+msgid ""
+"Compose responsive page layouts with a visual editor and local revisions."
+msgstr ""
+
+msgid "Consultation | 60 min"
+msgstr ""
+
+msgid "Contact buttons"
+msgstr ""
+
+msgid "Contact form"
+msgstr ""
+
+msgid "Contact layout"
+msgstr ""
+
+msgid "Contact links also accept tel: and mailto:"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Content source"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Corner radius"
+msgstr ""
+
+msgid "Could not load this page. Reload to retry."
+msgstr ""
+
+msgid ""
+"Could not pin this layout. Check publishing rights and the public source."
+msgstr ""
+
+msgid "Could not send your message. Check the fields or try again later."
+msgstr ""
+
+msgid "Countdown"
+msgstr ""
+
+msgid "Counter"
+msgstr ""
+
+msgid "Curved text"
+msgstr ""
+
+msgid "Custom CSS"
+msgstr ""
+
+msgid "Customer account"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Default delivery"
+msgstr ""
+
+msgid "Delay in milliseconds"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete permanently"
+msgstr ""
+
+msgid "Delete this private template?"
+msgstr ""
+
+msgid "Deliver to the local inbox only"
+msgstr ""
+
+msgid "Design"
+msgstr ""
+
+msgid "Design and motion"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Detach as editable copy"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Disclosure"
+msgstr ""
+
+msgid "Discover our latest projects and the people behind them."
+msgstr ""
+
+msgid "Display conditions"
+msgstr ""
+
+msgid "Divider"
+msgstr ""
+
+msgid "Dock panel"
+msgstr ""
+
+msgid "Does not equal"
+msgstr ""
+
+msgid "Download attachment"
+msgstr ""
+
+msgid "Download migration report"
+msgstr ""
+
+msgid "Draft only"
+msgstr ""
+
+msgid "Draft saved"
+msgstr ""
+
+msgid "Drag to adjust padding"
+msgstr ""
+
+msgid "Dropdown"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Duration in milliseconds"
+msgstr ""
+
+msgid "Dynamic"
+msgstr ""
+
+msgid "Dynamic binding"
+msgstr ""
+
+msgid "Edit on canvas"
+msgstr ""
+
+msgid "Element actions"
+msgstr ""
+
+msgid "Elements"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Email address"
+msgstr ""
+
+msgid "End"
+msgstr ""
+
+msgid "Equals"
+msgstr ""
+
+msgid "Everywhere"
+msgstr ""
+
+msgid "Excerpt"
+msgstr ""
+
+msgid "Exclude author IDs"
+msgstr ""
+
+msgid "Exclude category IDs"
+msgstr ""
+
+msgid "Exclude post or page IDs"
+msgstr ""
+
+msgid "Exclude tag IDs"
+msgstr ""
+
+msgid "Explore projects"
+msgstr ""
+
+msgid "Export JSON"
+msgstr ""
+
+msgid "Facebook page"
+msgstr ""
+
+msgid "Facebook post"
+msgstr ""
+
+msgid "Facebook video"
+msgstr ""
+
+msgid "Fade in"
+msgstr ""
+
+msgid "Featured image"
+msgstr ""
+
+msgid "Featured products only"
+msgstr ""
+
+msgid "Field type"
+msgstr ""
+
+msgid "Filter displayed posts by category"
+msgstr ""
+
+msgid "Filter messages"
+msgstr ""
+
+msgid "Find an element"
+msgstr ""
+
+msgid "Flip card"
+msgstr ""
+
+msgid "Float panel"
+msgstr ""
+
+msgid "Focus mode"
+msgstr ""
+
+msgid "Follow live changes"
+msgstr ""
+
+msgid "Font size"
+msgstr ""
+
+msgid "Footer"
+msgstr ""
+
+msgid "Form fields"
+msgstr ""
+
+msgid "Form inbox"
+msgstr ""
+
+msgid "Form webhook"
+msgstr ""
+
+msgid "Formatted text"
+msgstr ""
+
+msgid "Formatting tags only (strong, em, u, s, br, mark)"
+msgstr ""
+
+msgid "Front page"
+msgstr ""
+
+msgid "Gallery"
+msgstr ""
+
+msgid "Global accent"
+msgstr ""
+
+msgid "Google Maps"
+msgstr ""
+
+msgid "Google Maps embed URL (src only)"
+msgstr ""
+
+msgid "Grid gap"
+msgstr ""
+
+msgid "Group operations include child layers."
+msgstr ""
+
+msgid "Group | label | destination, one per line (up to 12)"
+msgstr ""
+
+msgid "HTTPS payment link from Stripe or PayPal"
+msgstr ""
+
+msgid "Halfway down the page"
+msgstr ""
+
+msgid "Has a value"
+msgstr ""
+
+msgid "Header"
+msgstr ""
+
+msgid ""
+"Header and footer add sections. Other routes replace the theme layout. Apply"
+" again to refresh a copy."
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Height in pixels (0–500)"
+msgstr ""
+
+msgid "Hosted payment link"
+msgstr ""
+
+msgid "Icon box"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Image ID | caption, one per line"
+msgstr ""
+
+msgid "Image IDs separated by commas"
+msgstr ""
+
+msgid "Image carousel"
+msgstr ""
+
+msgid "Image hotspots"
+msgstr ""
+
+msgid "Image note"
+msgstr ""
+
+msgid "Import JSON"
+msgstr ""
+
+msgid "Import rejected. Check file size, version and fields."
+msgstr ""
+
+msgid "Imported rows"
+msgstr ""
+
+msgid "In stock"
+msgstr ""
+
+msgid "In-stock products only"
+msgstr ""
+
+msgid "Include post or page IDs"
+msgstr ""
+
+msgid "Independent design studio"
+msgstr ""
+
+msgid "Insert copy"
+msgstr ""
+
+msgid "Interactive"
+msgstr ""
+
+msgid "Invalid destination"
+msgstr ""
+
+msgid "Invalid layout or unavailable preview."
+msgstr ""
+
+msgid "Invalid request."
+msgstr ""
+
+msgid "Is empty"
+msgstr ""
+
+msgid "Item limit"
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Label | destination, one per line (up to 12)"
+msgstr ""
+
+msgid "Lavender"
+msgstr ""
+
+msgid "Layer name"
+msgstr ""
+
+msgid "Layout"
+msgstr ""
+
+msgid "Layout accent"
+msgstr ""
+
+msgid "Layout applied"
+msgstr ""
+
+msgid "Leave this field empty"
+msgstr ""
+
+msgid "Library"
+msgstr ""
+
+msgid "Library operation failed. Check layout limits and access."
+msgstr ""
+
+msgid "Lift on hover"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Link (HTTPS or /path)"
+msgstr ""
+
+msgid "Linked layout"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Load Facebook content"
+msgstr ""
+
+msgid "Load Google Maps"
+msgstr ""
+
+msgid "Local Lottie JSON (solid layers, linear or hold keys)"
+msgstr ""
+
+msgid "Long text"
+msgstr ""
+
+msgid "Lottie solids"
+msgstr ""
+
+msgid "Mark read"
+msgstr ""
+
+msgid "Mark selected as read"
+msgstr ""
+
+msgid "Mark selected as unread"
+msgstr ""
+
+msgid "Mark unread"
+msgstr ""
+
+msgid "Mega menu"
+msgstr ""
+
+msgid "Menu anchor"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Midnight"
+msgstr ""
+
+msgid "Migration review"
+msgstr ""
+
+msgid "Missing text"
+msgstr ""
+
+msgid "Modal dialog"
+msgstr ""
+
+msgid "Monospace"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Move field up"
+msgstr ""
+
+msgid "Move panel"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Multi-select"
+msgstr ""
+
+msgid "My templates"
+msgstr ""
+
+msgid "Native WooCommerce content appears on the assigned store page."
+msgstr ""
+
+msgid "Nest"
+msgstr ""
+
+msgid "New page"
+msgstr ""
+
+msgid "New website message"
+msgstr ""
+
+msgid "Newer version found. Export your work and reload."
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next post"
+msgstr ""
+
+msgid "Next slide"
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "No builder access"
+msgstr ""
+
+msgid "No messages."
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "Notice"
+msgstr ""
+
+msgid "Number"
+msgstr ""
+
+msgid "Objects in light"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "On click"
+msgstr ""
+
+msgid "One pair per line, separated by |"
+msgstr ""
+
+msgid "One question per step"
+msgstr ""
+
+msgid "Only sources approved by this site can be displayed."
+msgstr ""
+
+msgid "Open builder"
+msgstr ""
+
+msgid "Open dialog"
+msgstr ""
+
+msgid "Open map"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Optional questions, one per line (up to six)"
+msgstr ""
+
+msgid "Order summary"
+msgstr ""
+
+msgid "Original content active"
+msgstr ""
+
+msgid "Our studio"
+msgstr ""
+
+msgid "Out of stock"
+msgstr ""
+
+msgid "Outline"
+msgstr ""
+
+msgid "Padding"
+msgstr ""
+
+msgid "Page date"
+msgstr ""
+
+msgid "Page navigation"
+msgstr ""
+
+msgid "Page title"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "Paragraph"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+msgid "Pause animation"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Pin published version"
+msgstr ""
+
+msgid "Pinned version"
+msgstr ""
+
+msgid "Play animation"
+msgstr ""
+
+msgid "Popover"
+msgstr ""
+
+msgid "Post navigation"
+msgstr ""
+
+msgid "Post portfolio"
+msgstr ""
+
+msgid "Post text"
+msgstr ""
+
+msgid "Posts"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Preview without saving"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Previous layouts"
+msgstr ""
+
+msgid "Previous post"
+msgstr ""
+
+msgid "Previous slide"
+msgstr ""
+
+msgid "Previous step"
+msgstr ""
+
+msgid "Price"
+msgstr ""
+
+msgid "Price list"
+msgstr ""
+
+msgid "Private attachment"
+msgstr ""
+
+msgid "Product"
+msgstr ""
+
+msgid "Product ID (empty for current product)"
+msgstr ""
+
+msgid "Product attributes"
+msgstr ""
+
+msgid "Product category ID"
+msgstr ""
+
+msgid "Product category image"
+msgstr ""
+
+msgid "Product details and reviews"
+msgstr ""
+
+msgid "Product image"
+msgstr ""
+
+msgid "Product layout"
+msgstr ""
+
+msgid "Product price"
+msgstr ""
+
+msgid "Product rating"
+msgstr ""
+
+msgid "Products"
+msgstr ""
+
+msgid "Profile links"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Projects"
+msgstr ""
+
+msgid "Public Facebook URL without tracking parameters"
+msgstr ""
+
+msgid "Public field"
+msgstr ""
+
+msgid "Public key allowed by the site"
+msgstr ""
+
+msgid ""
+"Public source page ID (up to 150 elements, no nested layouts, results or "
+"forms)"
+msgstr ""
+
+msgid "Publication date"
+msgstr ""
+
+msgid "Purchase action"
+msgstr ""
+
+msgid "Purchase button"
+msgstr ""
+
+msgid "Query designer"
+msgstr ""
+
+msgid "Query results"
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
+msgid "Quote"
+msgstr ""
+
+msgid "Read"
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "Reading progress"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Recent posts"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Related products"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove field"
+msgstr ""
+
+msgid "Remove hotspot"
+msgstr ""
+
+msgid "Replace the draft with this layout?"
+msgstr ""
+
+msgid "Required"
+msgstr ""
+
+msgid "Restore original WordPress content?"
+msgstr ""
+
+msgid "Restore original content"
+msgstr ""
+
+msgid "Restrictions only. Site administrators retain access."
+msgstr ""
+
+msgid "Result template"
+msgstr ""
+
+msgid "Reuse the active public layout"
+msgstr ""
+
+msgid "Reveal on scroll"
+msgstr ""
+
+msgid "Review your order"
+msgstr ""
+
+msgid "Rise"
+msgstr ""
+
+msgid "SKU"
+msgstr ""
+
+msgid "Safe HTML"
+msgstr ""
+
+msgid "Save draft"
+msgstr ""
+
+msgid "Save failed. Check the layout and retry."
+msgstr ""
+
+msgid "Save layout"
+msgstr ""
+
+msgid "Save selection"
+msgstr ""
+
+msgid "Save site settings"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search layers"
+msgstr ""
+
+msgid "Search phrase"
+msgstr ""
+
+msgid "Seasonal collection"
+msgstr ""
+
+msgid "Select a public source"
+msgstr ""
+
+msgid "Select one layer to move, copy or paste."
+msgstr ""
+
+msgid "Select up to 20 videos."
+msgstr ""
+
+msgid "Selected layers"
+msgstr ""
+
+msgid "Selection includes hidden layers."
+msgstr ""
+
+msgid "Send message"
+msgstr ""
+
+msgid "Serif"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Share on Facebook"
+msgstr ""
+
+msgid "Share this post"
+msgstr ""
+
+msgid "Shopping cart"
+msgstr ""
+
+msgid "Short description"
+msgstr ""
+
+msgid "Shorten the image captions."
+msgstr ""
+
+msgid "Shorten the video captions."
+msgstr ""
+
+msgid "Show one post at a time"
+msgstr ""
+
+msgid "Show when"
+msgstr ""
+
+msgid "Side navigation"
+msgstr ""
+
+msgid "Single posts"
+msgstr ""
+
+msgid "Site design and roles"
+msgstr ""
+
+msgid "Site logo"
+msgstr ""
+
+msgid "Site name"
+msgstr ""
+
+msgid "Site section updated."
+msgstr ""
+
+msgid "Site sections"
+msgstr ""
+
+msgid "Site settings saved"
+msgstr ""
+
+msgid "Site time (YYYY-MM-DD HH:mm)"
+msgstr ""
+
+msgid "Site typeface"
+msgstr ""
+
+msgid "Sitemap"
+msgstr ""
+
+msgid "Skip results"
+msgstr ""
+
+msgid "Skipped widgets"
+msgstr ""
+
+msgid "Social links"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Spacer"
+msgstr ""
+
+msgid "Stack"
+msgstr ""
+
+msgid "Star rating"
+msgstr ""
+
+msgid "Stars (0–5)"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start with a layout"
+msgstr ""
+
+msgid "Sticky announcement"
+msgstr ""
+
+msgid "Stock"
+msgstr ""
+
+msgid ""
+"Structure, plain text, buttons, reassigned images, logical alignment and "
+"supported pixel sizes transfer. Other styles, actions and dynamic content "
+"are omitted."
+msgstr ""
+
+msgid "Studio layout"
+msgstr ""
+
+msgid "Studio portfolio"
+msgstr ""
+
+msgid "Surface"
+msgstr ""
+
+msgid "Symbol"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "System font"
+msgstr ""
+
+msgid "Table"
+msgstr ""
+
+msgid "Table of contents"
+msgstr ""
+
+msgid "Tablet"
+msgstr ""
+
+msgid "Tabs"
+msgstr ""
+
+msgid "Tag IDs"
+msgstr ""
+
+msgid "Tag slug"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Target number"
+msgstr ""
+
+msgid "Telephone"
+msgstr ""
+
+msgid "Template name"
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Testimonial"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Text slides"
+msgstr ""
+
+msgid "Thank you. Your message was accepted."
+msgstr ""
+
+msgid "The layout could not be processed."
+msgstr ""
+
+msgid "The seasonal edit"
+msgstr ""
+
+msgid "Theme default"
+msgstr ""
+
+msgid "This site stores your answers locally for 30 days."
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Toggle group"
+msgstr ""
+
+msgid "Too many images. Select up to 10 for galleries or 20 for carousels."
+msgstr ""
+
+msgid "Transparent"
+msgstr ""
+
+msgid "Two columns"
+msgstr ""
+
+msgid "Unavailable destination"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unnest"
+msgstr ""
+
+msgid "Unread"
+msgstr ""
+
+msgid "Unsupported widget"
+msgstr ""
+
+msgid "Untitled"
+msgstr ""
+
+msgid "Up to 540 px"
+msgstr ""
+
+msgid "Update pinned version"
+msgstr ""
+
+msgid "Update section"
+msgstr ""
+
+msgid "Upsells"
+msgstr ""
+
+msgid "Use converted layout"
+msgstr ""
+
+msgid ""
+"Use one top-level slot on its assigned WooCommerce page. Keep the original "
+"store content."
+msgstr ""
+
+msgid "Use site design"
+msgstr ""
+
+msgid "Use studio template"
+msgstr ""
+
+msgid ""
+"Use this layout instead of the original page content? The page status stays "
+"unchanged."
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Video ID | caption, one per line (up to 20)"
+msgstr ""
+
+msgid "Video playlist"
+msgstr ""
+
+msgid "View cart"
+msgstr ""
+
+msgid "View page"
+msgstr ""
+
+msgid "Visibility"
+msgstr ""
+
+msgid "We bring design and technology together."
+msgstr ""
+
+msgid "When the pointer leaves the top edge"
+msgstr ""
+
+msgid "Widget area"
+msgstr ""
+
+msgid "With attachment"
+msgstr ""
+
+msgid "Without attachment"
+msgstr ""
+
+msgid "WordPress permissions"
+msgstr ""
+
+msgid "Your answers are sent to the site operator for processing."
+msgstr ""
+
+msgid "Your answers will be forwarded to an external service."
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""

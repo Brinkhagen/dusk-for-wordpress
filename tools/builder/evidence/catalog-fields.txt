@@ -1,0 +1,15 @@
+PASS ordered purchase action, accessible product label and native Store API guest cart with exactly one matching line
+PASS 158.0.8127.0 WooCommerce catalog category + tag, SKU, categories, tags, rating, featured + in-stock controls, hidden exclusion, native price, stock and excerpt at 390px
+PASS guest order isolation, customer login, order history and detail, shipping line
+PASS product coupon applied in cart, persisted at checkout, removed after reload, signed-in prefilling
+PASS 158.0.8127.0 required private upload, absent, MIME spoof, size and suffix rejection, 390px PNG, admin nonce, guest denial, identical download, deleted record denied
+revision 0 [ 200, 409, 409, 409 ]
+revision 1 [ 200, 409, 409, 409 ]
+revision 2 [ 409, 200, 409, 409 ]
+PASS initial insert and two updates, four WP-CLI writers after synchronized reads, winning draft persisted, no live changes
+PASS four separate WP-CLI workers, same revision, one successful write, three conflicts, revision incremented once
+native variation selection and product tabs passed
+cart passed
+free order reached confirmation
+checkout passed
+myaccount passed

@@ -1,0 +1,4 @@
+PHPCS exit 0
+PHPStan exit 0
+Success: Checks complete. No errors found.
+found 0 vulnerabilities

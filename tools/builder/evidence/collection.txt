@@ -1,0 +1,4 @@
+PASS Chrome WebM playback and automatic advance
+PASS chromium 159.0.8154.113 390px, curve, disclosure keyboard, safe markup, permalink, share destinations, playlist selection and missing attachment exclusion
+PASS firefox 162.0.1 390px, curve, disclosure keyboard, safe markup, permalink, share destinations, playlist selection and missing attachment exclusion
+PASS webkit 27.2 390px, curve, disclosure keyboard, safe markup, permalink, share destinations, playlist selection and missing attachment exclusion

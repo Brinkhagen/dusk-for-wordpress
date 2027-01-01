@@ -1,0 +1,8 @@
+WordPress 7.2 PHP 8.3.38 196 checks
+88 engine insert, JSON, duplicate, delete cases
+Chromium 159.0.8154.113
+PASS portfolio category isolation, filtering, single result, keyboard and wrap ltr
+PASS ltr 1280
+PASS portfolio category isolation, filtering, single result, keyboard and wrap rtl
+PASS rtl 390
+PASS 159.0.8154.113 portfolio palette insertion, category and carousel toggles, save, reload, inspector state

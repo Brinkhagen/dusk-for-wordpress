@@ -1,0 +1,19 @@
+Code 6b3a7fe9f9156fc965050b7027f4745ccf232666
+git archive with plugins/dusk-builder and tools/builder, isolated extraction
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+python locales.py
+source 362
+de_DE 362
+ar 362
+python pack.py in fresh output directory
+77556363a7017f3b895bf76bd21795895daaec5127f9caa00c44e02376926a19 dusk-builder-1.0.0-alpha.4.zip
+PASS archive rebuild
+Installed local ZIP with the same hash
+Success: Installed 1 of 1 plugins.
+Success: Checks complete. No errors found.
+Plugin Check exit 0
+PHPCS exit 0
+PHPStan exit 0
+PHPUnit 11.5.58 (annotation validation checkpoint)
+OK (10 tests, 81 assertions)

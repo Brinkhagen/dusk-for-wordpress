@@ -1,0 +1,2 @@
+PASS 158.0.8127.0 admin role restrictions saved, reloaded, separate editor REST denials 403,403,403,403,403,403,200 draft allowed, published page intact
+PASS 158.0.8127.0 preview mode, draft disabled, no autosave, REST preview 200, draft/publish/detach 403, revision and draft unchanged

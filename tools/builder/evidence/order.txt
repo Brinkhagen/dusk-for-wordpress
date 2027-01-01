@@ -1,0 +1,3 @@
+PASS WC_Order shipping totals, WC_Tax inclusive and exclusive, partial offline refund
+PASS guest order isolation, customer login, order history and detail, shipping line
+PASS product coupon applied in cart, persisted at checkout, removed after reload, signed-in prefilling

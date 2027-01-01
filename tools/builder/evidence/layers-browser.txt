@@ -1,0 +1,4 @@
+PASS installed WordPress: nested keyboard navigation, roving focus, Ctrl/Shift selection, bulk duplicate/delete, one-step undo, REST save, guest public render
+PASS guest REST denial, malformed duplicate IDs rejected without revision change, native slot duplication rejected in editor (no WooCommerce installed)
+PASS installed WordPress: 125-layer paging, Home/End, select-all, hidden-selection notice, touch-friendly toggle, scoped axe in light/dark and 390px layout
+PASS no uncaught browser errors 158.0.8127.0

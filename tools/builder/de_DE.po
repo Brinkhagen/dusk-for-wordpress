@@ -1,0 +1,1392 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DUSK Builder\n"
+"Language: de_DE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A space for new ideas"
+msgstr "Raum für neue Ideen"
+
+msgid "Above 540 px"
+msgstr "Über 540 px"
+
+msgid "Accent"
+msgstr "Akzent"
+
+msgid "Accordion"
+msgstr "Akkordeon"
+
+msgid "Add field"
+msgstr "Feld hinzufügen"
+
+msgid "Add hotspot"
+msgstr "Markierung hinzufügen"
+
+msgid "Additional text or post:ID for a public entry"
+msgstr "Zusatztext oder post:ID für einen öffentlichen Eintrag"
+
+msgid "Address for OpenStreetMap"
+msgstr "Adresse für OpenStreetMap"
+
+msgid ""
+"Administrators can read messages for 30 days. Email and external delivery "
+"are disabled."
+msgstr ""
+"Administratoren können Nachrichten 30 Tage lang lesen. E-Mail und externe "
+"Zustellung sind deaktiviert."
+
+msgid "After three seconds"
+msgstr "Nach drei Sekunden"
+
+msgid "Alignment"
+msgstr "Ausrichtung"
+
+msgid "All categories"
+msgstr "Alle Kategorien"
+
+msgid "All messages"
+msgstr "Alle Nachrichten"
+
+msgid "Allowed declarations"
+msgstr "Erlaubte Deklarationen"
+
+msgid "Alternative text"
+msgstr "Alternativtext"
+
+msgid "Always"
+msgstr "Immer"
+
+msgid "Anchor suffix for #db-anchor-"
+msgstr "Ankerzusatz für #db-anchor-"
+
+msgid "Animation"
+msgstr "Animation"
+
+msgid "Any attachment status"
+msgstr "Mit und ohne Anhang"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Apply layout"
+msgstr "Layout anwenden"
+
+msgid "Apply site styles and role limits across this site?"
+msgstr "Design und Rollenbeschränkungen auf der gesamten Website anwenden?"
+
+msgid "Apply the layout to a public page first."
+msgstr "Wende das Layout zuerst auf eine öffentliche Seite an."
+
+msgid "Approved shortcode"
+msgstr "Freigegebener Shortcode"
+
+msgid "Archive description"
+msgstr "Archivbeschreibung"
+
+msgid "Archive title"
+msgstr "Archivtitel"
+
+msgid "Archives"
+msgstr "Archive"
+
+msgid "Article layout"
+msgstr "Artikelvorlage"
+
+msgid "Assign local image"
+msgstr "Lokales Bild zuordnen"
+
+msgid "Attachment (JPEG, PNG or PDF, up to 1 MiB)"
+msgstr "Anhang (JPEG, PNG oder PDF, bis 1 MiB)"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Aurora"
+msgstr "Aurora"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Author ID"
+msgstr "Autor-ID"
+
+msgid "Author IDs"
+msgstr "Autoren-IDs"
+
+msgid "Auto-open once per tab"
+msgstr "Pro Tab einmal automatisch öffnen"
+
+msgid "Availability"
+msgstr "Verfügbarkeit"
+
+msgid "Back of card"
+msgstr "Kartenrückseite"
+
+msgid "Below billing details"
+msgstr "Unter den Rechnungsdetails"
+
+msgid "Beside billing details"
+msgstr "Neben den Rechnungsdetails"
+
+msgid "Block copying linked layouts"
+msgstr "Kopieren verknüpfter Layouts sperren"
+
+msgid "Block creating pinned versions"
+msgstr "Fixieren von Versionen sperren"
+
+msgid "Block personal library"
+msgstr "Persönliche Bibliothek sperren"
+
+msgid "Block removing live layouts"
+msgstr "Entfernen veröffentlichter Layouts sperren"
+
+msgid "Block template assignments"
+msgstr "Vorlagenzuordnung sperren"
+
+msgid "Breadcrumbs"
+msgstr "Brotkrumennavigation"
+
+msgid "Button"
+msgstr "Schaltfläche"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid ""
+"Cannot copy this component. Check source permissions and layout limits."
+msgstr "Kopieren fehlgeschlagen. Berechtigungen und Layoutgrenzen prüfen."
+
+msgid "Cannot duplicate these layers. Check document limits and store slots."
+msgstr ""
+"Diese Ebenen können nicht dupliziert werden. Dokumentgrenzen und Shop-"
+"Platzhalter prüfen."
+
+msgid "Cannot save. Check your permissions and reload."
+msgstr "Speichern fehlgeschlagen. Prüfe deine Rechte und lade die Seite neu."
+
+msgid "Cart link"
+msgstr "Warenkorb-Link"
+
+msgid "Categories"
+msgstr "Kategorien"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Category IDs"
+msgstr "Kategorie-IDs"
+
+msgid "Category slug"
+msgstr "Kategorie-Slug"
+
+msgid "Center"
+msgstr "Mittig"
+
+msgid "Change the site template for this route?"
+msgstr "Website-Vorlage für diesen Bereich ändern?"
+
+msgid "Checkbox"
+msgstr "Kontrollkästchen"
+
+msgid "Checkout"
+msgstr "Kasse"
+
+msgid "Checkout layout"
+msgstr "Kassenlayout"
+
+msgid "Choices separated by commas"
+msgstr "Optionen, durch Kommas getrennt"
+
+msgid "Choose an element or explore the studio template."
+msgstr "Wähle ein Element oder erkunde die Studiovorlage."
+
+msgid "Choose media"
+msgstr "Medien auswählen"
+
+msgid "Cities"
+msgstr "Städte"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Close external content"
+msgstr "Externen Inhalt schließen"
+
+msgid "Code sample"
+msgstr "Codebeispiel"
+
+msgid "Collapse panel"
+msgstr "Bedienfeld einklappen"
+
+msgid "Columns"
+msgstr "Spalten"
+
+msgid "Commerce"
+msgstr "Shop"
+
+msgid "Comparison"
+msgstr "Vergleich"
+
+msgid ""
+"Compose responsive page layouts with a visual editor and local revisions."
+msgstr ""
+"Erstelle responsive Seitenlayouts mit einem visuellen Editor und lokalen "
+"Revisionen."
+
+msgid "Consultation | 60 min"
+msgstr "Erstberatung | 60 Min."
+
+msgid "Contact buttons"
+msgstr "Kontaktbuttons"
+
+msgid "Contact form"
+msgstr "Kontaktformular"
+
+msgid "Contact layout"
+msgstr "Kontaktvorlage"
+
+msgid "Contact links also accept tel: and mailto:"
+msgstr "Kontaktlinks unterstützen auch tel: und mailto:"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Content source"
+msgstr "Inhaltsquelle"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Corner radius"
+msgstr "Eckenradius"
+
+msgid "Could not load this page. Reload to retry."
+msgstr "Seite konnte nicht geladen werden. Lade sie erneut."
+
+msgid ""
+"Could not pin this layout. Check publishing rights and the public source."
+msgstr ""
+"Fixieren fehlgeschlagen. Veröffentlichungsrechte und öffentliche Quelle "
+"prüfen."
+
+msgid "Could not send your message. Check the fields or try again later."
+msgstr ""
+"Deine Nachricht konnte nicht gesendet werden. Prüfe die Felder oder versuche"
+" es später erneut."
+
+msgid "Countdown"
+msgstr "Countdown"
+
+msgid "Counter"
+msgstr "Zähler"
+
+msgid "Curved text"
+msgstr "Gebogener Text"
+
+msgid "Custom CSS"
+msgstr "Eigenes CSS"
+
+msgid "Customer account"
+msgstr "Kundenkonto"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Default delivery"
+msgstr "Standardzustellung"
+
+msgid "Delay in milliseconds"
+msgstr "Verzögerung in Millisekunden"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+msgid "Delete this private template?"
+msgstr "Diese private Vorlage löschen?"
+
+msgid "Deliver to the local inbox only"
+msgstr "Nur an den lokalen Posteingang zustellen"
+
+msgid "Design"
+msgstr "Design"
+
+msgid "Design and motion"
+msgstr "Design und Bewegung"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "Detach as editable copy"
+msgstr "Als bearbeitbare Kopie lösen"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Disclosure"
+msgstr "Aufklappbereich"
+
+msgid "Discover our latest projects and the people behind them."
+msgstr "Entdecke unsere neuesten Projekte und die Menschen dahinter."
+
+msgid "Display conditions"
+msgstr "Anzeigebedingungen"
+
+msgid "Divider"
+msgstr "Trennlinie"
+
+msgid "Dock panel"
+msgstr "Bedienfeld andocken"
+
+msgid "Does not equal"
+msgstr "Ist ungleich"
+
+msgid "Download attachment"
+msgstr "Anhang herunterladen"
+
+msgid "Download migration report"
+msgstr "Migrationsbericht herunterladen"
+
+msgid "Draft only"
+msgstr "Nur Entwürfe"
+
+msgid "Draft saved"
+msgstr "Entwurf gespeichert"
+
+msgid "Drag to adjust padding"
+msgstr "Ziehen, um den Innenabstand anzupassen"
+
+msgid "Dropdown"
+msgstr "Auswahlliste"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Duration in milliseconds"
+msgstr "Dauer in Millisekunden"
+
+msgid "Dynamic"
+msgstr "Dynamisch"
+
+msgid "Dynamic binding"
+msgstr "Dynamische Bindung"
+
+msgid "Edit on canvas"
+msgstr "Direkt bearbeiten"
+
+msgid "Element actions"
+msgstr "Elementaktionen"
+
+msgid "Elements"
+msgstr "Elemente"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+msgid "End"
+msgstr "Ende"
+
+msgid "Equals"
+msgstr "Ist gleich"
+
+msgid "Everywhere"
+msgstr "Überall"
+
+msgid "Excerpt"
+msgstr "Textauszug"
+
+msgid "Exclude author IDs"
+msgstr "Autoren-IDs ausschließen"
+
+msgid "Exclude category IDs"
+msgstr "Kategorie-IDs ausschließen"
+
+msgid "Exclude post or page IDs"
+msgstr "Beitrags- oder Seiten-IDs ausschließen"
+
+msgid "Exclude tag IDs"
+msgstr "Schlagwort-IDs ausschließen"
+
+msgid "Explore projects"
+msgstr "Projekte entdecken"
+
+msgid "Export JSON"
+msgstr "JSON exportieren"
+
+msgid "Facebook page"
+msgstr "Facebook-Seite"
+
+msgid "Facebook post"
+msgstr "Facebook-Beitrag"
+
+msgid "Facebook video"
+msgstr "Facebook-Video"
+
+msgid "Fade in"
+msgstr "Einblenden"
+
+msgid "Featured image"
+msgstr "Beitragsbild"
+
+msgid "Featured products only"
+msgstr "Nur hervorgehobene Produkte"
+
+msgid "Field type"
+msgstr "Feldtyp"
+
+msgid "Filter displayed posts by category"
+msgstr "Angezeigte Beiträge nach Kategorie filtern"
+
+msgid "Filter messages"
+msgstr "Nachrichten filtern"
+
+msgid "Find an element"
+msgstr "Element suchen"
+
+msgid "Flip card"
+msgstr "Wendekarte"
+
+msgid "Float panel"
+msgstr "Bedienfeld lösen"
+
+msgid "Focus mode"
+msgstr "Fokusmodus"
+
+msgid "Follow live changes"
+msgstr "Änderungen übernehmen"
+
+msgid "Font size"
+msgstr "Schriftgröße"
+
+msgid "Footer"
+msgstr "Fußbereich"
+
+msgid "Form fields"
+msgstr "Formularfelder"
+
+msgid "Form inbox"
+msgstr "Formular-Posteingang"
+
+msgid "Form webhook"
+msgstr "Formular-Webhook"
+
+msgid "Formatted text"
+msgstr "Formatierter Text"
+
+msgid "Formatting tags only (strong, em, u, s, br, mark)"
+msgstr "Nur Formatierungs-Tags (strong, em, u, s, br, mark)"
+
+msgid "Front page"
+msgstr "Startseite"
+
+msgid "Gallery"
+msgstr "Galerie"
+
+msgid "Global accent"
+msgstr "Globale Akzentfarbe"
+
+msgid "Google Maps"
+msgstr "Google Maps"
+
+msgid "Google Maps embed URL (src only)"
+msgstr "Google-Maps-Einbettungs-URL (nur src)"
+
+msgid "Grid gap"
+msgstr "Rasterabstand"
+
+msgid "Group operations include child layers."
+msgstr "Gruppenaktionen umfassen untergeordnete Ebenen."
+
+msgid "Group | label | destination, one per line (up to 12)"
+msgstr "Gruppe | Beschriftung | Ziel, ein Link je Zeile (max. 12)"
+
+msgid "HTTPS payment link from Stripe or PayPal"
+msgstr "HTTPS-Zahlungslink von Stripe oder PayPal"
+
+msgid "Halfway down the page"
+msgstr "Auf halber Seitenhöhe"
+
+msgid "Has a value"
+msgstr "Hat einen Wert"
+
+msgid "Header"
+msgstr "Kopfbereich"
+
+msgid ""
+"Header and footer add sections. Other routes replace the theme layout. Apply"
+" again to refresh a copy."
+msgstr ""
+"Kopf- und Fußbereiche ergänzen das Theme. Andere Vorlagen ersetzen das "
+"Theme-Layout. Zum Aktualisieren erneut anwenden."
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Height in pixels (0–500)"
+msgstr "Höhe in Pixeln (0–500)"
+
+msgid "Hosted payment link"
+msgstr "Externer Zahlungslink"
+
+msgid "Icon box"
+msgstr "Symbolbox"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Image ID | caption, one per line"
+msgstr "Bild-ID | Bildunterschrift, ein Eintrag pro Zeile"
+
+msgid "Image IDs separated by commas"
+msgstr "Bild-IDs, durch Kommas getrennt"
+
+msgid "Image carousel"
+msgstr "Bilderkarussell"
+
+msgid "Image hotspots"
+msgstr "Bildmarkierungen"
+
+msgid "Image note"
+msgstr "Bildhinweis"
+
+msgid "Import JSON"
+msgstr "JSON importieren"
+
+msgid "Import rejected. Check file size, version and fields."
+msgstr "Import abgelehnt. Prüfe Dateigröße, Version und Felder."
+
+msgid "Imported rows"
+msgstr "Importierte Zeilen"
+
+msgid "In stock"
+msgstr "Vorrätig"
+
+msgid "In-stock products only"
+msgstr "Nur vorrätige Produkte"
+
+msgid "Include post or page IDs"
+msgstr "Beitrags- oder Seiten-IDs einschließen"
+
+msgid "Independent design studio"
+msgstr "Unabhängiges Designstudio"
+
+msgid "Insert copy"
+msgstr "Kopie einfügen"
+
+msgid "Interactive"
+msgstr "Interaktiv"
+
+msgid "Invalid destination"
+msgstr "Ungültiges Ziel"
+
+msgid "Invalid layout or unavailable preview."
+msgstr "Ungültiges Layout oder Vorschau nicht verfügbar."
+
+msgid "Invalid request."
+msgstr "Ungültige Anfrage."
+
+msgid "Is empty"
+msgstr "Ist leer"
+
+msgid "Item limit"
+msgstr "Maximale Anzahl"
+
+msgid "Label"
+msgstr "Beschriftung"
+
+msgid "Label | destination, one per line (up to 12)"
+msgstr "Beschriftung | Ziel, ein Eintrag pro Zeile (bis zu 12)"
+
+msgid "Lavender"
+msgstr "Lavendel"
+
+msgid "Layer name"
+msgstr "Ebenenname"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Layout accent"
+msgstr "Akzentfarbe"
+
+msgid "Layout applied"
+msgstr "Layout angewendet"
+
+msgid "Leave this field empty"
+msgstr "Dieses Feld leer lassen"
+
+msgid "Library"
+msgstr "Bibliothek"
+
+msgid "Library operation failed. Check layout limits and access."
+msgstr "Bibliotheksaktion fehlgeschlagen. Prüfe Layoutgrenzen und Zugriff."
+
+msgid "Lift on hover"
+msgstr "Bei Mauszeigerkontakt anheben"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Link (HTTPS or /path)"
+msgstr "Link (HTTPS oder /Pfad)"
+
+msgid "Linked layout"
+msgstr "Verknüpftes Layout"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Load Facebook content"
+msgstr "Facebook-Inhalt laden"
+
+msgid "Load Google Maps"
+msgstr "Google Maps laden"
+
+msgid "Local Lottie JSON (solid layers, linear or hold keys)"
+msgstr ""
+"Lokales Lottie-JSON (Farbflächen, lineare oder gehaltene Schlüsselbilder)"
+
+msgid "Long text"
+msgstr "Mehrzeiliger Text"
+
+msgid "Lottie solids"
+msgstr "Lottie-Farbflächen"
+
+msgid "Mark read"
+msgstr "Als gelesen markieren"
+
+msgid "Mark selected as read"
+msgstr "Auswahl als gelesen markieren"
+
+msgid "Mark selected as unread"
+msgstr "Auswahl als ungelesen markieren"
+
+msgid "Mark unread"
+msgstr "Als ungelesen markieren"
+
+msgid "Mega menu"
+msgstr "Mega-Menü"
+
+msgid "Menu anchor"
+msgstr "Menüanker"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Midnight"
+msgstr "Mitternacht"
+
+msgid "Migration review"
+msgstr "Migrationsvorschau"
+
+msgid "Missing text"
+msgstr "Fehlender Text"
+
+msgid "Modal dialog"
+msgstr "Dialogfenster"
+
+msgid "Monospace"
+msgstr "Festbreitenschrift"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Move field up"
+msgstr "Feld nach oben"
+
+msgid "Move panel"
+msgstr "Bedienfeld verschieben"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Multi-select"
+msgstr "Mehrfachauswahl"
+
+msgid "My templates"
+msgstr "Meine Vorlagen"
+
+msgid "Native WooCommerce content appears on the assigned store page."
+msgstr "Die zugewiesene Shopseite zeigt die Originalinhalte von WooCommerce."
+
+msgid "Nest"
+msgstr "Einrücken"
+
+msgid "New page"
+msgstr "Neue Seite"
+
+msgid "New website message"
+msgstr "Neue Nachricht von der Website"
+
+msgid "Newer version found. Export your work and reload."
+msgstr ""
+"Neuere Version gefunden. Exportiere deine Arbeit und lade die Seite neu."
+
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "Next post"
+msgstr "Nächster Beitrag"
+
+msgid "Next slide"
+msgstr "Nächste Folie"
+
+msgid "Next step"
+msgstr "Nächster Schritt"
+
+msgid "No builder access"
+msgstr "Kein Builder-Zugriff"
+
+msgid "No messages."
+msgstr "Keine Nachrichten."
+
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+msgid "Notice"
+msgstr "Hinweis"
+
+msgid "Number"
+msgstr "Zahl"
+
+msgid "Objects in light"
+msgstr "Objekte im Licht"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+msgid "On click"
+msgstr "Bei Klick"
+
+msgid "One pair per line, separated by |"
+msgstr "Ein Paar pro Zeile, getrennt durch |"
+
+msgid "One question per step"
+msgstr "Eine Frage pro Schritt"
+
+msgid "Only sources approved by this site can be displayed."
+msgstr "Nur von dieser Website freigegebene Quellen sind verfügbar."
+
+msgid "Open builder"
+msgstr "Builder öffnen"
+
+msgid "Open dialog"
+msgstr "Dialog öffnen"
+
+msgid "Open map"
+msgstr "Karte öffnen"
+
+msgid "Optional"
+msgstr "Optional"
+
+msgid "Optional questions, one per line (up to six)"
+msgstr "Optionale Fragen, eine pro Zeile (bis zu sechs)"
+
+msgid "Order summary"
+msgstr "Bestellübersicht"
+
+msgid "Original content active"
+msgstr "Originalinhalt aktiv"
+
+msgid "Our studio"
+msgstr "Unser Studio"
+
+msgid "Out of stock"
+msgstr "Nicht vorrätig"
+
+msgid "Outline"
+msgstr "Struktur"
+
+msgid "Padding"
+msgstr "Innenabstand"
+
+msgid "Page date"
+msgstr "Seitendatum"
+
+msgid "Page navigation"
+msgstr "Seitennavigation"
+
+msgid "Page title"
+msgstr "Seitentitel"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "Paragraph"
+msgstr "Absatz"
+
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Pause animation"
+msgstr "Animation pausieren"
+
+msgid "Percentage"
+msgstr "Prozentsatz"
+
+msgid "Phone"
+msgstr "Smartphone"
+
+msgid "Pin published version"
+msgstr "Veröffentlichte Version fixieren"
+
+msgid "Pinned version"
+msgstr "Fixierte Version"
+
+msgid "Play animation"
+msgstr "Animation abspielen"
+
+msgid "Popover"
+msgstr "Einblendung"
+
+msgid "Post navigation"
+msgstr "Beitragsnavigation"
+
+msgid "Post portfolio"
+msgstr "Beitragsportfolio"
+
+msgid "Post text"
+msgstr "Beitragstext"
+
+msgid "Posts"
+msgstr "Beiträge"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Preview without saving"
+msgstr "Vorschau ohne Speichern"
+
+msgid "Previous"
+msgstr "Zurück"
+
+msgid "Previous layouts"
+msgstr "Vorherige Layouts"
+
+msgid "Previous post"
+msgstr "Vorheriger Beitrag"
+
+msgid "Previous slide"
+msgstr "Vorherige Folie"
+
+msgid "Previous step"
+msgstr "Vorheriger Schritt"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Price list"
+msgstr "Preisliste"
+
+msgid "Private attachment"
+msgstr "Privater Anhang"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Product ID (empty for current product)"
+msgstr "Produkt-ID (leer für aktuelles Produkt)"
+
+msgid "Product attributes"
+msgstr "Produkteigenschaften"
+
+msgid "Product category ID"
+msgstr "Produktkategorie-ID"
+
+msgid "Product category image"
+msgstr "Produktkategoriebild"
+
+msgid "Product details and reviews"
+msgstr "Produktdetails und Bewertungen"
+
+msgid "Product image"
+msgstr "Produktbild"
+
+msgid "Product layout"
+msgstr "Produktvorlage"
+
+msgid "Product price"
+msgstr "Produktpreis"
+
+msgid "Product rating"
+msgstr "Produktbewertung"
+
+msgid "Products"
+msgstr "Produkte"
+
+msgid "Profile links"
+msgstr "Profillinks"
+
+msgid "Progress"
+msgstr "Fortschritt"
+
+msgid "Projects"
+msgstr "Projekte"
+
+msgid "Public Facebook URL without tracking parameters"
+msgstr "Öffentliche Facebook-URL ohne Tracking-Parameter"
+
+msgid "Public field"
+msgstr "Öffentliches Feld"
+
+msgid "Public key allowed by the site"
+msgstr "Freigegebener Feldname der Website"
+
+msgid ""
+"Public source page ID (up to 150 elements, no nested layouts, results or "
+"forms)"
+msgstr ""
+"ID der öffentlichen Quellseite (bis zu 150 Elemente, ohne verknüpfte "
+"Layouts, Ergebnisse oder Formulare)"
+
+msgid "Publication date"
+msgstr "Veröffentlichungsdatum"
+
+msgid "Purchase action"
+msgstr "Kaufaktion"
+
+msgid "Purchase button"
+msgstr "Kaufschaltfläche"
+
+msgid "Query designer"
+msgstr "Abfrage-Designer"
+
+msgid "Query results"
+msgstr "Abfrageergebnisse"
+
+msgid "Question"
+msgstr "Frage"
+
+msgid "Quote"
+msgstr "Zitat"
+
+msgid "Read"
+msgstr "Gelesen"
+
+msgid "Read more"
+msgstr "Weiterlesen"
+
+msgid "Reading progress"
+msgstr "Lesefortschritt"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Recent posts"
+msgstr "Neueste Beiträge"
+
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgid "Related products"
+msgstr "Ähnliche Produkte"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove field"
+msgstr "Feld entfernen"
+
+msgid "Remove hotspot"
+msgstr "Markierung entfernen"
+
+msgid "Replace the draft with this layout?"
+msgstr "Entwurf durch dieses Layout ersetzen?"
+
+msgid "Required"
+msgstr "Pflichtfeld"
+
+msgid "Restore original WordPress content?"
+msgstr "Ursprünglichen WordPress-Inhalt wiederherstellen?"
+
+msgid "Restore original content"
+msgstr "Original wiederherstellen"
+
+msgid "Restrictions only. Site administrators retain access."
+msgstr "Nur Einschränkungen. Website-Administratoren behalten Zugriff."
+
+msgid "Result template"
+msgstr "Ergebnisvorlage"
+
+msgid "Reuse the active public layout"
+msgstr "Aktives öffentliches Layout wiederverwenden"
+
+msgid "Reveal on scroll"
+msgstr "Beim Scrollen einblenden"
+
+msgid "Review your order"
+msgstr "Bestellung überprüfen"
+
+msgid "Rise"
+msgstr "Aufsteigen"
+
+msgid "SKU"
+msgstr "Artikelnummer"
+
+msgid "Safe HTML"
+msgstr "Sicheres HTML"
+
+msgid "Save draft"
+msgstr "Entwurf speichern"
+
+msgid "Save failed. Check the layout and retry."
+msgstr "Speichern fehlgeschlagen. Prüfe das Layout und versuche es erneut."
+
+msgid "Save layout"
+msgstr "Layout speichern"
+
+msgid "Save selection"
+msgstr "Auswahl speichern"
+
+msgid "Save site settings"
+msgstr "Website-Einstellungen speichern"
+
+msgid "Saving…"
+msgstr "Speichere…"
+
+msgid "Search"
+msgstr "Suche"
+
+msgid "Search layers"
+msgstr "Ebenen durchsuchen"
+
+msgid "Search phrase"
+msgstr "Suchbegriff"
+
+msgid "Seasonal collection"
+msgstr "Saisonkollektion"
+
+msgid "Select a public source"
+msgstr "Öffentliche Quelle wählen"
+
+msgid "Select one layer to move, copy or paste."
+msgstr "Zum Verschieben, Kopieren oder Einfügen eine Ebene auswählen."
+
+msgid "Select up to 20 videos."
+msgstr "Wähle bis zu 20 Videos aus."
+
+msgid "Selected layers"
+msgstr "Ausgewählte Ebenen"
+
+msgid "Selection includes hidden layers."
+msgstr "Die Auswahl enthält ausgeblendete Ebenen."
+
+msgid "Send message"
+msgstr "Nachricht senden"
+
+msgid "Serif"
+msgstr "Serifenschrift"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Share on Facebook"
+msgstr "Auf Facebook teilen"
+
+msgid "Share this post"
+msgstr "Beitrag teilen"
+
+msgid "Shopping cart"
+msgstr "Warenkorb"
+
+msgid "Short description"
+msgstr "Kurzbeschreibung"
+
+msgid "Shorten the image captions."
+msgstr "Bildunterschriften kürzen."
+
+msgid "Shorten the video captions."
+msgstr "Kürze die Videobeschriftungen."
+
+msgid "Show one post at a time"
+msgstr "Jeweils einen Beitrag zeigen"
+
+msgid "Show when"
+msgstr "Anzeigen, wenn"
+
+msgid "Side navigation"
+msgstr "Seitennavigation"
+
+msgid "Single posts"
+msgstr "Einzelbeiträge"
+
+msgid "Site design and roles"
+msgstr "Website-Design und Rollen"
+
+msgid "Site logo"
+msgstr "Website-Logo"
+
+msgid "Site name"
+msgstr "Website-Titel"
+
+msgid "Site section updated."
+msgstr "Website-Bereich aktualisiert."
+
+msgid "Site sections"
+msgstr "Website-Bereiche"
+
+msgid "Site settings saved"
+msgstr "Website-Einstellungen gespeichert"
+
+msgid "Site time (YYYY-MM-DD HH:mm)"
+msgstr "Website-Zeit (JJJJ-MM-TT HH:mm)"
+
+msgid "Site typeface"
+msgstr "Website-Schriftart"
+
+msgid "Sitemap"
+msgstr "Sitemap"
+
+msgid "Skip results"
+msgstr "Treffer überspringen"
+
+msgid "Skipped widgets"
+msgstr "Ausgelassene Widgets"
+
+msgid "Social links"
+msgstr "Soziale Netzwerke"
+
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+msgid "Spacer"
+msgstr "Abstandshalter"
+
+msgid "Stack"
+msgstr "Stapel"
+
+msgid "Star rating"
+msgstr "Sternebewertung"
+
+msgid "Stars (0–5)"
+msgstr "Sterne (0–5)"
+
+msgid "Start"
+msgstr "Anfang"
+
+msgid "Start with a layout"
+msgstr "Mit einem Layout beginnen"
+
+msgid "Sticky announcement"
+msgstr "Angeheftete Mitteilung"
+
+msgid "Stock"
+msgstr "Bestand"
+
+msgid ""
+"Structure, plain text, buttons, reassigned images, logical alignment and "
+"supported pixel sizes transfer. Other styles, actions and dynamic content "
+"are omitted."
+msgstr ""
+"Struktur, Klartext, Schaltflächen, neu zugeordnete Bilder, logische "
+"Ausrichtung und unterstützte Pixelgrößen werden übernommen. Andere Stile, "
+"Aktionen und dynamische Inhalte entfallen."
+
+msgid "Studio layout"
+msgstr "Studiolayout"
+
+msgid "Studio portfolio"
+msgstr "Studioportfolio"
+
+msgid "Surface"
+msgstr "Hintergrund"
+
+msgid "Symbol"
+msgstr "Symbol"
+
+msgid "System"
+msgstr "System"
+
+msgid "System font"
+msgstr "Systemschrift"
+
+msgid "Table"
+msgstr "Tabelle"
+
+msgid "Table of contents"
+msgstr "Inhaltsverzeichnis"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Tabs"
+msgstr "Registerkarten"
+
+msgid "Tag IDs"
+msgstr "Schlagwort-IDs"
+
+msgid "Tag slug"
+msgstr "Schlagwort-Titelform"
+
+msgid "Tags"
+msgstr "Schlagwörter"
+
+msgid "Target number"
+msgstr "Zielwert"
+
+msgid "Telephone"
+msgstr "Telefon"
+
+msgid "Template name"
+msgstr "Vorlagenname"
+
+msgid "Templates"
+msgstr "Vorlagen"
+
+msgid "Testimonial"
+msgstr "Kundenstimme"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text slides"
+msgstr "Textfolien"
+
+msgid "Thank you. Your message was accepted."
+msgstr "Vielen Dank. Deine Nachricht wurde angenommen."
+
+msgid "The layout could not be processed."
+msgstr "Das Layout konnte nicht verarbeitet werden."
+
+msgid "The seasonal edit"
+msgstr "Unsere Saisonauswahl"
+
+msgid "Theme default"
+msgstr "Theme-Vorgabe"
+
+msgid "This site stores your answers locally for 30 days."
+msgstr "Diese Website speichert Ihre Antworten 30 Tage lang lokal."
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Toggle group"
+msgstr "Gruppe ein- oder ausklappen"
+
+msgid "Too many images. Select up to 10 for galleries or 20 for carousels."
+msgstr ""
+"Zu viele Bilder. Höchstens 10 für Galerien oder 20 für Karussells auswählen."
+
+msgid "Transparent"
+msgstr "Transparent"
+
+msgid "Two columns"
+msgstr "Zwei Spalten"
+
+msgid "Unavailable destination"
+msgstr "Ziel nicht verfügbar"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Unnest"
+msgstr "Ausrücken"
+
+msgid "Unread"
+msgstr "Ungelesen"
+
+msgid "Unsupported widget"
+msgstr "Nicht unterstütztes Widget"
+
+msgid "Untitled"
+msgstr "Ohne Titel"
+
+msgid "Up to 540 px"
+msgstr "Bis 540 px"
+
+msgid "Update pinned version"
+msgstr "Fixierte Version aktualisieren"
+
+msgid "Update section"
+msgstr "Bereich aktualisieren"
+
+msgid "Upsells"
+msgstr "Höherwertige Alternativen"
+
+msgid "Use converted layout"
+msgstr "Konvertiertes Layout übernehmen"
+
+msgid ""
+"Use one top-level slot on its assigned WooCommerce page. Keep the original "
+"store content."
+msgstr ""
+"Einmal auf oberster Ebene der zugewiesenen WooCommerce-Seite einsetzen. Den "
+"ursprünglichen Shopinhalt beibehalten."
+
+msgid "Use site design"
+msgstr "Website-Design verwenden"
+
+msgid "Use studio template"
+msgstr "Studiovorlage verwenden"
+
+msgid ""
+"Use this layout instead of the original page content? The page status stays "
+"unchanged."
+msgstr ""
+"Dieses Layout anstelle des ursprünglichen Seiteninhalts verwenden? Der "
+"Seitenstatus bleibt unverändert."
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Video ID | caption, one per line (up to 20)"
+msgstr "Video-ID | Beschriftung, eine Zeile pro Video (max. 20)"
+
+msgid "Video playlist"
+msgstr "Video-Playlist"
+
+msgid "View cart"
+msgstr "Warenkorb ansehen"
+
+msgid "View page"
+msgstr "Seite ansehen"
+
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+msgid "We bring design and technology together."
+msgstr "Wir verbinden Design und Technologie."
+
+msgid "When the pointer leaves the top edge"
+msgstr "Beim Verlassen des oberen Fensterrands"
+
+msgid "Widget area"
+msgstr "Widget-Bereich"
+
+msgid "With attachment"
+msgstr "Mit Anhang"
+
+msgid "Without attachment"
+msgstr "Ohne Anhang"
+
+msgid "WordPress permissions"
+msgstr "WordPress-Rechte"
+
+msgid "Your answers are sent to the site operator for processing."
+msgstr ""
+"Deine Antworten werden zur Bearbeitung an den Websitebetreiber übermittelt."
+
+msgid "Your answers will be forwarded to an external service."
+msgstr "Ihre Antworten werden an einen externen Dienst weitergeleitet."
+
+msgid "Zoom in"
+msgstr "Einzoomen"

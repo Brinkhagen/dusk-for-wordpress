@@ -1,0 +1,15 @@
+provider receives visible answers only
+11.4.14 multisite=1
+component snapshot
+private snapshot blocked
+workspace passed
+provider receives visible answers only
+8.4.13 multisite=1
+component snapshot
+private snapshot blocked
+WooCommerce price
+product SKU
+native add URL
+cart destination
+draft product excluded
+workspace passed

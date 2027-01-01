@@ -1,0 +1,14 @@
+PASS 158.0.8127.0 inbox default off, editor apply and reload, 390px guest submission, disclosure, anonymous denial, sanitized body, read, unread and permanent deletion
+PASS 158.0.8127.0 390px, 23 entries, combined filters, page reset, absent/zero read state, 20-item update, reverse update, invalid nonce/task/ID, oversized batch and subscriber denial
+{
+  workers: 4,
+  rows: 3000,
+  samples: 400,
+  wallMs: 6517,
+  bytes: 450668,
+  p50: 25.241625,
+  p95: 68.251284,
+  p99: 92.265385,
+  max: 117.124917,
+  phpUsedGrowthBytes: [ 33880, 33880, 33880, 33880 ]
+}
